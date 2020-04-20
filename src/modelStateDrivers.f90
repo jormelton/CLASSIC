@@ -420,7 +420,8 @@ contains
 
     !> Add global attribute to restart file, storing the rows overwritten.
     !> Could be used in the future to simplify stitching of the restart file when the run is split across multiple nodes.
-    write(row_bounds,'(I0,x,I0)') ypos
+    !write(row_bounds,'(I0,x,I0)') ypos
+    write(row_bounds,'(I0,x,I0)') myDomain%srty,myDomain%srty+myDomain%cnty-1
     call ncReDef(rsid)
     call ncPutAtt(rsid,nf90_global,'row_bounds',charvalues = trim(row_bounds))
     call ncEndDef(rsid)
