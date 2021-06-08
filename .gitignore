@@ -3,7 +3,6 @@ objectFiles/*.mod
 objectFiles_*
 documentation/html/*
 documentation/latex/*
-or/.project
 tools/metASCIILoader/*.o
 tools/metASCIILoader/*.mod
 tools/initFileConverter/*.o
@@ -15,9 +14,10 @@ benchmark/*
 oldcode
 *.nc
 outputFiles/*
-inputFiles/*
 src/backups/
 bib*
 cite*
 *_pycache_*
+make_classic.sh
 *.simg
+

@@ -61,7 +61,7 @@ At each physics time step, for each grid cell or modelled area, the following at
 - *VMOD* Wind speed at reference height [\f$m s^-1\f$ ]
   - Atmospheric models provide the zonal and meridional components of the wind velocity, but CLASS does not actually require information on wind direction. Thus, if only the scalar wind speed is available, either *UL* or *VL* can be set to it, and the other to zero. (Both of these terms, plus the scalar wind speed *VMOD*, must be supplied to CLASS.)
 - *FSS* Downwelling shortwave radiation incident on a horizontal surface [\f$W m^{-2}\f$ ]
-  -CLASS ideally recieves the forcing incoming shortwave radiation partitioned into the visible and near-infrared components. Since these are rarely available, they can each be roughly estimated as approximately half of the total incoming solar radiation (as is done in the model code in main.f90).  Note: if the ISNOALB switch (see below) is set to 1, the incoming shortwave radiation is required in four wavelength bands, and the direct and diffuse components are required as well. At present this model option is not operational (the test version does not use four band inputs)
+  -CLASS ideally receives the forcing incoming shortwave radiation partitioned into the visible and near-infrared components. Since these are rarely available, they can each be roughly estimated as approximately half of the total incoming solar radiation (as is done in the model code in main.f90).  Note: if the ISNOALB switch (see below) is set to 1, the incoming shortwave radiation is required in four wavelength bands, and the direct and diffuse components are required as well. At present this model option is not operational (the test version does not use four band inputs)
 
 
 **Optional**:

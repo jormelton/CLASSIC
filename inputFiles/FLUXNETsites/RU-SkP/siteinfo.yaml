@@ -1,0 +1,47 @@
+name: "RU-SkP"
+full_name: "Yakutsk Spasskaya Pad larch"
+biome: "DNF"
+lon: 129.24138889
+lat: 62.2550
+soilcolour: 18
+start: 2012
+end: 2014
+ZRFH: 32
+ZRFM: 32
+PFTs: "" # use same PFT naming convention as in run_parameters.txt/model code.
+leap: ".false." #.true. if the meteorology contains leap years
+notes: "
+Larch Forest - Eastern Siberia
+
+
+Vegetation:
+
+- situated in continuous permafrost region in Lena Delta
+
+- dominant species of overstory: larch with stand density of 840 trees/ ha and LAI of 1.56
+
+- forest floor fully covered by dense cowberry
+
+- except for small patch of birch (COLD DCD BDL) and red p ine (EVG NDL), larch forest extends over several kilometres in all directions: set as 100% DCD NDL
+
+- roots are concentrated in surface soil layer (more than 80% of root surface distributed above depth of 20 cm; only 1.5% deeper than 50 cm)
+
+- start date of leaf-out of larch trees varied from DOY 175 in 2005 and 149 in 2003; canopy matured in the following 2 - 4 weeks
+
+- date of leaf fall fluctuated from DOY 240 in 1998 to DOY 265 in 2003, leaves then fell for the following 10 - 20 days
+
+
+Climate:
+
+- strong continentality
+
+- mean annual rainfall in Yakutsk: 213 mm
+
+-> 30 year climatalogy average: 240 mm
+
+- annual mean temperature: -10.4
+
+- lowest temperature measured: -57.1
+"
+principal_refs: "
+Ohta, T., Maximov, T., Dolman, H., Nakai, T., Van der Molen, M., Kononov, A., Maximov, A., Hiyama, T., Iijima, Y., Moors, E., Tanaka, H., Toba, T., Yabuki, Hironori. (2008). Interannual variation of water balance and summer evapotranspiration in an eastern Siberian larch forest over a 7-year period (1998-2006). Agricultural and Forest Meteorology. 148. 1941-1953. 10.1016/j.agrformet.2008.04.012. "

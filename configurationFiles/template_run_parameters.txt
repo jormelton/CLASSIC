@@ -261,6 +261,28 @@ DELT = 1800.0,
 
   ! Maximum water retention capacity of the snow pack (weight percentage)
   WSNCAP = 0.04, 
+
+! calcLandSurfParams parameters:
+
+  ! NOTE: If IWF > 0 in joboptions file, indicating that lateral flow of soil
+  ! water is being modelled, externally derived user-specified values of the
+  ! ponding limit for the four subareas are assigned and the parameters below 
+  ! will be ignored!
+  
+  ! Bare soil ponding limit for rock surface or glacier (m)
+  nonSoilPondLim = 0.001
+
+  ! Bare soil ponding limit for soils (m)  
+  bareSoilPondLim = 0.002
+  
+  ! Buried grass under snow ponding limit (m)  
+  buriedGrassPondLim = 0.003 
+  
+  ! Treed area ponding limit (m)  
+  treePondLim = 0.001 
+  
+  ! Grass area ponding  limit (m)  
+  grassPondLim = 0.003
   
 ! Four-band albedo parameters:
 
@@ -272,9 +294,9 @@ DELT = 1800.0,
   
   ! Only needed when BCCONC is turned on.
   ! #  if defined (pla)
-  !REAL, PARAMETER :: ZSNMIN=5.E-2,ZSNMAX1=20.E-2,ZSNMAX2=25.E-2
+  !ZSNMIN=5.E-2,ZSNMAX1=20.E-2,ZSNMAX2=25.E-2
   ! #  else
-  ! REAL, PARAMETER :: ZSNMIN=5.E-2,ZSNMAX1=10.E-2,ZSNMAX2=25.E-2
+  ! ZSNMIN=5.E-2,ZSNMAX1=10.E-2,ZSNMAX2=25.E-2
   ! #  endif
 
 ! -------------------------------------
@@ -510,6 +532,177 @@ kn(10:12)  =0.46, 0.44, 0.00,
 
     !< Fraction of NPP that is used to create reproductive tissues
     repro_fraction = 0.10,
+
+! non-structural carbon parameters: ----------
+
+    !> Max. flux from leaf nsc pool to leaf structural pool.
+    Fmax_leaf(1:3)   = 70.0, 70.0, 0.0,
+    Fmax_leaf(4:6)   = 70.0, 70.0, 70.0,
+    Fmax_leaf(7:9)   = 70.0, 70.0, 0.0,
+    Fmax_leaf(10:12) = 70.0, 70.0, 0.0,
+
+    !> Max. flux from stem nsc pool to stem structural pool.
+    Fmax_stem(1:3)   = 70.0, 70.0, 0.0,
+    Fmax_stem(4:6)   = 70.0, 70.0, 70.0,
+    Fmax_stem(7:9)   = 70.0, 70.0, 0.0,
+    Fmax_stem(10:12) = 70.0, 70.0, 0.0,
+
+    !> Max. flux from root nsc pool to root structural pool.
+    Fmax_root(1:3)   = 70.0, 70.0, 0.0,
+    Fmax_root(4:6)   = 70.0, 70.0, 70.0,
+    Fmax_root(7:9)   = 70.0, 70.0, 0.0,
+    Fmax_root(10:12) = 70.0, 70.0, 0.0,
+
+   !> Min. leaf pool's (nsc/total) ratio.
+    min_ns2t_l(1:3)   = 0.06, 0.05, 0.00,
+    min_ns2t_l(4:6)   = 0.05, 0.05, 0.05,
+    min_ns2t_l(7:9)   = 0.05, 0.05, 0.00,
+    min_ns2t_l(10:12) = 0.05, 0.05, 0.00,
+
+   !> Min. stem pool's (nsc/total) ratio.
+    min_ns2t_s(1:3)   = 0.06, 0.05, 0.00,
+    min_ns2t_s(4:6)   = 0.05, 0.05, 0.05,
+    min_ns2t_s(7:9)   = 0.05, 0.05, 0.00,
+    min_ns2t_s(10:12) = 0.05, 0.05, 0.00,
+
+   !> Min. root pool's (nsc/total) ratio.
+    min_ns2t_r(1:3)   = 0.06, 0.05, 0.00,
+    min_ns2t_r(4:6)   = 0.05, 0.05, 0.05,
+    min_ns2t_r(7:9)   = 0.05, 0.05, 0.00,
+    min_ns2t_r(10:12) = 0.05, 0.05, 0.00,
+
+   !> Max. leaf pool for each PFT
+    gleafmasmax(1:3)   = 0.20, 0.20, 0.00,
+    gleafmasmax(4:6)   = 0.20, 0.19, 0.20,
+    gleafmasmax(7:9)   = 0.20, 0.20, 0.00,
+    gleafmasmax(10:12) = 0.20, 0.20, 0.00,
+
+   !> Max. stem pool for each PFT
+    stemmassmax(1:3)   = 7.00, 7.00, 0.00,
+    stemmassmax(4:6)   = 7.00, 7.00, 7.00,
+    stemmassmax(7:9)   = 3.00, 3.00, 0.00,
+    stemmassmax(10:12) = 0.00, 0.00, 0.00,
+
+   !> Max. root pool for each PFT
+    rootmassmax(1:3)   = 1.40, 1.40, 0.00,
+    rootmassmax(4:6)   = 1.40, 1.40, 1.40,
+    rootmassmax(7:9)   = 0.50, 0.50, 0.00,
+    rootmassmax(10:12) = 1.00, 1.00, 0.00,
+
+   !> Reallocation coefficient
+    re_alloc(1:3)   = 0.00, 0.10, 0.00,
+    re_alloc(4:6)   = 0.00, 0.10, 0.00,
+    re_alloc(7:9)   = 0.00, 0.00, 0.00,
+    re_alloc(10:12) = 0.01, 0.01, 0.00,
+
+! nitrogen cycle parameters: ----------
+
+   !> resorption efficiency coeff
+   nresorp_coeff(1:3)   = 0.00, 0.54, 0.00,
+   nresorp_coeff(4:6)   = 0.00, 0.54, 0.54,
+   nresorp_coeff(7:9)   = 0.00, 0.00, 0.00,
+   nresorp_coeff(10:12) = 0.00, 0.00, 0.00,
+
+  !> leaf max & min C:N ratios (see White et al., 2000 & Wania et al., 2012)
+!    c2n_lmax(1:3)   = 60.0, 50.0, 0.00,
+!    c2n_lmax(4:6)   = 55.0, 40.0, 40.0,
+!    c2n_lmax(7:9)   = 40.0, 50.0, 0.00,
+!    c2n_lmax(10:12) = 35.0, 50.0, 0.00,
+
+!   New higher max c2n ratios not to be crossed in present day
+    c2n_lmax(1:3)   = 85.0, 70.0, 0.00,
+    c2n_lmax(4:6)   = 75.0, 60.0, 40.0,
+    c2n_lmax(7:9)   = 60.0, 70.0, 0.00,
+    c2n_lmax(10:12) = 55.0, 70.0, 0.00,
+
+!    c2n_lmin(1:3)   = 35.0, 30.0, 0.00,
+!    c2n_lmin(4:6)   = 28.0, 25.0, 25.0,
+!    c2n_lmin(7:9)   = 20.0, 25.0, 0.00,
+!    c2n_lmin(10:12) = 17.0, 25.0, 0.00,
+
+!   New lower min c2n ratios so that we reach present day with reasonable looking values.
+    c2n_lmin(1:3)   = 25.0, 22.0, 0.00,
+    c2n_lmin(4:6)   = 20.0, 18.0, 18.0,
+    c2n_lmin(7:9)   = 16.0, 20.0, 0.00,
+    c2n_lmin(10:12) = 13.0, 18.0, 0.00,
+
+  !> stem max & min C:N ratios (see White et al., 2000 & Wania et al., 2012)
+!    c2n_smax(1:3)   = 800.0, 800.0, 0.000,
+!    c2n_smax(4:6)   = 670.0, 670.0, 670.0,
+!    c2n_smax(7:9)   = 500.0, 500.0, 00.00,
+!    c2n_smax(10:12) = 00.00, 00.00, 00.00,
+
+!   New higher max c2n ratios not to be	crossed	in present day
+    c2n_smax(1:3)   = 900.0, 900.0, 00.00,
+    c2n_smax(4:6)   = 770.0, 770.0, 670.0,
+    c2n_smax(7:9)   = 600.0, 600.0, 00.00,
+    c2n_smax(10:12) = 00.00, 00.00, 00.00,
+
+    c2n_smin(1:3)   = 450.0, 450.0, 0.000,
+    c2n_smin(4:6)   = 430.0, 430.0, 430.0,
+    c2n_smin(7:9)   = 285.0, 285.0, 0.000,
+    c2n_smin(10:12) = 0.000, 0.000, 0.000,
+
+  !> root max & min C:N ratios (see White et al., 2000 & Wania et al., 2012)
+!    c2n_rmax(1:3)   = 90.0, 90.0, 0.00,
+!    c2n_rmax(4:6)   = 70.0, 70.0, 70.0,
+!    c2n_rmax(7:9)   = 60.0, 70.0, 0.00,
+!    c2n_rmax(10:12) = 60.0, 70.0, 0.00,
+
+!   New higher max c2n ratios not to be crossed in present day
+    c2n_rmax(1:3)   = 110.0, 110.0, 0.00,
+    c2n_rmax(4:6)   = 85.0, 85.0, 85.0,
+    c2n_rmax(7:9)   = 80.0, 90.0, 0.00,
+    c2n_rmax(10:12) = 80.0, 90.0, 0.00,
+
+    c2n_rmin(1:3)   = 45.0, 45.0, 0.0,
+    c2n_rmin(4:6)   = 35.0, 35.0, 35.0,
+    c2n_rmin(7:9)   = 30.0, 35.0, 0.00,
+    c2n_rmin(10:12) = 30.0, 35.0, 0.00,
+
+  !> coefficient to relate Vcmax to leaf nitrogen content
+
+    alpha_vcmax(1:3)      = 1.30E-5, 1.30E-5, 0.00,
+    alpha_vcmax(4:6)      = 5.10E-6, 1.30E-5, 1.30E-5,
+    alpha_vcmax(7:9)      = 1.30E-5, 1.30E-5, 0.00,
+    alpha_vcmax(10:12)    = 1.30E-5, 1.30E-5, 0.00,
+
+    beta_vcmax(1:3)       = 8.50E-6, 8.50E-6, 0.00,
+    beta_vcmax(4:6)       = 8.50E-6, 8.50E-6, 8.50E-6,
+    beta_vcmax(7:9)       = 8.50E-6, 8.50E-6, 0.00,
+    beta_vcmax(10:12)     = 8.50E-6, 8.50E-6, 0.00,
+
+    ! nitrogen cycle parameters: -------------------------------------------------
+    fertstd  = 80             !< start day of applying fertilizer (or end day if Southern Hemisphere)
+    fertend  = 265            !< end day of applying fertilizer (or end day if Southern Hemisphere)
+    bnfdpth     = 0.5         !< maximum depth (m) of occurance for the BNF following Vitousek et al. (2013)
+    alpha_a     = 2.17E-2     !< coeff. for anthropogenic BNF
+    alpha_n     = 3.7E-3      !< coeff. for natural BNF
+    topt_bnf    = 25          !< optimum temperature for BNF in degree C
+    nvol_coeff  = 1.8         !< coeff. for nitrogen volatilization
+    nh3atm      = 3.E-7       !< concentration of NH3 in the free atmosphere (\f$gN/m^3\f$), 0.3 micro.gN/m3 following Riddick et al. (2016)
+    mu_nit      = 8.3E-4      !< coeff. for nitrification (\f$day^{-1}\f$), following Lin et al. (2000)
+    topt_nit    = 20          !< optimum temperature for nitrification in degree C, following Riedo et al. (1998)
+    nitdenitdpth= 0.5         !< maximum depth (m) of occurance of nitrification and denitrification
+    mu_no_nit   = 8.47E-2     !< coeff. for nitrification-induced NO loss
+    mu_n2o_nit  = 3.1E-2      !< coeff. for nitrification-induced N2O loss
+    mu_denit    = 4.4E-3      !< coeff. for denitrification (\f$day^{-1}\f$), following Lin et al. (2000)
+    topt_denit  = 22.5        !< optimum temperature for denitrification in degree C, following Li et al. (2000)
+    mu_no_denit = 8.8E-2      !< coeff. for NO loss through denitrification
+    mu_n2o_denit= 3.2E-2      !< coeff. for N2O loss through denitrification
+    denitswthrsh= 0.3         !< soil wetness onset threshold for denitrification.
+    ntolerance  = 1.E-2       !< our tolerance for balancing N budget in g N/m2 used to be 10^-4. Only for runs with luc, balnitro.f90 fails.
+                              !! of nlitrmass and soilnmas. So we change ntolerance to 10^-2. This might need to be revisited.
+    nleach_coeff= 1.15E-3     !< coeff. for nitrogen leaching
+    coeff_a     = 4.92E-5     !< coeff. for active nitrogen uptake, following Wania et al. (2012), (\f$g N/g rootC day\f$)
+    coeff_p_nh4 = 1.0         !< coeff. to control how much of the NH4+ is accessible for passive nitrogen uptake
+    coeff_p_no3 = 1.0         !< coeff. to control how much of the NO3- is accessible for passive nitrogen uptake
+    b_nh4       = 1.0         !< sorption/desorption buffer factor for NH4+, following Wania et al. (2012)
+    b_no3       = 1.0         !< sorption/desorption buffer factor for NO3-, following Wania et al. (2012)
+    kphalf      = 3.0         !< half-saturation constant for nitrogen uptake, following Wania et al. (2012)
+    const_c2n_humus = 13.0    !< constant C:N ratio for the humus pool used in nMineralImm.f90
+    initial_c2n = 1.E10       !< arbitrary value for the initial C:N ratios
+    ccost_coeff = 0.5         !< coeff. for carbon cost associated with nitrogen active uptake (\f$ kg C/kg N\f$)
 
 ! disturbance parameters: ------------
 
@@ -767,21 +960,15 @@ kn(10:12)  =0.46, 0.44, 0.00,
             ! when a = 2, b = 0, we get the constant q10 of 2. if b is non
             ! zero then q10 becomes temperature dependent
 
-    !< parameter for finding litter temperature as a weighted average of top soil layer temperature and root temperature
-    alpha_hetres = 0.7,
-
     !< bare ground litter respiration rate at 15 c in kg c/kg c.year
     bsratelt_g = 0.5605,
 
     !< bare ground soil c respiration rates at 15 c in kg c/kg c.year
     bsratesc_g = 0.02258,
-
-    !< parameter describing exponential soil carbon profile. used for estimating temperature of the carbon pool
-    a_hetr = 4.0,
     
     !< Following Lawrence et al. Environ. Res. Lett.,2015. we adopt 10.0 as our value, controls
     !!  decomposition at depth to account for observed reductions that are independent of temp and moisture.
-    r_depthredu = 10.0,
+    r_depthredu = 10.0, ! FLAG this is turned off in the code for now JM 
 
     !< Temperature below which respiration is inhibited. [ C ]
     tcrit = -1.0,
@@ -901,7 +1088,7 @@ kn(10:12)  =0.46, 0.44, 0.00,
 
     ! peatland parameters used in other subroutines:
 
-        !< natual logarithm of roughness length of moss surface.
+        !< natural logarithm of roughness length of moss surface.
         zolnmoss = -6.57,           !! Based upon: roughness length as 0.0014 for momentum (Oke 1997, Raddatz et al, 2009)
 
         !< pore volume of moss ($m^3/m^3$)
@@ -991,14 +1178,26 @@ kn(10:12)  =0.46, 0.44, 0.00,
     thrprcnt(10:12)   = 40.0, 40.0, 0.0,
 
     !> Lower temperature threshold for ctem's 9 pfts. these are used to estimate cold stress related leaf loss rate (degree c)
-    lwrthrsh(1:3)     = -50.0, -5.0, 0.0,
-    lwrthrsh(4:6)    = 5.0,  8.0, 5.0,
-    lwrthrsh(7:9)   = 5.0,  5.0, 0.0,
-    lwrthrsh(10:12)   = 0.1,  5.0, 0.0,
+!    lwrthrsh(1:3)     = -50.0, -5.0, 0.0,
+!    lwrthrsh(4:6)    = 5.0,  8.0, 5.0,
+!    lwrthrsh(7:9)   = 5.0,  5.0, 0.0,
+!    lwrthrsh(10:12)   = 0.1,  5.0, 0.0,
+
+!this is used in NSC version
+    lwrthrsh(1:3)   =-46.0,-1.0,  0.0,
+    lwrthrsh(4:6)   = 9.0,  12.0, 9.0,
+    lwrthrsh(7:9)   = 9.0,  9.0,  0.0,
+    lwrthrsh(10:12) = 0.1,  9.0,  0.0,
 
     !> Max. loss rate for cold stress for all 9 pfts, (1/day)
-    cdlsrtmx(1:3)     = 0.10, 0.30, 0.00,
-    cdlsrtmx(4:6)    = 0.30, 0.40, 0.15,
+    !cdlsrtmx(1:3)   = 0.10, 0.30, 0.00,
+    !cdlsrtmx(4:6)   = 0.30, 0.40, 0.15,
+    !cdlsrtmx(7:9)   = 0.15, 0.15, 0.00,
+    !cdlsrtmx(10:12) = 0.15, 0.15, 0.00,
+
+    !changes made on 29 Oct 2019 after adding daylgtloss in phenolgy.f90
+    cdlsrtmx(1:3)     = 0.10, 0.20, 0.00,
+    cdlsrtmx(4:6)    = 0.30, 0.30, 0.15,
     cdlsrtmx(7:9)   = 0.15, 0.15, 0.00,
     cdlsrtmx(10:12)   = 0.15, 0.15, 0.00,
 
@@ -1071,11 +1270,11 @@ kn(10:12)  =0.46, 0.44, 0.00,
 
     !< Diffusivity (or simply the rate of the cryoturbation) \f$(m^2/d)\f$
     !! value from \cite Koven2011-796 - 5 cm2/yr. 
-    cryodiffus = 1.36986E-6,           
+    cryodiffus = 0. ! 1.36986E-6,  FLAG turn off for now JM
 
     !< Diffusivity (or simply the rate of the bioturbation) \f$(m^2/d)\f$
     !! value from \cite Koven2011-796 - 1 cm2/yr. 
-    biodiffus = 2.73972E-7,
+    biodiffus = 0. ! 2.73972E-7,   FLAG turn off for now JM
                                                             
     !< Constant used in determination of depth at which cryoturbation ceases                                                            
     kterm = 3.0,       

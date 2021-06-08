@@ -54,15 +54,6 @@ contains
 
     implicit none
 
-    ! pointers
-
-    logical, pointer :: start_bare
-    logical, pointer :: PFTCompetition
-    real, dimension(:,:,:), pointer :: FCANROT
-    real, dimension(:,:,:), pointer :: pfcancmxrow
-    real, dimension(:,:,:), pointer :: fcancmxrow
-    real, dimension(:,:,:), pointer :: nfcancmxrow
-
     ! local variables:
     real, dimension(nlat,nmos) :: barfm  !< bare fraction, used in competition runs to ensure that the bare ground fraction is at least seed.
     integer, dimension(1) :: bigpft
@@ -72,12 +63,14 @@ contains
     integer :: j, m, i, n, k
     ! integer :: k2,k1
 
-    start_bare        => c_switch%start_bare
-    PFTCompetition    => c_switch%PFTCompetition
-    FCANROT           => class_rot%FCANROT
-    pfcancmxrow       => vrot%pfcancmx
-    nfcancmxrow       => vrot%nfcancmx
-    fcancmxrow        => vrot%fcancmx
+    associate( &
+    start_bare        => c_switch%start_bare,           & !< logical: 
+    PFTCompetition    => c_switch%PFTCompetition,       & !< logical: 
+    FCANROT           => class_rot%FCANROT,             & !< real, dimension(:,:,:): 
+    pfcancmxrow       => vrot%pfcancmx,                 & !< real, dimension(:,:,:): 
+    nfcancmxrow       => vrot%nfcancmx,                 & !< real, dimension(:,:,:): 
+    fcancmxrow        => vrot%fcancmx                   & !< real, dimension(:,:,:): 
+    )
 
     !> -------------------------
     ! Some initilizations
@@ -168,6 +161,7 @@ contains
     fcancmxrow(:,:,:) = nfcancmxrow(:,:,:)
     pfcancmxrow(:,:,:) = nfcancmxrow(:,:,:)
 
+    end associate
     return
 
   end subroutine initializeLandCover
@@ -181,16 +175,25 @@ contains
   !! and soil c components. the decomposition from the litter and soil c pools thus implicitly models luc
   !! related carbon emissions. set of rules are followed to determine the fate of carbon that
   !! results from deforestation or replacement of grasslands by crops.
-  !> @author Vivek Arora
+  !> @author Vivek Arora, A. Asaadi
   subroutine luc (il1, il2, nilg, PFTCompetition, leapnow, useTracer, & ! In
                   grclarea, iday, todfrac, yesfrac, interpol, & ! In
-                  pfcancmx, nfcancmx, gleafmas, bleafmas, stemmass, rootmass, & ! In / Out
+                  pfcancmx, nfcancmx, gleafmas, gleafmas_ns, gleafmas_s, & ! In / Out
+                  bleafmas, stemmass, stemmass_ns, stemmass_s, & ! In / Out
+                  rootmass, rootmass_ns, rootmass_s, & ! In / Out
                   litrmass, soilcmas, vgbiomas, gavgltms, & ! In / Out
-                  gavgscms, fcancmx, fcanmx, tracerLitrMass, tracerSoilCMass, & ! In/Out
+                  gavgscms, fcancmx, fcanmx, ngleafmas, ngleafmas_ns, & ! In / Out
+                  ngleafmas_s, nbleafmas, nstemmass, nstemmass_ns, & ! In / Out
+                  nstemmass_s, nrootmass, nrootmass_ns, nrootmass_s, & ! In / Out
+                  nlitrmass, soilnmas, nh4_mass, no3_mass, & ! In / Out
+                  tracerLitrMass, tracerSoilCMass, & ! In/Out
                   tracerGLeafMass, tracerBLeafMass, tracerStemMass, tracerRootMass, & ! In / Out
                   lucemcom, lucltrin, lucsocin)                ! Out
     !
     !     ----------------------------------------------------------------
+    !
+    !     24  July 2019  - Add in N cycle related parts
+    !     A. Asaadi
     !
     !      8  Feb 2016  - Adapted subroutine for multilayer soilc and litter (fast decaying)
     !     J. Melton       carbon pools
@@ -222,6 +225,7 @@ contains
                                  tolrnce1, tolrance, crop, numcrops, &
                                  minbare, iccp2, ignd, classpfts, icp1, &
                                  nol2pfts, reindexPFTs
+    use ctemStatevars,     only : c_switch
 
     implicit none
 
@@ -245,18 +249,35 @@ contains
     real, intent(in) :: yesfrac(nilg,icc)    !< yesterday's fractional coverage of all pfts
 
     real, intent(inout) :: gleafmas(nilg,icc)   !< green or live leaf mass in kg c/m2, for the 9 pfts
+    real, intent(inout) :: gleafmas_ns(nilg,icc) !< non-structural green or live leaf mass in kg c/m2, for the 9 pfts
+    real, intent(inout) :: gleafmas_s(nilg,icc)  !< structural green or live leaf mass in kg c/m2, for the 9 pfts
     real, intent(inout) :: bleafmas(nilg,icc)   !< brown or dead leaf mass in kg c/m2, for the 9 pfts
     real, intent(inout) :: stemmass(nilg,icc)   !< stem biomass in kg c/m2, for the 9 pfts
+    real, intent(inout) :: stemmass_ns(nilg,icc) !< non-structural stem biomass in kg c/m2, for the 9 pfts
+    real, intent(inout) :: stemmass_s(nilg,icc)  !< structurla stem biomass in kg c/m2, for the 9 pfts
     real, intent(inout) :: rootmass(nilg,icc)   !< root biomass in kg c/m2, for the 9 pfts
+    real, intent(inout) :: rootmass_ns(nilg,icc)   !< non-structural root biomass in kg c/m2, for the 9 pfts
+    real, intent(inout) :: rootmass_s(nilg,icc)    !< structural root biomass in kg c/m2, for the 9 pfts 
+    real, intent(inout) :: ngleafmas(nilg,icc)     !< green leaf nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: ngleafmas_ns(nilg,icc)  !< non-structural green leaf nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: ngleafmas_s(nilg,icc)   !< structural green leaf nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: nbleafmas(nilg,icc)     !< brown leaf nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: nstemmass(nilg,icc)     !< stem nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: nstemmass_ns(nilg,icc)  !< non-structural stem nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: nstemmass_s(nilg,icc)   !< structural stem nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: nrootmass(nilg,icc)     !< root nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: nrootmass_ns(nilg,icc)  !< non-structural root nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: nrootmass_s(nilg,icc)   !< structural root nitrogen mass for individual PFTs (\f$g N/m^2\f)
+    real, intent(inout) :: nh4_mass(nilg,iccp1)    !< ammonium mass for individual 9 pfts + bare (\f$g N/m^2\f$)
+    real, intent(inout) :: no3_mass(nilg,iccp1)    !< nitrate mass for individual 9 pfts + bare (\f$g N/m^2\f$)
     real, intent(inout) :: fcancmx(nilg,icc)    !< max. fractional coverages of ctem's 9 pfts.
     real, intent(inout) :: pfcancmx(nilg,icc)   !< previous max. fractional coverages of ctem's 9 pfts.
     real, intent(inout) :: vgbiomas(nilg)       !< grid averaged vegetation biomass, kg c/m2
-    ! COMBAK PERLAY
-    real, intent(inout) :: soilcmas(nilg,iccp2) !< soil c mass in kg c/m2, for the 9 pfts + bare
-    real, intent(inout) :: litrmass(nilg,iccp2) !< litter mass in kg c/m2, for the 9 pfts + bare
-    ! real :: soilcmas(nilg,iccp2,ignd) !< soil c mass in kg c/m2, for the 9 pfts + bare
-    ! real :: litrmass(nilg,iccp2,ignd) !< litter mass in kg c/m2, for the 9 pfts + bare
-    ! COMBAK PERLAY
+    real, intent(inout) :: soilnmas(nilg,iccp1) !< soil organic nitrogen mass for individual PFTs + bare (\f$g N/m^2\f$)
+    real :: soilcmas(nilg,iccp2,ignd) !< soil c mass in kg c/m2, for the 9 pfts + bare
+    real :: litrmass(nilg,iccp2,ignd) !< litter mass in kg c/m2, for the 9 pfts + bare
+
+    real, intent(inout) :: nlitrmass(nilg,iccp1) !< litter nitrogen mass for individual PFTs + bare (\f$g N/m^2\f$)
     real, intent(inout) :: gavgltms(nilg)       !< grid averaged litter mass including the LUC product pool, kg c/m2
     real, intent(inout) :: gavgscms(nilg)       !< grid averaged soil c mass including the LUC product pool, kg c/m2
     real, intent(inout) :: nfcancmx(nilg,icc)   !< next max. fractional coverages of ctem's 9 pfts.
@@ -275,35 +296,53 @@ contains
     ! Local variables
     real :: delfrac(nilg,icc)    !<
     real :: abvgmass(nilg,icc)   !< above-ground biomass
+    real :: abvgnmass(nilg,icc)  !< above-ground N biomass
     real :: combustc(nilg,icc)   !< total carbon from deforestation- combustion
+    real :: combustn(nilg,icc)   !< total nitrogen from deforestation- combustion
     real :: paperc(nilg,icc)     !< total carbon from deforestation- paper
+    real :: papern(nilg,icc)     !< total nitrogen from deforestation- paper
     real :: furnturc(nilg,icc)   !< total carbon from deforestation- furniture
+    real :: furnturn(nilg,icc)   !< total nitrogen from deforestation- furniture
     real :: incrlitr             !<
+    real :: incrnlitr            !<
     real :: incrsolc             !<
+    real :: incrsoln             !<
+    real :: incrnh4              !<
+    real :: incrno3              !<
     real :: chopedbm(nilg)       !< chopped off biomass
+    real :: chopednbm(nilg)      !< chopped off N biomass
     real :: compdelfrac(nilg,icc)!< with competition on, this is the change in pft frac per timestep
     real :: fcancmy(nilg,icc)    !<
     integer :: i, j, k, m, n, q
     real :: redubmas1      !<
+    real :: redunbmas1     !<
     real :: term           !<
     real :: barefrac(nilg) !< initialize bare fraction to 1.0
     real :: grsumcom(nilg) !< grid sum of combustion carbon for all pfts that are chopped
+    real :: grsumncom(nilg)!< grid sum of combustion nitrogen for all pfts that are chopped
     real :: grsumpap(nilg) !< grid sum of paper carbon for all pfts that are chopped
+    real :: grsumnpap(nilg)!< grid sum of paper nitrogen for all pfts that are chopped
     real :: grsumfur(nilg) !< grid sum of furniture carbon for all pfts that are chopped
-    ! COMBAK PERLAY
-    real :: grsumlit(nilg) !< grid sum of litter carbon for all pfts that are chopped
-    real :: grsumsoc(nilg) !< grid sum of soil c carbon for all pfts that are chopped
-    real :: grdenlit(nilg) !< grid averaged densities for litter carbon
-    real :: grdensoc(nilg) !< grid averaged densities for soil c carbon
-    ! real :: grsumlit(nilg,ignd) !< grid sum of litter carbon for all pfts that are chopped
-    ! real :: grsumsoc(nilg,ignd) !< grid sum of soil c carbon for all pfts that are chopped
-    ! real :: grdenlit(nilg,ignd) !< grid averaged densities for litter carbon
-    ! real :: grdensoc(nilg,ignd) !< grid averaged densities for soil c carbon
-    ! COMBAK PERLAY
+    real :: grsumnfur(nilg)!< grid sum of furniture nitrogen for all pfts that are chopped
+    real :: grsumson(nilg) !< grid sum of soil nitrogen for all pfts that are chopped
+    real :: grsumnh4(nilg) !< grid sum of nh4 nitrogen for all pfts that are chopped
+    real :: grsumno3(nilg) !< grid sum of no3 nitrogen for all pfts that are chopped
+    real :: grdennlit(nilg)!< grid averaged densities for litter nitrogen
+    real :: grdenson(nilg) !< grid averaged densities for soil nitrogen
+    real :: grsumlit(nilg,ignd) !< grid sum of litter carbon for all pfts that are chopped
+    real :: grsumnlit(nilg)!< grid sum of litter nitrogen for all pfts that are chopped
+    real :: grsumsoc(nilg,ignd) !< grid sum of soil c carbon for all pfts that are chopped
+    real :: grdenlit(nilg,ignd) !< grid averaged densities for litter carbon
+    real :: grdensoc(nilg,ignd) !< grid averaged densities for soil c carbon
     real :: pbarefra(nilg) !< initialize previous years's bare fraction to 1.0
     real :: grdencom(nilg) !< grid averaged densities for combustion carbon
+    real :: grdenncom(nilg)!< grid averaged densities for combustion nitrogen
     real :: grdenpap(nilg) !< grid averaged densities for paper carbon
+    real :: grdennpap(nilg)!< grid averaged densities for paper nitrogen
     real :: grdenfur(nilg) !< grid averaged densities for furniture carbon
+    real :: grdennfur(nilg)!< grid averaged densities for furniture nitrogen
+    real :: grdennh4(nilg) !< grid averaged densities for nh4 nitrogen
+    real :: grdenno3(nilg) !< grid averaged densities for no3 nitrogen
 
     integer :: fraciord(nilg,icc) !< fractional coverage increase or decrease increase +1, decrease -1
     integer :: treatind(nilg,icc) !< treatment index for combust, paper, & furniture
@@ -311,21 +350,42 @@ contains
     integer :: lrgstpft(1)       !<
     logical  luctkplc(nilg)   !<
     real :: totcmass(nilg) !< total c mass (live+dead)
+    real :: totnmass(nilg) !< total N mass (live+dead)
     real :: totlmass(nilg) !< total c mass (live)
+    real :: totlnmass(nilg) !< total N mass (live)
     real :: totdmas1(nilg) !< total c mass (dead) litter
+    real :: totdnmas1(nilg)  !< total N mass (dead) litter
+    real :: totdnh4mas(nilg) !< total N mass (dead) NH4
+    real :: totdno3mas(nilg) !< total N mass (dead) NO3
     real :: ntotcmas(nilg) !< total c mass (live+dead) after luc treatment
+    real :: ntotnmas(nilg) !< total c mass (live+dead) after luc treatment
     real :: ntotlmas(nilg) !< total c mass (live) after luc treatment
+    real :: ntotlnmas(nilg) !< total c mass (live) after luc treatment
     real :: ntotdms1(nilg) !< total c mass (dead) litter after luc treatment
+    real :: ntotdnms1(nilg) !< total N mass (dead) litter after luc treatment
     real :: pvgbioms(nilg) !< Vegetation biomass on entering subroutine
     real :: pgavltms(nilg) !< Litter mass on entering subroutine
     real :: pgavscms(nilg) !< Soil C mass on entering subroutine
     real :: pluclitpool(nilg) !< LUC paper pool on entering subroutine
     real :: plucscpool(nilg) !< LUC furniture pool on entering subroutine
     real :: redubmas2      !<
+    real :: redunbmas2     !<
     real :: totdmas2(nilg) !< total c mass (dead) soil c
+    real :: totdnmas2(nilg)   !< total N mass (dead) soil N
+    real :: totdnh4mas2(nilg) !< total N mass (dead) nh4
+    real :: totdno3mas2(nilg) !< total N mass (dead) no3
     real :: ntotdms2(nilg) !< total c mass (dead) soil c after luc treatment
+    real :: ntotdnms2(nilg)   !< total N mass (dead) soil N after luc treatment
+    real :: ntotdnh4ms2(nilg) !< total NH4 mass (dead) soil NH4 after luc treatment
+    real :: ntotdno3ms2(nilg) !< total NO3 mass (dead) soil NO3 after luc treatment
+    real :: ntotdnh4ms(nilg)  !<
+    real :: ntotdno3ms(nilg)  !<
     real :: pftarrays(nilg,icc - numcrops) !<
     integer :: indexpos(nilg,icc - numcrops) !<
+
+    associate( &
+    Ncycle_on => c_switch%Ncycle_on                     & !< logical: true if nitrogen cycle is on. 
+    )
 
     ! -------------------------------------
 
@@ -439,21 +499,21 @@ contains
           fraciord(i,j) = 0   ! fractional coverage increase or decrease
           !                           ! increase +1, decrease -1
           abvgmass(i,j) = 0.0 ! above-ground biomass
+          abvgnmass(i,j) = 0.0  ! above-ground N biomass
           treatind(i,j) = 0   ! treatment index for combust, paper, & furniture
           combustc(i,j) = 0.0 ! total carbon from deforestation- combustion
+          combustn(i,j) = 0.0 ! total nitrogen from deforestation- combustion
           paperc(i,j) = 0.0   ! total carbon from deforestation- paper
+          papern(i,j)   = 0.0 ! total nitrogen from deforestation- paper
           furnturc(i,j) = 0.0 ! total carbon from deforestation- furniture
+          furnturn(i,j) = 0.0 ! total nitrogen from deforestation- furniture
         end do ! loop 270
 
         pvgbioms(i) = vgbiomas(i)  ! store grid average quantities in
         pgavltms(i) = gavgltms(i)  ! temporary arrays
         pgavscms(i) = gavgscms(i)
-        ! COMBAK PERLAY
-        pluclitpool(i) = litrmass(i,iccp2)  ! LUC product pools are stored in first layer.
-        plucscpool(i) = soilcmas(i,iccp2) ! LUC product pools are stored in first layer.
-        ! pluclitpool(i) = litrmass(i,iccp2,1)  ! LUC product pools are stored in first layer.
-        ! plucscpool(i) = soilcmas(i,iccp2,1) ! LUC product pools are stored in first layer.
-        ! COMBAK PERLAY
+        pluclitpool(i) = litrmass(i,iccp2,1)  ! LUC product pools are stored in first layer.
+        plucscpool(i) = soilcmas(i,iccp2,1) ! LUC product pools are stored in first layer.
 
         vgbiomas(i) = 0.0
         gavgltms(i) = 0.0
@@ -461,39 +521,59 @@ contains
 
 
         grsumcom(i) = 0.0          ! grid sum of combustion carbon for all
+        grsumncom(i) = 0.0         ! grid sum of combustion nitrogen for all
         ! pfts that are chopped
         grsumpap(i) = 0.0          ! similarly for paper,
+        grsumnpap(i) = 0.0
         grsumfur(i) = 0.0          ! furniture,
-        ! COMBAK PERLAY
-        grsumlit(i) = 0.0          ! grid sum of combustion carbon for all chopped PFT's litter, and
-        grsumsoc(i) = 0.0          ! soil c
-        grdenlit(i) = 0.0          ! grid averaged densities for litter, and
-        grdensoc(i) = 0.0          ! soil c
-        ! do k = 1,ignd
-        !     grsumlit(i,k)=0.0          ! grid sum of combustion carbon for all chopped PFT's litter, and
-        !     grsumsoc(i,k)=0.0          ! soil c
-        !     grdenlit(i,k)=0.0          ! grid averaged densities for litter, and
-        !     grdensoc(i,k)=0.0          ! soil c
-        ! end do
-        ! COMBAK PERLAY
+        grsumnfur(i) = 0.0
+        grsumnlit(i) = 0.0
+        grsumson(i) = 0.0
+        grsumnh4(i) = 0.0
+        grsumno3(i) = 0.0
+        grdennlit(i) = 0.0
+        do k = 1,ignd
+            grsumlit(i,k)=0.0          ! grid sum of combustion carbon for all chopped PFT's litter, and
+            grsumsoc(i,k)=0.0          ! soil c
+            grdenlit(i,k)=0.0          ! grid averaged densities for litter, and
+            grdensoc(i,k)=0.0          ! soil c
+        end do
+        grdenson(i)  = 0.0
+        grdennh4(i)  = 0.0
+        grdenno3(i)  = 0.0
 
         grdencom(i) = 0.0          ! grid averaged densities for combustion carbon,
+        grdenncom(i) = 0.0
         grdenpap(i) = 0.0          ! paper,
+        grdennpap(i) = 0.0
         grdenfur(i) = 0.0          ! furniture,
+        grdennfur(i) = 0.0
 
         totcmass(i) = 0.0          ! total c mass (live+dead)
+        totnmass(i) = 0.0          ! total N mass (live+dead)
         totlmass(i) = 0.0          ! total c mass (live)
+        totlnmass(i) = 0.0         ! total N mass (live)
         totdmas1(i) = 0.0          ! total c mass (dead) litter
+        totdnmas1(i) = 0.0         ! total N mass (dead) litter
         totdmas2(i) = 0.0          ! total c mass (dead) soil c
+        totdnmas2(i)  = 0.0        ! total N mass (dead) soil N
+        totdnh4mas(i) = 0.0
+        totdno3mas(i) = 0.0
 
         barefrac(i) = 1.0
         pbarefra(i) = 1.0
 
 
         ntotcmas(i) = 0.0          ! total c mass (live+dead)
+        ntotnmas(i) = 0.0          ! total N mass (live+dead)
         ntotlmas(i) = 0.0          ! total c mass (live)
+        ntotlnmas(i) = 0.0         ! total N mass (live)
         ntotdms1(i) = 0.0          ! total c mass (dead) litter
+        ntotdnms1(i) = 0.0         ! total N mass (dead) litter
         ntotdms2(i) = 0.0          ! total c mass (dead) soil c
+        ntotdnms2(i)   = 0.0       ! total N mass (dead) soil N
+        ntotdnh4ms2(i) = 0.0
+        ntotdno3ms2(i) = 0.0
 
 
         lucemcom(i) = 0.0
@@ -502,6 +582,7 @@ contains
 
         bareiord(i) = 0
         chopedbm(i) = 0.0
+        chopednbm(i) = 0.0
 
         !> initialization ends
 
@@ -590,6 +671,12 @@ contains
                         + (fcancmy(i,j) * (gleafmas(i,j) + bleafmas(i,j) &
                         + stemmass(i,j) + rootmass(i,j)) * grclarea(i) &
                         * km2tom2)
+          if (Ncycle_on) then
+             totlnmass(i) = totlnmass(i) &
+                            + (fcancmy(i,j) * (ngleafmas(i,j) + nbleafmas(i,j) &
+                            + nstemmass(i,j) + nrootmass(i,j)) * grclarea(i) &
+                            * km2tom2)
+          end if !for Ncycle_on
         end do ! loop 320
 
         do j = 1,iccp2
@@ -601,22 +688,29 @@ contains
           else if (j == iccp2) then ! LUC product pools cover entire cell.
             term = 1.0
           end if
-          ! COMBAK PERLAY
-          totdmas1(i) = totdmas1(i) + &
-                        (term * litrmass(i,j) * grclarea(i) * km2tom2)
-          totdmas2(i) = totdmas2(i) + &
-                        (term * soilcmas(i,j) * grclarea(i) * km2tom2)
-          !         do k = 1,ignd
-          !         totdmas1(i)=totdmas1(i)+ &
-          !                    (term*litrmass(i,j,k)*grclarea(i)*km2tom2)
-          !         totdmas2(i)=totdmas2(i)+ &
-          !                    (term*soilcmas(i,j,k)*grclarea(i)*km2tom2)
-          ! 342       continue
-          ! COMBAK PERLAY
+          do k = 1,ignd
+            totdmas1(i)=totdmas1(i)+ &
+                       (term*litrmass(i,j,k)*grclarea(i)*km2tom2)
+            totdmas2(i)=totdmas2(i)+ &
+                       (term*soilcmas(i,j,k)*grclarea(i)*km2tom2)
+          end do           
+
+          if (Ncycle_on .and. j <= iccp1) then
+              totdnmas1(i) = totdnmas1(i) + &
+                             (term * nlitrmass(i,j) * grclarea(i) * km2tom2)
+              totdnmas2(i) = totdnmas2(i) + &
+                             (term * soilnmas(i,j) * grclarea(i) * km2tom2)
+              totdnh4mas(i)= totdnh4mas(i) + &
+                             (term * nh4_mass(i,j) * grclarea(i) * km2tom2)
+              totdno3mas(i)= totdno3mas(i) + &
+                             (term * no3_mass(i,j) * grclarea(i) * km2tom2)
+          end if !for Ncycle_on
 
         end do ! loop 340
 
         totcmass(i) = totlmass(i) + totdmas1(i) + totdmas2(i)
+        totnmass(i) = totlnmass(i) + totdnmas1(i) + totdnmas2(i) + &
+                      totdnh4mas(i) + totdno3mas(i)
         ! bare fractions cannot be negative
         if (pbarefra(i) < 0.0 .and. abs(pbarefra(i)) < 1.0e-05) then
           pbarefra(i) = 0.0
@@ -640,6 +734,7 @@ contains
         do j = 1,ican
           do m = reindexPFTs(j,1),reindexPFTs(j,2)
             abvgmass(i,m) = gleafmas(i,m) + bleafmas(i,m) + stemmass(i,m)
+            abvgnmass(i,m) = ngleafmas(i,m) + nbleafmas(i,m) + nstemmass(i,m)
             select case (classpfts(j))
             case ('Crops', 'Grass') ! Crops and Grass
               treatind(i,m) = 3
@@ -696,16 +791,35 @@ contains
           if (fraciord(i,j) == 1) then
             term = fcancmy(i,j)/fcancmx(i,j)
             gleafmas(i,j) = gleafmas(i,j) * term
+            gleafmas_ns(i,j) = gleafmas_ns(i,j) * term
+            gleafmas_s(i,j)  = gleafmas_s(i,j)  * term
             bleafmas(i,j) = bleafmas(i,j) * term
             stemmass(i,j) = stemmass(i,j) * term
+            stemmass_ns(i,j) = stemmass_ns(i,j) *term
+            stemmass_s(i,j)  = stemmass_s(i,j)  *term
             rootmass(i,j) = rootmass(i,j) * term
-            ! COMBAK PERLAY
-            litrmass(i,j) = litrmass(i,j) * term
-            soilcmas(i,j) = soilcmas(i,j) * term
-            ! do k = 1,ignd
-            !  litrmass(i,j,k)=litrmass(i,j,k)*term
-            !  soilcmas(i,j,k)=soilcmas(i,j,k)*term
-            ! 572         continue
+            rootmass_ns(i,j) = rootmass_ns(i,j) *term
+            rootmass_s(i,j)  = rootmass_s(i,j)  *term
+            do k = 1,ignd
+              litrmass(i,j,k)=litrmass(i,j,k)*term
+              soilcmas(i,j,k)=soilcmas(i,j,k)*term
+            end do 
+            if (Ncycle_on) then
+               ngleafmas(i,j)   = ngleafmas(i,j)   * term
+               ngleafmas_ns(i,j)= ngleafmas_ns(i,j)* term
+               ngleafmas_s(i,j) = ngleafmas_s(i,j) * term
+               nbleafmas(i,j)   = nbleafmas(i,j)   * term
+               nstemmass(i,j)   = nstemmass(i,j)   * term
+               nstemmass_ns(i,j)= nstemmass_ns(i,j)* term
+               nstemmass_s(i,j) = nstemmass_s(i,j) * term
+               nrootmass(i,j)   = nrootmass(i,j)   * term
+               nrootmass_ns(i,j)= nrootmass_ns(i,j)* term
+               nrootmass_s(i,j) = nrootmass_s(i,j) * term
+               nlitrmass(i,j)   = nlitrmass(i,j)   * term
+               soilnmas(i,j)    = soilnmas(i,j)    * term
+               nh4_mass(i,j)    = nh4_mass(i,j)    * term
+               no3_mass(i,j)    = no3_mass(i,j)    * term
+            end if !for Ncycle_on
             if (useTracer > 0) then ! Now same operation for tracer
               tracerGLeafMass(i,j) = tracerGLeafMass(i,j) * term
               tracerBLeafMass(i,j) = tracerBLeafMass(i,j) * term
@@ -720,23 +834,26 @@ contains
           end if
         end do ! loop 570
         !>
-        !> if bare fraction increases then spread its litter and soil c
+        !> if bare fraction increases then spread its litter and soil c/n
         !> uniformly over the increased fraction
         !>
         if (bareiord(i) == 1) then
           term = pbarefra(i)/barefrac(i)
-          ! COMBAK PERLAY
-          litrmass(i,iccp1) = litrmass(i,iccp1) * term
-          soilcmas(i,iccp1) = soilcmas(i,iccp1) * term
           do k = 1,ignd
-            ! litrmass(i,iccp1,k)=litrmass(i,iccp1,k)*term
-            ! soilcmas(i,iccp1,k)=soilcmas(i,iccp1,k)*term
+            litrmass(i,iccp1,k)=litrmass(i,iccp1,k)*term
+            soilcmas(i,iccp1,k)=soilcmas(i,iccp1,k)*term
             if (useTracer > 0) then ! Now same operation for tracer
               tracerLitrMass(i,iccp1,k) = tracerLitrMass(i,iccp1,k) * term
               tracerSoilCMass(i,iccp1,k) = tracerSoilCMass(i,iccp1,k) * term
             end if
           end do ! loop 582
           ! COMBAK PERLAY
+          if (Ncycle_on) then
+             nlitrmass(i,iccp1)= nlitrmass(i,iccp1)* term
+             soilnmas(i,iccp1) = soilnmas(i,iccp1) * term
+             nh4_mass(i,iccp1) = nh4_mass(i,iccp1) * term
+             no3_mass(i,iccp1) = no3_mass(i,iccp1) * term
+          end if !for Ncycle_on
         end if
         !>
         !> if any of the pfts fractional coverage decreases, then we chop the
@@ -762,78 +879,116 @@ contains
                 write(6, * )'grid cell = ',i,' pft = ',m
                 call errorHandler('luc', - 8)
               end if
+              if (Ncycle_on) then
+                 redunbmas1 = (fcancmy(i,m) - fcancmx(i,m)) * grclarea(i) &
+                              * abvgnmass(i,m) * km2tom2
+ 
+                 if (redunbmas1 < 0.0) then
+                   write(6, * )'redunbmas1 less than zero'
+                   write(6, * )'fcancmy-fcancmx = ',  &
+                               fcancmy(i,m) - fcancmx(i,m)
+                   write(6, * )'grid cell = ',i,' pft = ',m
+                   !call errorHandler('luc', - 9)
+                 end if
+              end if !for Ncycle_on
 
               !> rootmass needs to be chopped as well and all of it goes to the litter/paper pool
               redubmas2 = (fcancmy(i,m) - fcancmx(i,m)) * grclarea(i) &
                           * rootmass(i,m) * km2tom2
+              if (Ncycle_on) then
+                 redunbmas2 = (fcancmy(i,m) - fcancmx(i,m)) * grclarea(i)  &
+                              * nrootmass(i,m) * km2tom2
+              end if !for Ncycle_on
 
               !> keep adding chopped off biomass for each pft to get the total for a grid cell for diagnostics
               chopedbm(i) = chopedbm(i) + redubmas1 + redubmas2
+              if (Ncycle_on) then
+                 chopednbm(i) = chopednbm(i) + redunbmas1 + redunbmas2
+              end if !for Ncycle_on
 
               !> find what's burnt,and what's converted to paper & furniture
               combustc(i,m) = combust(treatind(i,m)) * redubmas1
               paperc(i,m) = paper(treatind(i,m)) * redubmas1 + redubmas2
               furnturc(i,m) = furniture(treatind(i,m)) * redubmas1
+              if (Ncycle_on) then
+                 combustn(i,m) = combust(treatind(i,m))   * redunbmas1
+                 papern(i,m)   = paper(treatind(i,m))     * redunbmas1 + redunbmas2
+                 furnturn(i,m) = furniture(treatind(i,m)) * redunbmas1
+              end if !for Ncycle_on
 
               !> keep adding all this for a given grid cell
               grsumcom(i) = grsumcom(i) + combustc(i,m)
               grsumpap(i) = grsumpap(i) + paperc(i,m)
               grsumfur(i) = grsumfur(i) + furnturc(i,m)
+              if (Ncycle_on) then
+                 grsumncom(i) = grsumncom(i) + combustn(i,m)
+                 grsumnpap(i) = grsumnpap(i) + papern(i,m)
+                 grsumnfur(i) = grsumnfur(i) + furnturn(i,m)
+              endif !for Ncycle_on
 
               !> litter from the chopped off fraction of the chopped
-              !> off pft needs to be assimilated, and so does soil c from
+              !> off pft needs to be assimilated, and so does soil c/n from
               !> the chopped off fraction of the chopped pft
               !>
-              ! COMBAK PERLAY
-              incrlitr = (fcancmy(i,m) - fcancmx(i,m)) * grclarea(i) &
-                         * litrmass(i,m) * km2tom2
+              do k = 1,ignd
+                incrlitr=(fcancmy(i,m)-fcancmx(i,m))*grclarea(i) &
+                        *litrmass(i,m,k)*km2tom2
 
-              incrsolc = (fcancmy(i,m) - fcancmx(i,m)) * grclarea(i) &
-                         * soilcmas(i,m) * km2tom2
+                incrsolc=(fcancmy(i,m)-fcancmx(i,m))*grclarea(i) &
+                        *soilcmas(i,m,k)*km2tom2
 
-              grsumlit(i) = grsumlit(i) + incrlitr
-              grsumsoc(i) = grsumsoc(i) + incrsolc
-
-              !               do k = 1,ignd
-              !                 incrlitr=(fcancmy(i,m)-fcancmx(i,m))*grclarea(i) &
-              !                         *litrmass(i,m,k)*km2tom2
-              !
-              !                 incrsolc=(fcancmy(i,m)-fcancmx(i,m))*grclarea(i) &
-              !                         *soilcmas(i,m,k)*km2tom2
-              !
-              !                 grsumlit(i,k)=grsumlit(i,k)+incrlitr
-              !                 grsumsoc(i,k)=grsumsoc(i,k)+incrsolc
-              ! 622           continue
-              ! COMBAK PERLAY
+                grsumlit(i,k)=grsumlit(i,k)+incrlitr
+                grsumsoc(i,k)=grsumsoc(i,k)+incrsolc
+              end do 
+              
+              if (Ncycle_on) then
+                 incrnlitr = (fcancmy(i,m) - fcancmx(i,m)) * grclarea(i) &
+                             * nlitrmass(i,m) * km2tom2
+                 incrsoln  = (fcancmy(i,m) - fcancmx(i,m)) * grclarea(i) &
+                             * soilnmas(i,m) * km2tom2
+                 incrnh4  = (fcancmy(i,m) - fcancmx(i,m)) * grclarea(i) &
+                             * nh4_mass(i,m) * km2tom2
+                 incrno3  = (fcancmy(i,m) - fcancmx(i,m)) * grclarea(i) &
+                             * no3_mass(i,m) * km2tom2
+                 grsumnlit(i) = grsumnlit(i) + incrnlitr
+                 grsumson(i)  = grsumson(i)  + incrsoln
+                 grsumnh4(i)  = grsumnh4(i)  + incrnh4
+                 grsumno3(i)  = grsumno3(i)  + incrno3
+              end if !for Ncycle_on
             end if
 
           end do ! loop 610
         end do ! loop 600
 
-        !> if bare fraction decreases then chop off the litter and soil c
+        !> if bare fraction decreases then chop off the litter and soil c/n
         !! from the decreased fraction and add it to grsumlit & grsumsoc for
         !! putting in the LUC product pools
         if (bareiord(i) == - 1) then
-          ! COMBAK PERLAY
-          redubmas1 = (pbarefra(i) - barefrac(i)) * grclarea(i) &
-                      * litrmass(i,iccp1) * km2tom2
+          do k = 1,ignd
+            redubmas1=(pbarefra(i)-barefrac(i))*grclarea(i) &
+                      *litrmass(i,iccp1,k)*km2tom2
 
-          redubmas2 = (pbarefra(i) - barefrac(i)) * grclarea(i) &
-                      * soilcmas(i,iccp1) * km2tom2
+            redubmas2=(pbarefra(i)-barefrac(i))*grclarea(i) &
+                      *soilcmas(i,iccp1,k)*km2tom2
 
-          grsumlit(i) = grsumlit(i) + redubmas1
-          grsumsoc(i) = grsumsoc(i) + redubmas2
-          !           do k = 1,ignd
-          !           redubmas1=(pbarefra(i)-barefrac(i))*grclarea(i) &
-          !                     *litrmass(i,iccp1,k)*km2tom2
-          !
-          !           redubmas2=(pbarefra(i)-barefrac(i))*grclarea(i) &
-          !                     *soilcmas(i,iccp1,k)*km2tom2
-          !
-          !             grsumlit(i,k)=grsumlit(i,k)+redubmas1
-          !             grsumsoc(i,k)=grsumsoc(i,k)+redubmas2
-          ! 632       continue
-          ! COMBAK PERLAY
+            grsumlit(i,k)=grsumlit(i,k)+redubmas1
+            grsumsoc(i,k)=grsumsoc(i,k)+redubmas2
+          end do
+          
+          if (Ncycle_on) then
+             redunbmas1 = (pbarefra(i) - barefrac(i)) * grclarea(i) &
+                          * nlitrmass(i,iccp1) * km2tom2
+             redunbmas2 = (pbarefra(i) - barefrac(i)) * grclarea(i) &
+                          * soilnmas(i,iccp1) * km2tom2
+             grsumnlit(i) = grsumnlit(i) + redunbmas1
+             grsumson(i)  = grsumson(i)  + redunbmas2
+             redunbmas1 = (pbarefra(i) - barefrac(i)) * grclarea(i) &
+                          * nh4_mass(i,iccp1) * km2tom2
+             grsumnh4(i) = grsumnh4(i) + redunbmas1
+             redunbmas2 = (pbarefra(i) - barefrac(i)) * grclarea(i) &
+                          * no3_mass(i,iccp1) * km2tom2
+             grsumno3(i) = grsumno3(i) + redunbmas2
+          end if !for Ncycle_on
         end if
 
         !> calculate if the chopped off biomass equals the sum of grsumcom(i), grsumpap(i) & grsumfur(i)
@@ -849,35 +1004,50 @@ contains
           write(6, * )'grsumfur(i) = ',grsumfur(i)
           write(6, * )'sum of grsumcom,grsumpap,grsumfur(i) = ', &
             grsumcom(i) + grsumpap(i) + grsumfur(i)
-          call errorHandler('luc', - 9)
+          call errorHandler('luc', - 10)
+        end if
+        if ( Ncycle_on .and. abs(chopednbm(i) - grsumncom(i) - &
+                                 grsumnpap(i) - grsumnfur(i)) > tolrnce1 ) then
+           write(6, * )'at grid cell = ',i
+           write(6, * )'chopped N biomass does not equal sum of total'
+           write(6, * )'luc related emissions'
+           write(6, * )'chopednbm(i) = ',chopednbm(i)
+           write(6, * )'grsumncom(i) = ',grsumncom(i)
+           write(6, * )'grsumnpap(i) = ',grsumnpap(i)
+           write(6, * )'grsumnfur(i) = ',grsumnfur(i)
+           write(6, * )'sum of grsumncom, grsumnpap, grsumnfur(i) = ', &
+                        grsumncom(i) + grsumnpap(i) + grsumnfur(i)
+          call errorHandler('luc', - 11)
         end if
         !>
-        !! spread chopped off stuff uniformly over the litter and soil c pools of all existing pfts, including the bare fraction.
+        !! spread chopped off stuff uniformly over the litter and soil c/n pools of all existing pfts, including the bare fraction.
         !!
-        !! convert the available c into density
+        !! convert the available c/n into density
         !!
         grdencom(i) = grsumcom(i)/(grclarea(i) * km2tom2)
         grdenpap(i) = grsumpap(i)/(grclarea(i) * km2tom2)
         grdenfur(i) = grsumfur(i)/(grclarea(i) * km2tom2)
-        ! COMBAK PERLAY
-        grdenlit(i) = grsumlit(i)/(grclarea(i) * km2tom2)
-        grdensoc(i) = grsumsoc(i)/(grclarea(i) * km2tom2)
-        ! do k = 1,ignd
-        !     grdenlit(i,k)=grsumlit(i,k)/(grclarea(i)*km2tom2)
-        !     grdensoc(i,k)=grsumsoc(i,k)/(grclarea(i)*km2tom2)
-        ! end do
-        ! COMBAK PERLAY
+        do k = 1,ignd
+          grdenlit(i,k)=grsumlit(i,k)/(grclarea(i)*km2tom2)
+          grdensoc(i,k)=grsumsoc(i,k)/(grclarea(i)*km2tom2)
+        end do
+        
+        if (Ncycle_on) then
+           grdenncom(i) = grsumncom(i)/(grclarea(i) * km2tom2)
+           grdennpap(i) = grsumnpap(i)/(grclarea(i) * km2tom2)
+           grdennfur(i) = grsumnfur(i)/(grclarea(i) * km2tom2)
+           grdennlit(i) = grsumnlit(i)/(grclarea(i) * km2tom2)
+           grdenson(i)  = grsumson(i)/(grclarea(i) * km2tom2)
+           grdennh4(i)  = grsumnh4(i)/(grclarea(i) * km2tom2)
+           grdenno3(i)  = grsumno3(i)/(grclarea(i) * km2tom2)
+        end if !for Ncycle_on
 
         !>      Now add the C to the gridcell's LUC pools of litter and soil C.
         !!      The fast decaying dead LUC C (paper) and slow (furniture) are kept in
         !!      the first 'soil' layer and iccp2 position. The litter and soil C
         !!      contributions are added to the normal litter and soil C pools below.
-        ! COMBAK PERLAY
-        litrmass(i,iccp2) = litrmass(i,iccp2) + grdenpap(i)
-        soilcmas(i,iccp2) = soilcmas(i,iccp2) + grdenfur(i)
-        ! litrmass(i,iccp2,1)=litrmass(i,iccp2,1)+grdenpap(i)
-        ! soilcmas(i,iccp2,1)=soilcmas(i,iccp2,1)+grdenfur(i)
-        ! COMBAK PERLAY
+        litrmass(i,iccp2,1)=litrmass(i,iccp2,1)+grdenpap(i)
+        soilcmas(i,iccp2,1)=soilcmas(i,iccp2,1)+grdenfur(i)
         if (useTracer > 0) then ! Now same operation for tracer
           tracerLitrMass(i,iccp2,1) = tracerLitrMass(i,iccp2,1) + grdenpap(i)
           tracerSoilCMass(i,iccp2,1) = tracerSoilCMass(i,iccp2,1) + grdenfur(i)
@@ -888,30 +1058,47 @@ contains
 
         do j = 1,icc
           if (fcancmx(i,j) > zero) then
-            ! COMBAK PERLAY
-            litrmass(i,j) = litrmass(i,j) + grdenlit(i)
-            soilcmas(i,j) = soilcmas(i,j) + grdensoc(i)
-            ! litrmass(i,j,:)=litrmass(i,j,:)+grdenlit(i,:)
-            ! soilcmas(i,j,:)=soilcmas(i,j,:)+grdensoc(i,:)
-            ! COMBAK PERLAY
+            litrmass(i,j,:)=litrmass(i,j,:)+grdenlit(i,:)
+            soilcmas(i,j,:)=soilcmas(i,j,:)+grdensoc(i,:)
+            if (Ncycle_on) then
+                nlitrmass(i,j) = nlitrmass(i,j) + grdennlit(i) + grdennpap(i) + grdenncom(i)
+                soilnmas(i,j)  = soilnmas(i,j)  + grdenson(i)  + grdennfur(i)
+                nh4_mass(i,j)  = nh4_mass(i,j)  + grdennh4(i)
+                no3_mass(i,j)  = no3_mass(i,j)  + grdenno3(i)
+            end if
             if (useTracer > 0) then ! Now same operation for tracer
-              ! COMBAK PERLAY
-              ! tracerLitrMass(i,j,:) = tracerLitrMass(i,j,:) + grdenlit(i,:)
-              ! tracerSoilCMass(i,j,:) = tracerSoilCMass(i,j,:) + grdensoc(i,:)
-              tracerLitrMass(i,j,:) = tracerLitrMass(i,j,:) + grdenlit(i)
-              tracerSoilCMass(i,j,:) = tracerSoilCMass(i,j,:) + grdensoc(i)
+              tracerLitrMass(i,j,:) = tracerLitrMass(i,j,:) + grdenlit(i,:)
+              tracerSoilCMass(i,j,:) = tracerSoilCMass(i,j,:) + grdensoc(i,:)
             end if
           else
             gleafmas(i,j) = 0.0
+            gleafmas_ns(i,j) = 0.0
+            gleafmas_s(i,j)  = 0.0
             bleafmas(i,j) = 0.0
             stemmass(i,j) = 0.0
+            stemmass_ns(i,j) = 0.0
+            stemmass_s(i,j)  = 0.0
             rootmass(i,j) = 0.0
-            ! COMBAK PERLAY
-            litrmass(i,j) = 0.0  ! set all soil layers to 0
-            soilcmas(i,j) = 0.0
-            ! litrmass(i,j,:)=0.0  ! set all soil layers to 0
-            ! soilcmas(i,j,:)=0.0
-            ! COMBAK PERLAY
+            rootmass_ns(i,j) = 0.0
+            rootmass_s(i,j)  = 0.0
+            litrmass(i,j,:)=0.0  ! set all soil layers to 0
+            soilcmas(i,j,:)=0.0
+            if (Ncycle_on) then
+              ngleafmas(i,j)   = 0.0
+              ngleafmas_ns(i,j)= 0.0
+              ngleafmas_s(i,j) = 0.0
+              nbleafmas(i,j)   = 0.0
+              nstemmass(i,j)   = 0.0
+              nstemmass_ns(i,j)= 0.0
+              nstemmass_s(i,j) = 0.0
+              nrootmass(i,j)   = 0.0
+              nrootmass_ns(i,j)= 0.0
+              nrootmass_s(i,j) = 0.0
+              nlitrmass(i,j)   = 0.0
+              soilnmas(i,j)    = 0.0
+              nh4_mass(i,j)    = 0.0
+              no3_mass(i,j)    = 0.0
+            end if
             if (useTracer > 0) then ! Now same operation for tracer
               tracerGLeafMass(i,j) = 0.
               tracerBLeafMass(i,j) = 0.
@@ -925,27 +1112,32 @@ contains
 
         ! COMBAK PERLAY
         if (barefrac(i) > zero) then
-          litrmass(i,iccp1) = litrmass(i,iccp1) + grdenlit(i)
-          soilcmas(i,iccp1) = soilcmas(i,iccp1) + grdensoc(i)
-          ! litrmass(i,iccp1,:)=litrmass(i,iccp1,:)+grdenlit(i,:)
-          ! soilcmas(i,iccp1,:)=soilcmas(i,iccp1,:)+grdensoc(i,:)
+          litrmass(i,iccp1,:)=litrmass(i,iccp1,:)+grdenlit(i,:)
+          soilcmas(i,iccp1,:)=soilcmas(i,iccp1,:)+grdensoc(i,:)
+          if (Ncycle_on) then
+            nlitrmass(i,iccp1) = nlitrmass(i,iccp1) + grdennlit(i) + grdennpap(i) + grdenncom(i)
+            soilnmas(i,iccp1)  = soilnmas(i,iccp1)  + grdenson(i)  + grdennfur(i)
+            nh4_mass(i,iccp1)  = nh4_mass(i,iccp1)  + grdennh4(i)
+            no3_mass(i,iccp1)  = no3_mass(i,iccp1)  + grdenno3(i)
+          end if
           if (useTracer > 0) then ! Now same operation for tracer
-            ! tracerLitrMass(i,iccp1,:) = tracerLitrMass(i,iccp1,:) + grdenlit(i,:)
-            ! tracerSoilCMass(i,iccp1,:) = tracerSoilCMass(i,iccp1,:) + grdensoc(i,:)
-            tracerLitrMass(i,iccp1,:) = tracerLitrMass(i,iccp1,:) + grdenlit(i)
-            tracerSoilCMass(i,iccp1,:) = tracerSoilCMass(i,iccp1,:) + grdensoc(i)
+            tracerLitrMass(i,iccp1,:) = tracerLitrMass(i,iccp1,:) + grdenlit(i,:)
+            tracerSoilCMass(i,iccp1,:) = tracerSoilCMass(i,iccp1,:) + grdensoc(i,:)
           end if
         else
-          litrmass(i,iccp1) = 0.0 ! set all soil layers to 0
-          soilcmas(i,iccp1) = 0.0
-          ! litrmass(i,iccp1,:)=0.0 ! set all soil layers to 0
-          ! soilcmas(i,iccp1,:)=0.0
+          litrmass(i,iccp1,:)=0.0 ! set all soil layers to 0
+          soilcmas(i,iccp1,:)=0.0
+          if (Ncycle_on) then
+            nlitrmass(i,iccp1) = 0.0
+            soilnmas(i,iccp1)  = 0.0
+            nh4_mass(i,iccp1)  = 0.0
+            no3_mass(i,iccp1)  = 0.0
+          end if
           if (useTracer > 0) then ! Now same operation for tracer
             tracerLitrMass(i,iccp1,:) = 0.0 ! set all soil layers to 0
             tracerSoilCMass(i,iccp1,:) = 0.0
           end if
         end if
-        ! COMBAK PERLAY
 
         !> the combusted c is used to find the c flux that we can release into the atmosphere.
 
@@ -958,13 +1150,19 @@ contains
         lucltrin(i) = lucltrin(i) * 963.62
         lucsocin(i) = lucsocin(i) * 963.62
 
-        !> and finally we see if the total amount of carbon is conserved
+        !> and finally we see if the total amount of carbon and nitrogen are conserved
 
         do j = 1,icc
           ntotlmas(i) = ntotlmas(i) + &
                         (fcancmx(i,j) * (gleafmas(i,j) + bleafmas(i,j) + &
                         stemmass(i,j) + rootmass(i,j)) * grclarea(i) &
                         * km2tom2)
+          if (Ncycle_on) then
+              ntotlnmas(i) = ntotlnmas(i)+ &
+                             (fcancmx(i,j) * (ngleafmas(i,j) + nbleafmas(i,j) + &
+                             nstemmass(i,j) + nrootmass(i,j)) * grclarea(i) &
+                             * km2tom2)
+          end if
         end do ! loop 700
 
         do j = 1,iccp2
@@ -975,21 +1173,29 @@ contains
           else if (j == iccp2) then ! assumed to be over entire area for LUC product pools
             term = 1.0
           end if
-          ! COMBAK PERLAY
-          ntotdms1(i) = ntotdms1(i) + &
-                        (term * litrmass(i,j) * grclarea(i) * km2tom2)
-          ntotdms2(i) = ntotdms2(i) + &
-                        (term * soilcmas(i,j) * grclarea(i) * km2tom2)
-          ! do k = 1,ignd
-          ! ntotdms1(i)=ntotdms1(i)+ &
-          !            (term*litrmass(i,j,k)*grclarea(i)*km2tom2)
-          ! ntotdms2(i)=ntotdms2(i)+ &
-          !            (term*soilcmas(i,j,k)*grclarea(i)*km2tom2)
-          ! end do
-          ! COMBAK PERLAY
+          do k = 1,ignd
+            ntotdms1(i)=ntotdms1(i)+ &
+                       (term*litrmass(i,j,k)*grclarea(i)*km2tom2)
+            ntotdms2(i)=ntotdms2(i)+ &
+                       (term*soilcmas(i,j,k)*grclarea(i)*km2tom2)
+          end do
+          if (Ncycle_on .and. j <= iccp1) then
+            ntotdnms1(i) = ntotdnms1(i) + &
+                           (term * nlitrmass(i,j) * grclarea(i) * km2tom2)
+            ntotdnms2(i) = ntotdnms2(i) + &
+                           (term * soilnmas(i,j) * grclarea(i) * km2tom2)
+            ntotdnh4ms(i) = ntotdnh4ms(i) + &
+                            (term * nh4_mass(i,j) * grclarea(i) * km2tom2)
+            ntotdno3ms(i) = ntotdno3ms(i) + &
+                            (term * no3_mass(i,j) * grclarea(i) * km2tom2)
+          end if
         end do ! loop 710
 
         ntotcmas(i) = ntotlmas(i) + ntotdms1(i) + ntotdms2(i)
+        if (Ncycle_on) then
+           ntotnmas(i) = ntotlnmas(i) + ntotdnms1(i) + ntotdnms2(i) &
+                         + ntotdnh4ms(i) + ntotdno3ms(i)
+        end if
         !>
         !> total litter mass (before + input from chopped off biomass) and after must be same
         !>
@@ -1001,8 +1207,19 @@ contains
           write(6, * )'totdmas1(i) + grsumpap(i) = ', &
                      totdmas1(i) + grsumpap(i)
           write(6, * )'ntotdms1(i) = ',ntotdms1(i)
-          call errorHandler('luc', - 10)
+          call errorHandler('luc', - 12)
         end if
+        if( Ncycle_on .and. abs(totdnmas1(i)+ grsumnpap(i) + grsumncom(i)- ntotdnms1(i)) > tolrnce1 ) then
+           write(6, * )'at grid cell = ',i
+           write(6, * )'total litter nitrogen does not balance after luc'
+           write(6, * )'totdnmas1(i) = ',totdnmas1(i)
+           write(6, * )'grsumnpap(i) = ',grsumnpap(i)
+           write(6, * )'grsumncom(i) = ',grsumncom(i)
+           write(6, * )'totdnmas1(i) + grsumnpap(i) + grsumncom(i)= ', &
+                      totdnmas1(i) + grsumnpap(i) + grsumncom(i)
+           write(6, * )'ntotdnms1(i) = ',ntotdnms1(i)
+           call errorHandler('luc', - 13)
+        endif
         !>
         !> for conservation totcmass(i) must be equal to ntotcmas(i) plus combustion carbon losses
         !>
@@ -1012,7 +1229,15 @@ contains
           write(6, * )'totcmass(i) = ',totcmass(i)
           write(6, * )'ntotcmas(i) = ',ntotcmas(i)
           write(6, * )'grsumcom(i) = ',grsumcom(i)
-          call errorHandler('luc', - 11)
+          call errorHandler('luc', - 14)
+        end if
+        if ( Ncycle_on .and. abs(totnmass(i) - ntotnmas(i)) > tolrnce1) then
+           write(6, * )'at grid cell = ',i
+           write(6, * )'total nitrogen does not balance after luc'
+           write(6, * )'totnmass(i) = ',totnmass(i)
+           write(6, * )'ntotnmas(i) = ',ntotnmas(i)
+           write(6, * )'grsumncom(i)= ',grsumncom(i)
+           call errorHandler('luc', - 15)
         end if
         !>
         !> update grid averaged vegetation biomass,and litter and soil c densities
@@ -1020,38 +1245,23 @@ contains
         do j = 1,icc
           vgbiomas(i) = vgbiomas(i) + fcancmx(i,j) * (gleafmas(i,j) + &
                         bleafmas(i,j) + stemmass(i,j) + rootmass(i,j))
-          ! COMBAK PERLAY
-          gavgltms(i) = gavgltms(i) + fcancmx(i,j) * litrmass(i,j)
-          gavgscms(i) = gavgscms(i) + fcancmx(i,j) * soilcmas(i,j)
-          ! do k = 1,ignd
-          !   gavgltms(i)=gavgltms(i)+fcancmx(i,j)*litrmass(i,j,k)
-          !   gavgscms(i)=gavgscms(i)+fcancmx(i,j)*soilcmas(i,j,k)
-          ! end do
-          ! COMBAK PERLAY
+          do k = 1,ignd
+            gavgltms(i)=gavgltms(i)+fcancmx(i,j)*litrmass(i,j,k)
+            gavgscms(i)=gavgscms(i)+fcancmx(i,j)*soilcmas(i,j,k)
+          end do
         end do ! loop 750
-        ! COMBAK PERLAY
-        gavgltms(i) = gavgltms(i) + ( barefrac(i) * litrmass(i,iccp1) )
-        gavgscms(i) = gavgscms(i) + ( barefrac(i) * soilcmas(i,iccp1) )
-        ! do k = 1,ignd
-        !     gavgltms(i)=gavgltms(i)+( barefrac(i)*litrmass(i,iccp1,k) )
-        !     gavgscms(i)=gavgscms(i)+( barefrac(i)*soilcmas(i,iccp1,k) )
-        ! end do
-        ! COMBAK PERLAY
+        do k = 1,ignd
+          gavgltms(i)=gavgltms(i)+( barefrac(i)*litrmass(i,iccp1,k) )
+          gavgscms(i)=gavgscms(i)+( barefrac(i)*soilcmas(i,iccp1,k) )
+        end do
         !>
         !> just like total amount of carbon must balance,the grid averaged densities must also balance
         !>
-        ! COMBAK PERLAY
-        if (abs(pvgbioms(i) + pgavltms(i) + pgavscms(i) &
-            + pluclitpool(i) + plucscpool(i) &
-            - vgbiomas(i) - gavgltms(i) - gavgscms(i) &
-            - litrmass(i,iccp2) - soilcmas(i,iccp2) &
-            - grdencom(i)) > tolrance) then
-          ! if ( abs(pvgbioms(i) + pgavltms(i) + pgavscms(i) &
-          !        + pluclitpool(i) + plucscpool(i) &
-          !        - vgbiomas(i) - gavgltms(i) - gavgscms(i) &
-          !        - litrmass(i,iccp2,1) - soilcmas(i,iccp2,1) &
-          !        - grdencom(i)) > tolrance) then
-          ! COMBAK PERLAY
+          if ( abs(pvgbioms(i) + pgavltms(i) + pgavscms(i) &
+                 + pluclitpool(i) + plucscpool(i) &
+                 - vgbiomas(i) - gavgltms(i) - gavgscms(i) &
+                 - litrmass(i,iccp2,1) - soilcmas(i,iccp2,1) &
+                 - grdencom(i)) > tolrance) then
           write(6, * )'iday = ',iday
           write(6, * )'at grid cell = ',i
           write(6, * )'pbarefra(i) = ',pbarefra(i)
@@ -1071,7 +1281,7 @@ contains
           write(6, * )'diff = ',abs((pvgbioms(i) + pgavltms(i) + pgavscms(i)) &
           - (vgbiomas(i) + gavgltms(i) + gavgscms(i) + grdencom(i)))
           write(6, * )'tolrance = ',tolrance
-          call errorHandler('luc', - 12)
+          call errorHandler('luc', - 16)
         end if
 
         do j = 1,icc
@@ -1083,6 +1293,7 @@ contains
       end if  ! loop to check if any luc took place.
     end do ! loop 255
 
+    end associate
     return
 
   end subroutine luc

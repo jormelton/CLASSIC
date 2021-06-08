@@ -1,73 +1,25 @@
 !> \file
 !> Net Photosynthesis and canopy conductance
-!> @author V. Arora, J. Melton, M. Lazare
+!> @author V. Arora, J. Melton, M. Lazare, A. Asaadi
+
 subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In ! Formerly PHTSYN3
                                   CFLUX, QA, QSWV, IC, THLIQ, ISAND, & !In
                                   TA, RMAT, COSZS, XDIFFUS, ILG, & !In
                                   IL1, IL2, IG, ICC, ISNOW, SLAI, & !In
                                   THFC, THLW, FCANCMX, L2MAX, NOL2PFTS, & !In
+                                  REDCOEFF_VCMAX, GLEAFMAS, NGLEAFMAS, Ncycle_on, & !In
+                                  VCMAX0, & !In/Out
                                   CO2I1, CO2I2, & ! In/Out
                                   RC, AN_VEG, RML_VEG, DAYL, DAYL_MAX) ! Out
 
-  !     HISTORY:
-  !
-  !     * JAN 5/15  - J. Melton      Use TCAN again. We instituted a PAI minimum for trees (grass and crops already had it) of
-  !                                  of 1. This removed the wild TCAN values that could occur.
-  !     * JUL 22/15 - J. Melton      SM_FUNC2 was not correctly set up for soil layers > 3 (Noted by Yuanqiao Wu). Now fixed.
-  !     * FEB 27/15 - J. Melton      Increase REQUITR to 10, it was not converging correctly at 4. Also rename
-  !                                  WILTSM and FIELDSM to THLW and THFC, respectively, for consistency with CLASS.
-  !     * SEP 15/14 - J. Melton      Since SN is converted to INT, I made the assignment explicitly INT, rather
-  !     *                            than a real :: that gets cast as INT later.
-  !     * APR 11/14 - J. Melton      When at wilting point SM_FUNC should be 0. Was incorrectly set to 0.01
-  !     * JAN 15/14 - J. Melton      Fixed bug in SM_FUNC calculation that prevented
-  !     *                            higher number PFTs from feeling water stress.
-  !     *                            Also have new parameter values in Vmax, SN, and RMLcoef
-  !     * AUG 16/12 - J. MELTON      Fixed GB constraint, removed incorrect
-  !     *                            scaling of RML, made reals being treated
-  !     *                            as ints more explicit, changed declaration
-  !     *                            of usebb to real. Also changed use of TA to
-  !     *                            TCAN for RH and GB calculations to ensure
-  !     *                            consistency with rest of subroutine.
-  !     * NOV 15, 2011 - M.LAZARE.   New version for gcm15j+ to support
-  !     *                            class_v3.5:
-  !     *                            - SAND and CLAY no longer passed in.
-  !     *                            - ISAND passed in so automatic array
-  !     *                              removed.
-  !     *                            - FIELDSM and WILTSM now passed in
-  !     *                              (calculated elsewhere in model)
-  !     *                              so no need for other soil propery
-  !     *                              automatic arrays.
-  !     * NOV 12, 2010 - M.LAZARE.   Revised (cosmetic) to put if condition
-  !     *                            on execution of loop 460 based on "fc"
-  !     *                            (known in tsolvc6 as "fct") since
-  !     *                            "qswv" (known in tsolvc6 as "qswnvc")
-  !     *                            is only defined for fct>0. This modification
-  !     *                            has been tested to give bit-for-bit the same
-  !     *                            answer. The model runs ok without this for
-  !     *                            the usual "noxlfqinitauto=on" but otherwise
-  !     *                            crashes without the change.
-  !     * APR 23, 2010 - V.ARORA/    PREVIOUS VERSION PHTSYN2 FOR GCM15I:
-  !     *                M.LAZARE.   - GAMMA_W NOW 0.25 INSTEAD OF 0.425.
-  !     *                            - QA IS NOW INPUT WITH RH AS AN
-  !     *                              ALLOCATABLE ARRAY, INSTEAD OF RH
-  !     *                              AS INPUT AND EA, EASAT AS ALLOCATABLE
-  !     *                              ARRAYS. THE LATTER TWO DON'T HAVE
-  !     *                              TO BE ARRAYS TO CALCULATE VPD AND
-  !     *                              DOING IT THIS WAY IS MORE CONSISTENT
-  !     *                              WITH THE REST OF THE MODEL.
-  !     * 7 SEP.  2001 - PROGRAM TO CALCULATE STOMATAL CONDUCTANCE, TO BE
-  !     * V. ARORA       USED BY CLASS, BY ESTIMATING PHOTOSYNTHESIS AND THEN
-  !     *                RELATING PHOTOSYNTHESIS TO STOMATAL CONDUCTANCE
-  !     *                PREVIOUS VERSION PHTSYN).
-  !
-  !     ------------------------------------------------------------------
   !
   use classicParams, only : KN, TUP, TLOW, alpha_phtsyn, omega_phtsyn, &
                             ISC4, MM, BB, VPD0, SN, SMSCALE, VMAX, REQITER, &
                             CO2IMAX, BETA1, BETA2, INICO2I, CHI, RMLCOEFF, &
-                            GAMMA_W, GAMMA_M, TFREZ, ZERO, STD_PRESS
+                            GAMMA_W, GAMMA_M, TFREZ, ZERO, STD_PRESS, &
+                            ALPHA_VCMAX, BETA_VCMAX
   use generalutils,  only : calcEsat
-  
+
   implicit none
   !
   integer, DIMENSION(:,:), ALLOCATABLE  :: USESLAI
@@ -96,6 +48,7 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
                                            CO2LS_SUN, CO2LS_SHA, AILCG_SUN, AILCG_SHA, GC_SUN, GC_SHA, &
                                            GCTU_SUN, GCTU_SHA
 
+  logical, intent(in) :: Ncycle_on  !< True if simulation includes Nitrogen Cycle processes
   integer, intent(in) :: ILG      !< NO. OF GRID CELLS IN LATITUDE CIRCLE
   integer, intent(in) :: IC       !< NO. OF CLASS VEGETATION TYPES, 4
   integer, intent(in) :: IL1      !< IL1=1
@@ -124,6 +77,10 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
   real, intent(in) :: QSWV(ILG)        !< ABSORBED VISIBLE PART OF SHORTWAVE RADIATION, \f$W/M^2\f$
   real, intent(in) :: TA(ILG)          !< AIR TEMPERATURE IN KELVINS
   real, intent(in) :: RMAT(ILG, ICC,IG) !< FRACTION OF ROOTS IN EACH LAYER (grid cell, vegetation, layer)
+  real, intent(in) :: REDCOEFF_VCMAX(ILG,ICC) !< Reduction coefficient of the VCMAX0
+  real, intent(in) :: NGLEAFMAS(ILG,ICC)      !< GREEN LEAF NITROGEN MASS FOR INDIVIDUAL PFTS (\f$g N/m^2\f$)
+  real, intent(in) :: GLEAFMAS(ILG,ICC)       !< GREEN LEAF CARBON MASS FOR INDIVIDUAL PFTS (\f$kg C/m^2\f$)
+  real, intent(inout) :: VCMAX0(ILG,ICC)      !< Max. N-dependent photosynthetic rate at the top of canopy (\f$(mol CO_2 m^{-2} s^{-1}\f$)
   real, intent(inout) :: CO2I1(ILG,ICC)   !< INTERCELLULAR \f$CO_2\f$ CONCENTRATION FROM THE PREVIOUS TIME STEP WHICH GETS UPDATED FOR THE SINGLE LEAF OR THE SUNLIT PART OF THE TWO LEAF MODEL
   real, intent(inout) :: CO2I2(ILG,ICC)   !< INTERCELLULAR \f$CO_2\f$ CONCENTRATION FOR THE SHADED PART OF THE TWO LEAF MODEL FROM THE PREVIOUS TIME STEP
   real :: CA               !<
@@ -134,7 +91,7 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
   real, intent(in) :: FCANCMX(ILG,ICC) !< MAX. FRACTIONAL COVERAGES OF CTEM's 8 PFTs. THIS IS DIFFERENT FROM FCANC AND FCANCS (WHICH MAY VARY WITH SNOW DEPTH).
   !< FCANCMX DOESN'T CHANGE, UNLESS OF COURSE ITS CHANGED BY LAND USE CHANGE OR DYNAMIC VEGETATION.
   real :: Q10_FUNCD        !<
-  !
+  real :: NGLEAFMAS0(ILG,ICC)   !< GREEN LEAF NITROGEN MASS AT THE TOP OF THE CANOPY FOR INDIVIDUAL PFTS (\f$g N/m^2\f$)
   real :: Q10
   real, intent(out) :: RC(ILG)      !< GRID-AVERAGED STOMATAL RESISTANCE, S/M
   real, intent(in) :: COSZS(ILG)   !< COS OF ZENITH ANGLE
@@ -151,7 +108,6 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
   integer, intent(in) :: ISAND(ILG,IG) !< SAND INDEX.
   real, intent(in) :: DAYL_MAX(ILG)      !< MAXIMUM DAYLENGTH FOR THAT LOCATION
   real, intent(in) :: DAYL(ILG)          !< DAYLENGTH FOR THAT LOCATION
-  real :: use_vmax
   !
   !     FOR LIMITING CO2 UPTAKE
   !
@@ -365,6 +321,8 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
         RML_VEG(I,J) = 0.0
         USESLAI(I,J) = 0
         USEAILCG(I,J) = 0.0
+        NGLEAFMAS0(I,J) = 0.0
+        VCMAX0(I,J) = 0.0
       end do ! loop 220
     end do ! loop 230
   end if
@@ -561,6 +519,33 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
           !>
           !> ------------- Changing Vcmax seasonally -----------------------
           !!
+          !> Making Vcmax dependent on the leaf Nitrogen content
+ 
+          if (Ncycle_on) then
+ 
+            NGLEAFMAS0(I,M) = NGLEAFMAS(I,M) / FPAR(I,M)
+ 
+            if (NGLEAFMAS0(I,M) < 1.E-20) NGLEAFMAS0(I,M) = 0.0
+            if (GLEAFMAS(I,M) /= 0.0 .and. AILCG(I,M) > 0.0) then
+ 
+               VCMAX0(I,M) = ALPHA_VCMAX(SORT(M)) * NGLEAFMAS0(I,M) + &
+                             BETA_VCMAX(SORT(M))
+               VCMAX0(I,M) = MAX(VCMAX0(I,M),0.5 * VMAX(SORT(M)))
+               VCMAX0(I,M) = MIN(VCMAX0(I,M),2.0 * VMAX(SORT(M)))
+               if (REDCOEFF_VCMAX(I,M) /= 0.0) VCMAX0(I,M) = VCMAX0(I,M) * REDCOEFF_VCMAX(I,M)
+
+            else
+ 
+               VCMAX0(I,M) = VMAX(SORT(M))
+ 
+            end if
+ 
+          else
+ 
+            VCMAX0(I,M) = VMAX(SORT(M))
+ 
+          end if ! N cycle
+ 
           !! Based on \cite Bauerle2012-c29  and \cite Alton2017-pd
           !! there is good evidence for the Vcmax varying throughout the season for deciduous tree
           !! species. We are adopting a parameterization based upon their paper with some differences.
@@ -569,20 +554,23 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
           !! not affected by the dayl. \cite Alton2017-pd seems to indicate that all PFTs except
           !! BDL-EVG tropical should vary intra-annually (see their figure 8).
           !!
+          !!Also included seasonally varying Vmax for shrubs for tundra (G. Meyer, June 2019)
 
           if ((m == 2 .or. m == 4)) then
-            use_vmax = vmax(sort(m)) * (dayl(i) / dayl_max(i)) ** 2
+            vcmax0(i,m) = vcmax0(i,m) * (dayl(i) / dayl_max(i)) ** 2
+          else if ((m == 11 .or. m == 12)) then ! shrubs
+            vcmax0(i,m) = vcmax0(i,m) * (dayl(i) / dayl_max(i)) ** 2
           else ! evergreens,crops,and grasses
-            use_vmax = vmax(sort(m))
+            vcmax0(i,m) = vcmax0(i,m)
           end if
 
-          vmaxc(i,m) = use_vmax * fpar(i,m)
+          vmaxc(i,m) = vcmax0(i,m) * fpar(i,m)
 
           if (LEAFOPT == 2) then
             !> The two leaf is assumed to be affect by the insolation seasonal cycle the
             !> same for each sun/shade leaf
-            VMAXC_SUN(I,M) = use_vmax * FPAR_SUN(I,M)
-            VMAXC_SHA(I,M) = use_vmax * FPAR_SHA(I,M)
+            VMAXC_SUN(I,M) = vcmax0(i,m) * FPAR_SUN(I,M)
+            VMAXC_SHA(I,M) = vcmax0(i,m) * FPAR_SHA(I,M)
           end if
           !>
           !> ------------- Changing Vcmax seasonally -----------------------///
@@ -889,6 +877,9 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
     N_EFFECT(I) = TEMP_B / TEMP_C
     !> LIMIT N_EFFECT TO MAX OF 1.0 SO THAT NO UP-REGULATION OCCURS
     N_EFFECT(I) = MIN(1.0,N_EFFECT(I))
+
+    if (Ncycle_on) N_EFFECT(I) = 1.0
+
   end do ! loop 641
   !>
   !> FIND THE SMOOTHED AVERAGE OF THREE PHOTOSYNTHETIC RATES JC, JE,

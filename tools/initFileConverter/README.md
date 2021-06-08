@@ -1,7 +1,9 @@
 Create netcdf model initialization files from depricated INI (and CTM) file formats or fortran namelists {#initTool}
 ========
 
-The initFileConverter program takes in ASCII CLASS initialization files (.INI) and, if required, CTEM initialization files (.CTM) and converts them to the newer NetCDF format. **It is also possible to take in a fortran namelist format. This is the preferred method for site-level users.** 
+**NOTE: This program is only provided for the conversion of deprecated INI and CTM files. It is suggested that you use the scripts in the siteLevelInitEditors folder if you are wanting to make edits to site-level initialization files as they are easier to work with**
+
+The initFileConverter program takes in ASCII CLASS initialization files (.INI) and, if required, CTEM initialization files (.CTM) and converts them to the newer NetCDF format. It is also possible to take in a fortran namelist format. 
 
 Two example namelist files are included in this directory. example.nml is for a single tile whereas exampleTwoTile.nml has two tiles in the grid cell.
 

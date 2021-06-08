@@ -12,16 +12,16 @@
     leap = .false. ,         ! True if your meteorological forcing includes leap years
 
     ! Meteorological forcing files:
-        metFileFss = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/CRUJRAv2/dswrf_v2_T63_1700_2018.nc',        !< location of the incoming shortwave radiation meteorology file
-        metFileFdl = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/CRUJRAv2/dlwrf_v2_T63_1700_2018.nc',        !< location of the incoming longwave radiation meteorology file
-        metFilePre = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/CRUJRAv2/pre_v2_T63_1700_2018.nc',        !< location of the precipitation meteorology file
-        metFileTa = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/CRUJRAv2/tmp_v2_T63_1700_2018.nc',         !< location of the air temperature meteorology file
-        metFileQa = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/CRUJRAv2/spfh_v2_T63_1700_2018.nc',         !< location of the specific humidity meteorology file
-        metFileUv = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/CRUJRAv2/wind_v2_T63_1700_2018.nc',         !< location of the wind speed meteorology file
-        metFilePres = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/CRUJRAv2/pres_v2_T63_1700_2018.nc',       !< location of the atmospheric pressure meteorology file
+        metFileFss = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2/dswrf_v2_T63_1700_2018.nc',        !< location of the incoming shortwave radiation meteorology file
+        metFileFdl = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2/dlwrf_v2_T63_1700_2018.nc',        !< location of the incoming longwave radiation meteorology file
+        metFilePre = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2/pre_v2_T63_1700_2018.nc',        !< location of the precipitation meteorology file
+        metFileTa = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2/tmp_v2_T63_1700_2018.nc',         !< location of the air temperature meteorology file
+        metFileQa = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2/spfh_v2_T63_1700_2018.nc',         !< location of the specific humidity meteorology file
+        metFileUv = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2/wind_v2_T63_1700_2018.nc',         !< location of the wind speed meteorology file
+        metFilePres = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2/pres_v2_T63_1700_2018.nc',       !< location of the atmospheric pressure meteorology file
 
 ! Initialization and restart files
-    init_file = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_checksums/input_files/initFile_CLASSIC_v1.0.nc' ,     !< location of the model initialization file
+    init_file = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_checksums/input_files/initFile.nc' ,     !< location of the model initialization file
     rs_file_to_overwrite = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_checksums/input_files/rsfile.nc' ,      ! location of the existing netcdf file that will be 
                                               ! **overwritten** for the restart file typically here you
                                               !  will just copy the init_file and rename it so it can be
@@ -68,18 +68,18 @@
               ! to false and set fixedYearOBSWETF to -9999. The slope fractions in the init_file will then be used to
               ! dynamically determine wetland extent.
               transientOBSWETF = .true. ,  ! use observed wetland fraction time series, otherwise use fixedYearOBSWETF
-              OBSWETFFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/wetland/global/gcp-ch4_wetlands_1838-2017_t63_final_daily.nc',             ! Location of the netcdf file containing observed wetland fraction
+              OBSWETFFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/wetland/global/T63/gcp-ch4_wetlands_1838-2017_t63_final_daily.nc',             ! Location of the netcdf file containing observed wetland fraction
               fixedYearOBSWETF = -9999 ,    ! set the year to use for observed wetland fraction if transientOBSWETF is false.
 
     !Fire switches
         dofire = .false. ,               ! If true the fire disturbance parameterization is turned on.
 
             transientPOPD = .true. ,    ! Read in time varying population density from POPDFile or if set to false then use only the year of fixedYearPOPD.
-            POPDFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/population/global/POPD_annual_1700_2017_T63_chunked.nc' ,
+            POPDFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/population/global/T63/POPD_annual_1700_2017_T63_chunked.nc' ,
             fixedYearPOPD = 1850 ,      ! If transientPOPD = .true., this is ignored.
 
             transientLGHT= .true.      !use lightning strike time series, otherwise use fixedYearLGHT
-            LGHTFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/lightning/global/lisotd_1995_2014_climtlgl_lghtng_as_ts_1850_2050_chunked.nc' , ! Location of the netcdf file containing lightning strike values
+            LGHTFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/lightning/global/T63/lisotd_1995_2014_climtlgl_lghtng_as_ts_1850_2050_chunked.nc' , ! Location of the netcdf file containing lightning strike values
             fixedYearLGHT = 1850 ,    ! set the year to use for lightning strikes if transientLGHT is false.
 
     ! Competition switches:
@@ -97,7 +97,7 @@
         ! not updated beyond the initial read in of landcover for fixedYearLUC, or if -9999 then the LUCFile is
         ! not used at all.
         lnduseon = .false. ,
-        LUCFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/landcover/global/LUH_HYDE_based_crop_area_adjusted_land_cover_CTEM_fractions_1850_2017_T63_chunked.nc' ,
+        LUCFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/landcover/global/T63/LUH_HYDE_based_crop_area_adjusted_land_cover_CTEM_fractions_1850_2017_T63_chunked.nc' ,
         fixedYearLUC = -9999 ,
 
 ! Physics switches:

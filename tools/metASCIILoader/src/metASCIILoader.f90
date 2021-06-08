@@ -69,14 +69,14 @@ contains
         
         integer                 :: fileSize
         inquire(file = inputFile, size = fileSize)
-        timesteps = (fileSize + 1) / 91;        
-        ! timesteps = 0
-        ! do
-        !   read(10,*,end=11)
-        !   timesteps = timesteps + 1
-        ! end do 
-        ! 11 rewind(10)
-        
+        !timesteps = (fileSize + 1) / 91;        
+        timesteps = 0
+        do
+          read(10,*,end=11)
+          timesteps = timesteps + 1
+        end do 
+        11 rewind(10)
+        print*,timesteps
         allocate(readinmet(timesteps))
         allocate(time(timesteps))
     end subroutine initializeData

@@ -27,6 +27,8 @@ subroutine energyWaterBalanceCheck (ISTEP, CTVSTP, CTSSTP, CT1STP, CT2STP, CT3ST
   use classicParams,  only : DELT, TFREZ, HCPW, HCPICE, HCPSND, SPHW, &
                              SPHICE, SPHVEG, RHOW, RHOICE
 
+  use, intrinsic :: iso_fortran_env, only: r8=>real64
+
   implicit none
   !
   !     * INTEGER CONSTANTS.
@@ -143,7 +145,9 @@ subroutine energyWaterBalanceCheck (ISTEP, CTVSTP, CTSSTP, CT1STP, CT2STP, CT3ST
   real, intent(in) :: THPOR (ILG,IG)   !< Pore volume in soil layer \f$[m^3 m^{-3}]\f$
   real, intent(in) :: DELZW (ILG,IG)   !< Permeable thickness of soil layer \f$[m] (\Delta_zw)\f$
   real, intent(in) :: DELZ  (IG)       !< Total thickness of soil layer \f$[m] (\Delta_z)\f$
-  real, intent(in) :: TBAR  (ILG,IG)   !< Temperature of soil layers \f$[K] (T_g)\f$
+
+  real(r8), intent(in) :: TBAR(ILG,IG) !< Temperature of soil layers \f$[K] (T_g)\f$
+
   real, intent(in) :: ZPOND (ILG)      !< Depth of ponded water on surface \f$[m] (z_p)\f$
   real, intent(in) :: TPOND (ILG)      !< Total thickness of soil layer \f$[m] (\Delta_z)\f$
   real, intent(in) :: FCS   (ILG)      !< Fractional coverage of vegetation over snow on modelled area [ ]

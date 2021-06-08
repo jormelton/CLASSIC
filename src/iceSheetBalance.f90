@@ -52,6 +52,8 @@ subroutine iceSheetBalance (TBAR, TPOND, ZPOND, TSNOW, RHOSNO, ZSNOW, HCPSNO, & 
   use classicParams, only : DELT, TFREZ, HCPW, HCPICE, RHOW, RHOICE, &
                             TCGLAC, CLHMLT
 
+  use, intrinsic :: iso_fortran_env, only: r8=>real64
+
   implicit none
   !
   !     * INTEGER CONSTANTS.
@@ -61,7 +63,8 @@ subroutine iceSheetBalance (TBAR, TPOND, ZPOND, TSNOW, RHOSNO, ZSNOW, HCPSNO, & 
   !
   !     * INPUT/OUTPUT FIELDS.
   !
-  real, intent(inout) :: TBAR  (ILG,IG) !< Temperature of ice layer \f$[C] (T_{av}( \Delta z))\f$
+  real(r8), intent(inout) :: TBAR(ILG,IG) !< Temperature of ice layer \f$[C] (T_{av}( \Delta z))\f$
+
   real, intent(inout) :: HMFG  (ILG,IG) !< Energy associated with freezing or thawing of water in ice layer \f$[W m^{-2}]\f$
   real, intent(inout) :: HTC   (ILG,IG) !< Internal energy change of ice layer due to conduction and/or change in mass \f$[W m^{-2}]\f$ (Ij)
   real, intent(inout) :: GFLUX (ILG,IG) !< Heat flow between ice layers \f$[W m^{-2}] (G(\Delta z))\f$

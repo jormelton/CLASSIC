@@ -27,6 +27,7 @@ module fileIOModule
   public  :: ncPutAtt           !> Writes an attribute to a file. Can take in attributes of the char/int/real :: types. Only one type can be used at a time.
   public  :: ncGetVar           !> Returns the variable content
   public  :: ncGetDimValues     !> Returns the values stored in a dimension (e.g. get Lon, Lat or Time values)
+  public  :: ncGetTime          !> Returns a 1D array of times/timesteps from a file.
   public  :: ncGet1DVar         !> Returns a 1D array from a variable, based on file id, label and coordinates
   public  :: ncGet2DVar         !> Returns a 2D array from a variable, based on file id, label and coordinates
   public  :: ncGet3DVar         !> Returns a 3D array from a variable, based on file id, label and coordinates
@@ -99,7 +100,22 @@ contains
     implicit none
     integer, intent(in)         :: fileId   !< File id
     character(*), intent(in)    :: label    !< netCDF variable label
-    call checkNC(nf90_inq_varid(fileId, label, ncGetVarId), tag = 'ncGetVarId(' // trim(label) // ') hint - check if nameInCode is in the xml file, or perhaps you have a duplicate')
+    character(50)               :: templabel
+    integer                     :: status
+    
+    status = nf90_inq_varid(fileId, label, ncGetVarId)
+    ! If there is an error and the label is lon or lat:
+    if (status /= nf90_noerr .and. (label == 'lon' .or. label == 'lat')) then
+      if (label == 'lon') then ! then try and see if the file actually has longitude.
+        templabel = 'longitude'
+        status = nf90_inq_varid(fileId, trim(templabel), ncGetVarId)
+      else if (label == 'lat') then ! then try and see if the file actually has latitude.
+        templabel = 'latitude'
+        status = nf90_inq_varid(fileId, trim(templabel), ncGetVarId)
+      end if 
+    end if 
+    if (status /= nf90_noerr) call checkNC(status, tag = 'ncGetVarId(' // trim(label) // ') check if nameInCode is in the xml file, perhaps you have a duplicate, or if this is a model input check the input file')
+    
   end function ncGetVarId
   !! @}
   !-----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -142,7 +158,7 @@ contains
 
   end function ncGetVarName
   !! @}
-  !-----------------------------------------------------------------------------------------------------------------------------------------------------
+  !--------------------------------------------------------------------------------------------------------------------------------------------------
   !> \ingroup fileiomodule_ncGetDimId
   !! @{
   !> Returns the dimension ID.
@@ -150,7 +166,22 @@ contains
     implicit none
     integer, intent(in)         :: fileId   !< File id
     character(*), intent(in)    :: label    !< Variable label
-    call checkNC(nf90_inq_dimid(fileId, label, ncGetDimId), tag = 'ncGetDimId(' // trim(label) // ') ')
+    integer                     :: status
+    character(50)               :: templabel
+
+    status = nf90_inq_dimid(fileId, label, ncGetDimId)
+    ! If there is an error and the label is lon or lat:
+    if (status /= nf90_noerr .and. (label == 'lon' .or. label == 'lat')) then
+      if (label == 'lon') then ! then try and see if the file actually has longitude.
+        templabel = 'longitude'
+        status = nf90_inq_dimid(fileId, trim(templabel), ncGetDimId)
+      else if (label == 'lat') then ! then try and see if the file actually has latitude.
+        templabel = 'latitude'
+        status = nf90_inq_dimid(fileId, trim(templabel), ncGetDimId)
+      end if 
+    end if 
+    if (status /= nf90_noerr) call checkNC(nf90_inq_dimid(fileId, label, ncGetDimId), tag = 'ncGetDimId(' // trim(label) // ') ')
+
   end function ncGetDimId
   !! @}
   !-----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -335,7 +366,7 @@ contains
     case default
       stop ("Only up to 5 dimensions have been implemented !")
     end select
-
+    
   end function ncGetVar
   !! @}
   !-----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -372,6 +403,25 @@ contains
     end select
 
   end function ncGetDimValues
+  !! @}
+  !-----------------------------------------------------------------------------------------------------------------------------------------------------
+  !> \ingroup fileIOMOdule_ncGetTime
+  !! @{
+  !> Returns the 1D time variable in 64-bit precision.
+  function ncGetTime (fileId, label, start, count)
+    use, intrinsic :: iso_fortran_env, only: r8=>real64
+    implicit none
+    integer, intent(in)                         :: fileId
+    character(*), intent(in)                    :: label
+    integer, intent(in)                         :: start
+    integer, intent(in)                         :: count
+    real(r8)                                    :: ncGetTime(count)
+    integer                                     :: varId
+
+    varId = ncGetVarId(fileId, label)
+    call checkNC(nf90_get_var(fileId, varId, ncGetTime, start = [start], count = [count]), tag = 'ncGetTime(' // trim(label) // ') ')
+
+  end function ncGetTime
   !! @}
   !-----------------------------------------------------------------------------------------------------------------------------------------------------
   !> \ingroup fileIOMOdule_ncGet1DVar

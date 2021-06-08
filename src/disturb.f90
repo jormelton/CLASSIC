@@ -14,24 +14,35 @@ contains
   !> \ingroup disturbance_scheme_disturb
   !! @{
   !> Calculates whether fire occurs, burned area, amount of C emitted and litter generated
-  !> @author Vivek Arora and Joe Melton
+  !> @author V. Arora, J. Melton, A. Asaadi
 
   subroutine disturb (thliq, THLW, THFC, uwind, useTracer, & ! In
                       vwind, lightng, fcancmx, isand, & ! In
                       rmatctem, ilg, il1, il2, sort, & ! In
                       grclarea, thice, popdin, lucemcom, & ! In
                       dofire, currlat, iday, fsnow, & ! In
-                      stemmass, rootmass, gleafmas, bleafmas, litrmass, & ! In/out
+                      stemmass, stemmass_ns, stemmass_s, & ! In/Out
+                      rootmass, rootmass_ns, rootmass_s, & ! In/Out
+                      gleafmas, gleafmas_ns, gleafmas_s, & ! In/Out
+                      bleafmas, litrmass, nstemmass, nstemmass_ns, & ! In/Out
+                      nstemmass_s, nrootmass, nrootmass_ns, nrootmass_s, & ! In/Out
+                      ngleafmas, ngleafmas_ns, ngleafmas_s, nbleafmas, & ! In/Out
+                      nlitrmass, & ! In/Out
                       tracerStemMass, tracerRootMass, tracerGLeafMass, tracerBLeafMass, tracerLitrMass, & ! In/Ou
                       stemltdt, rootltdt, glfltrdt, blfltrdt, & ! Out (Primary)
                       glcaemls, rtcaemls, stcaemls, & ! Out (Primary)
                       blcaemls, ltrcemls, burnfrac, & ! Out (Primary)
+                      nstemltdt, nrootltdt, nglfltrdt, nblfltrdt, & ! Out (Primary)
+                      glniemls, rtniemls, stniemls, & ! Out (Primary)
+                      blniemls, ltrnemls, & ! Out (Primary)
                       pstemmass, pgleafmass, emit_co2, emit_ch4, & ! Out (Primary)
                       emit_co, emit_nmhc, emit_h2, emit_nox, & ! Out (Secondary)
                       emit_n2o, emit_pm25, emit_tpm, emit_tc, & ! Out (Secondary)
                       emit_oc, emit_bc, burnvegf, bterm_veg, & ! Out (Secondary)
                       mterm_veg, lterm, smfunc_veg) ! Out (Secondary)
 
+    !     26  Jul 2019  - Add in parts related to the N-cycle
+    !     A. Asaadi
     !
     !     20  Nov 2018  - Remove extnprob from going in. It's redundant now because
     !     Vivek Arora     it's calculated inside as a f(POPDIN). Clean up arguments
@@ -80,6 +91,8 @@ contains
                               emif_nox, emif_n2o, emif_pm25, emif_tpm, emif_tc, emif_oc, emif_bc, &
                               grass, extnmois_veg, extnmois_duff, iccp1, nol2pfts
 
+    use ctemStatevars, only : c_switch
+ 
     implicit none
 
     integer, intent(in) :: ilg !<
@@ -96,8 +109,8 @@ contains
     !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
 
     real, intent(in) :: thliq(ilg,ignd)    !< liquid soil moisture content
-    real, intent(in) :: THLW(ilg,ignd)   !< wilting point soil moisture content
-    real, intent(in) :: THFC(ilg,ignd)  !< field capacity soil moisture content
+    real, intent(in) :: THLW(ilg,ignd)     !< wilting point soil moisture content
+    real, intent(in) :: THFC(ilg,ignd)     !< field capacity soil moisture content
     real, intent(in) :: uwind(ilg)         !< wind speed, \f$m/s\f$
     real, intent(in) :: vwind(ilg)         !< wind speed, \f$m/s\f$
     real, intent(in) :: fcancmx(ilg,icc)   !< fractional coverages of ctem's 9 pfts
@@ -111,14 +124,27 @@ contains
     real, intent(in) :: fsnow(ilg)        !< fraction of snow simulated by class
 
     real, intent(inout) :: stemmass(ilg,icc)  !< stem mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
+    real, intent(inout) :: stemmass_ns(ilg,icc) !< non-structural stem mass for each of the ctem pfts, \f$kg c/m^2\f$
+    real, intent(inout) :: stemmass_s(ilg,icc)  !< structural stem mass for each of the ctem pfts, \f$kg c/m^2\f$
     real, intent(inout) :: rootmass(ilg,icc)  !< root mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
+    real, intent(inout) :: rootmass_ns(ilg,icc) !< non-structural root mass for each of the ctem pfts, \f$kg c/m^2\f$
+    real, intent(inout) :: rootmass_s(ilg,icc)  !< structural root mass for each of the ctem pfts, \f$kg c/m^2\f$
     real, intent(inout) :: gleafmas(ilg,icc)  !< green leaf mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
+    real, intent(inout) :: gleafmas_ns(ilg,icc) !< non-structural green leaf mass for each of the ctem pfts, \f$kg c/m^2\f$
+    real, intent(inout) :: gleafmas_s(ilg,icc)  !< structural green leaf mass for each of the ctem pfts, \f$kg c/m^2\f$
     real, intent(inout) :: bleafmas(ilg,icc)  !< brown leaf mass
-
-    ! COMBAK PERLAY
-    real, intent(inout) :: litrmass(ilg,iccp2)!< litter mass for each of the CTEM pfts
-    ! real, intent(inout) :: litrmass(:,:,:)!< litter mass for each of the CTEM pfts
-    ! COMBAK PERLAY
+    real, intent(inout) :: ngleafmas(ilg,icc)      !< N green leaf mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: ngleafmas_ns(ilg,icc)   !< N non-structural green leaf mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: ngleafmas_s(ilg,icc)    !< N structural green leaf mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: nbleafmas(ilg,icc)      !< N brown leaf mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: nstemmass(ilg,icc)      !< N stem mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: nstemmass_ns(ilg,icc)   !< N non-structural stem mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: nstemmass_s(ilg,icc)    !< N structural stem mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: nrootmass(ilg,icc)      !< N root mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: nrootmass_ns(ilg,icc)   !< N non-structural root mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout) :: nrootmass_s(ilg,icc)    !< N structural root mass for individual PFTs (\f$g N/m^2\f)
+    real, intent(inout) :: nlitrmass(ilg,iccp1)    !< N litter mass for individual PFTs + bare (\f$g N/m^2\f$)
+    real, intent(inout) :: litrmass(:,:,:)!< litter mass for each of the CTEM pfts
 
     real, intent(inout) :: tracerGLeafMass(:,:)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
     real, intent(inout) :: tracerBLeafMass(:,:)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
@@ -127,8 +153,11 @@ contains
     real, intent(inout) :: tracerLitrMass(:,:,:)     !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$tracer C units/m^2\f$
 
     real, intent(out) :: stemltdt(ilg,icc) !< stem litter generated due to disturbance \f$(kg c/m^2)\f$
+    real, intent(out) :: nstemltdt(ilg,icc) !< stem nitrogen litter generated due to disturbance \f$(g N/m^2)\f$
     real, intent(out) :: rootltdt(ilg,icc) !< root litter generated due to disturbance \f$(kg c/m^2)\f$
+    real, intent(out) :: nrootltdt(ilg,icc) !< root nitrogen litter generated due to disturbance \f$(g N/m^2)\f$
     real, intent(out) :: glfltrdt(ilg,icc) !< green leaf litter generated due to disturbance \f$(kg c/m^2)\f$
+    real, intent(out) :: nglfltrdt(ilg,icc) !< green leaf nitrogen litter generated due to disturbance \f$(g N/m^2)\f$
     real, intent(out) :: pstemmass(ilg,icc)
     real, intent(out) :: pgleafmass(ilg,icc)
     real, intent(out) :: burnvegf(ilg,icc)    !< per PFT fraction burned of that PFTs area
@@ -140,11 +169,17 @@ contains
     !     note the following c burned will be converted to a trace gas
     !     emission or aerosol on the basis of emission factors.
     real, intent(out) :: glcaemls(ilg,icc) !< green leaf carbon emission losses, \f$kg c/m^2\f$
+    real, intent(out) :: glniemls(ilg,icc) !< green leaf nitrogen emission losses, \f$g N/m^2\f$
     real, intent(out) :: rtcaemls(ilg,icc) !< root carbon emission losses, \f$kg c/m^2\f$
+    real, intent(out) :: rtniemls(ilg,icc) !< root nitrogen emission losses, \f$g N/m^2\f$
     real, intent(out) :: stcaemls(ilg,icc) !< stem carbon emission losses, \f$kg c/m^2\f$
+    real, intent(out) :: stniemls(ilg,icc) !< stem nitrogen emission losses, \f$g N/m^2\f$
     real, intent(out) :: ltrcemls(ilg,icc) !< litter carbon emission losses, \f$kg c/m^2\f$
+    real, intent(out) :: ltrnemls(ilg,icc) !< litter nitrogen emission losses, \f$g N/m^2\f$
     real, intent(out) :: blfltrdt(ilg,icc) !< brown leaf litter generated due to disturbance \f$(kg c/m^2)\f$
+    real, intent(out) :: nblfltrdt(ilg,icc) !< brown leaf nitrogen litter generated due to disturbance \f$(g N/m^2)\f$
     real, intent(out) :: blcaemls(ilg,icc) !< brown leaf carbon emission losses, \f$kg c/m^2\f$
+    real, intent(out) :: blniemls(ilg,icc) !< brown leaf nitrogen emission losses, \f$g N/m^2\f$
     real, intent(out) :: burnfrac(ilg)     !< total areal :: fraction burned, (%)
 
     !     emitted compounds from biomass burning (kg {species} / m2 / s)
@@ -211,22 +246,84 @@ contains
     real :: soilterm_veg, duffterm_veg, betmsprd_veg, betmsprd_duff      ! temporary variables
     real :: tracerLitTemp, tracerEmitTemp ! temp tracer variables
     real :: fractionPFTburned  !< temp variable.
+    real :: stcaemls_ns(ilg,icc)  !< non-structural stem carbon emission losses, \f$kg c/m^2\f$
+    real :: stcaemls_s(ilg,icc)   !< structural stem carbon emission losses, \f$kg c/m^2\f$
+    real :: rtcaemls_ns(ilg,icc)  !< non-structural root carbon emission losses, \f$kg c/m^2\f$
+    real :: rtcaemls_s(ilg,icc)   !< structural root carbon emission losses, \f$kg c/m^2\f$
+    real :: glcaemls_ns(ilg,icc)  !< non-structural green leaf carbon emission losses, \f$kg c/m^2\f$
+    real :: glcaemls_s(ilg,icc)   !< structural green leaf carbon emission losses, \f$kg c/m^2\f$
+    real :: glfltrdt_ns(ilg,icc)  !< non-structural green leaf litter generated due to disturbance \f$(kg c/m^2)\f$
+    real :: glfltrdt_s(ilg,icc)   !< structural green leaf litter generated due to disturbance \f$(kg c/m^2)\f$
+    real :: stemltdt_ns(ilg,icc)  !< non-structural stem litter generated due to disturbance \f$(kg c/m^2)\f$
+    real :: stemltdt_s(ilg,icc)   !< structural stem litter generated due to disturbance \f$(kg c/m^2)\f$
+    real :: rootltdt_ns(ilg,icc)  !< non-structural root litter generated due to disturbance \f$(kg c/m^2)\f$
+    real :: rootltdt_s(ilg,icc)   !< structural root litter generated due to disturbance \f$(kg c/m^2)\f$
 
+    real :: stniemls_ns(ilg,icc)  !< N non-structural stem emission losses, \f$g N/m^2\f$
+    real :: stniemls_s(ilg,icc)   !< N structural stem emission losses, \f$g N/m^2\f$
+    real :: rtniemls_ns(ilg,icc)  !< N non-structural root emission losses, \f$g N/m^2\f$
+    real :: rtniemls_s(ilg,icc)   !< N structural root emission losses, \f$g N/m^2\f$
+    real :: glniemls_ns(ilg,icc)  !< N non-structural green leaf emission losses, \f$g N/m^2\f$
+    real :: glniemls_s(ilg,icc)   !< N structural green leaf emission losses, \f$g N/m^2\f$
+    real :: nglfltrdt_ns(ilg,icc) !< N non-structural green leaf litter generated due to disturbance \f$(g N/m^2)\f$
+    real :: nglfltrdt_s(ilg,icc)  !< N structural green leaf litter generated due to disturbance \f$(g N/m^2)\f$
+    real :: nstemltdt_ns(ilg,icc) !< N non-structural stem litter generated due to disturbance \f$(g N/m^2)\f$
+    real :: nstemltdt_s(ilg,icc)  !< N structural stem litter generated due to disturbance \f$(g N/m^2)\f$
+    real :: nrootltdt_ns(ilg,icc) !< N non-structural root litter generated due to disturbance \f$(g N/m^2)\f$
+    real :: nrootltdt_s(ilg,icc)  !< N structural root litter generated due to disturbance \f$(g N/m^2)\f$
+ 
+    associate( &
+    Ncycle_on => c_switch%Ncycle_on                     & !< logical: true if nitrogen cycle is on. 
+    )
+    !
     !> initialize required arrays to zero, or assign value
 
     do j = 1,icc
       do i = il1,il2
         stemltdt(i,j) = 0.0
+        stemltdt_ns(i,j) = 0.0
+        stemltdt_s(i,j)  = 0.0
+        nstemltdt(i,j)   = 0.0
+        nstemltdt_ns(i,j)= 0.0
+        nstemltdt_s(i,j) = 0.0
         rootltdt(i,j) = 0.0
+        rootltdt_ns(i,j) = 0.0
+        rootltdt_s(i,j)  = 0.0
+        nrootltdt(i,j)   = 0.0
+        nrootltdt_ns(i,j)= 0.0
+        nrootltdt_s(i,j) = 0.0
         glfltrdt(i,j) = 0.0
+        glfltrdt_ns(i,j) = 0.0
+        glfltrdt_s(i,j)  = 0.0
+        nglfltrdt(i,j)   = 0.0
+        nglfltrdt_ns(i,j)= 0.0
+        nglfltrdt_s(i,j) = 0.0
         blfltrdt(i,j) = 0.0
+        nblfltrdt(i,j) = 0.0
         biomass(i,j) = 0.0
         drgtstrs(i,j) = 0.0
         glcaemls(i,j) = 0.0
+        glcaemls_ns(i,j) = 0.0
+        glcaemls_s(i,j)  = 0.0
+        glniemls(i,j)    = 0.0
+        glniemls_ns(i,j) = 0.0
+        glniemls_s(i,j)  = 0.0
         blcaemls(i,j) = 0.0
+        blniemls(i,j) = 0.0
         stcaemls(i,j) = 0.0
+        stcaemls_ns(i,j) = 0.0
+        stcaemls_s(i,j)  = 0.0
+        stniemls(i,j)    = 0.0
+        stniemls_ns(i,j) = 0.0
+        stniemls_s(i,j)  = 0.0
         rtcaemls(i,j) = 0.0
+        rtcaemls_ns(i,j) = 0.0
+        rtcaemls_s(i,j)  = 0.0
+        rtniemls(i,j)    = 0.0
+        rtniemls_ns(i,j) = 0.0
+        rtniemls_s(i,j)  = 0.0
         ltrcemls(i,j) = 0.0
+        ltrnemls(i,j) = 0.0
 
         emit_co2(i,j) = 0.0
         emit_co(i,j) = 0.0
@@ -311,13 +408,17 @@ contains
           !> were left, its unlikely these roots could catch fire.
           !> Here we ignore the LUC litrmass on iccp2 and the litter on the bare ground
           !> (iccp1). We only consider the litrmass on layer 1 as the rest are buried.
-          ! COMBAK PERLAY
+          
+          ! FLAG COMBAK: perlayC. Here we would ideally use the top layer litter mass only
+          ! since that is the only one that is at the surface. However that requires retuning
+          ! the sensitivity to biomass since that would decrease the amount available to be 
+          ! burnt. So until we have the per layer soil C scheme parameters finalized we want to 
+          ! keep the model performance the same (while tracking per layer C) so leave as all 
+          ! litter able to be considered here. JM Jul 7 2020.
           biomass(i,j) = gleafmas(i,j) + bleafmas(i,j) + stemmass(i,j) &
-                         + litrmass(i,j)
-          ! biomass(i,j) = gleafmas(i,j) + bleafmas(i,j) + stemmass(i,j) &
-          !              + litrmass(i,j,1)
-          ! COMBAK PERLAY
-
+                      ! + litrmass(i,j,1) 
+                        + sum(litrmass(i,j,:)) ! temp change.         
+          
           !> Find average biomass over the vegetated fraction
           avgbmass(i) = avgbmass(i) + biomass(i,j) * fcancmx(i,j)
 
@@ -402,10 +503,9 @@ contains
         !> duff fraction for each PFT, Vivek
         !> We only consider the first layer litter
         if (biomass(i,j) > 0. .and. fsnow(i) == 0.) then
-          ! COMBAK PERLAY
-          duff_frac_veg(i,j) = (bleafmas(i,j) + litrmass(i,j)) / biomass(i,j)
-          ! duff_frac_veg(i,j) = (bleafmas(i,j)+litrmass(i,j,1)) / biomass(i,j)
-          ! COMBAK PERLAY
+          !FLAG COMBAK perLayC: Consider all layers of litrmass for now.
+          !duff_frac_veg(i,j) = (bleafmas(i,j)+litrmass(i,j,1)) / biomass(i,j)
+          duff_frac_veg(i,j) = (bleafmas(i,j) + sum(litrmass(i,j,:))) / biomass(i,j)
         end if
 
         !> \f$drgtstrs(i,j)\f$ is \f$\phi_{root}\f$ in Melton and Arora GMDD (2015) paper
@@ -605,40 +705,102 @@ contains
           fractionPFTburned = burnarea_veg(i,j) / pftareab(i,j)
 
           glfltrdt(i,j) = frltrglf(n) * gleafmas(i,j) * fractionPFTburned
+          glfltrdt_ns(i,j) = frltrglf(n) * gleafmas_ns(i,j) * fractionPFTburned
+          glfltrdt_s(i,j)  = frltrglf(n) * gleafmas_s(i,j)  * fractionPFTburned
           blfltrdt(i,j) = frltrblf(n) * bleafmas(i,j) * fractionPFTburned
           stemltdt(i,j) = frltrstm(n) * stemmass(i,j) * fractionPFTburned
+          stemltdt_ns(i,j) = frltrstm(n) * stemmass_ns(i,j) * fractionPFTburned
+          stemltdt_s(i,j)  = frltrstm(n) * stemmass_s(i,j)  * fractionPFTburned
           rootltdt(i,j) = frltrrt(n)  * rootmass(i,j) * fractionPFTburned
+          rootltdt_ns(i,j) = frltrrt(n) * rootmass_ns(i,j) * fractionPFTburned
+          rootltdt_s(i,j)  = frltrrt(n) * rootmass_s(i,j)  * fractionPFTburned
           glcaemls(i,j) = frco2glf(n) * gleafmas(i,j) * fractionPFTburned
+          glcaemls_ns(i,j) = frco2glf(n) * gleafmas_ns(i,j) * fractionPFTburned
+          glcaemls_s(i,j)  = frco2glf(n) * gleafmas_s(i,j)  * fractionPFTburned
           blcaemls(i,j) = frco2blf(n) * bleafmas(i,j) * fractionPFTburned
           stcaemls(i,j) = frco2stm(n) * stemmass(i,j) * fractionPFTburned
+          stcaemls_ns(i,j) = frco2stm(n) * stemmass_ns(i,j) * fractionPFTburned
+          stcaemls_s(i,j)  = frco2stm(n) * stemmass_s(i,j)  * fractionPFTburned
           rtcaemls(i,j) = frco2rt(n)  * rootmass(i,j) * fractionPFTburned
+          rtcaemls_ns(i,j) = frco2rt(n)  * rootmass_ns(i,j) * fractionPFTburned
+          rtcaemls_s(i,j)  = frco2rt(n)  * rootmass_s(i,j)  * fractionPFTburned
 
           ! The burned litter comes from the first layer
-          ! COMBAK PERLAY
-          ltrcemls(i,j) = frltrbrn(n) * litrmass(i,j) * fractionPFTburned
+          ! FLAG COMBAK perlayC, here again we temporarily want to mimic the bulk C pools behaviour
+          ! so take the burnt litter from all soil depths 
           ! ltrcemls(i,j)= frltrbrn(n) *litrmass(i,j,1) * fractionPFTburned
-          ! COMBAK PERLAY
+          ltrcemls(i,j)= frltrbrn(n) * sum(litrmass(i,j,:)) * fractionPFTburned
+          ! end FLAG 
+
+          if (Ncycle_on) then
+              nglfltrdt(i,j)   = frltrglf(n) * ngleafmas(i,j)   * fractionPFTburned
+              nglfltrdt_ns(i,j)= frltrglf(n) * ngleafmas_ns(i,j)* fractionPFTburned
+              nglfltrdt_s(i,j) = frltrglf(n) * ngleafmas_s(i,j) * fractionPFTburned
+              nblfltrdt(i,j)   = frltrblf(n) * nbleafmas(i,j)   * fractionPFTburned
+              nstemltdt(i,j)   = frltrstm(n) * nstemmass(i,j)   * fractionPFTburned
+              nstemltdt_ns(i,j)= frltrstm(n) * nstemmass_ns(i,j)* fractionPFTburned
+              nstemltdt_s(i,j) = frltrstm(n) * nstemmass_s(i,j) * fractionPFTburned
+              nrootltdt(i,j)   = frltrrt(n)  * nrootmass(i,j)   * fractionPFTburned
+              nrootltdt_ns(i,j)= frltrrt(n)  * nrootmass_ns(i,j)* fractionPFTburned
+              nrootltdt_s(i,j) = frltrrt(n)  * nrootmass_s(i,j) * fractionPFTburned
+              glniemls(i,j)    = frco2glf(n) * ngleafmas(i,j)   * fractionPFTburned
+              glniemls_ns(i,j) = frco2glf(n) * ngleafmas_ns(i,j)* fractionPFTburned
+              glniemls_s(i,j)  = frco2glf(n) * ngleafmas_s(i,j) * fractionPFTburned
+              blniemls(i,j)    = frco2blf(n) * nbleafmas(i,j)   * fractionPFTburned
+              stniemls(i,j)    = frco2stm(n) * nstemmass(i,j)   * fractionPFTburned
+              stniemls_ns(i,j) = frco2stm(n) * nstemmass_ns(i,j)* fractionPFTburned
+              stniemls_s(i,j)  = frco2stm(n) * nstemmass_s(i,j) * fractionPFTburned
+              rtniemls(i,j)    = frco2rt(n)  * nrootmass(i,j)   * fractionPFTburned
+              rtniemls_ns(i,j) = frco2rt(n)  * nrootmass_ns(i,j)* fractionPFTburned
+              rtniemls_s(i,j)  = frco2rt(n)  * nrootmass_s(i,j) * fractionPFTburned
+              ltrnemls(i,j)    = frltrbrn(n) * nlitrmass(i,j)   * fractionPFTburned
+            end if !for Ncycle_on
 
           !> Update the pools:
           gleafmas(i,j) = gleafmas(i,j) - glfltrdt(i,j) - glcaemls(i,j)
+          gleafmas_ns(i,j) = gleafmas_ns(i,j)- glfltrdt_ns(i,j)- glcaemls_ns(i,j)
+          gleafmas_s(i,j)  = gleafmas_s(i,j) - glfltrdt_s(i,j) - glcaemls_s(i,j)
           bleafmas(i,j) = bleafmas(i,j) - blfltrdt(i,j) - blcaemls(i,j)
           stemmass(i,j) = stemmass(i,j) - stemltdt(i,j) - stcaemls(i,j)
+          stemmass_ns(i,j) = stemmass_ns(i,j)- stemltdt_ns(i,j)- stcaemls_ns(i,j)
+          stemmass_s(i,j)  = stemmass_s(i,j) - stemltdt_s(i,j) - stcaemls_s(i,j)
           rootmass(i,j) = rootmass(i,j) - rootltdt(i,j) - rtcaemls(i,j)
+          rootmass_ns(i,j) = rootmass_ns(i,j)- rootltdt_ns(i,j)- rtcaemls_ns(i,j)
+          rootmass_s(i,j)  = rootmass_s(i,j) - rootltdt_s(i,j) - rtcaemls_s(i,j)
 
           ! The burned litter is placed on the top litter layer except for the root litter which
           ! goes into litter layers according to the root distribution.
-          ! COMBAK PERLAY
-          litrmass(i,j) = litrmass(i,j) + glfltrdt(i,j) + blfltrdt(i,j) + stemltdt(i,j) &
-                          + rootltdt(i,j) - ltrcemls(i,j)
-          !
+          !FLAG COMBAK perLayC need to remove the litter burned in proportion to the rootmass 
+          ! proportion per layer. This is temporary until we use the per layer detrital pools
+          ! fully.      
+          
           ! litrmass(i,j,1) = litrmass(i,j,1) + glfltrdt(i,j) + blfltrdt(i,j) + stemltdt(i,j) &
           !                 + rootltdt(i,j) * rmatctem(i,j,1) - ltrcemls(i,j)
-          !
-          ! do k = 2,ignd
-          !   litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k)
-          ! end do
-          ! COMBAK PERLAY
-          ! tmpzzz=0.
+          litrmass(i,j,1) = litrmass(i,j,1) + glfltrdt(i,j) + blfltrdt(i,j) + stemltdt(i,j) &
+                          + rootltdt(i,j) * rmatctem(i,j,1) - ltrcemls(i,j) * rmatctem(i,j,1)
+          
+          do k = 2,ignd
+            !litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k)
+            litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k) - ltrcemls(i,j) * rmatctem(i,j,k)
+          end do
+          
+          ! end FLAG
+          if (Ncycle_on) then
+            ngleafmas(i,j)   = ngleafmas(i,j)   - nglfltrdt(i,j)   - glniemls(i,j)
+            ngleafmas_ns(i,j)= ngleafmas_ns(i,j)- nglfltrdt_ns(i,j)- glniemls_ns(i,j)
+            ngleafmas_s(i,j) = ngleafmas_s(i,j) - nglfltrdt_s(i,j) - glniemls_s(i,j)
+            nbleafmas(i,j)   = nbleafmas(i,j)   - nblfltrdt(i,j)   - blniemls(i,j)
+            nstemmass(i,j)   = nstemmass(i,j)   - nstemltdt(i,j)   - stniemls(i,j)
+            nstemmass_ns(i,j)= nstemmass_ns(i,j)- nstemltdt_ns(i,j)- stniemls_ns(i,j)
+            nstemmass_s(i,j) = nstemmass_s(i,j) - nstemltdt_s(i,j) - stniemls_s(i,j)
+            nrootmass(i,j)   = nrootmass(i,j)   - nrootltdt(i,j)   - rtniemls(i,j)
+            nrootmass_ns(i,j)= nrootmass_ns(i,j)- nrootltdt_ns(i,j)- rtniemls_ns(i,j)
+            nrootmass_s(i,j) = nrootmass_s(i,j) - nrootltdt_s(i,j) - rtniemls_s(i,j)
+            nlitrmass(i,j)   = nlitrmass(i,j)   + nglfltrdt(i,j)   + nblfltrdt(i,j)+ &
+                               nstemltdt(i,j)   + nrootltdt(i,j)   + glniemls(i,j) + &
+                               blniemls(i,j)    + stniemls(i,j)    + rtniemls(i,j)
+          end if !Ncycle_on
+
           if (useTracer > 0) then
 
             ! The burned litter comes out of the first litter layer. Update it first here
@@ -742,6 +904,21 @@ contains
         emit_oc(i,j)   = emif_oc(n) * tot_emit_dom * 1.1574e-8
         emit_bc(i,j)   = emif_bc(n) * tot_emit_dom * 1.1574e-8
 
+        if (Ncycle_on) then 
+          ! Change (Kg {species} / m2 / s) to g {species} / m2 / s
+          ! N lucemcom(i) is already added to the nlitrmass in landuseChangeMod.f90
+
+          tot_emit     = tot_emit - (lucemcom(i) / 963.62 * 1000.0)
+          tot_emit_dom = tot_emit / c2dom
+          emit_nox(i,j) = emif_nox(n) * tot_emit_dom * 1.1574e-8
+          emit_n2o(i,j) = emif_n2o(n) * tot_emit_dom * 1.1574e-8
+
+          if ((nlitrmass(i,j) > (emit_nox(i,j) + emit_n2o(i,j))*1000.0)) then
+             nlitrmass(i,j) = nlitrmass(i,j) - (emit_nox(i,j) + emit_n2o(i,j)) * 1000.0
+          end if
+
+        end if !Ncycle_on
+ 
       end do ! loop 630
     end do ! loop 620
 
@@ -750,6 +927,7 @@ contains
 
     lterm = temp
 
+    end associate
   end subroutine disturb
   !> @}
   ! ------------------------------------------------------------------------------------
@@ -762,10 +940,16 @@ contains
   !! also run a small check to make sure grid averaged quantities do not get messed up.
   !> @author Joe Melton
 
-  subroutine burntobare (il1, il2, nilg, sort, pvgbioms, pgavltms, pgavscms, & ! In
+  subroutine burntobare (il1, il2, nilg, sort, pvgbioms, pnvgbioms, pgavltms, & ! In
+                         pgavnltms, pgavscms, pgavsnms, & ! In
                          burnvegf, pstemmass, pgleafmass, useTracer, & ! In
-                         fcancmx, stemmass, rootmass, gleafmas, bleafmas, & ! In/Out
-                         litrmass, soilcmas, nppveg, tracerLitrMass, tracerSoilCMass, & ! In/Out
+                         fcancmx, stemmass, stemmass_ns, stemmass_s, & ! In/Out
+                         rootmass, rootmass_ns, rootmass_s, gleafmas, gleafmas_ns, & ! In/Out
+                         gleafmas_s, bleafmas, litrmass, soilcmas, nppveg, & ! In/Out
+                         tracerLitrMass, tracerSoilCMass, & ! In/Out
+                         nstemmass, nstemmass_ns, nstemmass_s, nrootmass, & ! In/Out
+                         nrootmass_ns, nrootmass_s, ngleafmas, ngleafmas_ns, & ! In/Out
+                         ngleafmas_s, nbleafmas, nlitrmass, soilnmas, & ! In/Out
                          tracerGLeafMass, tracerBLeafMass, tracerStemMass, tracerRootMass) ! In/Out
 
 
@@ -786,24 +970,29 @@ contains
     integer, dimension(icc), intent(in) :: sort             !< index for correspondence between 9 ctem pfts and
     !< size 12 of parameter vectors
     real, dimension(nilg), intent(in) :: pvgbioms           !< initial veg biomass
+    real, dimension(nilg), intent(in) :: pnvgbioms          !< initial N veg biomass
     real, dimension(nilg), intent(in) :: pgavltms           !< initial litter mass
+    real, dimension(nilg), intent(in) :: pgavnltms          !< initial N litter mass
     real, dimension(nilg), intent(in) :: pgavscms           !< initial soil c mass
+    real, dimension(nilg), intent(in) :: pgavsnms           !< initial soil N mass
     real, dimension(nilg,icc), intent(in) :: burnvegf       !< per PFT fraction burned of that PFTs area
     real, dimension(nilg,icc), intent(in)    :: pstemmass   !< grid averaged stemmass prior to disturbance, \f$kg c/m^2\f$
     real, dimension(nilg,icc), intent(in)    :: pgleafmass  !< grid averaged rootmass prior to disturbance, \f$kg c/m^2\f$
 
     real, dimension(nilg,icc), intent(inout) :: fcancmx     !< initial fractions of the ctem pfts
     real, dimension(nilg,icc), intent(inout) :: gleafmas    !< green leaf carbon mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
+    real, dimension(nilg,icc), intent(inout) :: gleafmas_ns !< non-structural green leaf carbon mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
+    real, dimension(nilg,icc), intent(inout) :: gleafmas_s  !< structural green leaf carbon mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
     real, dimension(nilg,icc), intent(inout) :: bleafmas    !< brown leaf carbon mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
     real, dimension(nilg,icc), intent(inout) :: stemmass    !< stem carbon mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
+    real, dimension(nilg,icc), intent(inout) :: stemmass_ns !< non-structural stem carbon mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
+    real, dimension(nilg,icc), intent(inout) :: stemmass_s  !< structural stem carbon mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
     real, dimension(nilg,icc), intent(inout) :: rootmass    !< roots carbon mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
+    real, dimension(nilg,icc), intent(inout) :: rootmass_ns !< non-structural roots carbon mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
+    real, dimension(nilg,icc), intent(inout) :: rootmass_s  !< structural roots carbon mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
     real, dimension(nilg,icc), intent(inout) :: nppveg      !< npp for individual pfts,  \f$u-mol co_2/m^2.sec\f$
-    ! COMBAK PERLAY
-    real, dimension(nilg,iccp2), intent(inout) :: soilcmas  !< soil carbon mass for each of the 9 ctem pfts + bare, \f$kg c/m^2\f$
-    real, dimension(nilg,iccp2), intent(inout) :: litrmass  !< litter carbon mass for each of the 9 ctem pfts + bare, \f$kg c/m^2\f$
-    ! real, dimension(nilg,iccp2,ignd), intent(inout) :: soilcmas  !< soil carbon mass for each of the 9 ctem pfts + bare, \f$kg c/m^2\f$
-    ! real, dimension(nilg,iccp2,ignd), intent(inout) :: litrmass  !< litter carbon mass for each of the 9 ctem pfts + bare, \f$kg c/m^2\f$
-    ! COMBAK PERLAY
+    real, dimension(nilg,iccp2,ignd), intent(inout) :: soilcmas  !< soil carbon mass for each of the 9 ctem pfts + bare, \f$kg c/m^2\f$
+    real, dimension(nilg,iccp2,ignd), intent(inout) :: litrmass  !< litter carbon mass for each of the 9 ctem pfts + bare, \f$kg c/m^2\f$
     real, intent(inout) :: tracerGLeafMass(:,:)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
     real, intent(inout) :: tracerBLeafMass(:,:)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
     real, intent(inout) :: tracerStemMass(:,:)       !< Tracer mass in the stem for each of the CTEM pfts, \f$tracer C units/m^2\f$
@@ -817,21 +1006,35 @@ contains
     real :: term                                  !< temp variable for change in fraction due to fire
     real, dimension(nilg) :: pbarefra             !< bare fraction prior to fire
     real, dimension(nilg) :: barefrac             !< bare fraction of grid cell
-    ! COMBAK PERLAY
-    real, dimension(nilg) :: litr_lost            !< litter that is transferred to bare
-    real, dimension(nilg) :: soilc_lost           !< soilc that is transferred to bare
-    ! real, dimension(nilg,ignd) :: litr_lost            !< litter that is transferred to bare
-    ! real, dimension(nilg,ignd) :: soilc_lost           !< soilc that is transferred to bare
-    ! COMBAK PERLAY
+    real, dimension(nilg) :: nlitr_lost           !< N litter that is transferred to bare
+    real, dimension(nilg) :: soiln_lost           !< soil N that is transferred to bare
+    real, dimension(nilg,ignd) :: litr_lost            !< litter that is transferred to bare
+    real, dimension(nilg,ignd) :: soilc_lost           !< soilc that is transferred to bare
     real :: tracerLitrLost(nilg,ignd)       !< tracer litter that is transferred to bare
     real :: tracerSoilCLost(nilg,ignd)      !< tracer soilc that is transferred to bare
     real, dimension(nilg) :: vgbiomas_temp        !< grid averaged vegetation biomass for internal checks, \f$kg c/m^2\f$
+    real, dimension(nilg) :: nvgbiomas_temp       !< grid averaged vegetation N biomass for internal checks (\f$g N/m^2\f$)
     real, dimension(nilg) :: gavgltms_temp        !< grid averaged litter mass for internal checks, \f$kg c/m^2\f$
+    real, dimension(nilg) :: gavgnltms_temp       !< grid averaged N litter mass for internal checks (\f$g N/m^2\f$)
     real, dimension(nilg) :: gavgscms_temp        !< grid averaged soil c mass for internal checks, \f$kg c/m^2\f$
+    real, dimension(nilg) :: gavgsnms_temp        !< grid averaged soil N mass for internal checks (\f$g N/m^2\f$)
     real, dimension(nilg,icc) :: pftfracb         !< pft fractions before accounting for creation of bare ground
     real, dimension(nilg,icc) :: pftfraca         !< pft fractions after accounting for creation of bare ground
     real :: frac_chang                            !< pftfracb - pftfraca
 
+    real, dimension(nilg,icc),intent(inout) :: ngleafmas      !< N green leaf mass for individual PFTs (\f$g N/m^2\f$)
+    real, dimension(nilg,icc),intent(inout) :: ngleafmas_ns   !< N non-structural green leaf mass for individual PFTs (\f$g N/m^2\f$)
+    real, dimension(nilg,icc),intent(inout) :: ngleafmas_s    !< N structural green leaf mass for individual PFTs (\f$g N/m^2\f$)
+    real, dimension(nilg,icc),intent(inout) :: nbleafmas      !< N brown leaf mass for individual PFTs (\f$g N/m^2\f$)
+    real, dimension(nilg,icc),intent(inout) :: nstemmass      !< N stem mass for individual PFTs (\f$g N/m^2\f$)
+    real, dimension(nilg,icc),intent(inout) :: nstemmass_ns   !< N non-structural stem mass for individual PFTs (\f$g N/m^2\f$)
+    real, dimension(nilg,icc),intent(inout) :: nstemmass_s    !< N structural stem mass for individual PFTs (\f$g N/m^2\f$)
+    real, dimension(nilg,icc),intent(inout) :: nrootmass      !< N root mass for individual PFTs (\f$g N/m^2\f$)
+    real, dimension(nilg,icc),intent(inout) :: nrootmass_ns   !< N non-structural root mass for individual PFTs (\f$g N/m^2\f$)
+    real, dimension(nilg,icc),intent(inout) :: nrootmass_s    !< N structural root mass for individual PFTs (\f$g N/m^2\f)
+    real, dimension(nilg,iccp1),intent(inout) :: nlitrmass    !< N litter mass for individual PFTs + bare (\f$g N/m^2\f$)
+    real, dimension(nilg,iccp1),intent(inout) :: soilnmas     !< soil organic nitrogen mass for individual PFTs + bare (\f$g N/m^2\f$)
+ 
     ! -----------------------------------------
 
     !> Do some initializations
@@ -840,14 +1043,15 @@ contains
       pbarefra(i) = 1.0
       barefrac(i) = 1.0
       vgbiomas_temp(i) = 0.0
+      nvgbiomas_temp(i) = 0.0
       gavgltms_temp(i) = 0.0
+      gavgnltms_temp(i) = 0.0
       gavgscms_temp(i) = 0.0
-      ! COMBAK PERLAY
-      litr_lost(i) = 0.0
-      soilc_lost(i) = 0.0
-      ! litr_lost(i,:)=0.0
-      ! soilc_lost(i,:)=0.0
-      ! COMBAK PERLAY
+      gavgsnms_temp(i)  = 0.0
+      nlitr_lost(i) = 0.0
+      soiln_lost(i) = 0.0
+      litr_lost(i,:)=0.0
+      soilc_lost(i,:)=0.0
       tracerLitrLost(i,:) = 0.0
       tracerSoilCLost(i,:) = 0.0
     end do ! loop 10
@@ -920,10 +1124,26 @@ contains
 
             term = pftfracb(i,j)/pftfraca(i,j)
             gleafmas(i,j) = gleafmas(i,j) * term
+            gleafmas_ns(i,j) = gleafmas_ns(i,j) * term
+            gleafmas_s(i,j)  = gleafmas_s(i,j)  * term
             bleafmas(i,j) = bleafmas(i,j) * term
             stemmass(i,j) = stemmass(i,j) * term
+            stemmass_ns(i,j) = stemmass_ns(i,j) * term
+            stemmass_s(i,j)  = stemmass_s(i,j)  * term
             rootmass(i,j) = rootmass(i,j) * term
+            rootmass_ns(i,j) = rootmass_ns(i,j) * term
+            rootmass_s(i,j)  = rootmass_s(i,j)  * term
             nppveg(i,j)  = nppveg(i,j) * term
+            ngleafmas(i,j)    = ngleafmas(i,j)    * term
+            ngleafmas_ns(i,j) = ngleafmas_ns(i,j) * term
+            ngleafmas_s(i,j)  = ngleafmas_s(i,j)  * term
+            nbleafmas(i,j)    = nbleafmas(i,j)    * term
+            nstemmass(i,j)    = nstemmass(i,j)    * term
+            nstemmass_ns(i,j) = nstemmass_ns(i,j) * term
+            nstemmass_s(i,j)  = nstemmass_s(i,j)  * term
+            nrootmass(i,j)    = nrootmass(i,j)    * term
+            nrootmass_ns(i,j) = nrootmass_ns(i,j) * term
+            nrootmass_s(i,j)  = nrootmass_s(i,j)  * term
 
             if (useTracer > 0) then ! Now same operation for tracer
               tracerGLeafMass(i,j) = tracerGLeafMass(i,j) * term
@@ -939,18 +1159,16 @@ contains
             !> remaining vegetated fraction. But we do adjust it on the bare fraction to ensure
             !> our carbon balance works out.
             frac_chang = pftfracb(i,j) - pftfraca(i,j)
-            ! COMBAK PERLAY
-            litr_lost(i) = litr_lost(i) + litrmass(i,j) * frac_chang
-            soilc_lost(i) = soilc_lost(i) + soilcmas(i,j) * frac_chang
+            nlitr_lost(i) = nlitr_lost(i) + nlitrmass(i,j)* frac_chang
+            soiln_lost(i) = soiln_lost(i) + soilnmas(i,j) * frac_chang
             do k = 1,ignd
-              !  litr_lost(i,k)= litr_lost(i,k) + litrmass(i,j,k) * frac_chang
-              !  soilc_lost(i,k)= soilc_lost(i,k) + soilcmas(i,j,k) * frac_chang
+               litr_lost(i,k)= litr_lost(i,k) + litrmass(i,j,k) * frac_chang
+               soilc_lost(i,k)= soilc_lost(i,k) + soilcmas(i,j,k) * frac_chang
               if (useTracer > 0) then ! Now same operation for tracer
                 tracerLitrLost(i,k) = tracerLitrLost(i,k) + tracerLitrMass(i,j,k) * frac_chang
                 tracerSoilCLost(i,k) = tracerSoilCLost(i,k) + tracerSoilCMass(i,j,k) * frac_chang
               end if
             end do
-            ! COMBAK PERLAY
             ! else
             ! no changes
           end if
@@ -962,12 +1180,12 @@ contains
       if (shifts_occur(i)) then !> only do checks if we actually shifted fractions here.
 
         if (barefrac(i) >= zero .and. barefrac(i) > pbarefra(i)) then
-          ! COMBAK PERLAY
-          litrmass(i,iccp1) = (litrmass(i,iccp1) * pbarefra(i) + litr_lost(i)) / barefrac(i)
-          soilcmas(i,iccp1) = (soilcmas(i,iccp1) * pbarefra(i) + soilc_lost(i)) / barefrac(i)
+          nlitrmass(i,iccp1)= (nlitrmass(i,iccp1)* pbarefra(i) + nlitr_lost(i)) / barefrac(i)
+          soilnmas(i,iccp1) = (soilnmas(i,iccp1) * pbarefra(i) + soiln_lost(i)) / barefrac(i)
+
           do k = 1,ignd
-            !  litrmass(i,iccp1,k) = (litrmass(i,iccp1,k)*pbarefra(i) + litr_lost(i,k)) / barefrac(i)
-            !  soilcmas(i,iccp1,k) = (soilcmas(i,iccp1,k)*pbarefra(i) + soilc_lost(i,k)) / barefrac(i)
+             litrmass(i,iccp1,k) = (litrmass(i,iccp1,k)*pbarefra(i) + litr_lost(i,k)) / barefrac(i)
+             soilcmas(i,iccp1,k) = (soilcmas(i,iccp1,k)*pbarefra(i) + soilc_lost(i,k)) / barefrac(i)
             if (useTracer > 0) then ! Now same operation for tracer
               tracerLitrMass(i,iccp1,k) = (tracerLitrMass(i,iccp1,k) * pbarefra(i) &
                                           + tracerLitrLost(i,k)) / barefrac(i)
@@ -975,7 +1193,6 @@ contains
                                            + tracerSoilCLost(i,k)) / barefrac(i)
             end if
           end do
-          ! COMBAK PERLAY
         else if (barefrac(i) < 0.) then
           write(6, * )' In burntobare you have negative bare area,which should be impossible...'
           write(6, * )' bare is',barefrac(i),' original was',pbarefra(i)
@@ -993,26 +1210,25 @@ contains
 
           vgbiomas_temp(i) = vgbiomas_temp(i) + fcancmx(i,j) * (gleafmas(i,j) + &
                              bleafmas(i,j) + stemmass(i,j) + rootmass(i,j))
-          ! COMBAK PERLAY
-          gavgltms_temp(i) = gavgltms_temp(i) + fcancmx(i,j) * litrmass(i,j)
-          gavgscms_temp(i) = gavgscms_temp(i) + fcancmx(i,j) * soilcmas(i,j)
-          ! do k = 1,ignd
-          !   gavgltms_temp(i)=gavgltms_temp(i)+fcancmx(i,j)*litrmass(i,j,k)
-          !   gavgscms_temp(i)=gavgscms_temp(i)+fcancmx(i,j)*soilcmas(i,j,k)
-          ! end do
-          ! COMBAK PERLAY
+          do k = 1,ignd
+            gavgltms_temp(i)=gavgltms_temp(i)+fcancmx(i,j)*litrmass(i,j,k)
+            gavgscms_temp(i)=gavgscms_temp(i)+fcancmx(i,j)*soilcmas(i,j,k)
+          end do
 
+          nvgbiomas_temp(i) = nvgbiomas_temp(i) + fcancmx(i,j) * (ngleafmas(i,j) + &
+                              nbleafmas(i,j) + nstemmass(i,j) + nrootmass(i,j))
+          gavgnltms_temp(i) = gavgnltms_temp(i) + fcancmx(i,j) * nlitrmass(i,j)
+          gavgsnms_temp(i) = gavgsnms_temp(i) + fcancmx(i,j) * soilnmas(i,j)
+ 
         end do ! loop 250
 
         ! then add the bare ground in.
-        ! COMBAK PERLAY
-        gavgltms_temp(i) = gavgltms_temp(i) + barefrac(i) * litrmass(i,iccp1)
-        gavgscms_temp(i) = gavgscms_temp(i) + barefrac(i) * soilcmas(i,iccp1)
-        ! do k = 1,ignd  ! FLAG I think we can keep this as per grid like this. JM Feb 8 2016.
-        !   gavgltms_temp(i)=gavgltms_temp(i)+ barefrac(i)*litrmass(i,iccp1,k)
-        !   gavgscms_temp(i)=gavgscms_temp(i)+ barefrac(i)*soilcmas(i,iccp1,k)
-        ! end do
-        ! COMBAK PERLAY
+        do k = 1,ignd  ! FLAG I think we can keep this as per grid like this. JM Feb 8 2016.
+          gavgltms_temp(i)=gavgltms_temp(i)+ barefrac(i)*litrmass(i,iccp1,k)
+          gavgscms_temp(i)=gavgscms_temp(i)+ barefrac(i)*soilcmas(i,iccp1,k)
+        end do
+        gavgnltms_temp(i) = gavgnltms_temp(i) + barefrac(i) * nlitrmass(i,iccp1)
+        gavgsnms_temp(i) = gavgsnms_temp(i) + barefrac(i) * soilnmas(i,iccp1)
 
         if (abs(vgbiomas_temp(i) - pvgbioms(i)) > tolrance) then
           write(6, * )'grid averaged biomass densities do not balance'
@@ -1037,6 +1253,30 @@ contains
           write(6, * )'gavgscms_temp(',i,') = ',gavgscms_temp(i)
           write(6, * )'pgavscms(',i,') = ',pgavscms(i)
           call errorHandler('disturb', - 9)
+        end if
+        if (abs(nvgbiomas_temp(i)-pnvgbioms(i)).gt.tolrance)then
+          write(6,*)'grid averaged N biomass densities do not balance'
+          write(6,*)'after fractional coverages are changed to take'
+          write(6,*)'into account burn area'
+          write(6,*)'nvgbiomas_temp(',i,')=',nvgbiomas_temp(i)
+          write(6,*)'pnvgbioms(',i,')=',pnvgbioms(i)
+          call errorHandler('disturb',-10)
+        end if
+        if (abs(gavgnltms_temp(i)-pgavnltms(i)).gt.tolrance)then
+          write(6,*)'grid averaged N litter densities do not balance'
+          write(6,*)'after fractional coverages are changed to take'
+          write(6,*)'into account burn area'
+          write(6,*)'gavgnltms_temp(',i,')=',gavgnltms_temp(i)
+          write(6,*)'pgavnltms(',i,')=',pgavnltms(i)
+          call errorHandler('disturb',-11)
+        end if
+        if (abs(gavgsnms_temp(i)-pgavsnms(i)).gt.tolrance)then
+          write(6,*)'grid averaged soiln densities do not balance'
+          write(6,*)'after fractional coverages are changed to take'
+          write(6,*)'into account burn area'
+          write(6,*)'gavgsnms_temp(',i,')=',gavgsnms_temp(i)
+          write(6,*)'pgavsnms(',i,')=',pgavsnms(i)
+          call errorHandler('disturb',-12)
         end if
       end if
     end do ! loop 200

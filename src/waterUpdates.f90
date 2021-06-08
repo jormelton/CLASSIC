@@ -67,8 +67,9 @@ subroutine waterUpdates (TBAR, THLIQ, THICE, HCP, TPOND, ZPOND, TSNOW, ZSNOW, & 
   !     *                         CALCULATED AT TOP AND BOTTOM
   !     *                         OF EACH LAYER.
   !
-  use classicParams, only : DELT, TFREZ, HCPW, HCPICE, HCPSND, RHOW, &
-                            RHOICE, CLHMLT
+  use classicParams, only : DELT, TFREZ, HCPW, HCPICE, HCPSND, RHOW, RHOICE, CLHMLT
+
+  use, intrinsic :: iso_fortran_env, only: r8=>real64
 
   implicit none
   !
@@ -79,7 +80,8 @@ subroutine waterUpdates (TBAR, THLIQ, THICE, HCP, TPOND, ZPOND, TSNOW, ZSNOW, & 
   !
   !     * INPUT/OUTPUT ARRAYS.
   !
-  real, intent(inout) :: TBAR  (ILG,IG) !< Temperature of soil layer \f$[C] (T_g)\f$
+  real(r8), intent(inout) :: TBAR(ILG,IG) !< Temperature of soil layer \f$[C] (T_g)\f$
+
   real, intent(inout) :: THLIQ (ILG,IG) !< Volumetric liquid water content of soil layer \f$(\theta_l) [m^3 m^{-3}]\f$
   real, intent(inout) :: THICE (ILG,IG) !< Volumetric frozen water content of soil layer \f$(\theta_i) [m^3 m^{-3}]\f$
   real, intent(inout) :: HCP   (ILG,IG) !< Heat capacity of soil layer \f$[J m^{-3} K^{-1}] (C_g)\f$

@@ -99,7 +99,10 @@ subroutine waterCalcPrep (THLQCO, THLQGO, THLQCS, THLQGS, THICCO, THICGO, & ! Fo
   !     *                         CLASS VERSION 2.0 (WITH CANOPY).
   !     * APR 11/89 - D.VERSEGHY. PREPARATION AND INITIALIZATION FOR
   !     *                         LAND SURFACE WATER BUDGET CALCULATIONS.
+
   use classicParams, only : DELT, TFREZ, HCPW, HCPICE, RHOW, RHOICE
+
+  use, intrinsic :: iso_fortran_env, only: r8=>real64
 
   implicit none
   !
@@ -300,10 +303,12 @@ subroutine waterCalcPrep (THLQCO, THLQGO, THLQCS, THLQGS, THICCO, THICGO, & ! Fo
   real, intent(in) :: THLIQG(ILG,IG) !< Liquid water content of soil layers in bare areas \f$[m^3 m^{-3}]\f$
   real, intent(in) :: THICEC(ILG,IG) !< Frozen water content of soil layers under vegetation \f$[m^3 m^{-3}]\f$
   real, intent(in) :: THICEG(ILG,IG) !< Frozen water content of soil layers in bare areas \f$[m^3 m^{-3}]\f$
-  real, intent(in) :: TBARC (ILG,IG) !< Subarea temperatures of soil layers \f$[C] (T_g)\f$
-  real, intent(in) :: TBARG (ILG,IG) !< Subarea temperatures of soil layers \f$[C] (T_g)\f$
-  real, intent(in) :: TBARCS(ILG,IG) !< Subarea temperatures of soil layers \f$[C] (T_g)\f$
-  real, intent(in) :: TBARGS(ILG,IG) !< Subarea temperatures of soil layers \f$[C] (T_g)\f$
+
+  real(r8), intent(in) :: TBARC (ILG,IG) !< Subarea temperatures of soil layers \f$[C] (T_g)\f$
+  real(r8), intent(in) :: TBARG (ILG,IG) !< Subarea temperatures of soil layers \f$[C] (T_g)\f$
+  real(r8), intent(in) :: TBARCS(ILG,IG) !< Subarea temperatures of soil layers \f$[C] (T_g)\f$
+  real(r8), intent(in) :: TBARGS(ILG,IG) !< Subarea temperatures of soil layers \f$[C] (T_g)\f$
+
   real, intent(in) :: HCPC  (ILG,IG) !< Heat capacity of soil layers under vegetation \f$[J m^{-3} K^{-1}]\f$
   real, intent(in) :: HCPG  (ILG,IG) !<
   !

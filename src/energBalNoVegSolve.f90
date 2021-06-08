@@ -242,7 +242,7 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   !! are offered: the bisection method (selected if the flag ITG = 1)
   !! and the Newton-Raphson method (selected if ITG = 2). In the first
   !! case, the maximum number of iterations ITERMX is set to 50, and
-  !! in the second case it is set to 5. An optional windless transfer
+  !! in the second case it is set to 12. An optional windless transfer
   !! coefficient EZERO is available, which can be used, following the
   !! recommendations of Brown et al. (2006) \cite Brown2006-ec, to prevent the sensible
   !! heat flux over snow packs from becoming vanishingly small under
@@ -267,7 +267,7 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   do I = IL1,IL2
     QSWNET(I) = 0.0
     QTRANS(I) = 0.0
-    if (ipeatland(i) > 0) then
+    if (ipeatland(i) > 0) then !FLAG, why is this needed only for peatlands? JM
       qswnv(i) = 0.0
     end if
   end do
@@ -306,11 +306,12 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   !! snow mass if snow is present, otherwise as the water ponded on the
   !! surface plus the total available water in the first soil layer.
   !!
-  if (ISNOW == 0) then ! Use usual snow-free bare soil formulation
+  if (ISNOW == 0) then ! No snow
+    ! Use usual snow-free bare soil formulation
     do I = IL1,IL2
       if (FI(I) > 0.) then
         TRTOP(I,1) = 0.
-        QSWNV(i) = FSSB(I,1) * (1.0 - ALVISG(I)) ! YW QSWNV to QSWNV(i)
+        QSWNV(i) = FSSB(I,1) * (1.0 - ALVISG(I)) 
         if (ISNOALB == 0) then
           QSWNI = FSSB(I,2) * (1.0 - ALNIRG(I))
         else if (ISNOALB == 1) then
@@ -325,13 +326,13 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
       end if
     end do ! I
 
-  else
+  else ! There is snow
 
     if (ISNOALB == 0) then ! Use the existing snow albedo and transmission
       do I = IL1,IL2
         if (FI(I) > 0.) then
           TRTOP(I,1) = TRSNOWG(I,1)
-          QSWNV(i) = FSSB(I,1) * (1.0 - ALSNO(I,1))  ! YW QSWNV to QSWNV(i)
+          QSWNV(i) = FSSB(I,1) * (1.0 - ALSNO(I,1))  
           QSWNI = FSSB(I,2) * (1.0 - ALSNO(I,2))
           QSWNET(I) = QSWNV(i) + QSWNI
           QTRANS(I) = QSWNET(I) * TRTOP(I,1)
@@ -384,11 +385,10 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   end do ! loop 50
 
   !    Do moss photosynthesis:
-  !!      moss subroutine finds ground evaporation rate and photosynthesis--\
-  call mossPht(il1, il2, iday, qswnv, thliq, co2conc, tstart, zsnow, & ! EC Jan 302017.
+  !!   Moss subroutine finds ground evaporation rate and photosynthesis
+  call mossPht(il1, il2, iday, qswnv, thliq, co2conc, tstart, zsnow, & 
                pressg, Cmossmas, dmoss, anmoss, rmlmoss, &
                cevapmoss, ievapmoss, ipeatland, daylength, pdd)
-
   !>
   !! The 100 continuation line marks the beginning of the surface
   !! temperature iteration sequence. First the flags NIT (indicating
@@ -462,12 +462,14 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
         EVBETA(I) = 1.0
         QZERO(I) = Q0SAT(I)
       else
-        !    evaporation coefficient evbeta is controled by moss in peatland
-        if (ipeatland(i) == 0) then
+        
+        if (ipeatland(i) == 0) then ! uplands 
           EVBETA(I) = CEVAP(I)
         else
+          ! Evaporation coefficient, evbeta, is controled by moss in peatlands          
           evbeta(i) = cevapmoss(i)
           ievap(i) = ievapmoss(i)
+          if (ipeatland(i) > 2) print*,'Warning: energBalNoVegSolve - check if correctly setup for ipeatland > 2'
         end if
 
         QZERO(I) = EVBETA(I) * Q0SAT(I) + (1.0 - EVBETA(I)) * QA(I)
@@ -677,6 +679,14 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
             DCFLXM(I) = DCFLUX
           else
             DCFLUX = 0.
+          end if
+          ! These are used below so determine their values now.
+          if (TZERO(I) >= TFREZ) then
+            A(I) = 17.269
+            B(I) = 35.86
+          else
+            A(I) = 21.874
+            B(I) = 7.66
           end if
           DRDT0 = - 4.0 * SBC * TZERO(I) ** 3 &
                   - RHOAIR(I) * SPHAIR * (CFLUX(I) + MAX(0.,TZERO(I) - TPOTA(I)) &

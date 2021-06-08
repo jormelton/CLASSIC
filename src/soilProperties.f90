@@ -10,82 +10,11 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
                            SAND, CLAY, ORGM, SOCI, DELZ, ZBOT, SDEPTH, &
                            ISAND, IGDR, NL, NM, IL1, IL2, IM, IG, ipeatland)
   !
-  !     * APR 4/17  - J. Melton   TCFINE was here in place of TCCLAY,
-  !                               Change to TCCLAY for consistency with rest of model.
-  !     * DEC 16/16 - D.VERSEGHY. REMOVE OPTION FOR USING OLD SOIL
-  !     *                         WET AND DRY ALBEDOS DETERMINED BY
-  !     *                         SOIL TEXTURE ("IGRALB" SWITCH)
-  !     * SEP 28/16 - J. Melton.  Finish bringing in Yuanqiao Wu's peatland work.
-  !     * JUN 24/15 - J. MELTON.  PASS IN IGRALB SO THAT WE CAN SKIP
-  !                               USING SOCI IF IGRALB IS 0.
-  !     * FEB 09/15 - D.VERSEGHY. New version for gcm18 and class 3.6:
-  !     *                         - PSIWLT is now a constant value
-  !     *                           of 150, the same as used with CTEM.
-  !     *                         - A new field THLW (wilting point)
-  !     *                           is defined here, the same as used
-  !     *                           with CTEM. It is passed out and
-  !     *                           used in energyBudgetDriver.
-  !     *                         - Wet and dry albedoes for EACH of
-  !     *                           visible and near-ir are defined
-  !     *                           using a lookup-table based on the
-  !     *                           new soil colour index field SOCI
-  !     *                           which is now passed in. These
-  !     *                           are known as {ALGWV, ALGWN, ALGDV, ALGDN}
-  !     *                           and replace {ALGWET, ALGDRY}.
-  !     * JAN 15/15 - D.VERSEGHY. CHANGE PSIWLT FOR MINERAL SOILS
-  !     *                         TO A CONSTANT VALUE OF 150 M.
-  !     *                         AND ADD NEW VARIABLE THLW.
-  !     * AUG 25/14 - M.LAZARE.   PASS IN NEW WET AND DRY SOIL
-  !     *                         BRIGHTNESS FIELDS FROM CLM.
-  !     * NOV 16/13 - M.LAZARE.   FINAL VERSION FOR GCM17:
-  !     *                         - REVERT BACK TO CLASS2.7
-  !     *                           SPECIFICATION FOR "ALGWET".
-  !     * NOV 11/11 - M.LAZARE.   - IMPLEMENT CTEM CHOICE OF
-  !     *                           ALGDRY DETERMINED BY ADDED
-  !     *                           PASSED SWITCH "ICTEMMOD".
-  !     * OCT 18/11 - M.LAZARE.   - REMOVE UNUSED "IORG".
-  !     *                         - CHANGE "THSAND", "THORG"
-  !     *                           AND "THFINE" FROM ARRAYS
-  !     *                           (INTERNAL ONLY) TO SCALAR.
-  !     *                         - IGDR NOW PASSED OUT TO BE
-  !     *                           USED IN waterFlowInfiltrate/waterFlowNonInfiltrate/waterBaseflow.
-  !     *                         - PASS IN IL1 AND IL2 TO
-  !     *                           DEFINE LOOPS.
-  !     * OCT 08/11 - M.LAZARE.   ALGDRY CHANGED BACK TO FORMULA
-  !     *                         USED IN GCM15I (.0056->.0046).
-  !     * SEP 27/11 - D.VERSEGHY. CONSTRAIN DELZW TO BE >= 5 CMS
-  !     *                         TO AVOID PROBLEMATIC UNDERSHOOTS.
-  !     * AUG 25/11 - D.VERSEGHY. USE THFC FORMULATION FOR BOTTOM
-  !     *                         LAYER AT BOTTOM OF SOIL PERMEABLE
-  !     *                         DEPTH.
-  !     * DEC 23/09 - V.FORTIN.   REVISE CALCULATION OF THFC FOR
-  !     *                         BOTTOM LAYER IN MINERAL SOILS
-  !     *                         ACCORDING TO SOULIS ET AL. (2009).
-  !     * JAN 06/09 - D.VERSEGHY. REVERSE ORDER OF 200 AND 300 LOOPS.
-  !     * DEC 11/07 - D.VERSEGHY. CHANGE CALCULATION OF TCS FROM
-  !     *                         GEOMETRIC MEAN TO LINEAR MEAN.
-  !     * FEB 07/07 - D.VERSEGHY. SET THFC TO THLRET FOR ORGANIC SOILS
-  !     *                         STREAMLINE SOME CALCULATIONS.
-  !     * SEP 15/05 - D.VERSEGHY. REMOVE HARD CODING OF IG=3 IN 300 LOOP.
-  !     * APR 06/05 - D.VERSEGHY. MOVE CALCULATION OF GRKTLD
-  !     *                         INTO waterFlowInfiltrate; REVISED CALCULATION
-  !     *                         OF ALGDRY (WITH M.LAZARE).
-  !     * NOV 03/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
-  !     * SEP 04/03 - D.VERSEGHY. PERMEABLE THICKNESS OF SOIL
-  !     *                         LAYERS CONSTRAINED TO >= 1 MM
-  !     *                         PROTECT SENSITIVE CALCULATIONS
-  !     *                         AGAINST ROUNDOFF ERROR.
-  !     * JUN 28/02 - D.VERSEGHY. ASSIGN SOIL HYDROLOGICAL AND
-  !     *                         THERMAL PROPERTIES BASED ON
-  !     *                         SAND, CLAY AND ORGANIC MATTER
-  !     *                         CONTENT.
-  !
   use classicParams, only : thpmoss, thrmoss, thmmoss, bmoss, psismoss, &
                              grksmoss, hcpmoss, THPORG, THRORG, THMORG, BORG, &
                              PSISORG, GRKSORG, TCICE, TCSAND, TCCLAY, TCOM, &
                              RHOSOL, RHOOM, HCPICE, HCPOM, HCPSND, HCPCLY, &
                              ALWV, ALWN, ALDV, ALDN
-
 
   implicit none
   !
@@ -136,7 +65,7 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
   !---------------------------------------------------------------------
   !
   !>
-  !! In the first section of code, two integer :: flags are evaluated: IGDR, the index of the soil layer in which the
+  !! In the first section of code, two integer flags are evaluated: IGDR, the index of the soil layer in which the
   !! bottom of the soil permeable depth, \f$z_b\f$ , occurs; and ISAND, the value of the SAND variable for each soil
   !! layer converted to an integer. ISAND is used throughout the CLASS code as a flag to determine which
   !! branches of code to execute.
@@ -267,38 +196,37 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
   !! above variables are set to zero except for the volumetric heat capacity and the thermal conductivity, which
   !! are assigned values representative of rock or ice.
   !!
+  ! Initialize all to 0 to start.
+  THPOR  = 0.0
+  THLRET = 0.0
+  THLMIN = 0.0
+  BI     = 0.0
+  PSISAT = 0.0
+  GRKSAT = 0.0
+  THLRAT = 0.0
+  THFC  = 0.0
+  THLW  = 0.0
+  PSIWLT = 0.0
 
   do J = 1,IG
     do M = 1,IM
       do I = IL1,IL2
-        if (ISAND(I,M,J) == - 4) then
-          THPOR (I,M,J) = 0.0
-          THLRET(I,M,J) = 0.0
-          THLMIN(I,M,J) = 0.0
-          BI    (I,M,J) = 0.0
-          PSISAT(I,M,J) = 0.0
-          GRKSAT(I,M,J) = 0.0
-          THLRAT(I,M,J) = 0.0
+        
+        ! Quick warning. Check to make sure only fens and bogs are considered as presently 
+        ! formulated for ipeatland. If other systems are considered (such as moss on uplands), this scheme 
+        ! will need to be adapted so stop the user now.
+        if (ipeatland(i,m) > 2) then 
+          print*,'Error: soilProperties - not yet setup for ipeatland > 2'
+          call errorHandler('soilProperties', - 1)
+        end if 
+
+        if (ISAND(I,M,J) == - 4) then ! Glaciers
           TCS(I,M,J) = TCICE
           HCPS(I,M,J) = HCPICE
-          THFC(I,M,J) = 0.0
-          THLW(I,M,J) = 0.0
-          PSIWLT(I,M,J) = 0.0
-        else if (ISAND(I,M,J) == - 3) then
-          THPOR (I,M,J) = 0.0
-          THLRET(I,M,J) = 0.0
-          THLMIN(I,M,J) = 0.0
-          BI    (I,M,J) = 0.0
-          PSISAT(I,M,J) = 0.0
-          GRKSAT(I,M,J) = 0.0
-          THLRAT(I,M,J) = 0.0
+        else if (ISAND(I,M,J) == - 3) then ! Bedrock
           HCPS(I,M,J) = HCPSND
           TCS(I,M,J) = TCSAND
-          THFC(I,M,J) = 0.0
-          THLW(I,M,J) = 0.0
-          PSIWLT(I,M,J) = 0.0
-        else if (ISAND(I,M,J) == - 2) then
-
+        else if (ISAND(I,M,J) == - 2) then ! Organic soils / Peat 
           if (j == 1) then
             k = 1
           else if (j == 2 .or. j == 3) then
@@ -319,10 +247,10 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
           ! If tile is a peatland, then set up as such.
           ! this setup assumes that the soil has 10 cm
           ! layers in the top 1 meter.
-          ! FLAG: We should consider here that we don't
-          ! necessarily want the entire soil column as
-          ! peat so should also include the peat depth ! JM Oct 2016.
-          if (ipeatland(i,m) > 0) then ! Peatland flag, 1 = bog, 2 = fen
+          ! FLAG: If we don't necessarily want the entire permeable soil column as
+          ! peat, we could include the soil depth here. At the moment we assume all  
+          ! peatlands are peat on top of bedrock.
+          if (ipeatland(i,m) > 0) then ! Peatland flag, 1 = bog, 2 = fen            
             if (j == 1) then ! First layer is moss
               thpor(i,m,j)  = thpmoss
               thlret(i,m,j) = thrmoss
@@ -332,14 +260,14 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
               grksat(i,m,j) = grksmoss
               hcps(i,m,j) = hcpmoss
               tcs(i,m,j) = tcom
-            else if (j == 2) then ! Next treated as soil and is fibric peat
+            else if (j == 2) then ! Next treated as fibric peat
               thpor(i,m,j)  = thporg(1)
               thlret(i,m,j) = throrg(1)
               thlmin(i,m,j) = thmorg(1)
               bi(i,m,j)     = borg(1)
               psisat(i,m,j) = psisorg(1)
               grksat(i,m,j) = grksorg(1)
-            else if (j >= 3 .and. j <= 5) then ! These layers are considered hemic peat
+            else if (j >= 3 .and. j <= 5) then ! hemic peat
               thpor(i,m,j)  = thporg(2)
               thlret(i,m,j) = throrg(2)
               thlmin(i,m,j) = thmorg(2)
@@ -361,7 +289,7 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
           PSIWLT(I,M,J) = PSISAT(I,M,J) * (THLMIN(I,M,J) / &
                           THPOR(I,M,J)) ** ( - BI(I,M,J))
 
-        else if (SAND(I,M,J) >= 0.) then
+        else if (SAND(I,M,J) >= 0.) then ! Mineral soil
           THPOR (I,M,J) = ( - 0.126 * SAND(I,M,J) + 48.9) / 100.0
           THLRET(I,M,J) = 0.04
           THLMIN(I,M,J) = 0.04

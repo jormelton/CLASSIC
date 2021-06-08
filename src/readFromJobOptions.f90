@@ -34,9 +34,12 @@ contains
 
     integer, pointer :: metLoop
     logical, pointer :: ctem_on
+    logical, pointer :: Ncycle_on
     integer, pointer :: readMetStartYear
     integer, pointer :: readMetEndYear
     logical, pointer :: lnduseon
+    logical, pointer :: fertilizeron
+    logical, pointer :: depositionon
     integer, pointer :: spinfast
     integer, pointer :: useTracer
     character(:), pointer :: tracerCO2file
@@ -55,7 +58,13 @@ contains
     logical, pointer :: transientLGHT
     character(:), pointer :: LGHTFile
     character(:), pointer :: LUCFile
+    character(:), pointer :: FERFile
+    character(:), pointer :: DEPFile
     integer, pointer :: fixedYearLUC
+    integer, pointer :: fixedYearFER
+    logical, pointer :: transientFER
+    integer, pointer :: fixedYearDEP
+    logical, pointer :: transientDEP
     logical, pointer :: transientOBSWETF
     character(:), pointer :: OBSWETFFile
     integer, pointer  :: fixedYearOBSWETF
@@ -129,6 +138,7 @@ contains
         readMetEndYear, &
         leap, &
         ctem_on, &
+        Ncycle_on, &
         spinfast, &
         useTracer, &
         tracerCO2file, &
@@ -145,6 +155,14 @@ contains
         lnduseon, &
         LUCFile, &
         fixedYearLUC, &
+        fertilizeron, &
+        FERFile,      &
+        fixedYearFER, &
+        transientFER, &
+        depositionon, &
+        fixedYearDEP, &
+        DEPFile,      &
+        transientDEP, &
         PFTCompetition, &
         inibioclim, &
         start_bare, &
@@ -208,9 +226,16 @@ contains
     readMetStartYear=> c_switch%readMetStartYear
     readMetEndYear  => c_switch%readMetEndYear
     ctem_on         => c_switch%ctem_on
+    Ncycle_on       => c_switch%Ncycle_on
+    fertilizeron    => c_switch%fertilizeron
+    depositionon    => c_switch%depositionon
     lnduseon        => c_switch%lnduseon
     LUCFile         => c_switch%LUCFile
+    FERFile         => c_switch%FERFile
+    DEPFile         => c_switch%DEPFile
     fixedYearLUC    => c_switch%fixedYearLUC
+    fixedYearFER    => c_switch%fixedYearFER
+    fixedYearDEP    => c_switch%fixedYearDEP
     spinfast        => c_switch%spinfast
     useTracer       => c_switch%useTracer
     tracerCO2file   => c_switch%tracerCO2file
@@ -229,6 +254,8 @@ contains
     transientLGHT   => c_switch%transientLGHT
     LGHTFile        => c_switch%LGHTFile
     transientOBSWETF=> c_switch%transientOBSWETF
+    transientFER    => c_switch%transientFER
+    transientDEP    => c_switch%transientDEP
     OBSWETFFile     => c_switch%OBSWETFFile
     fixedYearOBSWETF=> c_switch%fixedYearOBSWETF
     PFTCompetition  => c_switch%PFTCompetition

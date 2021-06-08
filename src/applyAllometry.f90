@@ -29,42 +29,14 @@ contains
   !! vegetated fraction are updated
   !!
   !> @author V. Arora, J. Melton, Y. Peng, S. Sun
-  subroutine allometry (gleafmas, bleafmas, stemmass, rootmass, il1, il2, ilg, & ! In  ! Formerly bio2str
+  subroutine allometry (gleafmas, gleafmas_ns, gleafmas_s, bleafmas, & ! In  ! Formerly bio2str
+                        stemmass, stemmass_ns, stemmass_s, rootmass, & ! In
+                        rootmass_ns, rootmass_s, il1, il2, ilg, & ! In
                         zbotw, soildpth, fcancmx, ipeatland, maxAnnualActLyr, & ! In
                         ailcg, ailcb, ailc, zolnc, rmatc, rmatctem, slai, bmasveg, & ! Out
                         cmasvegc, veghght, rootdpth, alvisc, alnirc, paic, slaic)    ! Out
 
-    !     ----------------------------------------------------------------
-    !     16  Aug 2017  - Add BLD COLD-Deciduous shrub
-    !     J. Melton/S. Sun
-    !
-    !     2   Jul 2013  - Integreated classicParams module
-    !     J. Melton
-    !
-    !     22  Nov 2012  - calling this version 1.1 since a fair bit of ctem
-    !     V. Arora        subroutines were changed for compatibility with class
-    !                     version 3.6 including the capability to run ctem in
-    !                     mosaic/tile version along with class.
-    !
-    !     24  Sep 2012  - add in checks to prevent calculation of non-present
-    !     J. Melton       pfts. cleaned up initialization
-    !
-    !     18  May  2012 - fix bug for soils with the depth close to the
-    !     J. Melton       boundary between layers, was resulting in roots
-    !                     being placed incorrectly.
-    !
-    !     28  Nov. 2011 - make changes for coupling with class 3.5
-    !     Y. Peng
-    !
-    !     31  Aug. 2009 - make changes for coupling with class 3.4. include
-    !     V. Arora        new output variable called plant area index
-    !                     (paic) and storage leaf area index (slaic)
-    !
-    !     14  Mar. 2003 - this subroutine converts leaf, stem, and root biomass
-    !     V. Arora        into lai, vegetation height, and fraction of roots
-    !                     in each soil layer. storage lai is also calculated.
-
-    use classicParams,    only : ignd, icc, ican, abszero, &
+    use classicParams,    only : ignd, icc, ican, abszero, epszero, &
                                  l2max, kk, eta, kappa, kn, lfespany, &
                                  fracbofg, specsla, abar, avertmas, &
                                  alpha, prcnslai, minslai, mxrtdpth, &
@@ -74,7 +46,7 @@ contains
 
     implicit none
 
-    integer, intent(in) :: ilg !< nlat * nmos 
+    integer, intent(in) :: ilg !< nlat * nmos
     integer, intent(in) :: il1 !< il1=1
     integer, intent(in) :: il2 !< il2=ilg
     integer :: i, j, k, m, n
@@ -87,9 +59,15 @@ contains
     !! (which may vary with snow depth). fcancmx doesn't change, unless of course its changed by
     !! land use change or dynamic vegetation.
     real, intent(in)    :: gleafmas(ilg,icc)     !< green or live leaf mass in kg c/m2, for the 9 pfts
+    real, intent(in)    :: gleafmas_ns(ilg,icc)  !< non-structural green or live leaf mass in kg c/m2, for the 9 pfts
+    real, intent(in)    :: gleafmas_s(ilg,icc)   !< structural green or live leaf mass in kg c/m2, for the 9 pfts
     real, intent(in)    :: bleafmas(ilg,icc)     !< brown or dead leaf mass in kg c/m2, for the 9 pfts
     real, intent(in)    :: stemmass(ilg,icc)     !< stem biomass in kg c/m2, for the 9 pfts
+    real, intent(in)    :: stemmass_ns(ilg,icc)  !< non-structural stem mass for each of the 9 ctem pfts, kg c/m2
+    real, intent(in)    :: stemmass_s(ilg,icc)   !< structural stem mass for each of the 9 ctem pfts, kg c/m2
     real, intent(in)    :: rootmass(ilg,icc)     !< root biomass in kg c/m2, for the 9 pfts
+    real, intent(in)    :: rootmass_ns(ilg,icc)  !< non-structural root mass for each of the 9 ctem pfts, kg c/m2
+    real, intent(in)    :: rootmass_s(ilg,icc)   !< structural root mass for each of the 9 ctem pfts, kg c/m2
     real, intent(in)    :: soildpth(ilg)         !< soil depth (m)
     real, intent(in)    :: zbotw(ilg,ignd)       !< bottom of soil layers
     real, intent(in)    :: maxAnnualActLyr(ilg)  !< Active layer depth maximum over the e-folding period specified by parameter eftime (m).
@@ -97,7 +75,7 @@ contains
     real, intent(inout) :: rmatctem(ilg,icc,ignd)!< fraction of live roots in each soil layer for each of ctem's 9 pfts
     real, intent(inout) :: slai(ilg,icc)         !< storage or imaginary lai for phenology purposes
     real, intent(inout) :: cmasvegc(ilg,ican)    !< total canopy mass for each of the 4 class pfts. recall that class requires canopy
-    !! mass as an input, and this is now provided by ctem. kg/m2.
+                                                  !! mass as an input, and this is now provided by ctem. kg/m2.
     real, intent(inout) :: ailcg(ilg,icc)        !< green lai for ctem's 9 pfts
     real, intent(inout) :: ailcb(ilg,icc)        !< brown lai for ctem's 9 pfts. for now we assume only grasses can have brown leaves.
     real, intent(inout) :: ailc(ilg,ican)        !< lai to be used by class
@@ -106,10 +84,10 @@ contains
     real, intent(inout) :: alvisc(ilg,ican)      !< albedo for 4 class pfts simulated by ctem, visible
     real, intent(inout) :: alnirc(ilg,ican)      !< albedo for 4 class pfts simulated by ctem, near ir
     real, intent(inout) :: slaic(ilg,ican)       !< storage lai. this will be used as min. lai that class sees
-    !! so that it doesn't blow up in its stomatal conductance calculations.
+                                                  !! so that it doesn't blow up in its stomatal conductance calculations.
     real, intent(inout) :: veghght(ilg,icc)      !< vegetation height (meters)
     real, intent(inout) :: rootdpth(ilg,icc)     !< 99% soil rooting depth (meters) both veghght & rootdpth can be used as diagnostics
-    !! to see how vegetation grows above and below ground, respectively.
+                                                 !! to see how vegetation grows above and below ground, respectively.
     real, intent(out) :: bmasveg(ilg,icc)        !< total (gleaf + stem + root) biomass for each ctem pft, kg c/m2
     real, intent(out) :: zolnc(ilg,ican)         !< log of roughness length to be used by class
 
@@ -199,10 +177,10 @@ contains
     do j = 1,icc ! loop 150
       do i = il1,il2 ! loop 160
         if (fcancmx(i,j) > 0.0) then
-          ailcg(i,j) = sla(j) * gleafmas(i,j)
+          ailcg(i,j) = sla(j) * gleafmas(i,j) !FLAG chk use structural JM 2020
           ailcb(i,j) = sla(j) * bleafmas(i,j) * fracbofg
           ! stem area index
-          sai(i,j) = 0.55 * (1.0 - exp( - 0.175 * stemmass(i,j)))
+          sai(i,j) = 0.55 * (1.0 - exp( - 0.175 * stemmass(i,j)))  !FLAG chk use structural JM 2020
           !> Plant area index is sum of green and brown leaf area indices
           !! and stem area index
           pai(i,j) = ailcg(i,j) + ailcb(i,j) + sai(i,j)
@@ -293,26 +271,29 @@ contains
     !! forb is all non-graminoids herbaceous plants
     !! shrubs dwarf <0.1m, low (0.1 to 0.5), medium 0.5 to 1.5, tall >1.5
     !! trees > 5 m
+
+    !FLAG chk use structural this loop JM 2020
     do j = 1,ican ! loop 250
       do m = reindexPFTs(j,1),reindexPFTs(j,2) ! loop 260
         do i = il1,il2 ! loop 270
           select case (classpfts(j))
           case ('NdlTr','BdlTr') ! Trees
-            if (ipeatland(i) == 0) then ! For uplands:
+            if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
               veghght(i,m) = min(10.0 * stemmass(i,m) ** 0.385,45.0)
             else ! peatland trees have a different relation than normal. Max height 10 m.
               veghght(i,m) = min(3.0 * stemmass(i,m) ** 0.385,10.0)
             end if
           case ('BdlSh')
-            if (ipeatland(i) == 0) then ! For uplands:
-              veghght(i,m) = min(10.0 * stemmass(i,m) ** 0.385,45.0) ! FLAG SET TO TREES !! !! ! !
+            if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
+              !veghght(i,m) = min(10.0 * stemmass(i,m) ** 0.385,45.0) ! FLAG SET TO TREES !! !! ! !
+              veghght(i,m) = min(4.0,0.25 * (stemmass(i,m) ** 0.2)) !Changed to shrubs like peatland, but they can be taller than 1m, shrub edit**
             else ! peatland shrubs
               veghght(i,m) = min(1.0,0.25 * (stemmass(i,m) ** 0.2))
             end if
           case ('Crops') ! <Crops
             veghght(i,m) = 1.0 * (stemmass(i,m) + gleafmas(i,m)) ** 0.385
           case ('Grass') ! <Grass
-            if (ipeatland(i) == 0) then ! For uplands:
+            if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
               veghght(i,m) = 3.5 * (gleafmas(i,m) + fracbofg * bleafmas(i,m)) ** 0.50
             else ! peatland grasses and sedges
               veghght(i,m) = min(1.0, (gleafmas(i,m) + fracbofg * bleafmas(i,m)) ** 0.3)
@@ -334,7 +315,7 @@ contains
         if (sfcancmx(i,j) > abszero) then
           averough(i,j) = averough(i,j) / sfcancmx(i,j)
         else
-          averough(i,j) = - 4.605
+          averough(i,j) = -4.605
         end if
         zolnc(i,j) = averough(i,j)
       end do ! loop 340
@@ -362,7 +343,7 @@ contains
 
           useb(i,m) = b(m)
           usealpha(i,m) = alpha(sort(m))
-          rootdpth(i,m) = (4.605 * (rootmass(i,m) ** alpha(sort(m)))) / b(m)
+          rootdpth(i,m) = (4.605 * (rootmass(i,m) ** alpha(sort(m)))) / b(m)  !FLAG chk use structural JM 2020
 
           !> If estimated rooting depth is greater than the perennially-frozen
           !! soil depth, the permeable soil depth or the maximum rooting depth
@@ -388,7 +369,7 @@ contains
             if (rootmass(i,m) <= abszero) then
               a(i,m) = 100.0
             else
-              a(i,m) = useb(i,m) / (rootmass(i,m) ** usealpha(i,m))
+              a(i,m) = useb(i,m) / (rootmass(i,m) ** usealpha(i,m))  !FLAG chk use structural JM 2020
             end if
           end if
         end do ! loop 390
@@ -466,7 +447,8 @@ contains
           do k = 1,ignd
             rmat_sum = rmat_sum + rmatctem(i,j,k)
           end do
-          if (abs(rmat_sum - 1.0) > 1e-10) then
+          !if (abs(rmat_sum - 1.0) > 1e-10) then
+          if (abs(rmat_sum - 1.0) > epszero) then ! FLAG: EC - precision dependent
             write(6,2300) i,j,rmat_sum
 2300        format(' at (i) = (',i3,'),pft = ',i2,' fractions of roots &
             not adding to one. sum  = ',f12.7)
@@ -506,7 +488,7 @@ contains
     do j = 1,icc ! loop 500
       do i = il1,il2 ! loop 510
         if (fcancmx(i,j) > 0.0) then
-          slai(i,j) = ((stemmass(i,j) + rootmass(i,j)) &
+          slai(i,j) = ((stemmass_s(i,j) + rootmass_s(i,j)) &
                       / eta(sort(j))) ** (1. / kappa(sort(j)))
           slai(i,j) = (prcnslai(sort(j)) / 100.0) * sla(j) * slai(i,j)
 
@@ -551,7 +533,6 @@ contains
         !! essentially mean more bare ground, but since we are not changing
         !! fractional coverages at present, we pass a minimum canopy mass
         !! to class so that it doesn't run into numerical problems.
-        !          cmasvegc(i,j)=max(cmasvegc(i,j),3.0)    ! YW April 14, 2015 ! FLAG JM - is this okay? Nov 2016.
         cmasvegc(i,j) = max(cmasvegc(i,j),0.1)
       end do ! loop 640
     end do ! loop 630
@@ -642,9 +623,9 @@ contains
   ! -----------------------------------------------------------------------------------------------
   !> \namespace applyallometry
   !! Converts biomass to structural attributes
-  !! @author V. Arora, J. Melton, Y. Peng
+  !! @author V. Arora, J. Melton, Y. Peng, A. Asaadi
   !!
-  !! The time-varying biomass in the leaves (\f$C_L\f$), stem (\f$C_S\f$) and root
+  !! The time-varying total biomass in the leaves (\f$C_L\f$), stem (\f$C_S\f$) and root
   !! (\f$C_R\f$) components is used to calculate the structural attributes of vegetation
   !! for the energy and water balance calculations by CLASS.
   !!
@@ -655,18 +636,23 @@ contains
   !! \f[ \label{sla} SLA= \gamma_L\tau_L^{-0.5}\\ LAI = C_LSLA\nonumber \f]
   !!
   !! where \f$\gamma_L\f$ is a constant with value equal to \f$25\, m^2\, (kg\, C)^{-1}\,
-  !! yr^{0.5}\f$. The vegetation height (\f$H\f$; \f$m\f$) is calculated for tree, crop
-  !! and grass PFTs as for trees
+  !! yr^{0.5}\f$. The vegetation height (\f$H\f$; \f$m\f$) for tree, crop,
+  !! grass and shrub PFTs is caluclated as follows:
+  !! for trees
   !!
-  !! \f[ H = \min (10.0C_S^{0.385}, 45) \f] 
+  !! \f[ H = \min (10.0C_S^{0.385}, 45) \f],
   !!
-  !! for crops,
+  !! for crops
   !!
-  !! \f[ H = (C_S + C_L)^{0.385} \f] 
+  !! \f[ H = (C_S + C_L)^{0.385} \f],
   !!
-  !!for  grasses,
+  !! for  grasses
   !!
-  !! \f[ H = 3.5 (C_{L, g} + 0.55C_{L, b})^{0.5} \f] 
+  !! \f[ H = 3.5 (C_{L, g} + 0.55C_{L, b})^{0.5} \f],
+  !!
+  !! and for shrubs
+  !!
+  !! \f[ H = \min(4.0, 0.25(C_S^{0.2})) \f],
   !!
   !! where \f$C_{L, g}\f$ is the green leaf biomass and \f$C_{L, b}\f$ is the brown
   !! leaf biomass that is scaled by 0.55 to reduce its contribution to the plant
@@ -675,13 +661,13 @@ contains
   !! not contribute to litter pool directly as the leaves first turn brown. The brown
   !! leaves themselves turnover to litter relatively rapidly \f$(\tau_{L, b} = 0.1\, \tau_L\f$).
   !!
-  !! In peatlands the vegetation height is calculated as (Wu et al. 2016) \cite Wu2016-zt for trees,
+  !! In peatlands the vegetation height is calculated as (Wu et al. 2016) \cite Wu2016-zt for trees
   !!
-  !! \f[ H = \min(10.0, 3.0C_S^{0.385}) \f] for shrubs,
+  !! \f[ H = \min(10.0, 3.0C_S^{0.385}) \f], for shrubs
   !!
-  !! \f[ H = \min(1.0, 0.25(C_S^{0.2})) \f] and for grasses and sedges,
+  !! \f[ H = \min(1.0, 0.25(C_S^{0.2})) \f], and for grasses and sedges
   !!
-  !! \f[ H = = min(1.0, (C_{L, g}+0.55C_{L, b})^{0.3}) \f] 
+  !! \f[ H = \min(1.0, (C_{L, g}+0.55C_{L, b})^{0.3}) \f].
   !!
   !! CTEM dynamically simulates root distribution and depth in soil following (Arora and Boer, 2003) \cite Arora2003838. The root distribution takes an exponential form and roots grow and deepen with increasing root biomass. The cumulative root fraction at depth \f$z\f$ is given by
   !!

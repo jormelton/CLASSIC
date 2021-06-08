@@ -15,12 +15,16 @@ contains
   !! @{
   !> Calculates mortality due to poor plant fitness and aging. Determines the litter generated from these processes.
   !> @author Vivek Arora and Joe Melton
-  subroutine mortalty (stemmass, rootmass, ailcg, gleafmas, & ! In
+  subroutine mortalty (stemmass, stemmass_ns, stemmass_s, & ! In
+                       rootmass, rootmass_ns, rootmass_s, & ! In
+                       ailcg, gleafmas, gleafmas_ns, gleafmas_s, & ! In
                        bleafmas, il1, il2, ilg, & ! In
                        leapnow, iday, sort, fcancmx, & ! In
                        useTracer, tracerStemMass, tracerRootMass, tracerGLeafMass, & ! In
                        lystmmas, lyrotmas, tymaxlai, grwtheff, & ! In/Out
-                       stemltrm, rootltrm, glealtrm, geremort, & ! Out
+                       stemltrm, stemltrm_ns, stemltrm_s, & ! Out
+                       rootltrm, rootltrm_ns, rootltrm_s, & ! Out   
+                       glealtrm, glealtrm_ns, glealtrm_s, geremort, & ! Out
                        intrmort, tracerStemMort, tracerRootMort, tracerGLeafMort) ! Out
     !
     !     07  Dec 2018  - Pass ilg back in as an argument
@@ -57,8 +61,14 @@ contains
     real, intent(in) :: fcancmx(ilg,icc)  !<
     integer, intent(in) :: sort(icc) !< index for correspondence between ctem 9 pfts and size 12 of parameters vectors
     real, intent(in) :: stemmass(ilg,icc) !< stem mass for each of the 9 ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(in) :: stemmass_ns(ilg,icc) !< non-structural stem mass for each of the ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(in) :: stemmass_s(ilg,icc)  !< structural stem mass for each of the ctem pfts, \f$(kg C/m^2)\f$
     real, intent(in) :: rootmass(ilg,icc) !< root mass for each of the 9 ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(in) :: rootmass_ns(ilg,icc) !< non-structural root mass for each of the ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(in) :: rootmass_s(ilg,icc)  !< structural root mass for each of the ctem pfts, \f$(kg C/m^2)\f$
     real, intent(in) :: gleafmas(ilg,icc) !< green leaf mass for each of the 9 ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(in) :: gleafmas_ns(ilg,icc) !< non-structural green leaf mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
+    real, intent(in) :: gleafmas_s(ilg,icc)  !< structural green leaf mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
     real, intent(in) :: tracerStemMass(:,:)  !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
     real, intent(in) :: tracerRootMass(:,:)  !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
     real, intent(in) :: tracerGLeafMass(:,:) !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
@@ -69,8 +79,14 @@ contains
     real, intent(inout) :: lyrotmas(ilg,icc) !< root mass at the end of last year
     real, intent(inout) :: tymaxlai(ilg,icc) !< this year's maximum lai
     real, intent(out) :: stemltrm(ilg,icc) !< stem litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(out) :: stemltrm_ns(ilg,icc) !< non-structural stem litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(out) :: stemltrm_s(ilg,icc)  !< structural stem litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(out) :: rootltrm(ilg,icc) !< root litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(out) :: rootltrm_ns(ilg,icc) !< non-structural root litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(out) :: rootltrm_s(ilg,icc)  !< structural root litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(out) :: glealtrm(ilg,icc) !< green leaf litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(out) :: glealtrm_ns(ilg,icc) !< non-structural green leaf litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(out) :: glealtrm_s(ilg,icc)  !< structural green leaf litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(out) :: geremort(ilg,icc) !< growth efficiency related mortality (1/day)
     real, intent(out) :: intrmort(ilg,icc) !< intrinsic mortality (1/day)
     real, intent(out) :: tracerStemMort(ilg,icc) !< Tracer stem litter from mortality \f$tracer C units/m^2\f$
@@ -83,8 +99,14 @@ contains
 
     ! Initialize required arrays to zero
     stemltrm = 0.0
+    stemltrm_ns = 0.0
+    stemltrm_s = 0.0
     rootltrm = 0.0
+    rootltrm_ns = 0.0
+    rootltrm_s = 0.0
     glealtrm = 0.0
+    glealtrm_ns = 0.0
+    glealtrm_s = 0.0
     geremort = 0.0
     intrmort = 0.0
     tracerStemMort = 0.0
@@ -164,8 +186,14 @@ contains
         if (fcancmx(i,j) > 0.0) then
           tempVarMort = (1.0 - exp( - 1.0 * (geremort(i,j) + intrmort(i,j))))
           stemltrm(i,j) = stemmass(i,j) * tempVarMort
+          stemltrm_ns(i,j) = stemmass_ns(i,j) * tempVarMort
+          stemltrm_s(i,j) = stemmass_s(i,j) * tempVarMort
           rootltrm(i,j) = rootmass(i,j) * tempVarMort
+          rootltrm_ns(i,j) = rootmass_ns(i,j) * tempVarMort
+          rootltrm_s(i,j) = rootmass_s(i,j) * tempVarMort
           glealtrm(i,j) = gleafmas(i,j) * tempVarMort
+          glealtrm_ns(i,j) = gleafmas_ns(i,j) * tempVarMort
+          glealtrm_s(i,j) = gleafmas_s(i,j) * tempVarMort
           if (useTracer > 0) then
             tracerStemMort(i,j) = tracerStemMass(i,j) * tempVarMort
             tracerRootMort(i,j) = tracerRootMass(i,j) * tempVarMort
@@ -185,10 +213,15 @@ contains
   !> Update leaf, stem, and root biomass pools to take into loss due to mortality, and put the
   !! litter into the litter pool. The mortality for green grasses doesn't generate litter, instead they turn brown.
   !> @author Vivek Arora and Joe Melton
-  subroutine updatePoolsMortality (il1, il2, ilg, stemltrm, rootltrm, useTracer, & ! In
+  subroutine updatePoolsMortality (il1, il2, ilg, stemltrm, stemltrm_ns, & ! In
+                                   stemltrm_s, rootltrm, rootltrm_ns, & ! In
+                                   rootltrm_s, useTracer, & ! In
                                    rmatctem, tracerStemMort, tracerRootMort, tracerGLeafMort, & ! In
-                                   stemmass, rootmass, litrmass, & ! In/Out
-                                   glealtrm, gleafmas, bleafmas, tracerLitrMass, & ! In/Out
+                                   stemmass, stemmass_ns, stemmass_s, & ! In/Out
+                                   rootmass, rootmass_ns, rootmass_s, litrmass, & ! In/Out
+                                   glealtrm, glealtrm_ns, glealtrm_s, & ! In/Out
+                                   gleafmas, gleafmas_ns, gleafmas_s, bleafmas, & ! In/Out
+                                   tracerLitrMass, & ! In/Out
                                    tracerStemMass, tracerRootMass, tracerGLeafMass, tracerBLeafMass) ! In/Out
 
     use classicParams, only : ican, nol2pfts, classpfts, ignd, icc, reindexPFTs
@@ -199,7 +232,11 @@ contains
     integer, intent(in) :: il2             !< il2=ilg (no. of grid cells in latitude circle)
     integer, intent(in) :: ilg             !< no. of grid cells/tiles in latitude circle
     real, intent(in)    :: stemltrm(:,:)   !< stem litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(in)    :: stemltrm_ns(ilg,icc) !< non-structural stem litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(in)    :: stemltrm_s(ilg,icc)  !< structural stem litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(in)    :: rootltrm(:,:)   !< root litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(in)    :: rootltrm_ns(ilg,icc) !< non-structural root litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(in)    :: rootltrm_s(ilg,icc)  !< structural root litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(in)    :: rmatctem(:,:,:) !< fraction of roots for each of ctem's 9 pfts in each soil layer
     real, intent(in) :: tracerStemMort(ilg,icc) !< Tracer stem litter from mortality \f$tracer C units/m^2\f$
     real, intent(in) :: tracerRootMort(ilg,icc) !< Tracer stem litter from mortality \f$tracer C units/m^2\f$
@@ -210,13 +247,18 @@ contains
     !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
 
     real, intent(inout) :: glealtrm(:,:)   !< green leaf litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(inout) :: glealtrm_ns(:,:) !< non-structural green leaf litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(inout) :: glealtrm_s(:,:)  !< structural green leaf litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(inout) :: stemmass(:,:)   !< stem mass for each of the ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(inout) :: stemmass_ns(:,:) !< non-structural stem mass for each of the ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(inout) :: stemmass_s(:,:)  !< structural stem mass for each of the ctem pfts, \f$(kg C/m^2)\f$
     real, intent(inout) :: rootmass(:,:)   !< root mass for each of the ctem pfts, \f$(kg C/m^2)\f$
-    ! COMBAK PERLAY
-    real, intent(inout) :: litrmass(:,:) !< litter mass for each of the ctem pfts + bare + LUC product pools, \f$(kg C/m^2)\f$
-    ! real, intent(inout) :: litrmass(:,:,:) !< litter mass for each of the ctem pfts + bare + LUC product pools, \f$(kg C/m^2)\f$
-    ! COMBAK PERLAY
+    real, intent(inout) :: rootmass_ns(:,:) !< non-structural root mass for each of the ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(inout) :: rootmass_s(:,:)  !< structural root mass for each of the ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(inout) :: litrmass(:,:,:) !< litter mass for each of the ctem pfts + bare + LUC product pools, \f$(kg C/m^2)\f$
     real, intent(inout) :: gleafmas(:,:)   !< green leaf mass for each of the ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(inout) :: gleafmas_ns(:,:) !< non-structural green leaf mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
+    real, intent(inout) :: gleafmas_s(:,:)  !< structural green leaf mass for each of the 9 ctem pfts, \f$kg c/m^2\f$ 
     real, intent(inout) :: bleafmas(:,:)   !< brown leaf mass for each of the ctem pfts, \f$(kg C/m^2)\f$
     real, intent(inout) :: tracerStemMass(:,:)  !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
     real, intent(inout) :: tracerRootMass(:,:)  !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
@@ -234,7 +276,11 @@ contains
         do i = il1,il2
 
           stemmass(i,m) = stemmass(i,m) - stemltrm(i,m)
+          stemmass_ns(i,m) = stemmass_ns(i,m) - stemltrm_ns(i,m)
+          stemmass_s(i,m) = stemmass_s(i,m) - stemltrm_s(i,m)
           rootmass(i,m) = rootmass(i,m) - rootltrm(i,m)
+          rootmass_ns(i,m) = rootmass_ns(i,m) - rootltrm_ns(i,m)
+          rootmass_s(i,m) = rootmass_s(i,m) - rootltrm_s(i,m)
 
           if (useTracer > 0) then ! Update the tracer pools if being used.
             tracerStemMass(i,m) = tracerStemMass(i,m) - tracerStemMort(i,m)
@@ -246,14 +292,20 @@ contains
           case ('NdlTr' , 'BdlTr', 'Crops', 'BdlSh')
 
             gleafmas(i,m) = gleafmas(i,m) - glealtrm(i,m)
+            gleafmas_ns(i,m) = gleafmas_ns(i,m) - glealtrm_ns(i,m)
+            gleafmas_s(i,m) = gleafmas_s(i,m) - glealtrm_s(i,m)
 
             if (useTracer > 0) tracerGLeafMass(i,m) = tracerGLeafMass(i,m) - tracerGLeafMort(i,m)
 
           case ('Grass')    ! grasses
 
             gleafmas(i,m) = gleafmas(i,m) - glealtrm(i,m)
+            gleafmas_ns(i,m) = gleafmas_ns(i,m) - glealtrm_ns(i,m)
+            gleafmas_s(i,m) = gleafmas_s(i,m) - glealtrm_s(i,m)
             bleafmas(i,m) = bleafmas(i,m) + glealtrm(i,m)
             glealtrm(i,m) = 0.0
+            glealtrm_ns(i,m) = 0.0
+            glealtrm_s(i,m) = 0.0
 
             if (useTracer > 0) then ! Update the tracer pools if being used.
               tracerGLeafMass(i,m) = tracerGLeafMass(i,m) - tracerGLeafMort(i,m)
@@ -268,29 +320,24 @@ contains
 
           end select
 
-          ! COMBAK PERLAY
-          litrmass(i,m) = litrmass(i,m) + stemltrm(i,m) &
-                          + rootltrm(i,m) &
-                          + glealtrm(i,m)
-          !         do k = 1,ignd
-          !           if (k == 1) then
-          !             ! The first layer gets the leaf and stem litter. The root litter is given in proportion
-          !             ! to the root distribution
-          !             litrmass(i,m,k) = litrmass(i,m,k) + stemltrm(i,m) &
-          !                                               + rootltrm(i,m) * rmatctem(i,m,k) &
-          !                                               + glealtrm(i,m)
-          !
-          !             if (useTracer > 0) tracerLitrMass(i,m,k) = tracerLitrMass(i,m,k) + tracerStemMort(i,m) &
-          !                                               + tracerRootMort(i,m) * rmatctem(i,m,k) &
-          !                                               + tracerGLeafMort(i,m)
-          !           else
-          !             litrmass(i,m,k) = litrmass(i,m,k) + rootltrm(i,m) * rmatctem(i,m,k)
-          !
-          !             if (useTracer > 0) tracerLitrMass(i,m,k) = tracerLitrMass(i,m,k) + tracerRootMort(i,m) * rmatctem(i,m,k)
-          !
-          !           end if
-          ! 845     continue
-          ! COMBAK PERLAY
+          do k = 1,ignd
+            if (k == 1) then
+              ! The first layer gets the leaf and stem litter. The root litter is given in proportion
+              ! to the root distribution
+              litrmass(i,m,k) = litrmass(i,m,k) + stemltrm(i,m) &
+                                                + rootltrm(i,m) * rmatctem(i,m,k) &
+                                                + glealtrm(i,m)
+  
+              if (useTracer > 0) tracerLitrMass(i,m,k) = tracerLitrMass(i,m,k) + tracerStemMort(i,m) &
+                                                + tracerRootMort(i,m) * rmatctem(i,m,k) &
+                                                + tracerGLeafMort(i,m)
+            else
+              litrmass(i,m,k) = litrmass(i,m,k) + rootltrm(i,m) * rmatctem(i,m,k)
+  
+              if (useTracer > 0) tracerLitrMass(i,m,k) = tracerLitrMass(i,m,k) + tracerRootMort(i,m) * rmatctem(i,m,k)
+  
+            end if
+          end do 
         end do ! loop 840
       end do ! loop 835
     end do ! loop 830

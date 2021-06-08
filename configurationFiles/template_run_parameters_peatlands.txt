@@ -264,6 +264,28 @@ DELT = 1800.0,
   ! Maximum water retention capacity of the snow pack (weight percentage)
   WSNCAP = 0.04, 
 
+! calcLandSurfParams parameters:
+
+  ! NOTE: If IWF > 0 in joboptions file, indicating that lateral flow of soil
+  ! water is being modelled, externally derived user-specified values of the
+  ! ponding limit for the four subareas are assigned and the parameters below 
+  ! will be ignored!
+  
+  ! Bare soil ponding limit for rock surface or glacier (m)
+  nonSoilPondLim = 0.001
+
+  ! Bare soil ponding limit for soils (m)  
+  bareSoilPondLim = 0.002
+  
+  ! Buried grass under snow ponding limit (m)  
+  buriedGrassPondLim = 0.003 
+  
+  ! Treed area ponding limit (m)  
+  treePondLim = 0.001 
+  
+  ! Grass area ponding  limit (m)  
+  grassPondLim = 0.003
+
 ! Four-band albedo parameters:
 
   ! "climatological" snow grain size, SSA = 60 m^2/kg   
@@ -512,6 +534,177 @@ kn(16:20)  =0.46, 0.44, 0.46, 0.00, 0.00,
 
     !< Fraction of NPP that is used to create reproductive tissues
     repro_fraction = 0.10,
+
+! non-structural carbon parameters: ----------
+
+    !> Max. flux from leaf nsc pool to leaf structural pool.
+    Fmax_leaf(1:5)   = 70.0, 70.0, 0.0, 0.0, 0.0,
+    Fmax_leaf(6:10)  = 70.0, 70.0, 70.0, 70.0, 70.0,
+    Fmax_leaf(11:15) = 70.0, 70.0, 0.0, 0.0, 0.0,
+    Fmax_leaf(16:20) = 70.0, 70.0, 70.0, 0.0, 0.0,
+    
+    !> Max. flux from stem nsc pool to stem structural pool.
+    Fmax_stem(1:5)   = 70.0, 70.0, 0.0, 0.0, 0.0,
+    Fmax_stem(6:10)  = 70.0, 70.0, 70.0, 70.0, 70.0,
+    Fmax_stem(11:15) = 70.0, 70.0, 0.0, 0.0, 0.0,
+    Fmax_stem(16:20) = 70.0, 70.0, 70.0, 0.0, 0.0,
+
+    !> Max. flux from root nsc pool to root structural pool.
+    Fmax_root(1:5)   = 70.0, 70.0, 0.0, 0.0, 0.0,
+    Fmax_root(6:10)  = 70.0, 70.0, 70.0, 0.0, 0.0,
+    Fmax_root(11:15) = 70.0, 70.0, 0.0, 0.0, 0.0,
+    Fmax_root(16:20) = 70.0, 70.0, 70.0, 0.0, 0.0,
+    
+   !> Min. leaf pool's (nsc/total) ratio.
+    min_ns2t_l(1:5)   = 0.06, 0.05, 0.00, 0.0, 0.0,
+    min_ns2t_l(6:10)  = 0.05, 0.05, 0.05, 0.05, 0.05,
+    min_ns2t_l(11:15) = 0.05, 0.05, 0.00, 0.0, 0.0,
+    min_ns2t_l(16:20) = 0.05, 0.05, 0.05, 0.0, 0.0,
+
+   !> Min. stem pool's (nsc/total) ratio.
+    min_ns2t_s(1:5)   = 0.06, 0.05, 0.00, 0.0, 0.0,
+    min_ns2t_s(6:10)  = 0.05, 0.05, 0.05, 0.05, 0.05,
+    min_ns2t_s(11:15) = 0.05, 0.05, 0.00, 0.0, 0.0,
+    min_ns2t_s(16:20) = 0.05, 0.05, 0.05, 0.0, 0.0,
+    
+   !> Min. root pool's (nsc/total) ratio.
+    min_ns2t_r(1:5)   = 0.06, 0.05, 0.00, 0.0, 0.0,
+    min_ns2t_r(6:10)  = 0.05, 0.05, 0.05, 0.05, 0.05,
+    min_ns2t_r(11:15) = 0.05, 0.05, 0.00, 0.0, 0.0,
+    min_ns2t_r(16:20) = 0.05, 0.05, 0.05, 0.0, 0.0,
+    
+   !> Max. leaf pool for each PFT
+    gleafmasmax(1:5)   = 0.20, 0.20, 0.00, 0.0, 0.0,
+    gleafmasmax(6:10)  = 0.20, 0.19, 0.20, 0.20, 0.20,
+    gleafmasmax(11:15) = 0.20, 0.20, 0.00, 0.0, 0.0,
+    gleafmasmax(16:20) = 0.20, 0.20, 0.20, 0.0, 0.0,
+    
+   !> Max. stem pool for each PFT
+    stemmassmax(1:5)   = 7.00, 7.00, 0.00, 0.0, 0.0,
+    stemmassmax(6:10)  = 7.00, 7.00, 7.00, 7.0, 7.0,
+    stemmassmax(11:15) = 3.00, 3.00, 0.00, 0.0, 0.0,
+    stemmassmax(16:20) = 0.00, 0.00, 0.00, 0.0, 0.0,
+    
+   !> Max. root pool for each PFT
+    rootmassmax(1:5)   = 1.40, 1.40, 0.00, 0.0, 0.0,
+    rootmassmax(6:10)  = 1.40, 1.40, 1.40, 1.40, 1.40,
+    rootmassmax(11:15) = 0.50, 0.50, 0.00, 0.0, 0.0,
+    rootmassmax(16:20) = 1.00, 1.00, 1.00, 0.0, 0.0,
+    
+   !> Reallocation coefficient
+    re_alloc(1:5)   = 0.00, 0.10, 0.00, 0.0, 0.0,
+    re_alloc(6:10)  = 0.00, 0.10, 0.00, 0.0, 0.0,  !FLAG - shrubs don't use yet. JM Oct 2020.
+    re_alloc(11:15) = 0.00, 0.00, 0.00, 0.0, 0.0,
+    re_alloc(16:20) = 0.01, 0.01, 0.01, 0.0, 0.0,
+    
+! nitrogen cycle parameters: ----------
+
+   !> resorption efficiency coeff
+   nresorp_coeff(1:5)   = 0.00, 0.54, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+   nresorp_coeff(6:10)  = 0.00, 0.54, 0.54, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+   nresorp_coeff(11:15) = 0.00, 0.00, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+   nresorp_coeff(16:20) = 0.00, 0.00, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+
+  !> leaf max & min C:N ratios (see White et al., 2000 & Wania et al., 2012)
+!    c2n_lmax(1:3)   = 60.0, 50.0, 0.00,
+!    c2n_lmax(4:6)   = 55.0, 40.0, 40.0,
+!    c2n_lmax(7:9)   = 40.0, 50.0, 0.00,
+!    c2n_lmax(10:12) = 35.0, 50.0, 0.00,
+
+!   New higher max c2n ratios not to be crossed in present day
+    c2n_lmax(1:5)   = 85.0, 70.0, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_lmax(6:10)  = 75.0, 60.0, 40.0, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_lmax(11:15) = 60.0, 70.0, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_lmax(16:20) = 55.0, 70.0, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+
+!    c2n_lmin(1:3)   = 35.0, 30.0, 0.00,
+!    c2n_lmin(4:6)   = 28.0, 25.0, 25.0,
+!    c2n_lmin(7:9)   = 20.0, 25.0, 0.00,
+!    c2n_lmin(10:12) = 17.0, 25.0, 0.00,
+
+!   New lower min c2n ratios so that we reach present day with reasonable looking values.
+    c2n_lmin(1:5)   = 25.0, 22.0, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_lmin(6:10)  = 20.0, 18.0, 18.0, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_lmin(11:15) = 16.0, 20.0, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_lmin(16:20) = 13.0, 18.0, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+
+  !> stem max & min C:N ratios (see White et al., 2000 & Wania et al., 2012)
+!    c2n_smax(1:3)   = 800.0, 800.0, 0.000,
+!    c2n_smax(4:6)   = 670.0, 670.0, 670.0,
+!    c2n_smax(7:9)   = 500.0, 500.0, 00.00,
+!    c2n_smax(10:12) = 00.00, 00.00, 00.00,
+
+!   New higher max c2n ratios not to be	crossed	in present day
+    c2n_smax(1:5)   = 900.0, 900.0, 00.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_smax(6:10)  = 770.0, 770.0, 670.0, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_smax(11:15) = 600.0, 600.0, 00.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_smax(16:20) = 00.00, 00.00, 00.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+
+    c2n_smin(1:5)   = 450.0, 450.0, 0.000, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_smin(6:10)  = 430.0, 430.0, 430.0, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_smin(11:15) = 285.0, 285.0, 0.000, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_smin(16:20) = 0.000, 0.000, 0.000, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+
+  !> root max & min C:N ratios (see White et al., 2000 & Wania et al., 2012)
+!    c2n_rmax(1:3)   = 90.0, 90.0, 0.00,
+!    c2n_rmax(4:6)   = 70.0, 70.0, 70.0,
+!    c2n_rmax(7:9)   = 60.0, 70.0, 0.00,
+!    c2n_rmax(10:12) = 60.0, 70.0, 0.00,
+
+!   New higher max c2n ratios not to be crossed in present day
+    c2n_rmax(1:5)   = 110.0, 110.0, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_rmax(6:10)  = 85.0, 85.0, 85.0, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_rmax(11:15) = 80.0, 90.0, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_rmax(16:20) = 80.0, 90.0, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+
+    c2n_rmin(1:5)   = 45.0, 45.0, 0.0, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_rmin(6:10)  = 35.0, 35.0, 35.0, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_rmin(11:15) = 30.0, 35.0, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    c2n_rmin(16:20) = 30.0, 35.0, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+
+  !> coefficient to relate Vcmax to leaf nitrogen content
+
+    alpha_vcmax(1:5)      = 1.30E-5, 1.30E-5, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    alpha_vcmax(6:10)     = 5.10E-6, 1.30E-5, 1.30E-5, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    alpha_vcmax(11:15)    = 1.30E-5, 1.30E-5, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    alpha_vcmax(16:20)    = 1.30E-5, 1.30E-5, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+
+    beta_vcmax(1:5)       = 8.50E-6, 8.50E-6, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    beta_vcmax(6:10)      = 8.50E-6, 8.50E-6, 8.50E-6, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    beta_vcmax(11:15)     = 8.50E-6, 8.50E-6, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+    beta_vcmax(16:20)     = 8.50E-6, 8.50E-6, 0.00, 0.0, 0.0,  !FLAG array expanded but no values filled in!
+
+    ! nitrogen cycle parameters: -------------------------------------------------
+    fertstd  = 80             !< start day of applying fertilizer (or end day if Southern Hemisphere)
+    fertend  = 265            !< end day of applying fertilizer (or end day if Southern Hemisphere)
+    bnfdpth     = 0.5         !< maximum depth (m) of occurance for the BNF following Vitousek et al. (2013)
+    alpha_a     = 2.17E-2     !< coeff. for anthropogenic BNF
+    alpha_n     = 3.7E-3      !< coeff. for natural BNF
+    topt_bnf    = 25          !< optimum temperature for BNF in degree C
+    nvol_coeff  = 1.8         !< coeff. for nitrogen volatilization
+    nh3atm      = 3.E-7       !< concentration of NH3 in the free atmosphere (\f$gN/m^3\f$), 0.3 micro.gN/m3 following Riddick et al. (2016)
+    mu_nit      = 8.3E-4      !< coeff. for nitrification (\f$day^{-1}\f$), following Lin et al. (2000)
+    topt_nit    = 20          !< optimum temperature for nitrification in degree C, following Riedo et al. (1998)
+    nitdenitdpth= 0.5         !< maximum depth (m) of occurance of nitrification and denitrification
+    mu_no_nit   = 8.47E-2     !< coeff. for nitrification-induced NO loss
+    mu_n2o_nit  = 3.1E-2      !< coeff. for nitrification-induced N2O loss
+    mu_denit    = 4.4E-3      !< coeff. for denitrification (\f$day^{-1}\f$), following Lin et al. (2000)
+    topt_denit  = 22.5        !< optimum temperature for denitrification in degree C, following Li et al. (2000)
+    mu_no_denit = 8.8E-2      !< coeff. for NO loss through denitrification
+    mu_n2o_denit= 3.2E-2      !< coeff. for N2O loss through denitrification
+    denitswthrsh= 0.3         !< soil wetness onset threshold for denitrification.
+    ntolerance  = 1.E-2       !< our tolerance for balancing N budget in g N/m2 used to be 10^-4. Only for runs with luc, balnitro.f90 fails.
+                              !! of nlitrmass and soilnmas. So we change ntolerance to 10^-2. This might need to be revisited.
+    nleach_coeff= 1.15E-3     !< coeff. for nitrogen leaching
+    coeff_a     = 4.92E-5     !< coeff. for active nitrogen uptake, following Wania et al. (2012), (\f$g N/g rootC day\f$)
+    coeff_p_nh4 = 1.0         !< coeff. to control how much of the NH4+ is accessible for passive nitrogen uptake
+    coeff_p_no3 = 1.0         !< coeff. to control how much of the NO3- is accessible for passive nitrogen uptake
+    b_nh4       = 1.0         !< sorption/desorption buffer factor for NH4+, following Wania et al. (2012)
+    b_no3       = 1.0         !< sorption/desorption buffer factor for NO3-, following Wania et al. (2012)
+    kphalf      = 3.0         !< half-saturation constant for nitrogen uptake, following Wania et al. (2012)
+    const_c2n_humus = 13.0    !< constant C:N ratio for the humus pool used in nMineralImm.f90
+    initial_c2n = 1.E10       !< arbitrary value for the initial C:N ratios
+    ccost_coeff = 0.5         !< coeff. for carbon cost associated with nitrogen active uptake (\f$ kg C/kg N\f$)
 
 ! disturbance parameters: ------------
 
@@ -844,6 +1037,12 @@ kn(16:20)  =0.46, 0.44, 0.46, 0.00, 0.00,
 ! peatlands_mod.f90 parameters:
 
     ! mosspht subroutine parameters
+    
+        ! moss photosynthesis can't occur if snow depth is greater than:
+        mossMaxSnow = 0.05, ! meters
+        
+        ! moss photosynthesis can't occur if the ground surface temperature is less than:
+        mossMinTemp = 0.5, ! degree C
 
         !< Base dark respiration rate of moss umol CO2/m2/s
         rmlmoss25 = 1.1, ! (best estimate is from fig. 6b in Williams and Flanagan (1998) seasonal variation not considered
@@ -895,7 +1094,7 @@ kn(16:20)  =0.46, 0.44, 0.46, 0.00, 0.00,
         dctmin= 269.0,
 
         !< base temperature for Q10, K (peatland soils)
-        dcbaset=283.0,
+        dcbaset=283.0,  !FLAG: not used!
 
         !< heterotrophic respiration base rate for peatlands (yr-1)
         bsrateltms = 0.20,    !! Based upon 0.05 (T.Moore unpubished data) for shrubs 0.2 from Moore and around 0,5 for ctem. TM's values is natural

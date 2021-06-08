@@ -24,7 +24,7 @@ See @ref forcingData for expected units and variables.
 
 The original, legacy met file (*.MET) looks like this:
 
-        Minutes, Hour, Day, Year, Shortwave, Longwave, Precipitation, Temperature, Humidity, Wind, Pressure
+        Hour, Minutes, Day, Year, Shortwave, Longwave, Precipitation, Temperature, Humidity, Wind, Pressure
         [...]
           6  0    1  1901     0.00   264.07    0.0000E+00     2.78   4.286E-03    3.02    99308.05
           6 30    1  1901     0.00   259.21    0.0000E+00     4.06   4.607E-03    1.33    99228.51

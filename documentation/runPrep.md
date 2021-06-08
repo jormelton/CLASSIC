@@ -144,27 +144,45 @@ The basic command "make" (without options) compiles the code for running in seri
 
 The "mode" option can be specified on the "make" command line to target different platforms and/or compilation modes as follows:
 
-make mode=<mode>
+make mode=<mode> debug=<debug>
 
 where <mode> is:
   
         serial        - compiles code for serial runs (default)
         parallel      - compiles code for parallel runs
 
+and <debug> is:
+
+        on            - enables compiler switches for debugging, otherwise "off" if not defined (default)
+
 The serial compilation is presently set to use the GNU compiler (gfortran). 
 
-Parallel compilation uses the MPI wrapper "mpif90". Use "mpif90 -show" to display the pre-configured compiler command for the system. The Makefile is currently set to use the GNU compiler with "mpif90". The settings for the compiler as well as the include/library flags are system dependent and will likely require modification on each system.
+Parallel compilation uses the MPI wrapper "mpif90". Use "mpif90 -show" to display the pre-configured compiler command for the system. The Makefile currently assumes that "mpif90" is a wrapper for the GNU compiler. The settings for the compiler as well as the include/library flags are system dependent and will likely require modification on each system.
 
-There are two additional modes that are particularly useful for users with access to the ECCC supercomputer environment. These are:
+There are four additional modes that are particularly useful for users with access to the ECCC supercomputer environment. These are:
 
-        ppp           - compiles code for parallel runs using the Intel compiler on the ECCC pre/post-processing clusters
-        supercomputer - compiles code for parallel runs using the Intel compiler on the ECCC supercomputers
+        ppp              - compiles code for parallel runs using the Intel compiler on the ECCC pre/post-processing clusters
+        ppp_serial_intel - compiles code for serial runs using the Intel compiler on the ECCC pre/post-processing clusters
+        ppp_serial       - compiles code for serial runs using the GNU compiler on the ECCC pre/post-processing clusters
+        supercomputer    - compiles code for parallel runs using the Intel compiler on the ECCC supercomputers
 
 These modes are unlikely to be useful for non-ECCC users.
 
 Upon compilation, all object (.o) and module (.mod) files are placed into an "objectFiles" directory. These directories are labelled with an additional suffix according to the compilation mode used. Executables are placed in the "bin" directory, again labelled according to the compilation mode.
 
 A useful command is 'make mode={serial,parallel,etc.} clean', which removes all *.o *.mod files (for a specified mode). This can allow a fresh compilation which can be handy if some parameters are changed that aren't being refreshed on a make. Note that a re-compilation will overwrite an existing executable of the same name (i.e. mode) in the "bin" directory.
+
+## Debugging 
+
+When compiling with the 'debug=on' option, special options are included to instruct the compiler to set uninitialized real and complex variables to signalling NaNs. During execution, use of such varariables in the code will cause a floating point exception. This can aid in the location of variables that have inadvertantly been left uninitialized, resulting in possibly incorrect values. Note that there are limitations to the types of variables affected. In particular, allocatable arrays cannot currently be initialized to NaNs by the GNU compiler (although this is supported by the Intel compiler). 
+
+Note that use of 'debug=on' deactivates optimization, so performance will likely be impacted. Use of this option is not recommended when generating an executable for normal runs.
+
+Although not included in the CLASSIC Singularity container, an interactive debugger can be useful in locating the cause of errors. For example, the GNU debugger (https://www.gnu.org/software/gdb) can be used to run a program from the command line, set break points, query variables, etc. For example, re-running the executable after an error using gdb (preferably in serial mode) will cause the executable to stop at the error and allow the user to examine the values of the variables. To run gdb with the usual CLASSIC command line:
+
+        gdb --args bin/CLASSIC joboptions_file longitude/latitude
+
+Further information and documentation on the use of gdb can be found at the GNU website.
 
 # Setting up the joboptions file {#setupJobOpts}
 

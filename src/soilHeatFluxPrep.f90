@@ -54,6 +54,8 @@ subroutine soilHeatFluxPrep (A1, A2, B1, B2, C2, GDENOM, GCOEFF, & ! Formerly TN
 
   use classicParams, only : CLHMLT, CLHVAP
 
+  use, intrinsic :: iso_fortran_env, only: r8=>real64
+
   implicit none
   !
   !     * INTEGER CONSTANTS.
@@ -69,20 +71,21 @@ subroutine soilHeatFluxPrep (A1, A2, B1, B2, C2, GDENOM, GCOEFF, & ! Formerly TN
   !
   real, intent(inout) :: GDENOM(ILG)    !< Work array used in calculation of GCONST and GCOEFF
   real, intent(out)   :: GCOEFF(ILG)    !< Multiplier used in equation relating ground
-  !< surface heat flux to surface temperature \f$[W m^{-2} K^{-1}]\f$
+                                        !! surface heat flux to surface temperature \f$[W m^{-2} K^{-1}]\f$
   real, intent(out)   :: GCONST(ILG)    !< Intercept used in equation relating ground
-  !< surface heat flux to surface temperature \f$[W m^{-2}]\f$
+                                        !! surface heat flux to surface temperature \f$[W m^{-2}]\f$
   real, intent(out)   :: CPHCHG(ILG)    !< Latent heat of sublimation \f$[J kg^{-1}]\f$
   !
   integer, intent(inout) :: IWATER(ILG) !< Flag indicating condition of surface (dry, water-covered or snow-covered)
   !
   !     * INPUT ARRAYS.
   !
-  real, intent(in) :: TBAR  (ILG,IG) !< Temperatures of soil layers, averaged over modelled area [K]
+  real(r8), intent(in) :: TBAR  (ILG,IG) !< Temperatures of soil layers, averaged over modelled area [K]
+
   real, intent(in) :: TCTOP (ILG,IG) !< Thermal conductivity of soil at top of
-  !< layer \f$[W m^{-1} K^{-1}] (\lambda_t)\f$
+                                     !! layer \f$[W m^{-1} K^{-1}] (\lambda_t)\f$
   real, intent(in) :: TCBOT (ILG,IG) !< Thermal conductivity of soil at bottom of
-  !< layer \f$[W m^{-1} K^{-1}] (\lambda_b)\f$
+                                     !! layer \f$[W m^{-1} K^{-1}] (\lambda_b)\f$
   !
   real, intent(in) :: FI    (ILG)    !< Fractional coverage of subarea in question on modelled area [ ]
   real, intent(in) :: ZPOND (ILG)    !< Depth of ponded water on surface [m]

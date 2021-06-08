@@ -28,7 +28,8 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
                              ctem_on, SLAI, FCANCMX, L2MAX, &
                              NOL2PFTS, CFLUXV, ANVEG, RMLVEG, &
                              DAYL, DAYL_MAX, ipeatland, Cmossmas, dmoss, &
-                             anmoss, rmlmoss, iday, pdd)
+                             anmoss, rmlmoss, iday, pdd, REDCOEFF_VCMAX, GLEAFMAS, &
+                             NGLEAFMAS, Ncycle_on, VCMAX0)
   !
   !     * OCT 30/16 - J.Melton    Finish implementation of peatlands by Yuanqiao Wu
   !     * AUG 30/16 - J.Melton    Replace ICTEMMOD with ctem_on (logical switch).
@@ -356,6 +357,13 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
           DRDT0, QEVAPT, BOWEN, DCFLUX, DXEVAP, TCANT, QEVAPCT, &
           TZEROT, YEVAP, RAGCO, EZERO, WTRANSP, WTEST
   !
+  !     * NITROGEN CYCLE RELATED VARIABLES
+  real, intent(in) :: NGLEAFMAS(ILG,ICTEM)      !< GREEN LEAF NITROGEN MASS FOR INDIVIDUAL PFTS (\f$g N/m^2\f$)
+  real, intent(in) :: GLEAFMAS(ILG,ICTEM)       !< GREEN LEAF CARBON MASS FOR INDIVIDUAL PFTS (\f$kg C/m^2\f$)
+  real, intent(in) :: VCMAX0(ILG,ICTEM)         !< max. N-related photosynthetic rate at the top of canopy (\f$(mol CO_2 m^{-2} s^{-1}\f$)
+  real, intent(in) :: REDCOEFF_VCMAX(ILG,ICTEM) !< Reduction coefficient of the VCMAX0
+  logical, intent(in) :: Ncycle_on              !< True if simulation includes Nitrogen Cycle processes
+
   !-----------------------------------------------------------------------
   !     * INITIALIZATION AND PRE-ITERATION SEQUENCE.
   !===================== CTEM =====================================\
@@ -363,17 +371,15 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
   do I = 1,ILG
     QSWNVC(I) = 0.0
     !    initialize QSWNVG to be used in mossPht.f90 ---
-    if (ipeatland(i) > 0) then
+    if (ipeatland(i) > 0) then !FLAG, why is this needed only for peatlands? JM
       qswnvg(i) = 0.0
     end if
   end do
 
-  !===================== CTEM =====================================/
-  !
   if (ITCG < 2) then
     ITERMX = 50
   else
-    ITERMX = 12      ! was 5 YW March 27, 2015
+    ITERMX = 12    
   end if
   !      IF (ISNOW==0) THEN
   !          EZERO=0.0
@@ -542,7 +548,8 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
                                ISAND, TA, RMATCTEM, COSZS, XDIFFUS, ILG, & ! In
                                IL1, IL2, IG, ICTEM, ISNOW, SLAI, & ! In
                                THFC, THLW, FCANCMX, L2MAX, NOL2PFTS, & ! In
-                               CO2I1, CO2I2, & ! In/Out
+                               REDCOEFF_VCMAX, GLEAFMAS, NGLEAFMAS, Ncycle_on, & ! In
+                               VCMAX0, CO2I1, CO2I2, & ! In/Out
                                RCPHTSYN, ANVEG, RMLVEG, DAYL, DAYL_MAX) ! Out
     !
     !       * KEEP CLASS RC FOR BONEDRY POINTS (DIANA'S FLAG OF 1.E20) SUCH
@@ -693,6 +700,7 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
         else
           ievap(i) = ievapmoss(i)
           evbeta(i) = cevapmoss(i)
+          if (ipeatland(i) > 2) print*,'Warning: energBalVegSolve - check if correctly setup for ipeatland > 2'
         end if
         QZERO(I) = EVBETA(I) * Q0SAT(I) + (1.0 - EVBETA(I)) * QAC(I)
         if (QZERO(I) > QAC(I) .and. IEVAP(I) == 0) then
@@ -759,6 +767,14 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
     !
     do I = IL1,IL2 ! loop 175
       if (FI(I) > 0. .and. ITER(I) == 1) then
+        ! These are used below so determine their values now.
+        if (TZERO(I) >= TFREZ) then
+          A(I) = 17.269
+          B(I) = 35.86
+        else
+          A(I) = 21.874
+          B(I) = 7.66
+        end if
         DQ0DT = - WZERO(I) * A(I) * (B(I) - TFREZ) / ((TZERO(I) - B(I)) * &
                 (1.0 + WZERO(I))) ** 2 * EVBETA(I)
         DRDT0 = - 4.0 * SBC * TZERO(I) ** 3 &
@@ -1343,6 +1359,14 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
           XEVAPM(I) = XEVAP(I)
           CFLUXM(I) = CFLX(I)
           DCFLXM(I) = DCFLUX
+          ! These are used below so determine their values now.
+          if (TZERO(I) >= TFREZ) then
+            A(I) = 17.269
+            B(I) = 35.86
+          else
+            A(I) = 21.874
+            B(I) = 7.66
+          end if
           DRDT0 = - 4.0 * SBC * TCAN(I) * TCAN(I) * TCAN(I) * &
                   (1.0 - FSVF(I)) * 2.0 - RHOAIR(I) * SPHAIR * (CFLX(I) + MAX(0., &
                   TCAN(I) - TPOTA(I)) * DCFLUX) + real(IEVAPC(I)) * CPHCHC(I) * &

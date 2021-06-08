@@ -26,6 +26,10 @@
 
 # Modifications:
 #
+# Ed Chan, Aug 2020:
+#   - Added consistency check for grid type and subgrid limits.
+# Ed Chan, Jul 2020: 
+#   - For regular grids, set default max/min lat/lon based on the GC variable in the initialization file.
 # Ed Chan, Dec 2019: Migrate to new supercomputers and front-ends.
 #   - Removed the option to specify the size of /tmp on the front-ends as the default size of almost 90 GB
 #     should be more than sufficient.
@@ -117,11 +121,6 @@ email="joe.melton@canada.ca"
 ### Lines below may require editing as necessary.
 ### ---------------------------------------------
 
-# Ensure paths are set for nco and cdo utilities.
-
-export PATH=/fs/ssm/hpco/exp/mib002/anaconda/anaconda-4.4.0/anaconda_4.4.0_ubuntu-14.04-amd64-64/envs/cdo-1.9.0/bin:$PATH
-export PATH=/fs/ssm/hpco/exp/mib002/anaconda2/anaconda2-5.0.1-hpcobeta2/anaconda_5.0.1-hpcobeta2_ubuntu-14.04-amd64-64/x/envs/nco-4.7.3/bin:$PATH
-
 # A metric "phi" is used below as an estimate of the model's performance on a given platform for a typical model configuration.
 # *** If jobs time out, it may need to be adjusted (downwards), especially if options such as saving daily output are turned on.
 #
@@ -134,9 +133,10 @@ export PATH=/fs/ssm/hpco/exp/mib002/anaconda2/anaconda2-5.0.1-hpcobeta2/anaconda
 # If A = 18300, B = 2, and C = 0.5, then A*B/C = 73200 gridcell-years/hour.
 # Choose a somewhat lower number to be safe.
 
-phi=55000
+phi=65000
 
 # Set parameters according to the platform.
+#HOSTID=$(hostname -A | sed -e 's/.*\(ppp[3-4]\).*/\1/')
 
 case "$HOSTID" in
   xc*)   platform=xc
@@ -208,11 +208,11 @@ do
   [ -n "$infile" -a ! -f "$infile" ] && echo $infile is not accessible. && flag=true
 done
 
-$flag && echo 'Error: Job options file contains paths to inaccessible file(s)' && exit -1
+$flag && echo 'Error: Job options file contains paths to inaccessible file(s)' && exit -2
 
 # Ensure model executable is accessible.
 
-[ -n "$executable" -a ! -f "$executable" ] && echo $executable is not accessible. && exit -2
+[ -n "$executable" -a ! -f "$executable" ] && echo $executable is not accessible. && exit -3
 
 # Set the location of various files such as standard/error output from execution of the job,
 # copies of scripts used for the run, etc. Contents may be useful for debugging purposes.
@@ -248,6 +248,8 @@ cdo -s -selvar,GC $init_file GC.nc 2>/dev/null
 
 if [ "$projectedGrid" = '.true.' ] ; then
 
+  [ -n "$lat1$lat2$lon1$lon2" ] && echo 'Subgrid limits lat1/lat2/lon1/lon2 not valid with projectedGrid = .true.' && exit -4
+
   # Get the number of rows/columns of the grid.
 
   nlat=$(ncdump -h GC.nc | fgrep "lat =" | cut -d' ' -f3)
@@ -264,22 +266,26 @@ if [ "$projectedGrid" = '.true.' ] ; then
 
 else
 
+  [ -n "$row1$row2$col1$col2" ] && echo 'Subgrid limits row1/row2/col1/col2 not valid with projectedGrid = .false.' && exit -5
+
   # Set the lat/lon limits and/or defaults.
 
-  [ -z "$lat1" ] && lat1=-58 ; [ -z "$lat2" ] && lat2=90 ; [ $lat1 -lt -58 ] && lat1=-58
-  [ -z "$lon1" ] && lon1=0   ; [ -z "$lon2" ] && lon2=360
+  lats=( $(ncks --cdl -C -v lat GC.nc | fgrep 'lat =' | tail -1 | sed -e 's/[;,]//g; s/^ *lat = //') )
+  [ -z "$lat1" ] && lat1=${lats[0]} ; [ -z "$lat2" ] && lat2=${lats[-1]}
+  [ $(echo "$lat1 < -58" | bc) == 1 ] && lat1=-58 && lat2=90
+  [ $(echo "$lat2 < -58" | bc) == 1 ] && lat1=90 && lat2=-58
+
+  lons=( $(ncks --cdl -C -v lon GC.nc | fgrep 'lon =' | tail -1 | sed -e 's/[;,]//g; s/^ *lon = //') )
+  [ -z "$lon1" ] && lon1=${lons[0]}   ; [ -z "$lon2" ] && lon2=${lons[-1]}
 
   # Calculate the number of land grid cells in the domain/sub-domain.
 
   cdo -s -sellonlatbox,$lon1,$lon2,$lat1,$lat2 GC.nc GC_subdomain.nc
   total_land_cells=$(cdo -s -output -fldsum -setrtoc2,-1.5,-0.5,1,0 GC_subdomain.nc)
 
-  # Get the row numbers (of the full domain) that correspond to the first/last latitudes of the sub-domain.
+  # Get the row number (of the full domain) that corresponds to the first latitude of the sub-domain.
 
-  lats=( $(ncks --cdl -C -v lat GC_subdomain.nc | fgrep 'lat =' | tail -1 | sed -e 's/[;,]//g; s/^ *lat = //') )
-  lat1_subdomain=${lats[0]}
-
-  lats=( $(ncks --cdl -C -v lat GC.nc | fgrep 'lat =' | tail -1 | sed -e 's/[;,]//g; s/^ *lat = //') )
+  lat1_subdomain=$(ncdump -v lat GC_subdomain.nc | fgrep 'lat =' | tail -1 | sed -e 's/,.*//; s/^ *lat = //')
 
   for i in ${!lats[@]}
   do
@@ -524,7 +530,11 @@ $pbs_line
 # Set required environment variables.
 
 if [ $platform = ppp ] ; then
-  . ssmuse-sh -x hpco/exp/hdf5-netcdf4/parallel/openmpi-3.1.2/static/intel-19.0.3.199/01
+  export PATH=\$PATH:/fs/ssm/main/opt/ssmuse/ssmuse-1.10/ssmuse_1.10_all/bin
+  . ssmuse-sh -x /fs/ssm/hpco/exp/intelpsxe-cluster-19.0.3.199 -x /fs/ssm/hpco/exp/openmpi/openmpi-3.1.2--hpcx-2.4.0-mofed-4.6--intel-19.0.3.199
+  . ssmuse-sh -x /fs/ssm/hpco/exp/openmpi-setup/openmpi-setup-0.1
+  . ssmuse-sh -x /fs/ssm/hpco/exp/hdf5-netcdf4/parallel/openmpi-3.1.2/static/intel-19.0.3.199/01
+  export HOSTID=$HOSTID # Needed for stitcher.
   export RUMPIRUN_ENV="LD_LIBRARY_PATH OMP_NUM_THREADS UCX_NET_DEVICES"
 else
   # Load performance profiling tools (CrayPat lite).
@@ -585,7 +595,8 @@ wait
 # If necessary, stitch row/lat bands split across multiple output directories onto the full domain.
 
 echo 'Executing classic_stitch_netcdf.sh'
-time ~rec001/public/classic/classic_stitch_netcdf.sh $output_directory 32
+#time ~rec001/public/classic/classic_stitch_netcdf.sh $output_directory 32
+time ~rec001/public/classic/classic_stitch_netcdf_v4.sh $output_directory 32
 
 # If a configure.R file is present in the output directory, then submit job to run AMBER.
 

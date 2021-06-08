@@ -1,0 +1,79 @@
+name: "CA-Qfo"
+full_name: "Quebec - E. Boreal, Mature Black Spruce"
+biome: "ENF"
+lon: -74.342
+lat: 49.6925
+soilcolour: 18
+start: 2003
+end: 2010
+ZRFH: 24
+ZRFM: 24
+PFTs: "0.9801 NdlEvgTr, 0.0099 NdlDcdTr, 0.01 BdlDCoTr" # use same PFT naming convention as in run_parameters.txt/model code.
+leap: ".false." #.true. if the meteorology contains leap years
+notes: "
+Boreal black spruce forest - Canada
+
+General:
+
+- 24 m tower, canopy at 13.8 m
+
+Organic layers are 15–40 cm deep except where bedrock is apparent near the surface (<5 cm) and where intermittent creeks flow (>40 cm). The parent material has a silty‐sand texture with a moderate stone content. Drainage is good to moderate and the water table is usually at least 50 cm deep.
+
+Vegetation:
+
+- lies about halfway between southern and northern (treeline) limits of the boreal forest
+
+- flux footprint corresponds to an approximate 500 m radius centered on the tower
+
+- mainly covered by black spruce (EVG NDL)
+
+- few   jack pine (EVG NDL), tamarack (DCD NDL), alder (DCD BDL) on wet microsites
+
+- 99% NDL (1% DCD, 99% EVG), 1% DCD BDL 
+
+- dominant shrubs in drier habitats: Labrador tea 
+
+- groundcover: feather mosses (46% of total study area), sphagnum (13% of total study area), lichens (6% of total study area)
+
+- most of study area burnt between 1895 and 1915
+
+- stand age (in 2007): 95
+
+- mean tree height: 13.8 m
+
+- mean DBH: 12.7 cm
+
+- tree density: 4490 stems/ ha (DBH-range: 1.0 - 26.3 cm) 
+
+- black spruce basal area: 22.9 m2/ ha
+
+- hemispherical LAI: 3.7 m2/m2
+
+- total above-ground biomass: 4.5 kgC/m2
+
+- total below-ground biomass: 1.6 kgC/m2
+
+- standing dead: 1.0 kgC/m2
+
+- woddy debris: 0.8 kgC/m2
+
+- forest floor: 6.3 kgC/m2
+
+- mineral soil: 3.5 kgC/m2
+
+
+Climate:
+
+- 30-year mean annual air temperature: 0.0
+
+- mean annual air temperature for 2004: -1.0
+
+- 30-year total annual precipitation: 961.3 mm (out of which 659.7 mm rain and 301.7 cm snow)
+
+- total annual precipitation for 2004: 1054.5 mm
+
+- mean annual soil temperature for 2004: 4.3
+
+- predominant winds come from south and the north-west, during both day and night"
+
+principal_refs: "Bergeron, O., Margolis, H. A., Black, T. A., Coursolle, C., Dunn, A. L., Barr, A. G. and Wofsy, S. C.: Comparison of carbon dioxide fluxes over three boreal black spruce forests in Canada, Glob. Chang. Biol., 13(1), 89-107, 2007."

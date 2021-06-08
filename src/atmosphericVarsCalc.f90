@@ -122,6 +122,13 @@ subroutine atmosphericVarsCalc (VPD, TADP, PADRY, RHOAIR, RHOSNI, RPCP, TRPCP, &
     PADRY(I) = PRESSG(I) - EA
     RHOAIR(I) = PADRY(I) / (RGAS * TA(I)) + EA / (RGASV * TA(I))
     CONST = LOG(EA / 611.0)
+    if (TA(I) >= TFREZ) then
+      CA = 17.269                  
+      CB = 35.86                   
+    else
+      CA = 21.874
+      CB = 7.66
+    end if
     TADP(I) = (CB * CONST - CA * TFREZ) / (CONST - CA)
     !
     !     * DENSITY OF FRESH SNOW.

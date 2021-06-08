@@ -7,6 +7,8 @@ module outputManager
 
   use ctemStateVars, only : c_switch
 
+  use, intrinsic :: iso_fortran_env, only: r8=>real64
+
   implicit none
 
   public :: generateOutputFiles
@@ -71,7 +73,7 @@ module outputManager
     character(350)  :: filename
   end type
 
-  integer, parameter  :: maxncVariableNumber = 300        !< Maximum number of netcdf output files to make (can be adjusted)
+  integer, parameter  :: maxncVariableNumber = 800        !< Maximum number of netcdf output files to make (can be adjusted)
   type(netcdfVar)     :: netcdfVars(maxncVariableNumber)
 
   integer :: variableCount = 0, descriptorCount = 0, variantCount = 0 !< Initializes the counter variables
@@ -232,6 +234,8 @@ contains
         validGroup = .true.
       else if (c_switch%useTracer > 0 .and. trim(descriptor%group) == "tracer") then
         validGroup = .true.
+      else if (c_switch%Ncycle_on .and. trim(descriptor%group) == "ncycle") then
+        validGroup = .true.
       else if (c_switch%doMethane .and. trim(descriptor%group) == "methane") then
         validGroup = .true.
       else
@@ -364,27 +368,21 @@ contains
     character(8)  :: today
     character(10) :: now
     character(80) :: format_string
-    integer                     :: ncid, varid, suffix,i,timeLength
+    integer                     :: ncid, varid, suffix,i,timeLength, nc_type
     integer                     :: DimId,lonDimId,latDimId,tileDimId,pftDimId,layerDimId,timeDimId
     real, dimension(2)          :: xrange, yrange
     integer, dimension(:), allocatable :: intArray
 
-    logical, pointer :: projectedGrid
     integer :: dummyId(0)
-    character(:), pointer :: Comment   !< Comment about the run that will be written to the output netcdfs
-    logical, pointer :: leap           !< set to true if all/some leap years in the .MET file have data for 366 days
-    !< also accounts for leap years in .MET when cycling over meteorology (metLoop > 1)
-    integer, pointer :: jhhsty        !< simulation year (iyear) to start writing the half-hourly output
-    integer, pointer :: jdsty         !< simulation year (iyear) to start writing the daily output
-    integer, pointer :: jmosty        !< Year to start writing out the monthly output files. If you want to write monthly outputs right
-
-    ! Point pointers
-    projectedGrid => c_switch%projectedGrid
-    leap => c_switch%leap
-    jhhsty  => c_switch%jhhsty
-    jdsty   => c_switch%jdsty
-    jmosty  => c_switch%jmosty
-    Comment => c_switch%Comment
+    
+    ! Associate names with variables defined in derived types.
+    associate( &
+    projectedGrid => c_switch%projectedGrid,            & !< logical: 
+    leap => c_switch%leap,                              & !< logical: set to true if all/some leap years in the .MET file have data for 366 days
+                                                          !!          also accounts for leap years in .MET when cycling over meteorology (metLoop > 1) 
+    readMetStartYear  => c_switch%readMetStartYear,     & !< integer: First year of meteorological forcing to read in from the met file 
+    Comment => c_switch%Comment                         & !< character(:): Comment about the run that will be written to the output netcdfs 
+    )
 
     ncid = netcdfVars(variableCount)%ncid
 
@@ -402,9 +400,9 @@ contains
     latDimId = ncDefDim(ncid,'lat',myDomain%cnty)
 
     if (.not. projectedGrid) then
-      varid = ncDefVar(ncid,'lon',nf90_double,[lonDimId])
+      varid = ncDefVar(ncid,'longitude',nf90_double,[lonDimId])
     else
-      varid = ncDefVar(ncid,'lon',nf90_double,[lonDimId, latDimId])
+      varid = ncDefVar(ncid,'longitude',nf90_double,[lonDimId, latDimId])
     end if
     call ncPutAtt(ncid,varid,'standard_name',charvalues = 'Longitude')
     call ncPutAtt(ncid,varid,'long_name',charvalues = 'longitude')
@@ -412,9 +410,9 @@ contains
     ! call ncPutAtt(ncid,varid,'actual_range',xrange) #FLAG need to find the xrange from all_lon.
 
     if (.not. projectedGrid) then
-      varid = ncDefVar(ncid,'lat',nf90_double,[latDimId])
+      varid = ncDefVar(ncid,'latitude',nf90_double,[latDimId])
     else
-      varid = ncDefVar(ncid,'lat',nf90_double,[londimId, latDimId])
+      varid = ncDefVar(ncid,'latitude',nf90_double,[londimId, latDimId])
     end if
     call ncPutAtt(ncid,varid,'long_name',charvalues = 'latitude')
     call ncPutAtt(ncid,varid,'standard_name',charvalues = 'Latitude')
@@ -475,11 +473,11 @@ contains
       case ("annually")      
         write (timestart,format_string) "days since ",refyr-1,"-12-31 00:00"
       case ("monthly")      
-        write (timestart,format_string) "days since ",jmosty-1,"-12-31 00:00"
+        write (timestart,format_string) "days since ",readMetStartYear-1,"-12-31 00:00"
       case ("daily")      
-        write (timestart,format_string) "days since ",jdsty-1,"-12-31 00:00"
+        write (timestart,format_string) "days since ",readMetStartYear-1,"-12-31 00:00"
       case ("halfhourly") 
-        write (timestart,format_string) "days since ",jhhsty-1,"-12-31 00:00"
+        write (timestart,format_string) "days since ",readMetStartYear-1,"-12-31 00:00"
       case default
         print * ,'Unknown time frequency for output file ',fileName
         call errorHandler('createNetCDF', - 1)
@@ -512,13 +510,20 @@ contains
       call ncPutVar(ncid, 'lat', realValues = myDomain%latUnique,start = [1,1], count = [myDomain%cntx,myDomain%cnty])
     end if
 
+    ! Set precision of output.
+    if (kind(1.0) == r8) then
+      nc_type=nf90_double
+    else
+      nc_type=nf90_float
+    endif
+
     select case (trim(outputForm))
     case ("tile")       ! Per tile outputs
       allocate(intArray(nmos))
       intArray = identityVector(nmos)
       call ncPutDimValues(ncid, 'tile', intValues = intArray, count = (/nmos/))
       call ncReDef(ncid)
-      varid = ncDefVar(ncid, trim(descriptor%shortName), nf90_double, [lonDimId,latDimId,tileDimId,timeDimId])
+      varid = ncDefVar(ncid, trim(descriptor%shortName), nc_type, [lonDimId,latDimId,tileDimId,timeDimId])
 
     case ("pft")         ! Per PFT outputs
 
@@ -542,7 +547,7 @@ contains
         ! do something for cells that don't have bare ground
         suffix = suffix
       end if
-      varid = ncDefVar(ncid, trim(descriptor%shortName), nf90_double, [lonDimId,latDimId,pftDimId,timeDimId])
+      varid = ncDefVar(ncid, trim(descriptor%shortName), nc_type, [lonDimId,latDimId,pftDimId,timeDimId])
 
     case ("layer")      ! Per layer outputs
 
@@ -550,12 +555,12 @@ contains
       intArray = identityVector(ignd)
       call ncPutDimValues(ncid, 'layer',intValues = intArray, count = (/ignd/))
       call ncReDef(ncid)
-      varid = ncDefVar(ncid, trim(descriptor%shortName), nf90_double, [lonDimId,latDimId,layerDimId,timeDimId])
+      varid = ncDefVar(ncid, trim(descriptor%shortName), nc_type, [lonDimId,latDimId,layerDimId,timeDimId])
 
     case default        ! Grid average outputs
 
       call ncReDef(ncid)
-      varid = ncDefVar(ncid, trim(descriptor%shortName), nf90_double, [lonDimId,latDimId,timeDimId])
+      varid = ncDefVar(ncid, trim(descriptor%shortName), nc_type, [lonDimId,latDimId,timeDimId])
 
     end select
 
@@ -579,6 +584,7 @@ contains
 
     call ncEndDef(ncid)
 
+    end associate
   end subroutine createNetCDF
 
   !! @}
@@ -599,40 +605,28 @@ contains
 
     character( * ), intent(in)              :: timeFreq
     real, allocatable, dimension(:) :: temptime
-    integer :: totsteps, totyrs, i, st, en, j, m, cnt, totyrs2
+    integer :: totsteps, totyrs, i, st, en, j, m, cnt, totyrs2, n
     integer :: lastDOY, length, styr, endyr,numsteps
     real :: runningDays
     logical :: leapnow
 
-    logical, pointer :: leap           !< set to true if all/some leap years in the .MET file have data for 366 days
-    !< also accounts for leap years in .MET when cycling over meteorology (metLoop > 1)
-    integer, pointer :: metLoop        !< no. of times the meteorological data is to be looped over. this
-    !< option is useful to equilibrate CTEM's C pools
-    integer, pointer :: readMetStartYear !< First year of meteorological forcing to read in from the met file
-    integer, pointer :: readMetEndYear   !< Last year of meteorological forcing to read in from the met file
-    integer, pointer :: jhhstd  !< day of the year to start writing the half-hourly output
-    integer, pointer :: jhhendd !< day of the year to stop writing the half-hourly output
-    integer, pointer :: jdstd   !< day of the year to start writing the daily output
-    integer, pointer :: jdendd  !< day of the year to stop writing the daily output
-    integer, pointer :: jhhsty  !< simulation year (iyear) to start writing the half-hourly output
-    integer, pointer :: jhhendy !< simulation year (iyear) to stop writing the half-hourly output
-    integer, pointer :: jdsty   !< simulation year (iyear) to start writing the daily output
-    integer, pointer :: jdendy  !< simulation year (iyear) to stop writing the daily output
-    integer, pointer :: jmosty    !< Year to start writing out the monthly output files. If you want to write monthly outputs right
-
-    leap            => c_switch%leap
-    metLoop         => c_switch%metLoop
-    readMetStartYear=> c_switch%readMetStartYear
-    readMetEndYear  => c_switch%readMetEndYear
-    jhhstd          => c_switch%jhhstd
-    jhhendd         => c_switch%jhhendd
-    jdstd           => c_switch%jdstd
-    jdendd          => c_switch%jdendd
-    jhhsty          => c_switch%jhhsty
-    jhhendy         => c_switch%jhhendy
-    jdsty           => c_switch%jdsty
-    jdendy          => c_switch%jdendy
-    jmosty          => c_switch%jmosty
+    associate( &
+    leap            => c_switch%leap,                   & !< logical: set to true if all/some leap years in the .MET file have data for 366 days
+                                                          !!          also accounts for leap years in .MET when cycling over meteorology (metLoop > 1) 
+    metLoop         => c_switch%metLoop,                & !< integer: no. of times the meteorological data is to be looped over. this
+                                                          !!          option is useful to equilibrate CTEM's C pools 
+    readMetStartYear=> c_switch%readMetStartYear,       & !< integer: First year of meteorological forcing to read in from the met file 
+    readMetEndYear  => c_switch%readMetEndYear,         & !< integer: Last year of meteorological forcing to read in from the met file 
+    jhhstd          => c_switch%jhhstd,                 & !< integer: day of the year to start writing the half-hourly output 
+    jhhendd         => c_switch%jhhendd,                & !< integer: day of the year to stop writing the half-hourly output 
+    jdstd           => c_switch%jdstd,                  & !< integer: day of the year to start writing the daily output 
+    jdendd          => c_switch%jdendd,                 & !< integer: day of the year to stop writing the daily output 
+    jhhsty          => c_switch%jhhsty,                 & !< integer: simulation year (iyear) to start writing the half-hourly output 
+    jhhendy         => c_switch%jhhendy,                & !< integer: simulation year (iyear) to stop writing the half-hourly output 
+    jdsty           => c_switch%jdsty,                  & !< integer: simulation year (iyear) to start writing the daily output 
+    jdendy          => c_switch%jdendy,                 & !< integer: simulation year (iyear) to stop writing the daily output 
+    jmosty          => c_switch%jmosty                  & !< integer: Year to start writing out the monthly output files. If you want to write monthly outputs right 
+    )
 
     lastDOY = 365
 
@@ -651,43 +645,72 @@ contains
       totsteps = totyrs
       allocate(timeVect(totsteps))
       runningDays = 0.
+      n = 1
       do i = 1, totsteps
-        if (leap) call findLeapYears(readMetStartYear + i - 1,leapnow,lastDOY)
+        if (leap) call findLeapYears(readMetStartYear + n - 1,leapnow,lastDOY)
         timeVect(i) = runningDays + real(lastDOY)
         runningDays = runningDays + real(lastDOY)
+        ! if we are looping the met, then make this only over the years you have.
+        if (metLoop > 1 .and. n == (readMetEndYear - readMetStartYear + 1 )) then 
+          n = 1
+        else
+          n = n + 1
+        end if         
       end do
 
     case ("monthly")
       ! Monthly may start writing later (after jmosty) so make sure to account for that.
-      ! Also if leap years are on, it changes the timestamps
+      ! Also if leap years are on, it changes the timestamps. Note you can only use jmosty 
+      ! if metLoop is 1!
       totyrs = (readMetEndYear - readMetStartYear + 1) * metLoop
       styr = readMetStartYear
-
-      if (readMetStartYear < jmosty .and. jmosty <= readMetStartYear + totyrs - 1) then
+      runningDays = 0.
+      
+      if (readMetStartYear < jmosty .and. jmosty <= readMetStartYear + totyrs - 1 .and. metLoop == 1) then
         totyrs = readMetStartYear + totyrs - jmosty
         styr = jmosty
+
+        ! Find the number of running days since the run start but prior to outputting 
+        ! the model results.
+        do i = readMetStartYear, jmosty - 1
+          if (leap) call findLeapYears(styr + n - 1,leapnow,lastDOY)
+            runningDays = runningDays + lastDOY
+        end do     
+       
       else if (jmosty > readMetStartYear + totyrs - 1) then
-        print * ,'determineTime says: Warning - jmosty is set to a year beyond the end of the run'
-        print * ,'monthly files will still be made but will include all years'
+        print*,'determineTime says: Warning - jmosty is set to a year beyond the end of the run'
+        print*,'monthly files will still be made but will include all years'        
+      else if (jmosty /= readMetStartYear .and. metLoop /= 1) then 
+        print*,'determineTime says: Warning - when metLoop > 1, then jmosty must be the same as'
+        print*,'readMetStartYear, i.e. you must write out all months in the run. Run continuing'
+        print*,'with all months being written out.'
       end if
-      runningDays = 0.
+      
       totsteps = totyrs * 12
       allocate(timeVect(totsteps))
+            
+      n = 1
       do i = 1, totyrs
         ! Find out if this year is a leap year. It adjusts the monthend array.
-        if (leap) call findLeapYears(styr + i - 1,leapnow,lastDOY)        
+        if (leap) call findLeapYears(styr + n - 1,leapnow,lastDOY)        
         do m = 1, 12
           j = ((i - 1) * 12) + m
           timeVect(j) = runningDays + real(monthend(m + 1))
         end do
         runningDays = runningDays + real(lastDOY)
+
+        ! if we are looping the met, then make this only over the years you have.
+        if (metLoop > 1 .and. n == (readMetEndYear - readMetStartYear + 1 )) then 
+          n = 1
+        else
+          n = n + 1
+        end if         
       end do
-    
     case ("daily")
       ! Daily may start writing later (after jdsty) and end earlier (jdendy) so make sure to account for that.
       ! Also likely doesn't do all days of the year. Lastly if leap years are on, it changes the timestamps
 
-      ! First guess for total years
+      ! First guess for total years 
       totyrs = (readMetEndYear - readMetStartYear + 1) * metLoop
 
       ! Sanity check on jdsty and jdendy
@@ -696,6 +719,16 @@ contains
         stop
       end if
 
+      if (jdsty /= readMetStartYear .and. metLoop /= 1) then 
+        print*,'** addTime says: You cannot output daily files with metLoop > 1 and jdsty /= readMetStartYear'
+        stop 
+      end if 
+      
+      if (jdsty /= readMetStartYear .and. (leap)) then 
+        print*,'** addTime says: You cannot output daily files with leap years and jdsty /= readMetStartYear'
+        stop 
+      end if 
+      
       ! Take the possible number of years then trim based on jdsty and jdendy
       styr = readMetStartYear
 
@@ -717,6 +750,16 @@ contains
       cnt = 0
       ! Create the time vector to write to the file
       runningDays = 0
+      
+      ! Find the number of running days since the run start but prior to outputting 
+      ! the model results.
+      if (jdsty > readMetStartYear) then 
+        do i = readMetStartYear, jdsty - 1
+          if (leap) call findLeapYears(styr + n - 1,leapnow,lastDOY)
+            runningDays = runningDays + lastDOY
+        end do   
+      end if 
+      
       do i = jdsty + 1, totyrs2 + jdsty
         if (leap) call findLeapYears(styr + i - 1,leapnow,lastDOY)
         st = max(1, jdstd)
@@ -748,6 +791,16 @@ contains
         stop
       end if
 
+      if (jhhsty /= readMetStartYear .and. metLoop /= 1) then 
+        print*,'** addTime says: You cannot output halfhourly files with metLoop > 1 and jhhsty /= readMetStartYear'
+        stop 
+      end if 
+      
+      if (jhhsty /= readMetStartYear .and. (leap)) then 
+        print*,'** addTime says: You cannot output halfhourly files with leap years and jhhsty /= readMetStartYear'
+        stop 
+      end if 
+      
       ! Take the possible number of years then trim based on jdsty and jdendy
       styr = readMetStartYear
 
@@ -769,6 +822,16 @@ contains
       cnt = 0
       numsteps = int(86400./DELT)
       runningDays = 0
+      
+      ! Find the number of running days since the run start but prior to outputting 
+      ! the model results.
+      if (jhhsty > readMetStartYear) then 
+        do i = readMetStartYear, jhhsty - 1
+          if (leap) call findLeapYears(styr + n - 1,leapnow,lastDOY)
+            runningDays = runningDays + lastDOY
+        end do   
+      end if 
+
       do i = jhhsty + 1, totyrs2 + jhhsty
         if (leap) call findLeapYears(styr + i - 1,leapnow,lastDOY)
         st = max(1, jhhstd) 
@@ -794,6 +857,7 @@ contains
       stop
     end select
 
+    end associate
   end subroutine determineTime
 
   !! @}
@@ -877,7 +941,7 @@ contains
   !> \ingroup outputmanager_checkForTime
   !> @{
   !> Find if a time period is already in the timeIndex of the file
-  integer function checkForTime (timeIndex,timeWritten,timeStamp)
+    integer function checkForTime (timeIndex,timeWritten,timeStamp)
 
     implicit none
 

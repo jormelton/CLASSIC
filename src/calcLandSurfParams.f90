@@ -25,6 +25,7 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
                                NOL2PFTS, AILCGS, FCANCS, FCANC, ZOLNC, CMASVEGC, &
                                SLAIC, ipeatland)
 
+  !     * JAN 11/19 - E.Humphreys Allow 5th PFT to be buried by snow as for grasses.
   !     * JAN 2019 - J. Melton    Remove common block parameters, use classicParams instead.
   !     * Nov 2018 - J. Melton/S.Sun  Allow >4 original PFTs. Revert change of JAN 05/16 as the XLEAF
   !                               bug makes this unneccesary.
@@ -149,7 +150,11 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
   use classicParams,    only : zolnmoss, DELT, HCPW, HCPICE, &
                                HCPSND, SPHW, SPHICE, SPHVEG, SPHAIR, RHOW, RHOICE, &
                                PI, ZOLNG, ZOLNS, ZOLNI, ZORATG, GROWYR, ZORAT, &
-                               CANEXT, XLEAF, classpfts, CL4CTEM, ctempfts
+                               CANEXT, XLEAF, classpfts, CL4CTEM, ctempfts, &
+                               nonSoilPondLim, bareSoilPondLim, buriedGrassPondLim, &
+                               treePondLim, grassPondLim
+
+  use, intrinsic :: iso_fortran_env, only: r8=>real64
 
   implicit none
   !
@@ -247,7 +252,8 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
   !! vegetation categories to override CLASS-calculated values [m]
   real, intent(inout) :: THLIQ (ILG,IG)   !< Volumetric liquid water content of soil layers (\f$\theta\f$ l) [\f$m^3 m^{-3}\f$]
   real, intent(inout) :: THICE (ILG,IG)   !< Frozen water content of soil layers under vegetation [\f$m^3 m^{-3}\f$]
-  real, intent(inout) :: TBAR  (ILG,IG)   !< Temperature of soil layers [K]
+
+  real(r8), intent(inout) :: TBAR(ILG,IG) !< Temperature of soil layers [K]
 
   real, intent(inout) :: RCAN  (ILG) !< Intercepted liquid water stored on canopy (\f$W_l\f$) [\f$kg m^{-2}\f$]
   real, intent(inout) :: SNCAN (ILG) !< Intercepted frozen water stored on canopy (\f$W_f\f$) [\f$kg m^{-2}\f$]
@@ -295,7 +301,7 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
   !
   real :: DAY, GROWG, FSUM, SNOI, ZSNADD, THSUM, THICEI, THLIQI, ZROOT, &
           ZROOTG, FCOEFF, PSII, LZ0ORO, THR_LAI, PSIRAT, buriedcrp, &
-          buriedgras, sumfcanmx, temp1
+          buriedgras, buriedshb, sumfcanmx, temp1
   !
   !     * CTEM-RELATED FIELDS.
   !
@@ -486,9 +492,9 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
     !> Now account for burying under snow:
     do J = 1,IC
       select case (classpfts(J))
-      case ('NdlTr' , 'BdlTr', 'BdlSh')   ! tree, shrub (shrub with no bending or burying here)
+      case ('NdlTr' , 'BdlTr')   ! tree
         HS(I,J) = H(I,J)
-      case ('Crops','Grass') ! Crops,Grass
+      case ('Crops','Grass', 'BdlSh') ! Crops,Grass, shrub (shrub with no bending here)**  shrub edit**
         HS(I,J) = MAX(H(I,J) - ZSNOW(I),1.0E-3)
       case default
         print * ,'Unknown PFT in calcLandSurfParams ',classpfts(J)
@@ -546,9 +552,9 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
     !        Now account for burying due to snow:
     do J = 1,IC
       select case (classpfts(J))
-      case ('NdlTr' , 'BdlTr', 'BdlSh')   ! <trees and shrub (NO SNOW BURIAL)
+      case ('NdlTr' , 'BdlTr')   ! <trees
         PAIS(I,J) = PAI(I,J)
-      case ('Crops','Grass') ! <Crops,Grass
+      case ('Crops','Grass', 'BdlSh') ! <Crops,Grass, shrub**  shrub edit**
         if (H(I,J) > 0.0) then
           PAIS(I,J) = PAI(I,J) * HS(I,J) / H(I,J)
         else
@@ -571,7 +577,7 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
         case ('Crops','Grass')   ! <Crops and Grass
           AIL(I,J) = PAI(I,J)
         case ('NdlTr') ! <Needleleaf
-          AIL(I,J) = PAI(I,J) * 0.90    
+          AIL(I,J) = PAI(I,J) * 0.90
         case ('BdlTr','BdlSh') ! <Broadleaf
           AIL(I,J) = MAX((PAI(I,J) - PAIMIN(I,J)),0.0)
         case default
@@ -589,10 +595,10 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
       do J = 1,ICTEM
         select case (ctempfts(J))
         case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr', &
-                'BdlDDrTr','BdlDCoSh','BdlEvgSh') ! <Tree and shrub
+                'BdlDDrTr') ! <Tree
           AILCGS(I,J) = AILCG(I,J)
         case ('CropC3  ','CropC4  ','GrassC3 ', &
-                'GrassC4 ','Sedge   ')
+                'GrassC4 ','Sedge   ','BdlDCoSh','BdlEvgSh') !shrub edit**
           if (H(I,CL4CTEM(J)) > 0.0) then
             AILCGS(I,J) = AILCG(I,J) * HS(I,CL4CTEM(J)) / &
                           H(I,CL4CTEM(J))
@@ -623,7 +629,7 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
   !     *        LOW VEGETATION:       0.003 M.
   !     *        FOREST:               0.01  M.
   !
-  THR_LAI = 1.0  
+  THR_LAI = 1.0
   !>
   !! In the 175 loop, the fractional coverage of the modelled area by each of the four vegetation categories is
   !! calculated, for snow-free (FCAN) and snow-covered ground (FCANS). For needleleaf and broadleaf
@@ -635,7 +641,7 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
   !! additional multiplication by PAI is performed to produce a reduced value of FCAN, and PAI is reset to
   !! the threshold value. An identical procedure is followed to determine the FCANS values.
   !!
-  !! The areal :: fractions of each of the four CLASS subareas, vegetation over bare soil (FC), bare soil (FG),
+  !! The areal fractions of each of the four CLASS subareas, vegetation over bare soil (FC), bare soil (FG),
   !! vegetation over snow (FCS) and snow (FGS) are then calculated, using the FCAN and FCANS values and
   !! FSNOW. Checks are carried out, and adjustments performed if necessary, to ensure that none of the
   !! four subareas is vanishingly small. The values of FSNOW and of the four FCANs and FCANSs are
@@ -644,14 +650,14 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
   !! In the last part of the 175 loop, the limiting ponding depth for surface water is determined for each of the
   !! four subareas. If the flag IWF is zero, indicating that lateral flow of water within the soil is to be
   !! neglected, these values are assigned as follows. If the index ISAND of the first soil layer is -3 or -4,
-  !! indicating a rock surface or an ice sheet, the bare soil ponding limit, ZPLIMG, is set to 1 mm; otherwise
-  !! ZPLIMG is set to 2 mm. If the fractional area of snow on bare soil is greater than zero, the subarea
+  !! indicating a rock surface or an ice sheet, the bare soil ponding limit, ZPLIMG, is set to nonSoilPondLim (generally in the range of 1 mm); otherwise
+  !! ZPLIMG is set to bareSoilPondLim (generally about 2 mm). If the fractional area of snow on bare soil is greater than zero, the subarea
   !! ponding limit ZPLMGS is set to the weighted average of ZPLIMG over the areas where snow has not
-  !! buried vegetation and where it has buried crops, and to 3 mm over areas where it has buried grass
+  !! buried vegetation and where it has buried crops, and to buriedGrassPondLim (~ 3 mm) over areas where it has buried grass
   !! otherwise to zero. If the fractional area of canopy over bare soil is greater than zero, the subarea ponding
-  !! depth ZPLIMC is set to the weighted average of 1 cm under trees and 3 mm under crops and grass
+  !! depth ZPLIMC is set to the weighted average of treePondLim (~ 1 cm) under trees and grassPondLim (~3 mm) under crops and grass
   !! otherwise to zero. If the fractional area of canopy over snow is greater than zero, the subarea ponding
-  !! depth ZPLMCS is also currently set to the weighted average of 1 cm under trees and 3 mm under crops
+  !! depth ZPLMCS is also currently set to the weighted average of treePondLim (~ 1 cm) under trees and grassPondLim (~3 mm) under crops
   !! and grass; otherwise to zero. Finally, if the flag IWF is greater than zero, indicating that lateral flow of soil
   !! water is being modelled, externally derived user-specified values of the ponding limit for the four subareas
   !! are assigned.
@@ -735,13 +741,11 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
     if (ABS(1.0 - FCS(I) - FGS(I) - FC(I) - FG(I)) > 1.0E-5) &
         call errorHandler('calcLandSurfParams',1)
     !
-    if (IWF == 0) then
-      if (ISAND(I,1) == - 4) then
-        ZPLIMG(I) = 0.001  
-      else if (ISAND(I,1) == - 3) then
-        ZPLIMG(I) = 0.001
-      else
-        ZPLIMG(I) = 0.002
+    if (IWF == 0) then ! later flow is not being modelled 
+      if (ISAND(I,1) == -4 .or. ISAND(I,1) == -3) then ! rock or glacier 
+        ZPLIMG(I) = nonSoilPondLim
+      else ! soils (FLAG: should peatlands have a different value here?)
+        ZPLIMG(I) = bareSoilPondLim
       end if
 
       ZPLMGS(I) = 0.0
@@ -756,7 +760,7 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
             buriedcrp = FSNOW(I) * FCANMX(I,J) - FCANS(I,J)
           case ('Grass')
             buriedgras = FSNOW(I) * FCANMX(I,J) - FCANS(I,J)
-          case ('NdlTr' , 'BdlTr', 'BdlSh')
+          case ('NdlTr' , 'BdlTr', 'BdlSh')! Assume shrubs can have 1 cm ponding as well
             ! Assume not buried so do nothing.
           case default
             ! Error checking, if no known CLASS PFT given, bail.
@@ -766,7 +770,7 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
           end select
         end do
         ZPLMGS(I) = (ZPLIMG(I) * FSNOW(I) * (1.0 - sumfcanmx) &
-                    + ZPLIMG(I) * buriedcrp + 0.003 &
+                    + ZPLIMG(I) * buriedcrp + buriedGrassPondLim &
                     * buriedgras) &
                     / FGS(I)
       end if
@@ -776,9 +780,9 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
         do J = 1,IC
           select case (classpfts(J))
           case ('NdlTr' , 'BdlTr', 'BdlSh') ! assume trees and shrubs don't differ here.
-            ZPLIMC(I) = ZPLIMC(I) + 0.01 * FCAN(I,J)
+            ZPLIMC(I) = ZPLIMC(I) + treePondLim * FCAN(I,J)
           case ('Crops','Grass')
-            ZPLIMC(I) = ZPLIMC(I) + 0.003 * FCAN(I,J)
+            ZPLIMC(I) = ZPLIMC(I) + grassPondLim * FCAN(I,J)
           case default
             ! Error checking, if no known CLASS PFT given, bail.
             print * ,'calcLandSurfParams says: Unknown CLASS pft => ' &
@@ -794,9 +798,9 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
         do J = 1,IC
           select case (classpfts(J))
           case ('NdlTr' , 'BdlTr', 'BdlSh') ! assume trees and shrubs don't differ here.
-            ZPLMCS(I) = ZPLMCS(I) + 0.01 * FCANS(I,J)
+            ZPLMCS(I) = ZPLMCS(I) + treePondLim * FCANS(I,J)
           case ('Crops','Grass')
-            ZPLMCS(I) = ZPLMCS(I) + 0.003 * FCANS(I,J)
+            ZPLMCS(I) = ZPLMCS(I) + grassPondLim * FCANS(I,J)
           case default
             ! Error checking, if no known CLASS PFT given, bail.
             print * ,'calcLandSurfParams says: Unknown CLASS pft => ' &
@@ -896,8 +900,8 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
       PAICNS(I) = PAICNS(I) / FCS(I)
     end if
     !
-    CWLCAP(I) = 0.20 * PAICAN(I)  
-    CWLCPS(I) = 0.20 * PAICNS(I)  
+    CWLCAP(I) = 0.20 * PAICAN(I)
+    CWLCPS(I) = 0.20 * PAICNS(I)
     !
     RRESID(I) = 0.0
     if (RCAN(I) < 1.0E-5 .or. (FC(I) + FCS(I)) < 1.0E-5) then
@@ -964,8 +968,8 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
     !
     ! Calculate the canopy storage capacity for precip:
 
-    CWFCAP(I) = 6.0 * PAICAN(I) * (0.27 + 46.0 / RHOSNI(I))   
-    CWFCPS(I) = 6.0 * PAICNS(I) * (0.27 + 46.0 / RHOSNI(I))   
+    CWFCAP(I) = 6.0 * PAICAN(I) * (0.27 + 46.0 / RHOSNI(I))
+    CWFCPS(I) = 6.0 * PAICNS(I) * (0.27 + 46.0 / RHOSNI(I))
     !
     SRESID(I) = 0.0
     if (SNCAN(I) < 1.0E-5 .or. (FC(I) + FCS(I)) < 1.0E-5) then
@@ -1111,9 +1115,9 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
     do I = IL1,IL2
       if (FC(I) > 0. .and. H(I,J) > 0.) then
         if (IDISP == 1)   DISP(I) = DISP(I) + FCAN (I,J) * &
-            LOG(0.7 * H(I,J))   
+            LOG(0.7 * H(I,J))
         ZOMLNC(I) = ZOMLNC(I) + FCAN (I,J) / &
-                    ((LOG(ZBLEND(I) / (0.1 * H(I,J)))) ** 2)   
+                    ((LOG(ZBLEND(I) / (0.1 * H(I,J)))) ** 2)
         ZOELNC(I) = ZOELNC(I) * &
                     (0.01 * H(I,J) * H(I,J) / ZORAT(IC)) ** FCAN(I,J)
       end if
@@ -1253,7 +1257,7 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
         do J = 1,IC
           temp1 = temp1 + FCAN(I,J) * H(I,J)
         end do
-        CMASSC(I) = CMASSC(I) + RHOAIR(I) * (SPHAIR / SPHVEG) * 0.7 * & 
+        CMASSC(I) = CMASSC(I) + RHOAIR(I) * (SPHAIR / SPHVEG) * 0.7 * &
                     temp1 / FC(I)
       end if
       !> if izref=1, the bottom of the atmospheric model is taken lie at the ground surface.
@@ -1274,9 +1278,9 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
         CMASCS(I) = 0.0
         do J = 1,IC
           select case (classpfts(J))
-          case ('NdlTr','BdlTr','BdlSh')
+          case ('NdlTr','BdlTr')
             CMASCS(I) = CMASCS(I) + FCANS(I,J) * CMASVEGC(I,J)
-          case ('Crops','Grass')
+          case ('Crops','Grass','BdlSh') !shrub edit**
             CMASCS(I) = CMASCS(I) + FCANS(I,J) * CMASVEGC(I,J) * &
                         HS(I,J) / MAX(H(I,J),HS(I,J))
           case default
@@ -1291,12 +1295,12 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
         CMASCS(I) = 0.0
         do J = 1,IC
           select case (classpfts(J))
-          case ('NdlTr','BdlTr','BdlSh')
+          case ('NdlTr','BdlTr')
             CMASCS(I) = CMASCS(I) + FCANS(I,J) * CWGTMX(I,J)
           case ('Crops')
             CMASCS(I) = CMASCS(I) + FCANS(I,J) * CWGTMX(I,J) * &
                         GROWA(I) * HS(I,J) / MAX(H(I,J),HS(I,J))
-          case ('Grass')
+          case ('Grass','BdlSh') !shrub edit**
             CMASCS(I) = CMASCS(I) + FCANS(I,J) * CWGTMX(I,J) * &
                         HS(I,J) / MAX(H(I,J),HS(I,J))
           case default
@@ -1397,7 +1401,7 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
           if (ZROOT <= (ZBOTW(I,K) - DELZW(I,K) + 0.0001)) then
             RMAT(I,J,K) = 0.0
           else if (ZROOT <= ZBOTW(I,K)) then
-            RMAT(I,J,K) = (EXP( - 3.0 * (ZBOTW(I,K) - DELZW(I,K))) - & 
+            RMAT(I,J,K) = (EXP( - 3.0 * (ZBOTW(I,K) - DELZW(I,K))) - &
                           EXP( - 3.0 * ZROOT)) / (1.0 - EXP( - 3.0 * ZROOT))
           else
             RMAT(I,J,K) = (EXP( - 3.0 * (ZBOTW(I,K) - DELZW(I,K))) - &

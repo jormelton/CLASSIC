@@ -39,6 +39,8 @@ subroutine soilHeatFluxCleanup (TBARPR, G12, G23, TPOND, GZERO, QFREZG, GCONST, 
   !
   use classicParams, only : TFREZ, HCPW, HCPSND
 
+  use, intrinsic :: iso_fortran_env, only: r8=>real64
+
   implicit none
   !
   !     * INTEGER CONSTANTS.
@@ -48,10 +50,10 @@ subroutine soilHeatFluxCleanup (TBARPR, G12, G23, TPOND, GZERO, QFREZG, GCONST, 
   !
   !     * OUTPUT ARRAYS.
   !
-  real, intent(out) :: TBARPR(ILG,IG) !< Temperatures of soil layers for subarea [C]
+  real(r8), intent(out) :: TBARPR(ILG,IG) !< Temperatures of soil layers for subarea [C]
   !
   real, intent(inout) :: G12   (ILG)    !< Heat conduction between first and second soil layers \f$[W m^{-2}] (G(\Delta z))\f$
-  real, intent(out) :: G23   (ILG)    !< Heat conduction between second and third soil layers \f$[W m^{-2}]\f$
+  real, intent(out)   :: G23   (ILG)    !< Heat conduction between second and third soil layers \f$[W m^{-2}]\f$
   real, intent(inout) :: TPOND (ILG)    !< Temperature of ponded water \f$[C] (T_p)\f$
   !
   !     * INPUT/OUTPUT ARRAYS.
@@ -61,7 +63,8 @@ subroutine soilHeatFluxCleanup (TBARPR, G12, G23, TPOND, GZERO, QFREZG, GCONST, 
   !
   !     * INPUT ARRAYS.
   !
-  real, intent(in) :: TBAR  (ILG,IG) !< Temperatures of soil layers, averaged over modelled area [K]
+  real(r8), intent(in) :: TBAR  (ILG,IG) !< Temperatures of soil layers, averaged over modelled area [K]
+
   real, intent(in) :: TCTOP (ILG,IG) !< Thermal conductivity of soil at top of layer \f$[W m^{-1} K^{-1}] (\lambda)\f$
   real, intent(in) :: TCBOT (ILG,IG) !< Thermal conductivity of soil at bottom of layer \f$[W m^{-1} K^{-1}] (\lambda)\f$
   real, intent(in) :: HCP   (ILG,IG) !< Heat capacity of soil layer \f$[J m^{-3} K^{-1}]\f$

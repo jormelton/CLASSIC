@@ -1,4 +1,5 @@
 before_script:
+ - . /home/scrd101/generic/sc_cccma_setup_profile
 
 stages:
  - setup
@@ -23,7 +24,7 @@ prepare_binary_folder:
 compile:
   stage: build
   script:
-    - . ssmuse-sh -x hpco/exp/hdf5-netcdf4/parallel/openmpi-3.1.2/static/intel-19.0.3.199/01
+    - . ssmuse-sh -x /fs/ssm/hpco/exp/hdf5-netcdf4/parallel/openmpi-3.1.2/static/intel-19.0.3.199/01
     - /usr/bin/make mode=ppp
     - cp -r bin/* ~/tmp/CLASSIC
     - echo "compilation complete"

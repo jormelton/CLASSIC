@@ -29,9 +29,10 @@ contains
   subroutine loadoutputDescriptor
     use ctemStateVars, only : c_switch
     implicit none
-    character(:),pointer :: xmlFile
     logical              :: fileExists
-    xmlFile         => c_switch%xmlFile
+    associate( &
+    xmlFile         => c_switch%xmlFile                 & !< character(:): 
+    )
     ! Check if the xmlFile exists:
     ! Now make sure the file was properly created
     fileExists = checkFileExists(xmlFile)
@@ -43,6 +44,7 @@ contains
     end if
 
     call xml_process(xmlFile, attribs, data, startfunc, datafunc, endfunc, 0, error)
+    end associate
   end subroutine loadoutputDescriptor
 
   !-----------------------------------------------------------------------------------------------------------------------------------------------------

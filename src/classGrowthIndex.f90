@@ -48,6 +48,8 @@ subroutine classGrowthIndex (GROWTH, TBAR, TA, FC, FCS, ILG, IG, IL1, IL2, JL) !
   !
   use classicParams,       only : DELT, TFREZ
 
+  use, intrinsic :: iso_fortran_env, only: r8=>real64
+
   implicit none
   !
   !     * INTEGER CONSTANTS.
@@ -57,11 +59,11 @@ subroutine classGrowthIndex (GROWTH, TBAR, TA, FC, FCS, ILG, IG, IL1, IL2, JL) !
   !
   !     * OUTPUT ARRAY.
   !
-  real, intent(inout) :: GROWTH(ILG)  !< Tree growth index [ ]
+  real, intent(inout) :: GROWTH(ILG)   !< Tree growth index [ ]
   !
   !     * INPUT ARRAYS.
   !
-  real, intent(in) :: TBAR  (ILG,IG)   !< Temperature of soil layers [K]
+  real(r8), intent(in) :: TBAR(ILG,IG) !< Temperature of soil layers [K]
   !
   real, intent(in) :: TA(ILG)  !< Air temperature [K]
   real, intent(in) :: FC(ILG)  !< Fractional coverage of vegetation without snow on

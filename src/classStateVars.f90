@@ -8,9 +8,24 @@
 
 module classStateVars
 
+  ! E. Chan   Nov 2020   - Declare soil temperature variables (TBARROT/TBARGAT, TBARC/G/CS/GS) with a precision 
+  ! R. Harvey Nov 2018     of 64-bits to ensure proper accuracy in simulations of deep soil beyond ~10-20 m.
+  !                        See Harvey & Verseghy (2016): https://doi.org/10.1007/s00382-015-2809-5
+  !                      - Subroutines must also have these variables declared internally as 64-bit reals 
+  !                        if they are passed in via the call.
+  !                      - The 64-bit precision is specified using the named constant "real64" from the 
+  !                        intrinsic module "iso_fortran_env", renamed to "r8".
+  !                      - FLAG: R. Harvey also implemented a method of maintaining 64-bit versions of these
+  !                              variables internal to CLASSIC, while being called from within a host model
+  !                              which uses only a 32-bit version of the soil temperature TBARROT.
+  !                              This has not been implemented since it is not needed when running off-line, 
+  !                              but needs to be addressed when running coupled to a host model.
+  !                              See Dawson et al. (2018): https://doi.org/10.1007/s00382-017-4034-x
   ! J. Melton Nov 2016
 
   use classicParams,       only : ican, icp1, NBS
+
+  use, intrinsic :: iso_fortran_env, only: r8=>real64
 
   implicit none
 
@@ -19,7 +34,7 @@ module classStateVars
   public :: resetClassYr
   public :: resetAccVars
   public :: initDiagnosticVars
-  public :: initRowVars
+  public :: initRowVarsPhysics
 
   !=================================================================================
   !> Physics variables in the 'gather' structure
@@ -172,7 +187,7 @@ module classStateVars
     real, allocatable, dimension(:) :: TROOGAT !< Temperature of overland flow from top of soil column [K]
     real, allocatable, dimension(:) :: TROSGAT !< Temperature of interflow from sides of soil column [K]
     real, allocatable, dimension(:) :: UEGAT   !< Friction velocity of air \f$[m s^{-1} ]\f$
-    real, allocatable, dimension(:) :: WTABGAT !< Depth of water table in soil [m]
+    ! real, allocatable, dimension(:) :: WTABGAT !< Depth of water table in soil [m]
     real, allocatable, dimension(:) :: WTRCGAT !< Diagnosed residual water transferred off the vegetation canopy \f$[kg m^{-2} s^{-1} ]\f$
     real, allocatable, dimension(:) :: WTRGGAT !< Diagnosed residual water transferred into or out of the soil \f$[kg m^{-2} s^{-1} ]\f$
     real, allocatable, dimension(:) :: WTRSGAT !< Diagnosed residual water transferred into or out of the snow pack \f$[kg m^{-2} s^{-1} ]\f$
@@ -293,7 +308,9 @@ module classStateVars
 
     ! These will be allocated the dimension: 'ilg,ignd'
     integer, allocatable, dimension(:,:) :: ISNDGAT !< Integer identifier associated with sand content
-    real, allocatable, dimension(:,:) :: TBARGAT !< Temperature of soil layers [K]
+
+    real(r8), allocatable, dimension(:,:) :: TBARGAT !< Temperature of soil layers [K]
+
     real, allocatable, dimension(:,:) :: THICGAT !< Volumetric frozen water content of soil layers \f$[m^3 m^{-3} ]\f$
     real, allocatable, dimension(:,:) :: THLQGAT !< Volumetric liquid water content of soil layers \f$[m^3 m^{-3} ]\f$
     real, allocatable, dimension(:,:) :: BIGAT   !< Clapp and Hornberger empirical “b” parameter [ ]
@@ -314,10 +331,12 @@ module classStateVars
     real, allocatable, dimension(:,:) :: HMFGGAT !< Diagnosed energy associated with phase change of water in soil layers \f$[W m^{-2} ]\f$
     real, allocatable, dimension(:,:) :: HTCGAT  !< Diagnosed internal energy change of soil layer due to conduction and/or change in mass \f$[W m^{-2} ]\f$
     real, allocatable, dimension(:,:) :: QFCGAT  !< Diagnosed vapour flux from transpiration over modelled area \f$[W m^{-2} ]\f$
-    real, allocatable, dimension(:,:) :: TBARC  !<
-    real, allocatable, dimension(:,:) :: TBARG  !<
-    real, allocatable, dimension(:,:) :: TBARCS !<
-    real, allocatable, dimension(:,:) :: TBARGS !<
+
+    real(r8), allocatable, dimension(:,:) :: TBARC  !<
+    real(r8), allocatable, dimension(:,:) :: TBARG  !<
+    real(r8), allocatable, dimension(:,:) :: TBARCS !<
+    real(r8), allocatable, dimension(:,:) :: TBARGS !<
+
     real, allocatable, dimension(:,:) :: THLIQC !<
     real, allocatable, dimension(:,:) :: THLIQG !<
     real, allocatable, dimension(:,:) :: THICEC !<
@@ -382,8 +401,10 @@ module classStateVars
 
     real, allocatable, dimension(:) :: WTBLACC !< Depth of water table in soil [m]
     real, allocatable, dimension(:) :: CSZROW  !<
-    real, allocatable, dimension(:) :: DLONROW !<
-    real, allocatable, dimension(:) :: DLATROW !<
+    real, allocatable, dimension(:) :: DLONROW !< Longitude of grid cell (east of Greenwich) [degrees]
+    real, allocatable, dimension(:) :: DLATROW !< Latitude of grid cell [degrees]
+    real, allocatable, dimension(:) :: lonIndexROW!< Index of grid cell being run on the input files grid (longitude)
+    real, allocatable, dimension(:) :: latIndexROW!< Index of grid cell being run on the input files grid (latitude)
     real, allocatable, dimension(:) :: FCLOROW !< Fractional cloud cover [ ]
     real, allocatable, dimension(:) :: RHOSROW !< Density of snow \f$[kg m^{-3}]\f$
     real, allocatable, dimension(:) :: FDLROW  !< Downwelling longwave sky radiation \f$[W m^{-2} ]\f$
@@ -485,14 +506,14 @@ module classStateVars
     real, allocatable, dimension(:) :: SFCVROW !<
     real, allocatable, dimension(:) :: TFXROW  !<
     real, allocatable, dimension(:) :: UEROW   !<
-    real, allocatable, dimension(:) :: WTABROW !<
+    ! real, allocatable, dimension(:) :: WTABROW !<
     real, allocatable, dimension(:) :: WTRCROW !<
     real, allocatable, dimension(:) :: WTRGROW !<
     real, allocatable, dimension(:) :: WTRSROW !<
     real, allocatable, dimension(:) :: SFRHROW !<
     real, allocatable, dimension(:) :: SNOROW  !< Mass of snow pack \f$[kg m^{-2}]\f$
     real, allocatable, dimension(:) :: WSNOROW !< Liquid water content of snow pack \f$[kg m^{-2} ]\f$
-    real, allocatable, dimension(:) :: wtableROW !<
+    real, allocatable, dimension(:) :: wtableROW !< Depth of water table in soil [m]
     integer, allocatable, dimension(:) :: altotcntr_d     !< Used to count the number of time steps with the sun above the horizon
 
     ! These will be allocated the dimension: 'nlat,nmos'
@@ -597,12 +618,12 @@ module classStateVars
     real, allocatable, dimension(:,:) :: TROOROT !<
     real, allocatable, dimension(:,:) :: TROSROT !<
     real, allocatable, dimension(:,:) :: UEROT   !<
-    real, allocatable, dimension(:,:) :: WTABROT !<
+    ! real, allocatable, dimension(:,:) :: WTABROT !<
     real, allocatable, dimension(:,:) :: WTRCROT !<
     real, allocatable, dimension(:,:) :: WTRGROT !<
     real, allocatable, dimension(:,:) :: WTRSROT !<
     real, allocatable, dimension(:,:) :: SFRHROT !<
-    real, allocatable, dimension(:,:) :: wtableROT !<
+    real, allocatable, dimension(:,:) :: wtableROT !< Depth of water table in soil [m]
     real, allocatable, dimension(:,:) :: FTABLE !< Depth to frozen water table (m)
     real, allocatable, dimension(:,:) :: ACTLYR !< Active layer depth (m)
     real, allocatable, dimension(:,:) :: maxAnnualActLyrROT  !< Active layer depth maximum over the e-folding period specified by parameter eftime (m).
@@ -611,7 +632,9 @@ module classStateVars
 
     ! There will be allocated the dimension: 'nlat,nmos,ignd'
     integer, allocatable, dimension(:,:,:) :: ISNDROT !< Sand content flag, used to delineate non-soils.
-    real, allocatable, dimension(:,:,:) :: TBARROT !< Temperature of soil layers [K]
+
+    real(r8), allocatable, dimension(:,:,:) :: TBARROT !< Temperature of soil layers [K]
+
     real, allocatable, dimension(:,:,:) :: THICROT !< Volumetric frozen water content of soil layers \f$[m^3 m^{-3} ]\f$
     real, allocatable, dimension(:,:,:) :: THLQROT !< Volumetric liquid water content of soil layers \f$[m^3 m^{-3} ]\f$
     real, allocatable, dimension(:,:,:) :: BIROT   !<
@@ -700,6 +723,10 @@ module classStateVars
     real, allocatable, dimension(:,:) :: ROFACC_M              !< Total runoff from soil \f$[kg m^{-2} s^{-1} ]\f$
     real, allocatable, dimension(:,:) :: SNOACC_M              !< Mass of snow pack \f$[kg m^{-2} ]\f$
     real, allocatable, dimension(:,:) :: OVRACC_M              !< Overland flow from top of soil column \f$[kg m^{-2} s^{-1}]\f$
+    real, allocatable, dimension(:,:) :: ROFSACC_M              !< Interflow from sides of soil column \f$[kg m^{-2} s^{-1} ]\f$
+    real, allocatable, dimension(:,:) :: ROFBACC_M              !< Base flow from bottom of soil column \f$[kg m^{-2} s^{-1} ]\f$
+    real, allocatable, dimension(:,:) :: ROFCACC_M              !< Liquid/frozen water runoff from vegetation \f$[kg m^{-2} s^{-1} ]\f$
+    real, allocatable, dimension(:,:) :: ROFNACC_M              !< Liquid water runoff from snowpack \f$[kg m^{-2} s^{-1} ]\f$
     real, allocatable, dimension(:,:) :: WTBLACC_M             !< Depth of water table in soil [m]
     real, allocatable, dimension(:,:) :: ALVSACC_M             !< Diagnosed total visible albedo of land surface [ ]
     real, allocatable, dimension(:,:) :: ALIRACC_M             !< Diagnosed total near-infrared albedo of land surface [ ]
@@ -719,7 +746,11 @@ module classStateVars
     real, allocatable, dimension(:,:) :: PRESACC_M             !< Surface air pressure [Pa]
     real, allocatable, dimension(:,:) :: QAACC_M               !< Specific humidity at reference height \f$[kg kg^{-1} ]\f$
     real, allocatable, dimension(:,:) :: EVAPACC_M             !< Diagnosed total surface water vapour flux over modelled area \f$[kg m^{-2} s^{-1}]\f$
+    real, allocatable, dimension(:,:) :: GROUNDEVAP_M
+    real, allocatable, dimension(:,:) :: CANOPYEVAP_M
+    real, allocatable, dimension(:,:) :: TRANSPACC_M
     real, allocatable, dimension(:,:) :: FLUTACC_M             !< Upwelling longwave radiation from surface \f$[W m^{-2} ]\f$
+    real, allocatable, dimension(:,:) :: ZPNDACC_M             !< Depth of ponded water [m]
 
   end type class_rotated
 
@@ -789,6 +820,10 @@ module classStateVars
     real, allocatable, dimension(:) :: FTABLE_MAX_YR
     real, allocatable, dimension(:) :: ALTOTACC_YR !< Broadband albedo
     integer, allocatable, dimension(:) :: altotcntr_yr !< Used to count the number of time steps with the sun above the horizon
+
+    ! allocated with nlat,ignd:
+    real, allocatable, dimension(:,:) :: THLQACC_YR !< Volumetric liquid water content of soil layers \f$[kg m^{-2}]\f$ (accumulated for means)
+    real, allocatable, dimension(:,:) :: THICACC_YR !< Volumetric frozen water content of soil layers \f$[kg m^{-2}]\f$ (accumulated for means)
 
   end type class_moyr_output
 
@@ -954,7 +989,7 @@ contains
              class_gat% TROOGAT (ilg), &
              class_gat% TROSGAT (ilg), &
              class_gat% UEGAT   (ilg), &
-             class_gat% WTABGAT (ilg), &
+             ! class_gat% WTABGAT (ilg), &
              class_gat% WTRCGAT (ilg), &
              class_gat% WTRGGAT (ilg), &
              class_gat% WTRSGAT (ilg), &
@@ -1156,6 +1191,8 @@ contains
     allocate(class_rot% CSZROW  (nlat), &
              class_rot% DLONROW (nlat), &
              class_rot% DLATROW (nlat), &
+             class_rot% lonIndexROW (nlat), &
+             class_rot% latIndexROW (nlat), &
              class_rot% FCLOROW (nlat), &
              class_rot% RHOSROW (nlat), &
              class_rot% FDLROW  (nlat), &
@@ -1258,7 +1295,7 @@ contains
              class_rot% SFCVROW (nlat), &
              class_rot% TFXROW  (nlat), &
              class_rot% UEROW   (nlat), &
-             class_rot% WTABROW (nlat), &
+             ! class_rot% WTABROW (nlat), &
              class_rot% WTRCROW (nlat), &
              class_rot% WTRGROW (nlat), &
              class_rot% WTRSROW (nlat), &
@@ -1322,7 +1359,11 @@ contains
              class_out%FTABLE_MIN_YR (nlat), &
              class_out%FTABLE_MAX_YR (nlat), &
              class_out%ALTOTACC_YR (nlat), &
-             class_out%altotcntr_yr (nlat))
+             class_out%altotcntr_yr (nlat), &
+
+      ! allocated with nlat,ignd:
+             class_out%THLQACC_YR (nlat,ignd), &
+             class_out%THICACC_YR (nlat,ignd))
 
 
     ! These will be allocated the dimension: 'nlat,nmos'
@@ -1427,7 +1468,7 @@ contains
              class_rot% TROOROT (nlat,nmos), &
              class_rot% TROSROT (nlat,nmos), &
              class_rot% UEROT   (nlat,nmos), &
-             class_rot% WTABROT (nlat,nmos), &
+             ! class_rot% WTABROT (nlat,nmos), &
              class_rot% WTRCROT (nlat,nmos), &
              class_rot% WTRGROT (nlat,nmos), &
              class_rot% WTRSROT (nlat,nmos), &
@@ -1446,6 +1487,10 @@ contains
              class_rot%ROFACC_M(nlat,nmos), &
              class_rot%SNOACC_M(nlat,nmos), &
              class_rot%OVRACC_M(nlat,nmos), &
+             class_rot%ROFSACC_M(nlat,nmos),&
+             class_rot%ROFBACC_M(nlat,nmos),&
+             class_rot%ROFCACC_M(nlat,nmos),&
+             class_rot%ROFNACC_M(nlat,nmos),&
              class_rot%WTBLACC_M(nlat,nmos), &
              class_rot%ALVSACC_M(nlat,nmos), &
              class_rot%ALIRACC_M(nlat,nmos), &
@@ -1465,6 +1510,10 @@ contains
              class_rot%PRESACC_M (nlat,nmos), &
              class_rot%QAACC_M (nlat,nmos), &
              class_rot%EVAPACC_M (nlat,nmos), &
+             class_rot%GROUNDEVAP_M (nlat,nmos),&
+             class_rot%CANOPYEVAP_M (nlat,nmos),&
+             class_rot%TRANSPACC_M (nlat,nmos),&
+             class_rot%ZPNDACC_M(nlat,nmos),&
              class_rot%FLUTACC_M(nlat,nmos))
 
     ! There will be allocated the dimension: 'nlat,nmos,ignd'
@@ -1610,11 +1659,13 @@ contains
   !> Resets the CLASS (physics) annual variables in preparation for the next year
   subroutine resetClassYr (nltest)
 
+    use classicParams,         only : ignd
+
     implicit none
 
     integer, intent(in) :: nltest
 
-    integer :: i
+    integer :: i, j
 
     do i = 1,nltest
       class_out%ALVSACC_YR(I) = 0.
@@ -1638,6 +1689,10 @@ contains
       class_out%ACTLYR_MAX_yr(I) = 0.
       class_out%FTABLE_MAX_yr(I) = 0.
 
+      do J = 1,IGND
+        class_out%THLQACC_YR(I,J) = 0.
+        class_out%THICACC_YR(I,J) = 0.
+      end do
     end do
 
   end subroutine resetClassYr
@@ -1672,6 +1727,10 @@ contains
         class_rot%ROFACC_M(i,m) = 0.
         class_rot%SNOACC_M(i,m) = 0.
         class_rot%OVRACC_M(i,m) = 0.
+        class_rot%ROFSACC_M(i,m) = 0.
+        class_rot%ROFBACC_M(i,m) = 0.
+        class_rot%ROFCACC_M(i,m) = 0.
+        class_rot%ROFNACC_M(i,m) = 0.
         class_rot%WTBLACC_M(i,m) = 0.
         class_rot%ALVSACC_M(i,m) = 0.
         class_rot%ALIRACC_M(i,m) = 0.
@@ -1691,6 +1750,10 @@ contains
         class_rot%ALTOTACC_M(i,m) = 0.
         class_rot%ALSNOACC_M(i,m) = 0.
         class_rot%EVAPACC_M(i,m) = 0.
+        class_rot%GROUNDEVAP_M(i,m) = 0.
+        class_rot%CANOPYEVAP_M(i,m) = 0.
+        class_rot%TRANSPACC_M(i,m) = 0.
+        class_rot%ZPNDACC_M(i,m) = 0.
         class_rot%FLUTACC_M(i,m) = 0.
 
         do J = 1,IGND
@@ -1741,6 +1804,7 @@ contains
       class_gat%SFCUGAT(K) = 0.0
       class_gat%SFCVGAT(K) = 0.0
       class_gat%SFCQGAT(K) = 0.0
+      class_gat%SFRHGAT(K) = 0.0
       class_gat%FSNOGAT(K) = 0.0
       class_gat%FSGVGAT(K) = 0.0
       class_gat%FSGSGAT(K) = 0.0
@@ -1803,109 +1867,99 @@ contains
   end subroutine initDiagnosticVars
   !! @}
 
-  !> \ingroup classstatevars_initRowVars
+  !> \ingroup classstatevars_initRowVarsPhysics
   !! @{
   !> Initialization of diagnostic variables split out of classGather for consistency with gcm applications.
-  subroutine initRowVars (nml)
-
-    use classicParams,      only : ignd
+  subroutine initRowVarsPhysics()
 
     implicit none
 
-    integer, intent(in) :: nml
+    ! These are nml variables.
+    class_rot%CDHROW = 0.
+    class_rot%CDMROW = 0.
+    class_rot%HFSROW = 0.
+    class_rot%TFXROW = 0.
+    class_rot%QEVPROW = 0.
+    class_rot%QFSROW = 0.
+    class_rot%QFXROW = 0.
+    class_rot%PETROW = 0.
+    class_rot%GAROW = 0.
+    class_rot%EFROW = 0.
+    class_rot%GTROW = 0.
+    class_rot%QGROW = 0.
+    class_rot%ALVSROW = 0.
+    class_rot%ALIRROW = 0.
+    class_rot%SFCTROW = 0.
+    class_rot%SFCUROW = 0.
+    class_rot%SFCVROW = 0.
+    class_rot%SFCQROW = 0.
+    class_rot%SFRHROW = 0.
+    class_rot%SNOROW = 0.
+    class_rot%FSNOROW = 0.
+    class_rot%FSGVROW = 0.
+    class_rot%FSGSROW = 0.
+    class_rot%FSGGROW = 0.
+    class_rot%FLGVROW = 0.
+    class_rot%FLGSROW = 0.
+    class_rot%FLGGROW = 0.
+    class_rot%HFSCROW = 0.
+    class_rot%HFSSROW = 0.
+    class_rot%HFSGROW = 0.
+    class_rot%HEVCROW = 0.
+    class_rot%HEVSROW = 0.
+    class_rot%HEVGROW = 0.
+    class_rot%HMFCROW = 0.
+    class_rot%HMFNROW = 0.
+    class_rot%HTCCROW = 0.
+    class_rot%HTCSROW = 0.
+    class_rot%PCFCROW = 0.
+    class_rot%PCLCROW = 0.
+    class_rot%PCPNROW = 0.
+    class_rot%PCPGROW = 0.
+    class_rot%QFGROW = 0.
+    class_rot%QFNROW = 0.
+    class_rot%QFCLROW = 0.
+    class_rot%QFCFROW = 0.
+    class_rot%ROFROW = 0.
+    class_rot%ROFOROW = 0.
+    class_rot%ROFSROW = 0.
+    class_rot%ROFBROW = 0.
+    class_rot%ROFCROW = 0.
+    class_rot%ROFNROW = 0.
+    class_rot%ROVGROW = 0.
+    class_rot%RHOSROW = 0.
+    class_rot%WTRCROW = 0.
+    class_rot%WTRSROW = 0.
+    class_rot%WTRGROW = 0.
+    class_rot%DRROW = 0.
+    class_rot%TCANROW = 0.
+    class_rot%SCANROW = 0.
+    class_rot%RCANROW = 0.
+    class_rot%TSNOROW = 0.
+    class_rot%WSNOROW = 0.
+    class_rot%TPNDROW = 0.
+    class_rot%ZPNDROW = 0.
 
-    integer :: j, i
+    class_rot%wtableROW = 9999. ! FLAG
 
-    do I = 1,nml ! loop 525
-      class_rot%CDHROW(I) = 0.
-      class_rot%CDMROW(I) = 0.
-      class_rot%HFSROW(I) = 0.
-      class_rot%TFXROW(I) = 0.
-      class_rot%QEVPROW(I) = 0.
-      class_rot%QFSROW(I) = 0.
-      class_rot%QFXROW(I) = 0.
-      class_rot%PETROW(I) = 0.
-      class_rot%GAROW(I) = 0.
-      class_rot%EFROW(I) = 0.
-      class_rot%GTROW(I) = 0.
-      class_rot%QGROW(I) = 0.
-      class_rot%ALVSROW(I) = 0.
-      class_rot%ALIRROW(I) = 0.
-      class_rot%SFCTROW(I) = 0.
-      class_rot%SFCUROW(I) = 0.
-      class_rot%SFCVROW(I) = 0.
-      class_rot%SFCQROW(I) = 0.
-      class_rot%SFRHROW(I) = 0.
-      class_rot%SNOROW(I) = 0.
-      class_rot%FSNOROW(I) = 0.
-      class_rot%FSGVROW(I) = 0.
-      class_rot%FSGSROW(I) = 0.
-      class_rot%FSGGROW(I) = 0.
-      class_rot%FLGVROW(I) = 0.
-      class_rot%FLGSROW(I) = 0.
-      class_rot%FLGGROW(I) = 0.
-      class_rot%HFSCROW(I) = 0.
-      class_rot%HFSSROW(I) = 0.
-      class_rot%HFSGROW(I) = 0.
-      class_rot%HEVCROW(I) = 0.
-      class_rot%HEVSROW(I) = 0.
-      class_rot%HEVGROW(I) = 0.
-      class_rot%HMFCROW(I) = 0.
-      class_rot%HMFNROW(I) = 0.
-      class_rot%HTCCROW(I) = 0.
-      class_rot%HTCSROW(I) = 0.
-      class_rot%PCFCROW(I) = 0.
-      class_rot%PCLCROW(I) = 0.
-      class_rot%PCPNROW(I) = 0.
-      class_rot%PCPGROW(I) = 0.
-      class_rot%QFGROW(I) = 0.
-      class_rot%QFNROW(I) = 0.
-      class_rot%QFCLROW(I) = 0.
-      class_rot%QFCFROW(I) = 0.
-      class_rot%ROFROW(I) = 0.
-      class_rot%ROFOROW(I) = 0.
-      class_rot%ROFSROW(I) = 0.
-      class_rot%ROFBROW(I) = 0.
-      class_rot%ROFCROW(I) = 0.
-      class_rot%ROFNROW(I) = 0.
-      class_rot%ROVGROW(I) = 0.
-      class_rot%RHOSROW(I) = 0.
-      class_rot%WTRCROW(I) = 0.
-      class_rot%WTRSROW(I) = 0.
-      class_rot%WTRGROW(I) = 0.
-      class_rot%DRROW(I) = 0.
-      class_rot%TCANROW(I) = 0.
-      class_rot%SCANROW(I) = 0.
-      class_rot%RCANROW(I) = 0.
-      class_rot%TSNOROW(I) = 0.
-      class_rot%WSNOROW(I) = 0.
-      class_rot%TPNDROW(I) = 0.
-      class_rot%ZPNDROW(I) = 0.
+    class_rot%ILMOROW = 0.
+    class_rot%UEROW = 0.
+    class_rot%HBLROW = 0.
 
-      class_rot%wtableROW(I) = 0. ! FLAG
-
-      class_rot%ILMOROW(I) = 0.
-      class_rot%UEROW(I) = 0.
-      class_rot%HBLROW(I) = 0.
-
-      ! G12GRD(I)= 0.       ! YW March 27, 2015
-      ! G23GRD(I)= 0.       ! YW March 27, 2015
-      do J = 1,IGND ! loop 500
-        class_rot%HMFGROW(I,J) = 0.
-        class_rot%HTCROW(I,J) = 0.
-        class_rot%QFCROW(I,J) = 0.
-        class_rot%GFLXROW(I,J) = 0.
-        class_rot%TBARROW(I,J) = 0.
-        class_rot%THALROW(I,J) = 0.
-        class_rot%THICROW(I,J) = 0.
-        class_rot%THLQROW(I,J) = 0.
-      end do ! loop 500
-    end do ! loop 525
+    ! These are nml,ignd
+    class_rot%HMFGROW = 0.
+    class_rot%HTCROW = 0.
+    class_rot%QFCROW = 0.
+    class_rot%GFLXROW = 0.
+    class_rot%TBARROW = 0.
+    class_rot%THALROW = 0.
+    class_rot%THICROW = 0.
+    class_rot%THLQROW = 0.
 
     ! Initialize to 0 for the start of a run.
-    class_rot%actLyrThisYrROT(:,:) = 0.
+    class_rot%actLyrThisYrROT = 0.
 
-  end subroutine initRowVars
+  end subroutine initRowVarsPhysics
   !! @}
 
   !> \namespace classstatevars

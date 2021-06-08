@@ -4,8 +4,10 @@
 module metDisaggModule
 
   use modelStateDrivers, only : metInputTimeStep, metTime, metFss, metFdl, metPre, metTa, metQa, metUv, metPres
-  use generalUtils,      only : closeEnough, parseTimeStamp
+  use generalUtils,      only : closeEnough
   use classicParams,     only : pi
+
+  use, intrinsic :: iso_fortran_env, only: r8=>real64
 
   implicit none
 
@@ -50,17 +52,18 @@ contains
     integer          :: vcount, vcountPlus
 
     !> First check that we should be doing the disaggregation. If we are already
-    !! at the needed timestep (delt) then we can return to the main.
-    if (closeEnough(metInputTimeStep,delt,0.001)) then
+    !! at the needed timestep (delt) then we can return to the main. The limit
+    !! of 1 second is reasonable considering most delt are around 1800 s.
+    if (closeEnough(metInputTimeStep,delt,1.)) then
       return
     end if
 
     !> Determine how many physics timesteps fit into a metInputTimeStep
-    numberPhysInMet = int(metInputTimeStep / delt)
+    numberPhysInMet = nint(metInputTimeStep / delt)
 
     !> Determine how many metInputTimeStep fit into a day
     numberMetInputinDay = int(86400./metInputTimeStep)
-
+    
     !> Determine the number of physics timesteps that fit in a day
     shortSteps = numberPhysInMet * numberMetInputinDay
 
@@ -112,7 +115,8 @@ contains
 
     integer, intent(in) :: vcount
     integer, intent(in) :: vcountPlus
-    real, allocatable, dimension(:) :: tmpFss, tmpFdl, tmpPre, tmpTa, tmpQa, tmpUv, tmpPres, tmpTime
+    real, allocatable, dimension(:) :: tmpFss, tmpFdl, tmpPre, tmpTa, tmpQa, tmpUv, tmpPres
+    real(r8), allocatable, dimension(:) :: tmpTime
     integer :: i, j, timePlusTwoDays
 
     !> Transfer the present contents of the met*** arrays to temp ones.
@@ -245,7 +249,7 @@ contains
 
     real, intent(inout)                :: var(:)
     integer                            :: i, j, k, T, start, endpt, countr, wetpds, attempts
-    real                               :: temp, startpre
+    real                               :: temp, startpre, tolerance
     real, allocatable, dimension(:)    :: random
     integer, allocatable, dimension(:) :: sort_ind
     real, allocatable, dimension(:)    :: incomingPre, tmpvar
@@ -352,9 +356,18 @@ contains
       tmpvar = tmpvar * 1E-6 ! bump back down so it back in expected units.
 
       ! Balance check that we have conserved our precip
-      if ((sum(tmpvar) - sum(incomingPre)) > 1.0e-5) then
+
+      if (kind(1.0) == r8) then
+        tolerance=1.0e-5
+      else
+        !tolerance=5.0e-3
+        tolerance=1.5e-1
+      endif
+
+      !if ((sum(tmpvar) - sum(incomingPre)) > 1.0e-5) then
+      if ((sum(tmpvar) - sum(incomingPre)) > tolerance) then ! FLAG: EC - need to review ...
         if (attempts > 3) then
-          print * ,'Warning: In precipDistribution,precip is not being conserved',sum(var),sum(incomingPre)
+          print * ,'Warning: In precipDistribution,precip is not being conserved',sum(tmpvar),sum(incomingPre),sum(tmpvar)-sum(incomingPre)
           call errorHandler('metModule', - 1)
           return ! this is needed here as it ensures we don't get caught in a loop where it keeps failing but not moving on.
         else ! retry, could have just been a bad draw.

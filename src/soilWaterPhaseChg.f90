@@ -36,8 +36,9 @@ subroutine soilWaterPhaseChg (TBAR, THLIQ, THICE, HCP, TBARW, HMFG, HTC, & ! For
   !     *                         AND LIQUID/FROZEN MOISTURE CONTENTS
   !     *                         FOR FREEZING/THAWING.
   !
-  use classicParams, only : DELT, TFREZ, HCPW, HCPICE, HCPSND, &
-                                    RHOW, RHOICE, CLHMLT
+  use classicParams, only : DELT, TFREZ, HCPW, HCPICE, HCPSND, RHOW, RHOICE, CLHMLT
+
+  use, intrinsic :: iso_fortran_env, only: r8=>real64
 
   implicit none
   !
@@ -48,14 +49,15 @@ subroutine soilWaterPhaseChg (TBAR, THLIQ, THICE, HCP, TBARW, HMFG, HTC, & ! For
   !
   !     * INPUT/OUTPUT ARRAYS.
   !
-  real, intent(inout) :: TBAR  (ILG,IG)    !< Temperature of soil layer \f$[C] (T_g)\f$
+  real(r8), intent(inout) :: TBAR (ILG,IG) !< Temperature of soil layer \f$[C] (T_g)\f$
+
   real, intent(inout) :: THLIQ (ILG,IG)    !< Volumetric liquid water content of soil layer \f$[m^3 m^{-3}] (\theta_l)\f$
   real, intent(inout) :: THICE (ILG,IG)    !< Volumetric frozen water content of soil layer \f$[m^3 m^{-3}] (\theta_i)\f$
   real, intent(inout) :: HCP   (ILG,IG)    !< Heat capacity of soil layer \f$[J m^{-3} K^{-1}] (C_g)\f$
   real, intent(out)   :: TBARW (ILG,IG)    !< Temperature of water in soil layer [C]
   real, intent(inout) :: HMFG  (ILG,IG)    !< Energy associated with freezing or thawing of water in soil layer \f$[W m^{-2}]\f$
   real, intent(inout) :: HTC   (ILG,IG)    !< Internal energy change of soil layer due to conduction and/or
-  !< change in mass \f$[W m^{-2}] (I_g)\f$
+                                           !! change in mass \f$[W m^{-2}] (I_g)\f$
   !
   !     * INPUT ARRAYS.
   !
@@ -63,12 +65,12 @@ subroutine soilWaterPhaseChg (TBAR, THLIQ, THICE, HCP, TBARW, HMFG, HTC, & ! For
   real, intent(in) :: EVAP  (ILG)       !< Calculated evaporation rate from soil surface \f$[m s^{-1}]\f$
   real, intent(in) :: THPOR (ILG,IG)    !< Pore volume in soil layer \f$[mm] (\theta_p)\f$
   real, intent(in) :: THLMIN(ILG,IG)    !< Residual soil liquid water content remaining after
-  !< freezing or evaporation \f$[m^3 m^{-3}] (\theta_r)\f$
+                                        !! freezing or evaporation \f$[m^3 m^{-3}] (\theta_r)\f$
   real, intent(in) :: HCPS  (ILG,IG)    !< Heat capacity of soil material \f$[J m^{-3} K^{-1}] (C_m)\f$
   real, intent(in) :: DELZW (ILG,IG)    !< Permeable thickness of soil layer \f$[m] (\Delta z_{g,w})\f$
   real, intent(in) :: DELZZ (ILG,IG)    !< Soil layer thicknesses to bottom of permeable depth for standard
-  !< three-layer configuration,or to bottom of thermal depth for multiple
-  !< layers \f$[m] (\Delta z_{g,z})\f$
+                                        !! three-layer configuration,or to bottom of thermal depth for multiple
+                                        !! layers \f$[m] (\Delta z_{g,z})\f$
   integer, intent(in) :: ISAND (ILG,IG) !< Sand content flag
   !
   !     * TEMPORARY VARIABLES.

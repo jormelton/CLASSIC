@@ -41,6 +41,7 @@ subroutine canopyWaterUpdate (EVAP, SUBL, RAICAN, SNOCAN, TCAN, THLIQ, TBAR, ZSN
   use classicParams,       only : DELT, TFREZ, HCPW, SPHW, SPHICE, SPHVEG, &
                                   RHOW, CLHMLT, CLHVAP
 
+  use, intrinsic :: iso_fortran_env, only: r8=>real64
 
   implicit none
   !
@@ -51,12 +52,13 @@ subroutine canopyWaterUpdate (EVAP, SUBL, RAICAN, SNOCAN, TCAN, THLIQ, TBAR, ZSN
   !
   !     * INPUT/OUTPUT ARRAYS.
   !
+  real(r8), intent(inout) :: TBAR(ILG,IG) !< Temperature of soil layer \f$[K] (T_g)\f$
+
   real, intent(inout) :: THLIQ (ILG,IG)   !< Volumetric liquid water content of soil
-  ! layer \f$[m^3 m^{-3}] (\theta_l)\f$
-  real, intent(inout) :: TBAR  (ILG,IG)   !< Temperature of soil layer \f$[K] (T_g)\f$
+                                          !! layer \f$[m^3 m^{-3}] (\theta_l)\f$
   real, intent(inout) :: QFC   (ILG,IG)   !< Transpired water removed from soil layer \f$[kg m^{-2} s^{-1}]\f$
   real, intent(inout) :: HTC   (ILG,IG)   !< Internal energy change of soil layer due to
-  !! conduction and/or change in mass \f$[W m^{-2}] (I_g)\f$
+                                          !! conduction and/or change in mass \f$[W m^{-2}] (I_g)\f$
   !
   real, intent(inout) :: EVAP  (ILG)  !< Evapotranspiration rate from vegetation canopy \f$[m s^{-1}]\f$
   real, intent(inout) :: SUBL  (ILG)  !< Calculated sublimation rate from vegetation canopy \f$[m s^{-1}]\f$

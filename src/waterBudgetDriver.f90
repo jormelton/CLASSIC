@@ -123,6 +123,8 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !
   use classicParams, only : DELT, TFREZ, HCPW, HCPSND, SPHW, SPHICE, RHOW
 
+  use, intrinsic :: iso_fortran_env, only: r8=>real64
+
   implicit none
 
   !     * INTEGER CONSTANTS.
@@ -139,10 +141,12 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !     * MAIN OUTPUT FIELDS.
   !
   real, intent(inout) :: THLIQ (ILG,IG)   !< Volumetric liquid water content of soil layers \f$[m^3 m^{-3}]\f$
-  real, intent(out) :: THICE (ILG,IG)   !< Volumetric frozen water content of soil layers \f$[m^3 m^{-3}]\f$
-  real, intent(inout) :: TBAR  (ILG,IG)   !< Temperature of soil layers [K]
-  real, intent(out) :: GFLUX (ILG,IG)   !< Heat flux at interfaces between soil layers \f$[W m^{-2}]\f$
-  !
+  real, intent(out) :: THICE (ILG,IG)     !< Volumetric frozen water content of soil layers \f$[m^3 m^{-3}]\f$
+
+  real(r8), intent(inout) :: TBAR(ILG,IG) !< Temperature of soil layers [K]
+
+  real, intent(out) :: GFLUX (ILG,IG)     !< Heat flux at interfaces between soil layers \f$[W m^{-2}]\f$
+   
   real, intent(inout) :: TCAN  (ILG)  !< Vegetation canopy temperature [K]
   real, intent(inout) :: RCAN  (ILG)  !< Intercepted liquid water stored on canopy \f$[kg m^{-2}]\f$
   real, intent(inout) :: SNCAN (ILG)  !< Intercepted frozen water stored on canopy \f$[kg m^{-2}]\f$
@@ -220,10 +224,10 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   real, intent(in) :: PCPR  (ILG)  !< Surface precipitation rate \f$[kg m^{-2} s^{-1}]\f$
   real, intent(in) :: TA    (ILG)  !< Air temperature at reference height [K]
   !
-  real, intent(in) :: TBARC(ILG,IG) !< Subarea temperatures of soil layers [C]
-  real, intent(in) :: TBARG(ILG,IG) !< Subarea temperatures of soil layers [C]
-  real, intent(in) :: TBARCS(ILG,IG) !< Subarea temperatures of soil layers [C]
-  real, intent(in) :: TBARGS(ILG,IG) !< Subarea temperatures of soil layers [C]
+  real(r8), intent(in) :: TBARC(ILG,IG)  !< Subarea temperatures of soil layers [C]
+  real(r8), intent(in) :: TBARG(ILG,IG)  !< Subarea temperatures of soil layers [C]
+  real(r8), intent(in) :: TBARCS(ILG,IG) !< Subarea temperatures of soil layers [C]
+  real(r8), intent(in) :: TBARGS(ILG,IG) !< Subarea temperatures of soil layers [C]
   !
   real, intent(in) :: THLIQC(ILG,IG)   !< Liquid water content of soil layers under vegetation \f$[m^3 m^{-3}]\f$
   real, intent(in) :: THLIQG(ILG,IG)   !< Liquid water content of soil layers in bare areas \f$[m^3 m^{-3}]\f$

@@ -36,8 +36,9 @@ subroutine pondedWaterFreeze (ZPOND, TPOND, ZSNOW, TSNOW, ALBSNO, RHOSNO, HCPSNO
   !     *                         CLASS VERSION 2.0 (WITH CANOPY).
   !     * APR 11/89 - D.VERSEGHY. FREEZING OF PONDED WATER.
   !
-  use classicParams, only : DELT, TFREZ, HCPW, HCPICE, RHOW, &
-                            RHOICE, CLHMLT
+  use classicParams, only : DELT, TFREZ, HCPW, HCPICE, RHOW, RHOICE, CLHMLT
+
+  use, intrinsic :: iso_fortran_env, only: r8=>real64
 
   implicit none
   !
@@ -69,7 +70,8 @@ subroutine pondedWaterFreeze (ZPOND, TPOND, ZSNOW, TSNOW, ALBSNO, RHOSNO, HCPSNO
   real, intent(inout) :: QFREZ (ILG)    !< Energy sink for freezing of water at the ground surface \f$[W m^{-2}]\f$
   real, intent(in)    :: WSNOW (ILG)    !< Liquid water content of snow pack \f$[kg m^{-2}] (w_s)\f$
   real, intent(in)    :: TA    (ILG)    !< Air temperature [K]
-  real, intent(in)    :: TBAR  (ILG,IG) !< Temperature of soil layer \f$[C] (T_g)\f$
+
+  real(r8), intent(in) :: TBAR (ILG,IG) !< Temperature of soil layer \f$[C] (T_g)\f$
   !
   integer, intent(in) :: ISAND (ILG,IG) !< Sand content flag
   !

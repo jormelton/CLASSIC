@@ -25,7 +25,7 @@ subroutine energyBudgetPrep (THLIQC, THLIQG, THICEC, THICEG, TBARC, TBARG, & ! F
                              THPOR, THLMIN, THLRET, THFC, HCPS, TCS, &
                              TA, RHOSNO, TSNOW, ZSNOW, WSNOW, TCAN, &
                              FC, FCS, DELZ, DELZW, ZBOTW, &
-                             ISAND, ILG, IL1, IL2, JL, IG, &
+                             ISAND, ipeatland, ILG, IL1, IL2, JL, IG, &
                              FVEG, TCSATU, TCSATF, FTEMP, FTEMPX, FVAP, &
                              FVAPX, RIB, RIBX)
   !
@@ -131,7 +131,10 @@ subroutine energyBudgetPrep (THLIQC, THLIQG, THICEC, THICEG, TBARC, TBARG, & ! F
   !     *                         CALCULATIONS.
   !
   use classicParams,       only : TCW, TCICE, TCSAND, HCPW, HCPICE, &
-                                  HCPSND, RHOW, RHOICE, TCGLAC
+                                  HCPSND, RHOW, RHOICE, TCGLAC, PI
+  use generalUtils,        only : findWaterTable
+
+  use, intrinsic :: iso_fortran_env, only: r8=>real64
 
   implicit none
   !
@@ -145,10 +148,11 @@ subroutine energyBudgetPrep (THLIQC, THLIQG, THICEC, THICEG, TBARC, TBARG, & ! F
   !     (Suffix CS = vegetation over snow cover; GS = bare snow cover; C
   !     or CO = vegetation over ground; G or GO = bare ground.)
   !
-  real, intent(out)   :: TBARC (ILG,IG) !< Subarea temperatures of soil layers [C]
-  real, intent(out)   :: TBARG (ILG,IG) !< Subarea temperatures of soil layers [C]
-  real, intent(out)   :: TBARCS(ILG,IG) !< Subarea temperatures of soil layers [C]
-  real, intent(out)   :: TBARGS(ILG,IG) !< Subarea temperatures of soil layers [C]
+  real(r8), intent(out)   :: TBARC (ILG,IG) !< Subarea temperatures of soil layers [C]
+  real(r8), intent(out)   :: TBARG (ILG,IG) !< Subarea temperatures of soil layers [C]
+  real(r8), intent(out)   :: TBARCS(ILG,IG) !< Subarea temperatures of soil layers [C]
+  real(r8), intent(out)   :: TBARGS(ILG,IG) !< Subarea temperatures of soil layers [C]
+
   real, intent(inout) :: THLIQC(ILG,IG) !< Liquid water content of soil layers under vegetation \f$[m^3 m^{-3}]\f$
   real, intent(inout) :: THLIQG(ILG,IG) !< Liquid water content of soil layers in bare areas \f$[m^3 m^{-3}]\f$
   real, intent(inout) :: THICEC(ILG,IG) !< Frozen water content of soil layers under vegetation \f$[m^3 m^{-3}]\f$
@@ -261,10 +265,12 @@ subroutine energyBudgetPrep (THLIQC, THLIQG, THICEC, THICEG, TBARC, TBARG, & ! F
   !     * INPUT ARRAYS.
   !
   real, intent(in) :: THLIQ (ILG,IG)   !< Volumetric liquid water content of soil
-  !< layers \f$[m^3 m^{-3}] (\theta_l)\f$
+                                       !! layers \f$[m^3 m^{-3}] (\theta_l)\f$
   real, intent(in) :: THICE (ILG,IG)   !< Volumetric frozen water content of soil
-  !< layers \f$[m^3 m^{-3}] (\theta_i)\f$
-  real, intent(in) :: TBAR  (ILG,IG)   !< Temperature of soil layers [K]
+                                       !! layers \f$[m^3 m^{-3}] (\theta_i)\f$
+
+  real(r8), intent(in) :: TBAR(ILG,IG) !< Temperature of soil layers [K]
+
   real, intent(in) :: ZPOND (ILG)      !< Depth of ponded water on surface [m]
   real, intent(in) :: TPOND (ILG)      !< Temperature of ponded water [K]
   !
@@ -291,6 +297,7 @@ subroutine energyBudgetPrep (THLIQC, THLIQG, THICEC, THICEG, TBARC, TBARG, & ! F
   real, intent(in) :: DELZ(IG)         !< Overall thickness of soil layer [m]
   !
   integer, intent(in) :: ISAND (ILG,IG)!< Sand content flag
+  integer, intent(in) :: ipeatland(ilg) !< Peatland flag: 0 = not a peatland, 1 = bog, 2 = fen
   !
   !     * INTERNAL WORK FIELDS FOR THIS ROUTINE.
   !
@@ -448,7 +455,7 @@ subroutine energyBudgetPrep (THLIQC, THLIQG, THICEC, THICEG, TBARC, TBARG, & ! F
       CEVAP(I) = 1.0
     else
       IEVAP(I) = 1
-      CEVAP(I) = 0.25 * (1.0 - COS(3.14159 * THLIQG(I,1) / THPOR(I,1))) ** 2
+      CEVAP(I) = 0.25 * (1.0 - COS(pi * THLIQG(I,1) / THPOR(I,1))) ** 2
     end if
   end do ! loop 200
   !
@@ -653,12 +660,12 @@ subroutine energyBudgetPrep (THLIQC, THLIQG, THICEC, THICEG, TBARC, TBARG, & ! F
       if    (ISAND(I,1) == - 4) then
         TCTOPG(I,J) = TCGLAC
         TCBOTG(I,J) = TCGLAC
-      else if (ISAND(I,J) == - 3) then
+      else if (ISAND(I,J) == - 3) then  !bedrock
         TCTOPC(I,J) = TCSAND
         TCTOPG(I,J) = TCSAND
         TCBOTC(I,J) = TCSAND
         TCBOTG(I,J) = TCSAND
-      else if (ISAND(I,J) == - 2) then
+      else if (ISAND(I,J) == - 2) then ! peat        
         !             FLAG - Needs to be reviewed.   EC Feb 032017.
         !                    For some peatland cases, thliqg+thiceg > thpor-0.01 at bottom layer
         !                    and wtable remains 9999, causing wrong values of socres_peat
@@ -671,17 +678,17 @@ subroutine energyBudgetPrep (THLIQC, THLIQG, THICEC, THICEG, TBARC, TBARG, & ! F
         !                    This ensures that the water table is at least in the last layer.
         !             IF (J==IG .AND. (THLIQG(I,J)+THICEG(I,J))<
         !    1            (THPOR(I,J)-0.01)) IWTABL(I)=1
-        if (IWTABL(I) == 0) then ! YW
-          if ((THLIQG(I,J) + THICEG(I,J)) > (THPOR(I,J) - 0.01)) then
-            WTABLE(I) = ZBOTW(I,J) - DELZW(I,J)
-            ! ELSEIF (WTABLE(I)<9000.0)             THEN
-          else
-            WTABLE(I) = ZBOTW(I,J) - DELZW(I,J) * MIN(1.0, &
-                        (THLIQG(I,J) + THICEG(I,J) - THLRET(I,J)) / &
-                        (THPOR(I,J) - THLRET(I,J)))
-            IWTABL(I) = 1
-          end if
-        end if
+        ! if (IWTABL(I) == 0) then ! YW
+        !   if ((THLIQG(I,J) + THICEG(I,J)) > (THPOR(I,J) - 0.01)) then
+        !     WTABLE(I) = ZBOTW(I,J) - DELZW(I,J)
+        !     ! ELSEIF (WTABLE(I)<9000.0)             THEN
+        !   else
+        !     WTABLE(I) = ZBOTW(I,J) - DELZW(I,J) * MIN(1.0, &
+        !                 (THLIQG(I,J) + THICEG(I,J) - THLRET(I,J)) / &
+        !                 (THPOR(I,J) - THLRET(I,J)))
+        !     IWTABL(I) = 1
+        !   end if
+        ! end if
         if (THLIQG(I,J) > (THLRET(I,J) + 0.0001)) then
           SATRAT = MIN((THLRET(I,J) + THICEG(I,J)) / &
                    THPOR(I,J),1.0)
@@ -747,7 +754,8 @@ subroutine energyBudgetPrep (THLIQC, THLIQG, THICEC, THICEG, TBARC, TBARG, & ! F
             TCTOPG(I,J) = TCTOPC(I,J)
           end if
         end if
-      else
+
+      else !mineral soils
 
         SATRAT = MIN((THLIQG(I,J) + THICEG(I,J)) / &
                  THPOR(I,J),1.0)
@@ -788,7 +796,14 @@ subroutine energyBudgetPrep (THLIQC, THLIQG, THICEC, THICEG, TBARC, TBARG, & ! F
       end if
     end do
   end do ! loop 500
-  !
+  
+  do i = il1, IL2
+    if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! peatlands
+      ! Find the water table depth for the fen and bog tiles.  
+      WTABLE(I) = findWaterTable(ig,THLIQG(I,:),thiceg(I,:),thpor(I,:),zbotw(I,:),delzw(I,:),thlret(I,:))
+    end if
+  end do
+    !
   !     * ADD PONDED WATER TEMPERATURE TO FIRST SOIL LAYER FOR USE
   !     * IN GROUND HEAT FLUX CALCULATIONS.
   !

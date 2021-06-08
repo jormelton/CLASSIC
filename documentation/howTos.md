@@ -38,19 +38,33 @@ Soil colour index is described in @ref soilData and used in soilProperties.f90. 
 
 # Run on a Windows Machine {#runInWindows}
 
+Two options here. The first uses a VirtualBox and the second uses the Windows Subsystem for Linux (WSL). Please choose your flavour depending on your circumstances. Either solution will not be quite as fast a running on a native Linux machine.
+
+## VirtualBox
+
 Courtesy of E. Humphreys. 
 
 1. Install Oracle VirtualBox
 2. Install Ubuntu as a virtual machine with ~ 100GB drive space
 3. Install Dropbox on Ubuntu (to share files between machines but there are other ways to do this)
 4. Install Singularity.  
-  1. In Terminal, type: >sudo apt install singularity-container
-5. Download our container into a working directory that is shared via Dropbox with the windows machine, e.g. ~/Dropbox/CLASSIC_working/:
-  1. In Terminal, cd to your working directory and type: >singularity pull shub://jormelton/containerCLASSIC
-6. Shell into the container:  >singularity shell jormelton-containerCLASSIC-master-latest.simg
+  1. In Terminal, type: `sudo apt install singularity-container`
+5. Download our container into a working directory that is shared via Dropbox with the windows machine, e.g. `~/Dropbox/CLASSIC_working/`
+6. Shell into the container:  `singularity shell CLASSIC_container.simg`
 7. In this container, get CLASSIC code and folders:  
 
-**Note the text files need to have unix line endings if created in Windows (see @ref windowsEndings), make sure to convert to Unix (LF) from Windows (CR LF).**
+**Note the text files need to have Unix line endings if created in Windows (see @ref windowsEndings), make sure to convert to Unix (LF) from Windows (CR LF).**
+
+## Windows Subsystem for Linux (WSL) 
+
+Courtesy of A. Mavrovic.
+ 
+1. Install WSL 2 following Microsoft’s instructions (https://docs.microsoft.com/en-us/windows/wsl/install-win10) 
+2. Be sure to update WSL 1 to WSL 2 as CLASSIC requires functionalities only available in WSL 2 
+3. Install your Linux distribution of choice from Microsoft Store (Ubuntu available) 
+4. (Optional) Install Windows Terminal from Microsoft Store. By default, Windows Terminal open the PowerShell but it can be set to Ubuntu (open the parameters file). You should now be able to open Linux anywhere in your Windows system. 
+5. Install CLASSIC from your Linux terminal as if you were on a Linux machine. 
+6. If you struggle to install Singularity, try the installation procedure proposed by Sylabs (https://sylabs.io/guides/3.0/user-guide/installation.html) 
 
 # Gotcha for Windows users {#windowsEndings}
 
