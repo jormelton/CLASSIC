@@ -188,7 +188,7 @@ contains
                   nlitrmass, soilnmas, nh4_mass, no3_mass, & ! In / Out
                   tracerLitrMass, tracerSoilCMass, & ! In/Out
                   tracerGLeafMass, tracerBLeafMass, tracerStemMass, tracerRootMass, & ! In / Out
-                  lucemcom, lucltrin, lucsocin)                ! Out
+                  lucemcom, lucltrin, lucsocin, lucemnom)                ! Out
     !
     !     ----------------------------------------------------------------
     !
@@ -273,11 +273,11 @@ contains
     real, intent(inout) :: fcancmx(nilg,icc)    !< max. fractional coverages of ctem's 9 pfts.
     real, intent(inout) :: pfcancmx(nilg,icc)   !< previous max. fractional coverages of ctem's 9 pfts.
     real, intent(inout) :: vgbiomas(nilg)       !< grid averaged vegetation biomass, kg c/m2
-    real, intent(inout) :: soilnmas(nilg,iccp1) !< soil organic nitrogen mass for individual PFTs + bare (\f$g N/m^2\f$)
-    real :: soilcmas(nilg,iccp2,ignd) !< soil c mass in kg c/m2, for the 9 pfts + bare
-    real :: litrmass(nilg,iccp2,ignd) !< litter mass in kg c/m2, for the 9 pfts + bare
+    real, intent(inout) :: soilnmas(nilg,iccp2) !< soil organic nitrogen mass for individual PFTs + bare (\f$g N/m^2\f$)
+    real, intent(inout) :: nlitrmass(nilg,iccp2) !< litter nitrogen mass for individual PFTs + bare (\f$g N/m^2\f$)
+    real, intent(inout) :: soilcmas(nilg,iccp2,ignd) !< soil c mass in kg c/m2, for the 9 pfts + bare
+    real, intent(inout) :: litrmass(nilg,iccp2,ignd) !< litter mass in kg c/m2, for the 9 pfts + bare
 
-    real, intent(inout) :: nlitrmass(nilg,iccp1) !< litter nitrogen mass for individual PFTs + bare (\f$g N/m^2\f$)
     real, intent(inout) :: gavgltms(nilg)       !< grid averaged litter mass including the LUC product pool, kg c/m2
     real, intent(inout) :: gavgscms(nilg)       !< grid averaged soil c mass including the LUC product pool, kg c/m2
     real, intent(inout) :: nfcancmx(nilg,icc)   !< next max. fractional coverages of ctem's 9 pfts.
@@ -292,6 +292,7 @@ contains
     real, intent(out) :: lucemcom(nilg) !< luc related carbon emission losses from combustion u-mol co2/m2.sec
     real, intent(out) :: lucltrin(nilg) !< luc related input to litter pool, u-mol co2/m2.sec
     real, intent(out) :: lucsocin(nilg) !< luc related input to soil carbon pool, u-mol co2/m2.sec
+    real, intent(out) :: lucemnom(nilg) !< luc related nitrogen emission losses from combustion, g N/m2.day
 
     ! Local variables
     real :: delfrac(nilg,icc)    !<
@@ -485,6 +486,12 @@ contains
       end do ! loop 250
     end do ! loop 200
 
+    ! Initialize a few outputs to zero
+    lucemcom = 0.0
+    lucltrin = 0.0
+    lucsocin = 0.0
+    lucemnom = 0.0
+
     ! only perform the rest of the subroutine if any luc is actually taking
     ! place,otherwise exit.
     do i = il1,il2
@@ -531,13 +538,13 @@ contains
         grsumson(i) = 0.0
         grsumnh4(i) = 0.0
         grsumno3(i) = 0.0
-        grdennlit(i) = 0.0
         do k = 1,ignd
             grsumlit(i,k)=0.0          ! grid sum of combustion carbon for all chopped PFT's litter, and
             grsumsoc(i,k)=0.0          ! soil c
             grdenlit(i,k)=0.0          ! grid averaged densities for litter, and
             grdensoc(i,k)=0.0          ! soil c
         end do
+        grdennlit(i) = 0.0
         grdenson(i)  = 0.0
         grdennh4(i)  = 0.0
         grdenno3(i)  = 0.0
@@ -572,13 +579,17 @@ contains
         ntotdnms1(i) = 0.0         ! total N mass (dead) litter
         ntotdms2(i) = 0.0          ! total c mass (dead) soil c
         ntotdnms2(i)   = 0.0       ! total N mass (dead) soil N
+        ntotdnh4ms(i) = 0.0
+        ntotdno3ms(i) = 0.0
         ntotdnh4ms2(i) = 0.0
+        ntotdnh4ms(i) = 0.0
         ntotdno3ms2(i) = 0.0
+        ntotdno3ms(i) = 0.0
 
-
-        lucemcom(i) = 0.0
-        lucltrin(i) = 0.0
-        lucsocin(i) = 0.0
+        ! lucemcom(i) = 0.0
+        ! lucltrin(i) = 0.0
+        ! lucsocin(i) = 0.0
+        ! lucemnom(i) = 0.0
 
         bareiord(i) = 0
         chopedbm(i) = 0.0
@@ -590,15 +601,7 @@ contains
 
         !> if land use change has taken place then get fcanmxs for use by class based on the new fcancmxs
 
-        ! k1=0
         do j = 1,ican
-          ! if (j==1) then
-          !   k1 = k1 + 1
-          ! else
-          !   k1 = k1 + nol2pfts(j-1)
-          ! end if
-          ! k2 = k1 + nol2pfts(j) - 1
-          ! do m = k1,k2
           do m = reindexPFTs(j,1),reindexPFTs(j,2)
             fcanmx(i,j) = fcanmx(i,j) + fcancmx(i,m)
             barefrac(i) = barefrac(i) - fcancmx(i,m)
@@ -688,6 +691,7 @@ contains
           else if (j == iccp2) then ! LUC product pools cover entire cell.
             term = 1.0
           end if
+
           do k = 1,ignd
             totdmas1(i)=totdmas1(i)+ &
                        (term*litrmass(i,j,k)*grclarea(i)*km2tom2)
@@ -695,22 +699,26 @@ contains
                        (term*soilcmas(i,j,k)*grclarea(i)*km2tom2)
           end do           
 
-          if (Ncycle_on .and. j <= iccp1) then
+          if (Ncycle_on) then
               totdnmas1(i) = totdnmas1(i) + &
                              (term * nlitrmass(i,j) * grclarea(i) * km2tom2)
               totdnmas2(i) = totdnmas2(i) + &
                              (term * soilnmas(i,j) * grclarea(i) * km2tom2)
+              if(j <= iccp1) then
               totdnh4mas(i)= totdnh4mas(i) + &
                              (term * nh4_mass(i,j) * grclarea(i) * km2tom2)
               totdno3mas(i)= totdno3mas(i) + &
                              (term * no3_mass(i,j) * grclarea(i) * km2tom2)
+              end if
           end if !for Ncycle_on
 
         end do ! loop 340
 
         totcmass(i) = totlmass(i) + totdmas1(i) + totdmas2(i)
+        if (Ncycle_on) then
         totnmass(i) = totlnmass(i) + totdnmas1(i) + totdnmas2(i) + &
                       totdnh4mas(i) + totdno3mas(i)
+        end if
         ! bare fractions cannot be negative
         if (pbarefra(i) < 0.0 .and. abs(pbarefra(i)) < 1.0e-05) then
           pbarefra(i) = 0.0
@@ -734,7 +742,7 @@ contains
         do j = 1,ican
           do m = reindexPFTs(j,1),reindexPFTs(j,2)
             abvgmass(i,m) = gleafmas(i,m) + bleafmas(i,m) + stemmass(i,m)
-            abvgnmass(i,m) = ngleafmas(i,m) + nbleafmas(i,m) + nstemmass(i,m)
+            if (Ncycle_on) abvgnmass(i,m) = ngleafmas(i,m) + nbleafmas(i,m) + nstemmass(i,m)
             select case (classpfts(j))
             case ('Crops', 'Grass') ! Crops and Grass
               treatind(i,m) = 3
@@ -790,35 +798,41 @@ contains
         do j = 1,icc
           if (fraciord(i,j) == 1) then
             term = fcancmy(i,j)/fcancmx(i,j)
-            gleafmas(i,j) = gleafmas(i,j) * term
             gleafmas_ns(i,j) = gleafmas_ns(i,j) * term
             gleafmas_s(i,j)  = gleafmas_s(i,j)  * term
             bleafmas(i,j) = bleafmas(i,j) * term
-            stemmass(i,j) = stemmass(i,j) * term
             stemmass_ns(i,j) = stemmass_ns(i,j) *term
             stemmass_s(i,j)  = stemmass_s(i,j)  *term
-            rootmass(i,j) = rootmass(i,j) * term
             rootmass_ns(i,j) = rootmass_ns(i,j) *term
             rootmass_s(i,j)  = rootmass_s(i,j)  *term
+
+            ! refind the total pool sizes:
+            gleafmas(i,j) = gleafmas_ns(i,j) + gleafmas_s(i,j)
+            stemmass(i,j) = stemmass_ns(i,j) + stemmass_s(i,j)
+            rootmass(i,j) = rootmass_ns(i,j) + rootmass_s(i,j)
+
             do k = 1,ignd
               litrmass(i,j,k)=litrmass(i,j,k)*term
               soilcmas(i,j,k)=soilcmas(i,j,k)*term
             end do 
             if (Ncycle_on) then
-               ngleafmas(i,j)   = ngleafmas(i,j)   * term
                ngleafmas_ns(i,j)= ngleafmas_ns(i,j)* term
                ngleafmas_s(i,j) = ngleafmas_s(i,j) * term
                nbleafmas(i,j)   = nbleafmas(i,j)   * term
-               nstemmass(i,j)   = nstemmass(i,j)   * term
                nstemmass_ns(i,j)= nstemmass_ns(i,j)* term
                nstemmass_s(i,j) = nstemmass_s(i,j) * term
-               nrootmass(i,j)   = nrootmass(i,j)   * term
                nrootmass_ns(i,j)= nrootmass_ns(i,j)* term
                nrootmass_s(i,j) = nrootmass_s(i,j) * term
                nlitrmass(i,j)   = nlitrmass(i,j)   * term
                soilnmas(i,j)    = soilnmas(i,j)    * term
                nh4_mass(i,j)    = nh4_mass(i,j)    * term
                no3_mass(i,j)    = no3_mass(i,j)    * term
+
+               ! refind the total pool sizes:
+               ngleafmas(i,j) = ngleafmas_ns(i,j) + ngleafmas_s(i,j)
+               nstemmass(i,j) = nstemmass_ns(i,j) + nstemmass_s(i,j)
+               nrootmass(i,j) = nrootmass_ns(i,j) + nrootmass_s(i,j)
+               
             end if !for Ncycle_on
             if (useTracer > 0) then ! Now same operation for tracer
               tracerGLeafMass(i,j) = tracerGLeafMass(i,j) * term
@@ -1052,7 +1066,10 @@ contains
           tracerLitrMass(i,iccp2,1) = tracerLitrMass(i,iccp2,1) + grdenpap(i)
           tracerSoilCMass(i,iccp2,1) = tracerSoilCMass(i,iccp2,1) + grdenfur(i)
         end if
-
+        if (Ncycle_on) then
+          nlitrmass(i,iccp2)=nlitrmass(i,iccp2)+grdennpap(i)
+          soilnmas(i,iccp2)=soilnmas(i,iccp2)+grdennfur(i)
+        end if !for Ncycle_on
 
         !     Add any adjusted litter and soilc back their respective pools
 
@@ -1061,8 +1078,8 @@ contains
             litrmass(i,j,:)=litrmass(i,j,:)+grdenlit(i,:)
             soilcmas(i,j,:)=soilcmas(i,j,:)+grdensoc(i,:)
             if (Ncycle_on) then
-                nlitrmass(i,j) = nlitrmass(i,j) + grdennlit(i) + grdennpap(i) + grdenncom(i)
-                soilnmas(i,j)  = soilnmas(i,j)  + grdenson(i)  + grdennfur(i)
+                nlitrmass(i,j) = nlitrmass(i,j) + grdennlit(i)
+                soilnmas(i,j)  = soilnmas(i,j)  + grdenson(i)
                 nh4_mass(i,j)  = nh4_mass(i,j)  + grdennh4(i)
                 no3_mass(i,j)  = no3_mass(i,j)  + grdenno3(i)
             end if
@@ -1115,8 +1132,8 @@ contains
           litrmass(i,iccp1,:)=litrmass(i,iccp1,:)+grdenlit(i,:)
           soilcmas(i,iccp1,:)=soilcmas(i,iccp1,:)+grdensoc(i,:)
           if (Ncycle_on) then
-            nlitrmass(i,iccp1) = nlitrmass(i,iccp1) + grdennlit(i) + grdennpap(i) + grdenncom(i)
-            soilnmas(i,iccp1)  = soilnmas(i,iccp1)  + grdenson(i)  + grdennfur(i)
+            nlitrmass(i,iccp1) = nlitrmass(i,iccp1) + grdennlit(i)
+            soilnmas(i,iccp1)  = soilnmas(i,iccp1)  + grdenson(i)
             nh4_mass(i,iccp1)  = nh4_mass(i,iccp1)  + grdennh4(i)
             no3_mass(i,iccp1)  = no3_mass(i,iccp1)  + grdenno3(i)
           end if
@@ -1144,6 +1161,7 @@ contains
         lucemcom(i) = grdencom(i) ! this is flux in kg C/m2.day that will be emitted
         lucltrin(i) = grdenpap(i) ! flux in kg C/m2.day
         lucsocin(i) = grdenfur(i) ! flux in kg C/m2.day
+        lucemnom(i) = grdenncom(i)
 
         !> convert all land use change fluxes to u-mol CO2-C/m2.sec
         lucemcom(i) = lucemcom(i) * 963.62
@@ -1179,15 +1197,17 @@ contains
             ntotdms2(i)=ntotdms2(i)+ &
                        (term*soilcmas(i,j,k)*grclarea(i)*km2tom2)
           end do
-          if (Ncycle_on .and. j <= iccp1) then
+          if (Ncycle_on) then
             ntotdnms1(i) = ntotdnms1(i) + &
                            (term * nlitrmass(i,j) * grclarea(i) * km2tom2)
             ntotdnms2(i) = ntotdnms2(i) + &
                            (term * soilnmas(i,j) * grclarea(i) * km2tom2)
+            if(j <= iccp1) then
             ntotdnh4ms(i) = ntotdnh4ms(i) + &
                             (term * nh4_mass(i,j) * grclarea(i) * km2tom2)
             ntotdno3ms(i) = ntotdno3ms(i) + &
                             (term * no3_mass(i,j) * grclarea(i) * km2tom2)
+            end if
           end if
         end do ! loop 710
 
@@ -1209,14 +1229,13 @@ contains
           write(6, * )'ntotdms1(i) = ',ntotdms1(i)
           call errorHandler('luc', - 12)
         end if
-        if( Ncycle_on .and. abs(totdnmas1(i)+ grsumnpap(i) + grsumncom(i)- ntotdnms1(i)) > tolrnce1 ) then
+        if( Ncycle_on .and. abs(totdnmas1(i)+ grsumnpap(i) - ntotdnms1(i)) > tolrnce1 ) then
            write(6, * )'at grid cell = ',i
            write(6, * )'total litter nitrogen does not balance after luc'
            write(6, * )'totdnmas1(i) = ',totdnmas1(i)
            write(6, * )'grsumnpap(i) = ',grsumnpap(i)
-           write(6, * )'grsumncom(i) = ',grsumncom(i)
-           write(6, * )'totdnmas1(i) + grsumnpap(i) + grsumncom(i)= ', &
-                      totdnmas1(i) + grsumnpap(i) + grsumncom(i)
+           write(6, * )'totdnmas1(i) + grsumnpap(i) = ', &
+                      totdnmas1(i) + grsumnpap(i)
            write(6, * )'ntotdnms1(i) = ',ntotdnms1(i)
            call errorHandler('luc', - 13)
         endif
@@ -1231,7 +1250,7 @@ contains
           write(6, * )'grsumcom(i) = ',grsumcom(i)
           call errorHandler('luc', - 14)
         end if
-        if ( Ncycle_on .and. abs(totnmass(i) - ntotnmas(i)) > tolrnce1) then
+        if ( Ncycle_on .and. abs(totnmass(i) - ntotnmas(i) - grsumncom(i)) > tolrnce1) then
            write(6, * )'at grid cell = ',i
            write(6, * )'total nitrogen does not balance after luc'
            write(6, * )'totnmass(i) = ',totnmass(i)

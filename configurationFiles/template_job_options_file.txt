@@ -11,21 +11,30 @@
     metLoop = 8 ,            ! no. of times to cycle over the read-in meteorology
     leap = .false. ,         ! True if your meteorological forcing includes leap years
 
-    ! Meteorological forcing files. If you are using gridded meteorology and it all in local time you will need to
-    ! set allLocalTime = .true. in metModule.f90.  This will prevent it from adjusting the timezone of your meteorology.
+    allLocalTime = .false.,  !< If your gridded meteorology is relative to Greenwich then set this 
+                             !! to false. If the meteorology is all in local time set it to true. To
+                             !! determine which, look at your shortwave radiation. As you move through time 
+                             !! do you see the sun move across longitudes (allLocalTime = .false.) or across 
+                             !! latitudes (allLocalTime = .true.). It seems reanalysis (e.g. CRU-based or MERRA)
+                             !! will generally be false while climate model outputs (e.g. those from ISIMIP3 or 
+                             !! GSWP3) are generally true. This won't be used for site-level simulations 
+                             !! since your met will be coming into the model on a 30 min timestep.
+
+    ! Meteorological forcing files. 
     ! For site-level simulations as long as you provide meteorology on the same timestep as the model physics (typically 
-    ! 30 minutes) your meteorology will be used as is.
-      metFileFss = '/space/hall1/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/CRUJRAv2/dswrf_v2_T63_1700_2018.nc',        !< location of the incoming shortwave radiation meteorology file
-      metFileFdl = '/space/hall1/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/CRUJRAv2/dlwrf_v2_T63_1700_2018.nc',        !< location of the incoming longwave radiation meteorology file
-      metFilePre = '/space/hall1/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/CRUJRAv2/pre_v2_T63_1700_2018.nc',        !< location of the precipitation meteorology file
-      metFileTa = '/space/hall1/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/CRUJRAv2/tmp_v2_T63_1700_2018.nc'         !< location of the air temperature meteorology file
-      metFileQa = '/space/hall1/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/CRUJRAv2/spfh_v2_T63_1700_2018.nc',         !< location of the specific humidity meteorology file
-      metFileUv = '/space/hall1/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/CRUJRAv2/wind_v2_T63_1700_2018.nc',         !< location of the wind speed meteorology file
-      metFilePres = '/space/hall1/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/CRUJRAv2/pres_v2_T63_1700_2018.nc',       !< location of the atmospheric pressure meteorology file
+    ! 30 minutes) your meteorology will be used as is. If you have no diffuse shortwave radiation file use 'NIL'.
+      metFileFss = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.2.5d/tswrf_crujra.v2.2.5d_1700_2020.nc',        !< location of the incoming total shortwave radiation meteorology file
+      metFilefracFsf = '',        !< location of the incoming diffuse fraction of total shortwave radiation meteorology file (if none set empty like '')
+      metFileFdl = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.2.5d/dlwrf_crujra.v2.2.5d_1700_2020.nc',        !< location of the incoming longwave radiation meteorology file
+      metFilePre = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.2.5d/pre_crujra.v2.2.5d_1700_2020.nc',        !< location of the precipitation meteorology file
+      metFileTa = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.2.5d/tmp_crujra.v2.2.5d_1700_2020.nc'         !< location of the air temperature meteorology file
+      metFileQa = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.2.5d/spfh_crujra.v2.2.5d_1700_2020.nc',         !< location of the specific humidity meteorology file
+      metFileUv = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.2.5d/wind_crujra.v2.2.5d_1700_2020.nc',         !< location of the wind speed meteorology file
+      metFilePres = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.2.5d/pres_crujra.v2.2.5d_1700_2020.nc',       !< location of the atmospheric pressure meteorology file
 
 
 ! Initialization and restart files
-    init_file = '/space/hall1/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/initfiles/global/initFile_CLASSIC_v1.0.nc' ,     !< location of the model initialization file
+    init_file = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/initfiles/global/initFile_CLASSIC_v1.0.nc' ,     !< location of the model initialization file
     rs_file_to_overwrite = 'rsFile.nc' ,      ! location of the existing netcdf file that will be 
                                               ! **overwritten** for the restart file typically here you
                                               !  will just copy the init_file and rename it so it can be
@@ -52,7 +61,7 @@
 
     !CO2 switches:
         transientCO2 = .true. , ! Read in time varying CO2 concentration from CO2File or if set to false then use only the year of fixedYearCO2 value
-        CO2File = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/CO2/TRENDY_CO2_1700-2018_GCP2019.nc' ,
+        CO2File = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/CO2/TRENDY_CO2_1700-2020_GCP2021.nc' ,
         fixedYearCO2 = 1850 ,   ! If transientCO2 = .true., this is ignored.
 
     !CH4 switches:
@@ -61,7 +70,7 @@
 
           ! Read in of atmospheric methane concentration for soil CH4 uptake. 
           transientCH4 = .true. , ! Read in time varying CH4 concentration from CH4File or if set to false then use only the year of fixedYearCH4 value
-          CH4File = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/CH4/CH4_1700_2017_for_GCP_2018.nc',
+          CH4File = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/CH4/CH4_1700_2020_for_GCP_2021.nc',
           fixedYearCH4 = 1850 ,   !If transientCH4 = .true., this is ignored.
 
           ! Wetland switches:
@@ -72,14 +81,14 @@
               ! to false and set fixedYearOBSWETF to -9999. The slope fractions in the init_file will then be used to
               ! dynamically determine wetland extent.
               transientOBSWETF = .false. ,  ! use observed wetland fraction time series, otherwise use fixedYearOBSWETF
-              OBSWETFFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/wetland/global/gcp-ch4_wetlands_1838-2017_t63_final_daily.nc',             ! Location of the netcdf file containing observed wetland fraction
+              OBSWETFFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/wetland/global/T63/gcp-ch4_wetlands_1838-2017_t63_final_daily.nc',             ! Location of the netcdf file containing observed wetland fraction
               fixedYearOBSWETF = -9999 ,    ! set the year to use for observed wetland fraction if transientOBSWETF is false.
 
     !Fire switches
         dofire = .true. ,               ! If true the fire disturbance parameterization is turned on.
 
             transientPOPD = .false. ,    ! Read in time varying population density from POPDFile or if set to false then use only the year of fixedYearPOPD.
-            POPDFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/population/global/T63/POPD_annual_1700_2017_T63_chunked.nc' ,
+            POPDFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/population/global/T63/popd_trendyv10_1700_2020_t63_chunked.nc' ,
             fixedYearPOPD = 1850 ,      ! If transientPOPD = .true., this is ignored.
 
             transientLGHT= .false.      !use lightning strike time series, otherwise use fixedYearLGHT
@@ -101,7 +110,7 @@
         ! not updated beyond the initial read in of landcover for fixedYearLUC, or if -9999 then the LUCFile is
         ! not used at all.
         lnduseon = .false. ,
-        LUCFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/landcover/global/T63/GCP_2018_land_cover_CTEM_fractions_1700_2018_T63_chunked.nc'
+        LUCFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/landcover/global/T63/LUH_HYDE_TRENDY_2021_v10_based_crop_landcover_9_CTEM_fractions_1700_2021_T63.nc'
         fixedYearLUC = 1850 ,
 
     ! Nitrogen cycle switches:
@@ -110,13 +119,13 @@
        ! Fertilizer:
           fertilizeron = .true. ,
           transientFER = .false. ,  ! Read in time varying N fertilizer from FERFile or if set to false then use only the year of fixedYearFER.
-          FERFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/nitrogen/global/T63/TRENDY-v8_2019_Fertilizer_t63_1700_2018_annual.nc',
+          FERFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/nitrogen/global/T63/t63_NMIP_N_fertilizer_1700_2020.nc',
           fixedYearFER = 1850 ,
        
        ! Deposition:
           depositionon = .true. ,
           transientDEP = .false. ,  ! Read in time varying N deposition from DEPFile or if set to false then use only the year of fixedYearDEP.
-          DEPFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/nitrogen/global/T63/TRENDY-v8_2019_Deposition_t63_1700_2099_annual.nc',
+          DEPFile = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/nitrogen/global/T63/t63_1700_2020_input4MIPs_hist_plus_ssp585_nitrogen_deposition.nc',
           fixedYearDEP = 1850 ,
 
 ! Physics switches:
@@ -154,7 +163,8 @@
                   ! the watflood calculations of overland flow and interflow are performed; interflow is drawn from the top n soil layers.
     isnoalb = 0 , ! if isnoalb is set to 0, the original two-band snow albedo algorithms are used. 
                   ! if it is set to 1, the new four-band routines are used. 
-                  ! At present, the four band algorithm should NOT be used offline.
+                  ! At present, the four band algorithm is NOT recommended to be used offline.
+    alb4BandParamsFile = '',  ! Look up table file for the 4-band albedo parameterization (if isnoalb = 0 set empty like '')
 
  ! Iteration scheme
     ! ITC, ITCG and ITG are switches to choose the iteration scheme to be used in calculating the canopy or ground surface temperature

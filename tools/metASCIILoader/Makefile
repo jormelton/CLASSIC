@@ -2,12 +2,15 @@
 # Serial compiler
 COMPILER = gfortran
 # Serial Include Flags
-IFLAGS = -O3 -g -I/usr/include
+#IFLAGS = -O3 -g -I/usr/include
 # Serial Library Flags
-LFLAGS = -lnetcdff
+#LFLAGS = -lnetcdff
 # Additional flags
-LFLAGS += -ldl -lz -lm -g -fdefault-real-8 -ffree-line-length-none -fbacktrace -ffpe-trap=invalid,zero,overflow  -fbounds-check -Wall -Wextra
+#LFLAGS += -ldl -lz -lm -g -fdefault-real-8 -ffree-line-length-none -fbacktrace -ffpe-trap=invalid,zero,overflow  -fbounds-check -Wall -Wextra
 
+IFLAGS = -O3 -g -I/fs/ssm/hpco/exp/hdf5-netcdf4/serial/static/gnu-4.8.5/01/ubuntu-18.04-amd64-64/include
+LFLAGS = -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -ldl -lz -lcurl
+LFLAGS += -g -fdefault-real-8 -ffree-line-length-none -fbacktrace -ffpe-trap=invalid,zero,overflow  -fbounds-check -Wall -Wextra
 
 # RECIPES
 # Compile object files from .F90 sources

@@ -554,7 +554,7 @@ contains
                                  litrmass, soilcmas, Cmossmas, litrmsmoss, peatSoilC, & ! In / Out
                                  tracerLitrMass, tracerSoilCMass, tracerMossCMass, & ! In / Out
                                  hetrsveg, litres, socres, hetrores, humtrsvg, soilresp, & ! Out
-                                 humiftrs, hutrstep_g, litrfallmoss, ltrestepmoss, & ! Out
+                                 humiftrs, litrfallmoss, ltrestepmoss, & ! Out
                                  humstepmoss, socrestep) ! Out
 
     use classicParams, only : icc, iccp1, iccp2, ignd, zero, humicfac, humicfac_bg, &
@@ -602,7 +602,6 @@ contains
     real, intent(inout) :: tracerMossCMass(:)      !< Tracer mass in moss biomass, \f$kg C/m^2\f$
 
     ! Outputs
-    real, intent(out) :: hutrstep_g(ilg)    !< Tile sum of humification from vascular litter (kgC/m2/timestep)
     real, intent(out) :: litrfallmoss(ilg)  !< moss litter fall (kgC/m2/timestep)
     real, intent(out) :: ltrestepmoss(ilg)  !< litter respiration from moss (kgC/m2/timestep)
     real, intent(out) :: humstepmoss(ilg)   !< moss humification (kgC/m2/timestep)
@@ -630,7 +629,6 @@ contains
     hetrsveg = 0.0 
     soilresp = 0.0
     humiftrs = 0.0
-    hutrstep_g = 0.0
     litrfallmoss = 0.0
     ltrestepmoss = 0.0
     humstepmoss = 0.0
@@ -723,7 +721,6 @@ contains
 
         ! Calculate moss timestep C fluxes, '/365*deltat' converts per year
         ! to per timestep, 'deltat/963.62' converts umol CO2/m2/s to kgC/m2/deltat.
-        ! Note that hutrstep_g aggregation for icc was done in loop 470
         if (leapnow) then
           litrfallmoss(i) = Cmossmas(i) * rmortmoss / 366. * deltat ! kgC/m2/day(dt)
           ! if (useTracer > 0) FLAG,not connected up !
@@ -811,7 +808,6 @@ contains
       do j = 1,iccp1  
         if (j < iccp1) then ! vegetated areas
           do k = 1,ignd
-            hutrstep_g(i) = hutrstep_g(i) + fcancmx(i,j) * hutrstep(i,j,k)
             humiftrs(i) = humiftrs(i) + fcancmx(i,j) * humtrsvg(i,j,k)
           end do
         else !> Now the bare ground areas for mineral soils. 
@@ -823,7 +819,6 @@ contains
       ! For peatlands, we additionally add moss values to the grid (litter respiration and moss root respiration). 
       if (ipeatland(i) > 0) then 
         humstepmoss(i) = humicfacmoss * ltrestepmoss(i)    ! kgC/m2/dt
-        hutrstep_g(i) = hutrstep_g(i) + humstepmoss(i)     ! kgC/m2/dt          
         humiftrs(i)  = humiftrs(i) + humstepmoss(i) * (963.62 / deltat)! umol/m2/s    
         
         !> Update the moss litter and peat soil C pools based on their respiration rates

@@ -3,8 +3,9 @@
 !! @author V. Arora, J. Melton
 module metDisaggModule
 
-  use modelStateDrivers, only : metInputTimeStep, metTime, metFss, metFdl, metPre, metTa, metQa, metUv, metPres
-  use generalUtils,      only : closeEnough
+  use modelStateDrivers, only : metInputTimeStep, metTime, metFss, metfracFsf,&
+                                metFdl, metPre, metTa, metQa, metUv, metPres
+  use generalUtils,      only : closeEnough, findLeapYears
   use classicParams,     only : pi
 
   use, intrinsic :: iso_fortran_env, only: r8=>real64
@@ -28,13 +29,6 @@ module metDisaggModule
   integer :: tslongCount          !< Number of physics timesteps in the original met arrays
   integer :: shortSteps           !< Number of physics timesteps in one day
   
-  logical, parameter :: allLocalTime = .false.  !< If your gridded meteorology is relative to Greenwich then set this 
-                                                !! to false. If the meteorology is all in local time set it to true. To
-                                                !! determine which, look at your shortwave radiation. As you move through time 
-                                                !! do you see the sun move across longitudes (allLocalTime = .false.) or across 
-                                                !! latitudes (allLocalTime = .true.). It seems reanalysis will generally be false 
-                                                !! while climate model outputs are generally true.
-
 contains
 
   !-----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -42,14 +36,16 @@ contains
   !! @{
   !> Main subroutine to disaggregate input meteorology to that of the physics timestep
 
-  subroutine disaggMet (longitude, latitude) ! longitude, latitude
+  subroutine disaggMet (longitude, latitude,arrayDOYs) ! longitude, latitude
 
     use classicParams, only : delt
+    use ctemStateVars, only : c_switch
 
     implicit none
 
-    real, intent(in) :: longitude, latitude  ! in degrees
-    integer          :: vcount, vcountPlus
+    real, intent(in)    :: longitude, latitude  ! in degrees
+    integer, intent(inout) :: arrayDOYs(:)   !< Array to fill with last days of year
+    integer             :: vcount, vcountPlus
 
     !> First check that we should be doing the disaggregation. If we are already
     !! at the needed timestep (delt) then we can return to the main. The limit
@@ -69,10 +65,10 @@ contains
 
     !> Compute the timestep count (both original timestep and the needed one)
     tslongCount = size(metTime)              ! original timesteps
-
+    
     ! needed number of timesteps at the physics timestep
     vcount = tslongCount * numberPhysInMet
-
+    
     !> Add two extra days to the vcount since we need them for interpolation of the
     !! first and last days of our time period
     vcountPlus = vcount + 2 * numberPhysInMet * numberMetInputinDay
@@ -91,7 +87,11 @@ contains
     call linearInterpolation(metUv)
     call linearInterpolation(metPres)
     call precipDistribution(metPre)
-    call diurnalDistribution(metFss, latitude)
+    call diurnalDistribution(metFss, latitude, arrayDOYs)
+
+    !> metfracFsf is the fraction of total incoming SW that is diffuse so we use
+    !! linear interpolation
+    if (allocated(metfracFsf))call linearInterpolation(metfracFsf)
 
     !> Adjust the met arrays for the timezone relative to Greenwich and also
     !! trim off the added two days.
@@ -115,12 +115,17 @@ contains
 
     integer, intent(in) :: vcount
     integer, intent(in) :: vcountPlus
-    real, allocatable, dimension(:) :: tmpFss, tmpFdl, tmpPre, tmpTa, tmpQa, tmpUv, tmpPres
+    real, allocatable, dimension(:) :: tmpFss, tmpfracFsf, tmpFdl, tmpPre, tmpTa, tmpQa, tmpUv, tmpPres
     real(r8), allocatable, dimension(:) :: tmpTime
     integer :: i, j, timePlusTwoDays
+    logical :: diffusAvail = .false.  !< True if we have read in incoming diffuse shortwave radiation from a file.
+
+    !> Check if we have the diffuse radiation field
+    if (allocated(metfracFsf)) diffusAvail = .true.
 
     !> Transfer the present contents of the met*** arrays to temp ones.
     call move_alloc(metFss, tmpFss)
+    if (diffusAvail) call move_alloc(metfracFsf, tmpfracFsf)
     call move_alloc(metFdl, tmpFdl)
     call move_alloc(metPre, tmpPre)
     call move_alloc(metTa, tmpTa)
@@ -139,6 +144,11 @@ contains
     ! initialize to zero so they are not filled in with random value by the compiler
     metFdl = 0. ; metFss = 0. ; metPre = 0. ; metTa = 0. ; metQa = 0. ; metUv = 0. ; metPres = 0.
 
+    ! Do the same for the diffuse (if needed)
+    if (diffusAvail) then
+      allocate(metfracFsf(vcountPlus))
+      metfracFsf = 0.
+    end if 
     !> The remainder of the meteorological variables need to have a couple extra
     !! days pinned on,one at the start and one at the end.
     timePlusTwoDays = tslongCount + 2 * numberMetInputinDay
@@ -155,6 +165,7 @@ contains
       end if
       metFdl ((j - 1) * numberPhysInMet + 1) = tmpFdl(i)
       metFss ((j - 1) * numberPhysInMet + 1) = tmpFss(i)
+      if (diffusAvail) metfracFsf ((j - 1) * numberPhysInMet + 1) = tmpfracFsf(i)
       metPre ((j - 1) * numberPhysInMet + 1) = tmpPre(i)
       metTa  ((j - 1) * numberPhysInMet + 1) = tmpTa(i)
       metQa  ((j - 1) * numberPhysInMet + 1) = tmpQa(i)
@@ -171,6 +182,7 @@ contains
     end do
 
     deallocate(tmpFss,tmpFdl,tmpPre,tmpTa,tmpQa,tmpUv,tmpPres,tmpTime)
+    if (allocated(tmpfracFsf)) deallocate(tmpfracFsf)
 
   end subroutine makebig
   !! @}
@@ -368,7 +380,7 @@ contains
       if ((sum(tmpvar) - sum(incomingPre)) > tolerance) then ! FLAG: EC - need to review ...
         if (attempts > 3) then
           print * ,'Warning: In precipDistribution,precip is not being conserved',sum(tmpvar),sum(incomingPre),sum(tmpvar)-sum(incomingPre)
-          call errorHandler('metModule', - 1)
+          call errorHandler('metModule', - 2)
           return ! this is needed here as it ensures we don't get caught in a loop where it keeps failing but not moving on.
         else ! retry, could have just been a bad draw.
           needDistrib = .true.
@@ -394,57 +406,90 @@ contains
   !> \ingroup metdisaggmodule_diurnalDistribution
   !! @{
   !> Diurnal distribution over the entire timespan
-  subroutine diurnalDistribution (shortWave, latitude)
+  subroutine diurnalDistribution (shortWave, latitude, arrayDOYs)
 
     use classicParams, only : delt
+    use ctemStateVars, only : c_switch
 
     implicit none
 
     real, intent(inout)                         :: shortWave(:)
     real, intent(in)                            :: latitude
-    integer                                     :: i, d, start, endpt, midday
-    integer, allocatable                        :: daylightIndYear(:,:)
-    real, allocatable                           :: zenithAngYear(:,:)
-    real, allocatable                           :: zenithNoon(:)
+    integer, intent(in)                         :: arrayDOYs(:)   !< Array to fill with last days of year
+    integer                                     :: i, d, start, endpt, midday, k
+    integer, allocatable                        :: daylightIndYear(:,:,:)
+    real, allocatable                           :: zenithAngYear(:,:,:)
+    real, allocatable                           :: zenithNoon(:,:)
     real                                        :: latRad
     real                                        :: swMean
-    real, allocatable, dimension(:)             :: timesteps
+    real, allocatable                           :: timesteps(:)
+    logical                                     :: leapnow 
+    integer, allocatable                        :: arrayDOYsplustwo(:)
 
+    associate(readMetStartYear  => c_switch%readMetStartYear)
+      
     midday = shortSteps / 2 + 1
 
     allocate(timesteps(shortSteps))
+    allocate(arrayDOYsplustwo(size(arrayDOYs) + 2))
 
     do i = 1,shortSteps       ! Creates the time steps in physics timesteps (in seconds)
       timesteps(i) = real(i - 1) * delt
     end do
-
-    allocate(daylightIndYear(365,shortSteps),zenithAngYear(365,shortSteps), &
-                    zenithNoon(365))
+    
+    allocate(daylightIndYear(2,366,shortSteps),zenithAngYear(2,366,shortSteps), &
+                    zenithNoon(2,366))
 
     latRad = latitude * pi / 180.00
 
     ! Assume we are going to run the model for at least one full year so just find the
     ! zenith angles and daylight timesteps for one year and store the values.
-    do d = 1,365 ! FLAG not set up for leap yet !
-      zenithAngYear(d,:) = zenithAngles(timesteps,d,latRad,365,shortSteps)
+    ! First do the non-leap years
+    do d = 1,365 
+      zenithAngYear(1,d,:) = zenithAngles(timesteps,d,latRad,365,shortSteps)
       ! Find the zenith angle at noon
-      zenithNoon(d) = zenithAngYear(d,midday)
-      daylightIndYear(d,:) = daylightIndices(zenithAngYear(d,:),shortSteps)
+      zenithNoon(1,d) = zenithAngYear(1,d,midday)
+      daylightIndYear(1,d,:) = daylightIndices(zenithAngYear(1,d,:),shortSteps)
     end do
 
-    d = 365 ! We start on day 365 since we have the extra day added on the start
+     ! Now do the leap years (even if not running with leap, for simplicity)
+    do d = 1,366 
+      zenithAngYear(2,d,:) = zenithAngles(timesteps,d,latRad,366,shortSteps)
+      ! Find the zenith angle at noon
+      zenithNoon(2,d) = zenithAngYear(2,d,midday)
+      daylightIndYear(2,d,:) = daylightIndices(zenithAngYear(2,d,:),shortSteps)
+    end do
+
+    call findLeapYears(readMetStartYear-1,leapnow,arrayDOYsplustwo(1))  ! We start on the last day of the year before since we have the extra day added on the start
+    
+    arrayDOYsplustwo(2:(ubound(arrayDOYsplustwo,1) - 1)) = arrayDOYs
+    arrayDOYsplustwo(ubound(arrayDOYsplustwo,1)) = 365 !arbitrary, just need for padding for the padded day.
+
+    d =  arrayDOYsplustwo(1)
+    k = 1
     do i = 1,size(shortWave) / shortSteps      ! Once, every day
       start = (i - 1) * shortSteps + 1
       endpt = i * shortSteps
 
       swMean = sum(shortWave(start:endpt)) / numberMetInputinDay ! Finds the mean of this day's values
 
-      shortWave(start:endpt) = distributeDiurnally(zenithAngYear(d,:),daylightIndYear(d,:),zenithNoon(d),swMean,shortSteps)
+      if (arrayDOYsplustwo(k) == 365) then
+        shortWave(start:endpt) = distributeDiurnally(zenithAngYear(1,d,:),daylightIndYear(1,d,:),zenithNoon(1,d),swMean,shortSteps)
+      else !leap year
+        shortWave(start:endpt) = distributeDiurnally(zenithAngYear(2,d,:),daylightIndYear(2,d,:),zenithNoon(2,d),swMean,shortSteps)
+      end if 
       d = d + 1
-      if (d > 365) d = 1
+     
+      if (d > arrayDOYsplustwo(k)) then
+        d = 1
+        k = k + 1
+      end if 
     end do
 
     deallocate(daylightIndYear,zenithAngYear,zenithNoon)
+    deallocate(arrayDOYsplustwo, timesteps)
+
+    end associate
 
   end subroutine diurnalDistribution
   !! @}
@@ -597,14 +642,19 @@ contains
   !! Also trims the met arrays to remove the two extra days added for the interpolations
   subroutine timeShift (timeZoneOffset, vcount, vcountPlus)
 
+    use ctemStateVars, only : c_switch
+
     implicit none
 
     real, intent(in)                :: timeZoneOffset
     integer, intent(in)             :: vcount
     integer, intent(in)             :: vcountPlus
-    real, allocatable, dimension(:) :: tmpFss, tmpFdl, tmpPre, tmpTa, tmpQa, tmpUv, tmpPres
+    real, allocatable, dimension(:) :: tmpFss, tmpFdl, tmpPre, tmpTa, &
+                                       tmpQa, tmpUv, tmpPres, tmpfracFsf
 
-    !> Do a circular shift to the arrays (except Fss !) to adjust for the timezone
+    associate(allLocalTime => c_switch%allLocalTime)   !< Switch that determines if the timezone is shifted for the met data. Set in job options file.
+
+    !> Do a circular shift to the arrays (except Fss!) to adjust for the timezone
     !! but only if you have the meteorology relative to Greenwich.
     if (.not. allLocalTime) then 
       metFdl = cshift(metFdl,int(timeZoneOffset))
@@ -613,6 +663,7 @@ contains
       metQa = cshift(metQa,int(timeZoneOffset))
       metUv = cshift(metUv,int(timeZoneOffset))
       metPres = cshift(metPres,int(timeZoneOffset))
+      if (allocated(metfracFsf)) metfracFsf = cshift(metfracFsf,int(timeZoneOffset))
     end if 
 
     !> Transfer the present contents of the met*** arrays to temp ones.
@@ -623,10 +674,15 @@ contains
     call move_alloc(metQa,tmpQa)
     call move_alloc(metUv,tmpUv)
     call move_alloc(metPres,tmpPres)
-
+    
     allocate(metFss(vcount),metFdl(vcount),metPre(vcount),metTa(vcount), &
-                 metQa(vcount),metUv(vcount),metPres(vcount))
+             metQa(vcount),metUv(vcount),metPres(vcount))
 
+    ! Do this now for metfracFsf:
+    if (allocated(metfracFsf)) then 
+      call move_alloc(metfracFsf,tmpfracFsf)
+      allocate(metfracFsf(vcount))
+    end if
     metFss = tmpFss(shortSteps:vcountPlus - shortSteps)
     metFdl = tmpFdl(shortSteps:vcountPlus - shortSteps)
     metPre = tmpPre(shortSteps:vcountPlus - shortSteps)
@@ -634,9 +690,13 @@ contains
     metQa = tmpQa(shortSteps:vcountPlus - shortSteps)
     metUv = tmpUv(shortSteps:vcountPlus - shortSteps)
     metPres = tmpPres(shortSteps:vcountPlus - shortSteps)
+    if (allocated(metfracFsf)) metfracFsf = tmpfracFsf(shortSteps:vcountPlus - shortSteps)
 
     deallocate(tmpFss,tmpFdl,tmpPre,tmpTa,tmpQa,tmpUv,tmpPres)
 
+    if (allocated(tmpfracFsf)) deallocate(tmpfracFsf)
+
+    end associate
   end subroutine timeShift
   !! @}
   !> \namespace metdisaggmodule

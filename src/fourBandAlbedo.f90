@@ -16,7 +16,7 @@ module fourBandAlbedo
 contains
   !> \ingroup fourbandalbedo_fourBandDriver
   !! @{
-  subroutine fourBandDriver (NML, SNOGAT, GCGAT, TSNOGAT, & ! in
+  subroutine fourBandDriver (NML, SNOGAT, TSNOGAT, & ! in
                              ZSNOW, TCSNOW, GSNOW, PCSNGAT, WSNOGAT, & ! in
                              ALBSGAT, RHOSGAT, & ! in/out
                              TZSGAT, REFGAT) ! out
@@ -27,7 +27,7 @@ contains
 
     integer, intent(in) :: nml
     real, intent(in) :: snogat(:)   !< Mass of snow pack \f$[kg m^{-2} ]\f$
-    real, intent(in) :: GCGAT(:)    !< Type identifier for grid cell (1 = sea ice, 0 = ocean, -1 = land)
+    !real, intent(in) :: GCGAT(:)    !< Type identifier for grid cell (1 = sea ice, 0 = ocean, -1 = land)
     real, intent(in) :: TCSNOW(:)   !< Thermal conductivity of snow \f$[W m^{-1} K^{-1}]\f$
     real, intent(in) :: GSNOW(:)    !< Diagnostic heat flux at snow surface for use in CCCma black carbon deposition scheme \f$[W m^{-2}]\f$
     real, intent(in) :: ZSNOW(:)    !< Depth of snow pack \f$[m] (z_s)\f$
@@ -41,7 +41,7 @@ contains
     real, intent(out) :: REFGAT(:)  !< Snow grain size (for ISNOALB=1 option)  \f$[m]\f$
     real, intent(out) :: TZSGAT(:)   !< Vertical temperature gradient in a snow pack
 
-    real :: GCMIN, GCMAX
+    real :: GCMIN, GCMAX, GCGAT(ilg)
 
     ! ----------
 
@@ -51,6 +51,9 @@ contains
       ALBSGAT  (1:NML) = 0. ! ANGAT in the CanAM code
       RHOSGAT(1:NML) = 0. ! RHONGAT in the CanAM code
     end WHERE
+
+    ! GCGAT is no longer used. Set to -1 (land) so it allows this to work. JM Jan 6 2022
+    GCGAT = -1
 
     ! GCGAT(1:NML)=-1.
     ! ZSNOW is ZNGAT in CanAM code

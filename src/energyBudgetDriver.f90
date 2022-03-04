@@ -1226,6 +1226,13 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                   ZOMLNC(I))) ** 2
         VAC(I) = VA(I) * (LOG(10.0 * ZOM(I) - DISP(I)) - ZOMLNC(I)) / &
                  (LOG(ZRSLDM(I)) - ZOMLNC(I))
+        ! Add in a sanity check. 
+        if (VAC(I) < 0.) then
+          print*,'Wind speed within the canopy (VAC) =',VAC(I)
+          print*,'potential cause could be that the vegetation height is'
+          print*,'now higher than the measurement height (ZRFM). Aborting.'
+          call errorHandler('energBudgetDriver',0)
+        end if 
         TACCO(I) = TAC(I)
         QACCO(I) = QAC(I)
       end if

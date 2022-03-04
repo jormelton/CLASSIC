@@ -67,6 +67,7 @@ At each physics time step, for each grid cell or modelled area, the following at
 **Optional**:
 - *FCLO* Fractional cloud cover [ ]
   - The fractional cloud cover is used in the calculation of the transmissivity of the vegetation canopy. If it is not available it is estimated on the basis of the solar zenith angle and the occurrence of precipitation. If you do have the fractional cloud cover, you will need to properly input it to the model and then override the estimation done by @ref generalUtils.findCloudiness
+  - CLASSIC does have the option to take in incoming diffuse shortwave radiation *FSF* [\f$W m^{-2}\f$ ]. When this is read in, it is used to determine the fraction of diffuse radiation in @ref generalUtils.findCloudiness and hence the *FCLO*.
 - *FSIH* Near infrared shortwave radiation incident on a horizontal surface [\f$W m^{-2}\f$ ] (see above for *FSS*, set in @ref main.f90)
 - *FSVH* Visible shortwave radiation incident on a horizontal surface [\f$W m^{-2}\f$ ] (see above for *FSS*, set in @ref main.f90)
 - *UL* Zonal component of wind velocity [\f$m s^{-1}\f$ ] (see above for *VMOD*, set in @ref main.f90)

@@ -119,6 +119,13 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
           DELZW(I,M,J) = MAX(0.05,(SDEPTH(I,M) - (ZBOT(J) - DELZ(J))))
         end if
         ZBOTW(I,M,J) = MAX(0.0,ZBOT(J) - DELZ(J)) + DELZW(I,M,J)
+        
+        ! Some quick error checking for unreasonable values
+        if (ZBOTW(I,M,J) < 0. .or. ZBOT(J) < 0. &
+            .or. DELZ(J) < 0. .or. DELZW(I,M,J) < 0.) then
+          print*,'Impossible soil layers! ',I,M,J,ZBOTW(I,M,J),ZBOT(J),DELZ(J),DELZW(I,M,J)
+          call errorHandler('soilProperties', - 1)
+        end if
       end do ! loop 150
       if (SAND(I,M,1) >= - 3.5) then
         ALGWV(I,M) = ALWV(NINT(SOCI(I,M)))
@@ -217,7 +224,7 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
         ! will need to be adapted so stop the user now.
         if (ipeatland(i,m) > 2) then 
           print*,'Error: soilProperties - not yet setup for ipeatland > 2'
-          call errorHandler('soilProperties', - 1)
+          call errorHandler('soilProperties', - 2)
         end if 
 
         if (ISAND(I,M,J) == - 4) then ! Glaciers

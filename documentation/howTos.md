@@ -66,6 +66,13 @@ Courtesy of A. Mavrovic.
 5. Install CLASSIC from your Linux terminal as if you were on a Linux machine. 
 6. If you struggle to install Singularity, try the installation procedure proposed by Sylabs (https://sylabs.io/guides/3.0/user-guide/installation.html) 
 
+Additional notes by S.R. Curasi.
+
+1. Singularity doesn't work on WSL1 so you must use WSL2.
+2. Running the "cow" example (https://singularity-tutorial.github.io/02-basic-usage/) will help to diagnose if singularity is working correctly.
+3. Singularity and classics won't work 100% of the time if the model run files are located in the Windows file system as opposed to the Linux file system created by WSL2, which is basicually just a folder within windows. If you're at /mnt/c/Users/ in WSL2 that means you're in the Windows file system. Bringing files from the windows system over to the Linux system might also cause problems so it's better to pull them straight in through WSL2.
+4. After I installed WSL2 I had a lot of persistent network connection issues within WSL2, which caused further issues with singularity and installing software. Some combination of ping www.google.com, sudo apt-get install --reinstall resolvconf and opening /etc/resolv.conf and editing nameserver to 8.8.8.8 resolved these issues.
+
 # Gotcha for Windows users {#windowsEndings}
 
 Text files created on DOS/Windows machines have different line endings than files created on Unix/Linux. DOS uses carriage return and line feed ("\r\n") as a line ending, which Unix uses just line feed ("\n"). You need to be careful about transferring files between Windows machines and Unix machines to make sure the line endings are translated properly.(from http://www.cs.toronto.edu/~krueger/csc209h/tut/line-endings.html)

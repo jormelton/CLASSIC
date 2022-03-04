@@ -364,12 +364,12 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   !     * SEE BIO2STR SUBROUTINE FOR DEFINITION OF OTHER CTEM VARIABLES
   !
   real, intent(in) :: FCANCMX(ILG,ICTEM), RMATC(ILG,IC,IG), &
-                      AILC(ILG,IC), PAIC(ILG,IC), &
-                      AILCG(ILG,ICTEM), AILCGS(ILG,ICTEM), &
-                      FCANC(ILG,ICTEM), FCANCS(ILG,ICTEM), &
+                      AILC(ILG,IC), PAIC(ILG,IC), AILCG(ILG,ICTEM), &
                       ZOLNC(ILG,IC), CMASVEGC(ILG,IC), &
                       SLAIC(ILG,IC), ALVSCTM(ILG,IC), &
                       ALIRCTM(ILG,IC)
+
+  real, intent(inout) ::  AILCGS(ILG,ICTEM), FCANC(ILG,ICTEM), FCANCS(ILG,ICTEM)
 
   integer, intent(in) :: ICTEM, NOL2PFTS(IC)
 

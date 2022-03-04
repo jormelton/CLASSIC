@@ -174,11 +174,11 @@ contains
                 if (rothrlos(i,m) <= zero .and. rootmass(i,m) > zero) rothrlos(i,m) = rootmass(i,m) * (1.0 / stmhrspn)
               end if
 
-              if (stemmass(i,m) /= 0.0) then
+              if (stemmass(i,m) > zero) then
                 stmhrlos_ns(i,m) = stmhrlos(i,m) * (stemmass_ns(i,m)/stemmass(i,m))
                 stmhrlos_s(i,m)  = stmhrlos(i,m) * (stemmass_s(i,m)/stemmass(i,m))
               end if
-              if (rootmass(i,m) /= 0.0) then
+              if (rootmass(i,m) > zero) then
                 rothrlos_ns(i,m) = rothrlos(i,m) * (rootmass_ns(i,m)/rootmass(i,m))
                 rothrlos_s(i,m)  = rothrlos(i,m) * (rootmass_s(i,m)/rootmass(i,m))
               end if
@@ -359,9 +359,10 @@ contains
     !> Update stem and root biomass for litter deductions
     do j = 1,icc ! loop 780
       do i = il1,il2 ! loop 790
-        stemmass(i,j) = stemmass(i,j) - stemlitr(i,j)
+        !stemmass(i,j) = stemmass(i,j) - stemlitr(i,j)
         stemmass_ns(i,j) = stemmass_ns(i,j) - stemlitr_ns(i,j)
         stemmass_s(i,j)  = stemmass_s(i,j)  - stemlitr_s(i,j)
+        stemmass(i,j) = stemmass_ns(i,j) + stemmass_s(i,j)
         if (useTracer > 0) tracerStemMass(i,j) = tracerStemMass(i,j) - tracerStemLitr(i,j)
 
         if (stemmass(i,j) < 0.0 .or. stemmass_ns(i,j) < 0.0 .or. stemmass_s(i,j) < 0.0) then
@@ -377,9 +378,10 @@ contains
           end if
         end if
 
-        rootmass(i,j) = rootmass(i,j) - rootlitr(i,j)
+        !rootmass(i,j) = rootmass(i,j) - rootlitr(i,j)
         rootmass_ns(i,j) = rootmass_ns(i,j) - rootlitr_ns(i,j)
         rootmass_s(i,j)  = rootmass_s(i,j)  - rootlitr_s(i,j)
+        rootmass(i,j) = rootmass_ns(i,j) + rootmass_s(i,j)
         if (useTracer > 0) tracerRootMass(i,j) = tracerRootMass(i,j) - tracerRootLitr(i,j)
 
         if (rootmass(i,j) < 0.0 .or. rootmass_ns(i,j) < 0.0 .or. rootmass_s(i,j) < 0.0) then

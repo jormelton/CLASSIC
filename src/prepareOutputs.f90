@@ -301,7 +301,6 @@ contains
         WTRSROW(I) = WTRSROW(I) + WTRSROT(I,M) * FAREROT(I,M)
         WTRGROW(I) = WTRGROW(I) + WTRGROT(I,M) * FAREROT(I,M)
         DRROW(I) = DRROW(I) + DRROT(I,M) * FAREROT(I,M)
-        ! wtableROW(I)=wtableROW(I)+wtableROT(I,M)*FAREROT(I,M)  ! FLAG
         ILMOROW(I) = ILMOROW(I) + ILMOROT(I,M) * FAREROT(I,M)
         UEROW(I) = UEROW(I) + UEROT(I,M) * FAREROT(I,M)
         HBLROW(I) = HBLROW(I) + HBLROT(I,M) * FAREROT(I,M)
@@ -350,7 +349,7 @@ contains
 
       ZSN = 0.0
       if (RHOSROW(I) > 0.0) ZSN = SNOROW(I)/RHOSROW(I)
-      call writeOutput1D(lonLocalIndex,latLocalIndex,'sisnthick_hh'   ,timeStamp,'sisnthick', [ZSN])
+      call writeOutput1D(lonLocalIndex,latLocalIndex,'snd_hh'   ,timeStamp,'snd', [ZSN])
 
       TCN = 0.0
       if (TCANROW(I) > 0.01) TCN = TCANROW(I) - TFREZ
@@ -412,7 +411,7 @@ contains
 
           ZSN = 0.0
           if (RHOSROT(I,M) > 0.0) ZSN = SNOROT(I,M) / RHOSROT(I,M)
-          call writeOutput1D(lonLocalIndex,latLocalIndex,'sisnthick_hh_t'   ,timeStamp,'sisnthick', [ZSN])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'snd_hh_t'   ,timeStamp,'snd', [ZSN])
 
           TCN = 0.0
           if (TCANROT(I,M) > 0.01) TCN = TCANROT(I,M) - TFREZ
@@ -604,13 +603,14 @@ contains
     real, allocatable, dimension(:) :: ROFCACC !< liquid/frozen water runoff from vegetation \f$[kg m^{-2} ]\f$
     real, allocatable, dimension(:) :: ROFNACC !< liquid water runoff from snowpack \f$[kg m^{-2} ]\f$
     real, allocatable, dimension(:) :: SCANACC !< Intercepted frozen water stored on canopy \f$[kg m^{-2} ]\f$
+    real, allocatable, dimension(:) :: ZSNACC  !< Depth of snow pack \f$[ m ]\f$
     real, allocatable, dimension(:) :: SNOACC  !< Mass of snow pack \f$[kg m^{-2} ]\f$
     real, allocatable, dimension(:) :: TAACC   !< Air temperature at reference height [K]
     real, allocatable, dimension(:) :: TCANACC !< Vegetation canopy temperature [K]
     real, allocatable, dimension(:) :: TSNOACC !< Snowpack temperature [K]
     real, allocatable, dimension(:) :: UVACC   !< Wind speed \f$[m s^{-1} ]\f$
     real, allocatable, dimension(:) :: WSNOACC !< Liquid water content of snow pack \f$[kg m^{-2} ]\f$
-    real, allocatable, dimension(:) :: WTBLACC !< Depth of water table in soil [m]
+    real, allocatable, dimension(:) :: wtableACC !< Depth of water table in soil [m]
     real, allocatable, dimension(:) :: ALTOTACC !< Broadband albedo [-]
     real, allocatable, dimension(:) :: ALSNOACC !< Snow albedo [-]
     real, allocatable, dimension(:,:) :: TBARACC  !< Temperature of soil layers [K] (accumulated)
@@ -666,34 +666,36 @@ contains
     FAREROT=> class_rot%FAREROT,                        & !< real, dimension(:,:) : Fractional coverage of mosaic tile on modelled area 
     dlzwrot   => class_rot%dlzwrot,                     & !< real, dimension(:,:,:) : Permeable thickness of soil layer [m] 
     ZPNDROT   => class_rot%ZPNDROT,                     & !< real, dimension(:,:) : Depth of ponded water [m]
-    PREACC_M  => class_rot%PREACC_M,                    & !< real, dimension(:,:) : Surface precipitation rate \f$[kg m^{-2} ]\f$ (accumulated) 
-    GTACC_M   => class_rot%GTACC_M,                     & !< real, dimension(:,:) : Diagnosed effective surface black-body temperature [K] (accumulated) 
-    QEVPACC_M => class_rot%QEVPACC_M,                   & !< real, dimension(:,:) : Diagnosed total surface latent heat flux over modelled area \f$[W m^{-2} ]\f$ (accumulated) 
-    HFSACC_M  => class_rot%HFSACC_M,                    & !< real, dimension(:,:) : Diagnosed total surface sensible heat flux over modelled area \f$[W m^{-2} ]\f$ (accumulated) 
-    HMFNACC_M => class_rot%HMFNACC_M,                   & !< real, dimension(:,:) : Diagnosed energy associated with phase change of water in snow pack \f$[W m^{-2} ]\f$ (accumulated) 
-    ROFACC_M  => class_rot%ROFACC_M,                    & !< real, dimension(:,:) : Total runoff from soil \f$[kg m^{-2} s^{-1} ]\f$ (accumulated) 
+    wtableROT => class_rot%wtableROT,                   & !< real, dimension(:,:) : Depth to water table [m]
+    PREACC_M  => class_rot%PREACC_M,                    & !< real, dimension(:,:) : Surface precipitation rate \f$[kg m^{-2} ]\f$ (accumulated)
+    GTACC_M   => class_rot%GTACC_M,                     & !< real, dimension(:,:) : Diagnosed effective surface black-body temperature [K] (accumulated)
+    QEVPACC_M => class_rot%QEVPACC_M,                   & !< real, dimension(:,:) : Diagnosed total surface latent heat flux over modelled area \f$[W m^{-2} ]\f$ (accumulated)
+    HFSACC_M  => class_rot%HFSACC_M,                    & !< real, dimension(:,:) : Diagnosed total surface sensible heat flux over modelled area \f$[W m^{-2} ]\f$ (accumulated)
+    HMFNACC_M => class_rot%HMFNACC_M,                   & !< real, dimension(:,:) : Diagnosed energy associated with phase change of water in snow pack \f$[W m^{-2} ]\f$ (accumulated)
+    ROFACC_M  => class_rot%ROFACC_M,                    & !< real, dimension(:,:) : Total runoff from soil \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
     ROFSACC_M => class_rot%ROFSACC_M,                   & !< real, dimension(:,:) : Interflow from sides of the soil column \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
     ROFBACC_M => class_rot%ROFBACC_M,                   & !< real, dimension(:,:) : Base flow from bottom of the soil column \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
     ROFCACC_M => class_rot%ROFCACC_M,                   & !< real, dimension(:,:) : Liquid/frozen water runoff from vegetation \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
     ROFNACC_M => class_rot%ROFNACC_M,                   & !< real, dimension(:,:) : Liquid water runoff from snowpack \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
-    SNOACC_M  => class_rot%SNOACC_M,                    & !< real, dimension(:,:) : Mass of snow pack \f$[kg m^{-2}]\f$ (accumulated) 
-    OVRACC_M  => class_rot%OVRACC_M,                    & !< real, dimension(:,:) : Overland flow from top of soil column \f$[kg m^{-2} s^{-1} ]\f$ (accumulated) 
-    WTBLACC_M => class_rot%WTBLACC_M,                   & !< real, dimension(:,:) : 
-    TBARACC_M => class_rot%TBARACC_M,                   & !< real, dimension(:,:,:) : Temperature of soil layers [K] (accumulated) 
-    THLQACC_M => class_rot%THLQACC_M,                   & !< real, dimension(:,:,:) : Volumetric frozen water content of soil layers \f$[kg m^{-2}]\f$ (accumulated) 
-    THICACC_M => class_rot%THICACC_M,                   & !< real, dimension(:,:,:) : Volumetric liquid water content of soil layers \f$[kg m^{-2}]\f$ (accumulated) 
-    ALVSACC_M => class_rot%ALVSACC_M,                   & !< real, dimension(:,:) : Diagnosed total visible albedo of land surface [ ] (accumulated) 
-    ALIRACC_M => class_rot%ALIRACC_M,                   & !< real, dimension(:,:) : Diagnosed total near-infrared albedo of land surface [ ] (accumulated) 
-    RHOSACC_M => class_rot%RHOSACC_M,                   & !< real, dimension(:,:) : Density of snow \f$[kg m^{-3}]\f$ (accumulated) 
-    TSNOACC_M => class_rot%TSNOACC_M,                   & !< real, dimension(:,:) : Snowpack temperature [K] (accumulated) 
-    WSNOACC_M => class_rot%WSNOACC_M,                   & !< real, dimension(:,:) : Liquid water content of snow pack \f$[kg m^{-2} ]\f$ (accumulated) 
-    TCANACC_M => class_rot%TCANACC_M,                   & !< real, dimension(:,:) : Vegetation canopy temperature [K] (accumulated) 
-    RCANACC_M => class_rot%RCANACC_M,                   & !< real, dimension(:,:) : Intercepted liquid water stored on canopy \f$[kg m^{-2} ]\f$ (accumulated) 
-    SCANACC_M => class_rot%SCANACC_M,                   & !< real, dimension(:,:) : Intercepted frozen water stored on canopy \f$[kg m^{-2} ]\f$ (accumulated) 
-    GROACC_M  => class_rot%GROACC_M,                    & !< real, dimension(:,:) : Vegetation growth index [ ] (accumulated) 
-    FSINACC_M => class_rot%FSINACC_M,                   & !< real, dimension(:,:) : Shortwave radiation \f$[W m^{-2} ]\f$ (accumulated) 
-    FLINACC_M => class_rot%FLINACC_M,                   & !< real, dimension(:,:) : Downwelling longwave sky radiation \f$[W m^{-2} ]\f$ (accumulated) 
-    TAACC_M   => class_rot%TAACC_M,                     & !< real, dimension(:,:) : Air temperature at reference height [K] (accumulated) 
+    ZSNACC_M  => class_rot%ZSNACC_M,                    & !< real, dimension(:,:) : Depth of snow pack \f$[ m ]\f$
+    SNOACC_M  => class_rot%SNOACC_M,                    & !< real, dimension(:,:) : Mass of snow pack \f$[kg m^{-2}]\f$ (accumulated)
+    OVRACC_M  => class_rot%OVRACC_M,                    & !< real, dimension(:,:) : Overland flow from top of soil column \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
+    wtableACC_M => class_rot%wtableACC_M,                   & !< real, dimension(:,:) : Depth of water table in soil [m]
+    TBARACC_M => class_rot%TBARACC_M,                   & !< real, dimension(:,:,:) : Temperature of soil layers [K] (accumulated)
+    THLQACC_M => class_rot%THLQACC_M,                   & !< real, dimension(:,:,:) : Volumetric frozen water content of soil layers \f$[kg m^{-2}]\f$ (accumulated)
+    THICACC_M => class_rot%THICACC_M,                   & !< real, dimension(:,:,:) : Volumetric liquid water content of soil layers \f$[kg m^{-2}]\f$ (accumulated)
+    ALVSACC_M => class_rot%ALVSACC_M,                   & !< real, dimension(:,:) : Diagnosed total visible albedo of land surface [ ] (accumulated)
+    ALIRACC_M => class_rot%ALIRACC_M,                   & !< real, dimension(:,:) : Diagnosed total near-infrared albedo of land surface [ ] (accumulated)
+    RHOSACC_M => class_rot%RHOSACC_M,                   & !< real, dimension(:,:) : Density of snow \f$[kg m^{-3}]\f$ (accumulated)
+    TSNOACC_M => class_rot%TSNOACC_M,                   & !< real, dimension(:,:) : Snowpack temperature [K] (accumulated)
+    WSNOACC_M => class_rot%WSNOACC_M,                   & !< real, dimension(:,:) : Liquid water content of snow pack \f$[kg m^{-2} ]\f$ (accumulated)
+    TCANACC_M => class_rot%TCANACC_M,                   & !< real, dimension(:,:) : Vegetation canopy temperature [K] (accumulated)
+    RCANACC_M => class_rot%RCANACC_M,                   & !< real, dimension(:,:) : Intercepted liquid water stored on canopy \f$[kg m^{-2} ]\f$ (accumulated)
+    SCANACC_M => class_rot%SCANACC_M,                   & !< real, dimension(:,:) : Intercepted frozen water stored on canopy \f$[kg m^{-2} ]\f$ (accumulated)
+    GROACC_M  => class_rot%GROACC_M,                    & !< real, dimension(:,:) : Vegetation growth index [ ] (accumulated)
+    FSINACC_M => class_rot%FSINACC_M,                   & !< real, dimension(:,:) : Shortwave radiation \f$[W m^{-2} ]\f$ (accumulated)
+    FLINACC_M => class_rot%FLINACC_M,                   & !< real, dimension(:,:) : Downwelling longwave sky radiation \f$[W m^{-2} ]\f$ (accumulated)
+    TAACC_M   => class_rot%TAACC_M,                     & !< real, dimension(:,:) : Air temperature at reference height [K] (accumulated)
     ZPNDACC_M => class_rot%ZPNDACC_M,                   & !< real, dimension(:,:) : Depth of ponded water [m] (accumulated)
     !         UVACC_M  => class_rot%UVACC_M,            & !< real, dimension(:,:) : 
     !         PRESACC_M => class_rot%PRESACC_M,         & !< real, dimension(:,:) : 
@@ -717,7 +719,7 @@ contains
           ALSNOACC_M(I,M) = ALSNOACC_M(I,M) + ALBSROT(I,M)
           ALVSACC_M(I,M) = ALVSACC_M(I,M) + ALVSROT(I,M)
           ALIRACC_M(I,M) = ALIRACC_M(I,M) + ALIRROT(I,M)
-          if (i == 1) altotcntr_d(i) = altotcntr_d(i) + 1 ! only count once per gridcell, not per tile
+          if (m == 1) altotcntr_d(i) = altotcntr_d(i) + 1 ! s.r.c. altered if statement to prevent per-tile indexing
         end if
 
         PREACC_M(I,M) = PREACC_M(I,M) + PREROW(I)
@@ -732,7 +734,7 @@ contains
         ROFCACC_M(I,M) = ROFCACC_M(I,M) + ROFCROT(I,M)
         ROFNACC_M(I,M) = ROFNACC_M(I,M) + ROFNROT(I,M)
         OVRACC_M(I,M) = OVRACC_M(I,M) + ROFOROT(I,M)
-        ! WTBLACC_M(I,M)=WTBLACC_M(I,M)+wtableROT(I,M)  ! FLAG fix !
+        wtableACC_M(I,M)=wtableACC_M(I,M)+wtableROT(I,M)  
         do J = 1,IGND
           TRANSPACC_M(I,M) = TRANSPACC_M(I,M) + QFCROT(I,M,J)
           TBARACC_M(I,M,J) = TBARACC_M(I,M,J) + TBARROT(I,M,J)
@@ -749,6 +751,7 @@ contains
         if (TCANROT(I,M) > 0.5) then
           TCANACC_M(I,M) = TCANACC_M(I,M) + TCANROT(I,M)
         end if
+        if (RHOSROT(I,M) > 0.0) ZSNACC_M(I,M) = ZSNACC_M(I,M) + SNOROT(I,M)/RHOSROT(I,M)
         SNOACC_M(I,M) = SNOACC_M(I,M) + SNOROT(I,M)
         GROUNDEVAP_M(I,M) = GROUNDEVAP_M(I,M) + QFGROT(I,M) + QFNROT(I,M)
         CANOPYEVAP_M(I,M) = CANOPYEVAP_M(I,M) + QFCLROT(I,M) + QFCFROT(I,M)
@@ -776,9 +779,9 @@ contains
         RHOSACC(nltest),ROFACC(nltest),ROFBACC(nltest),ROFCACC(nltest), &
         ROFNACC(nltest),ROFSACC(nltest),SCANACC(nltest),SNOACC(nltest), &
         TAACC(nltest),TCANACC(nltest),TRANSPACC(nltest),TSNOACC(nltest), &
-        UVACC(nltest),WSNOACC(nltest),WTBLACC(nltest),ALTOTACC(nltest), &
+        UVACC(nltest),WSNOACC(nltest),wtableACC(nltest),ALTOTACC(nltest), &
         ZPNDACC(nltest),TBARACC(nltest,ignd),THLQACC(nltest,ignd), &
-        THICACC(nltest,ignd),ALSNOACC(nltest))
+        THICACC(nltest,ignd),ALSNOACC(nltest),ZSNACC(nltest))
       ! UVACC_M,PRESACC_M,QAACC_M
 
       ALIRACC(:) = 0.0 ; ALVSACC(:) = 0.0 ; CANOPYEVAP(:) = 0.0 ; EVAPACC(:) = 0.0
@@ -789,8 +792,8 @@ contains
       ROFSACC(:) = 0.0 ;  ROFBACC(:) = 0.0 ; ROFCACC(:) = 0.0 ;  ROFNACC(:) = 0.0
       SCANACC(:) = 0.0 ;   SNOACC(:) = 0.0 ; TAACC(:) = 0.0   ; TCANACC(:) = 0.0
       TRANSPACC(:) = 0.0 ; TSNOACC(:) = 0.0 ; UVACC(:) = 0.0 ;   WSNOACC(:) = 0.0
-      WTBLACC(:) = 0.0 ; ALTOTACC(:) = 0.0 ; THLQACC(:,:) = 0.0 ; THICACC(:,:) = 0.0
-      TBARACC(:,:) = 0.0 ; ZPNDACC(:) = 0.0 ;   ALSNOACC(:) = 0.0
+      wtableACC(:) = 0.0 ; ALTOTACC(:) = 0.0 ; THLQACC(:,:) = 0.0 ; THICACC(:,:) = 0.0
+      TBARACC(:,:) = 0.0 ; ZPNDACC(:) = 0.0 ;   ALSNOACC(:) = 0.0 ; ZSNACC(:) = 0.0
 
 
       do I = 1,NLTEST
@@ -810,7 +813,7 @@ contains
           ROFBACC(I) = ROFBACC(I) + ROFBACC_M(I,M) * FAREROT(I,M)
           ROFCACC(I) = ROFCACC(I) + ROFCACC_M(I,M) * FAREROT(I,M)
           ROFNACC(I) = ROFNACC(I) + ROFNACC_M(I,M) * FAREROT(I,M)
-          WTBLACC(I) = WTBLACC(I) + WTBLACC_M(I,M) * FAREROT(I,M)
+          wtableACC(I) = wtableACC(I) + wtableACC_M(I,M) * FAREROT(I,M)
           ALTOTACC(I) = ALTOTACC(I) + ALTOTACC_M(I,M) * FAREROT(I,M)
           ALSNOACC(I) = ALSNOACC(I) + ALSNOACC_M(I,M) * FAREROT(I,M)
           do J = 1,IGND
@@ -824,6 +827,7 @@ contains
           TSNOACC(I) = TSNOACC(I) + TSNOACC_M(I,M) * FAREROT(I,M)
           WSNOACC(I) = WSNOACC(I) + WSNOACC_M(I,M) * FAREROT(I,M)
           TCANACC(I) = TCANACC(I) + TCANACC_M(I,M) * FAREROT(I,M)
+          ZSNACC(I) = ZSNACC(I) + ZSNACC_M(I,M) * FAREROT(I,M)
           SNOACC(I) = SNOACC(I) + SNOACC_M(I,M) * FAREROT(I,M)
           RCANACC(I) = RCANACC(I) + RCANACC_M(I,M) * FAREROT(I,M)
           SCANACC(I) = SCANACC(I) + SCANACC_M(I,M) * FAREROT(I,M)
@@ -871,6 +875,7 @@ contains
         call writeOutput1D(lonLocalIndex,latLocalIndex,'thlqacc_d',timeStamp,'mrsll', [THLQACC(I,:)/real(NDAY)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'thicacc_d',timeStamp,'mrsfl', [THICACC(I,:)/real(NDAY)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'taacc_d',timeStamp,'tas', [(TAACC(I)/REAL(NDAY))-TFREZ])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'snd_d',timeStamp,'snd', [ZSNACC(I)/REAL(NDAY)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'snoacc_d',timeStamp,'snw', [SNOACC(I)/REAL(NDAY)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'wsnoacc_d',timeStamp,'wsnw', [WSNOACC(I)/REAL(NDAY)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'tsnoacc_d',timeStamp,'tsn', [TSNOACC(I)/REAL(NDAY)])
@@ -889,6 +894,8 @@ contains
         call writeOutput1D(lonLocalIndex,latLocalIndex,'rofnacc_d',timeStamp,'mrron', [ROFNACC(I)/REAL(NDAY)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'zpndacc_d',timeStamp,'zpond', [ZPNDACC(I)/REAL(NDAY)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'snm_d' ,timeStamp,'snm', [HMFNACC(I)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'wtdacc_d',timeStamp,'wtd', [wtableACC(I)/REAL(NDAY)])
+        
         !                 !                 BEG=FSSTAR+FLSTAR-QH-QE
 
         ! Below are obviously not daily ones but I copy in as a reminder of what likely will be put out daily.
@@ -941,7 +948,6 @@ contains
       ! !                 HMFNACC(I)=HMFNACC(I)/REAL(NDAY)
       ! !                 ROFACC(I)=ROFACC(I)
       ! !                 OVRACC(I)=OVRACC(I)
-      ! !                 WTBLACC(I)=WTBLACC(I)/REAL(NDAY)
       ! !                 do J=1,IGND
       ! !                     TBARACC(I,J)=TBARACC(I,J)/REAL(NDAY)
       ! !                     THLQACC(I,J)=THLQACC(I,J)/REAL(NDAY)
@@ -1005,7 +1011,6 @@ contains
       ! !                     HMFNACC_M(I,M)=HMFNACC_M(I,M)/REAL(NDAY)
       ! !                     ROFACC_M(I,M)=ROFACC_M(I,M)   ! became [kg m-2 day-1] instead of [kg m-2 s-1
       ! !                     OVRACC_M(I,M)=OVRACC_M(I,M)   ! became [kg m-2 day-1] instead of [kg m-2 s-1]
-      ! !                     WTBLACC_M(I,M)=WTBLACC_M(I,M)/REAL(NDAY)
       ! !
       ! !                     IF (FSINACC_M(I,M)>0.0) THEN
       ! !                         ALVSACC_M(I,M)=ALVSACC_M(I,M)/(FSINACC_M(I,M)*0.5)
@@ -1075,7 +1080,7 @@ contains
       deallocate(ALIRACC, ALVSACC, EVAPACC, FLINACC, FLUTACC, FSINACC, GROACC, GTACC, &
       HFSACC, HMFNACC, OVRACC, PREACC, PRESACC, QAACC, QEVPACC, RCANACC, &
       RHOSACC, ROFACC, SCANACC, SNOACC, TAACC, TCANACC, TSNOACC, UVACC, &
-      WSNOACC, WTBLACC, ALTOTACC, GROUNDEVAP, CANOPYEVAP, TRANSPACC, ZPNDACC, &
+      WSNOACC, wtableACC, ALTOTACC, GROUNDEVAP, CANOPYEVAP, TRANSPACC, ZPNDACC, &
       ROFBACC, ROFCACC, ROFNACC, ROFSACC, TBARACC, THLQACC, THICACC, ALSNOACC)
       ! UVACC_M, PRESACC_M, QAACC_M
 
@@ -1144,9 +1149,13 @@ contains
     HFSROT          => class_rot%HFSROT,                & !< real, dimension(:,:): 
     QEVPROT         => class_rot%QEVPROT,               & !< real, dimension(:,:): 
     groundHeatFluxROT => class_rot%groundHeatFluxROT,   & !< real, dimension(:,:): Heat flux at soil surface \f$[W m^{-2} ]\f$ 
+    SCANROT         => class_rot%SCANROT,                & !< real, dimension(:,:): Intercepted frozen water stored on canopy \f$[kg m^{-2} ]\f$ 
+    RCANROT         => class_rot%RCANROT,                & !< real, dimension(:,:): Intercepted liquid water stored on canopy \f$[kg m^{-2} ]\f$ 
     SNOROT          => class_rot%SNOROT,                & !< real, dimension(:,:): 
     WSNOROT         => class_rot%WSNOROT,               & !< real, dimension(:,:): 
     RHOSROT         => class_rot%RHOSROT,               & !< real, dimension(:,:): Density of snow \f$[kg m^{-3}]\f$ 
+    ROFOROT         => class_rot%ROFOROT,               & !< real, dimension(:,:): Overland flow from top of soil column \f$[kg m^{-2} s^{-1} ]\f$ 
+    ROFBROT         => class_rot%ROFBROT,               & !< real, dimension(:,:): Base flow from bottom of soil column \f$[kg m^{-2} s^{-1} ]\f$
     ROFROT          => class_rot%ROFROT,                & !< real, dimension(:,:): 
     QFSROT          => class_rot%QFSROT,                & !< real, dimension(:,:): 
     QFGROT          => class_rot%QFGROT,                & !< real, dimension(:,:): 
@@ -1173,9 +1182,13 @@ contains
     HFSACC_MO         => class_out%HFSACC_MO,           & !< real, dimension(:) : 
     QEVPACC_MO        => class_out%QEVPACC_MO,          & !< real, dimension(:) : 
     groundHeatFlux_MO => class_out%groundHeatFlux_MO,   & !< real, dimension(:) : Heat flux at soil surface \f$[W m^{-2} ]\f$ 
-    SNOACC_MO         => class_out%SNOACC_MO,           & !< real, dimension(:) : Mass of snow pack \f$[kg m^{-2} ]\f$ 
+    SNOACC_MO         => class_out%SNOACC_MO,           & !< real, dimension(:) : Mass of snow pack \f$[kg m^{-2} ]\f$
+    SCAN_MO           => class_out%SCAN_MO,             & !< real, dimension(:) : Intercepted frozen water stored on canopy \f$[kg m^{-2} ]\f$ 
+    RCAN_MO           => class_out%RCAN_MO,             & !< real, dimension(:) : Intercepted liquid water stored on canopy \f$[kg m^{-2} ]\f$ 
     ZSNACC_MO         => class_out%ZSNACC_MO,           & !< real, dimension(:) : Depth of snow pack \f$[ m ]\f$ 
     WSNOACC_MO        => class_out%WSNOACC_MO,          & !< real, dimension(:) : Liquid water content of snow pack \f$[kg m^{-2} ]\f$ 
+    OVRACC_MO         => class_out%OVRACC_MO,           & !< real, dimension(:) : Overland flow from top of soil column \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
+    ROFBACC_MO        => class_out%ROFBACC_MO,          & !< real, dimension(:) : Base flow from bottom of the soil column \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
     ROFACC_MO         => class_out%ROFACC_MO,           & !< real, dimension(:) : Total runoff from soil \f$[kg m^{-2} s^{-1} ]\f$ 
     PREACC_MO         => class_out%PREACC_MO,           & !< real, dimension(:) : Surface precipitation rate \f$[kg m^{-2} s^{-1}]\f$ 
     EVAPACC_MO        => class_out%EVAPACC_MO,          & !< real, dimension(:) : Diagnosed total surface evaporation water vapour flux over modelled area \f$[kg m^{-2} s^{-1} ]\f$ 
@@ -1224,6 +1237,8 @@ contains
       QEVPACC_MO(I) = QEVPACC_MO(I) + QEVPROT(I,M) * FAREROT(I,M)
       groundHeatFlux_MO(I) = groundHeatFlux_MO(I) + groundHeatFluxROT(I,M) * FAREROT(I,M) !*()*()*()*()*()*()
       SNOACC_MO(I) = SNOACC_MO(I) + SNOROT(I,M) * FAREROT(I,M)
+      SCAN_MO(I) = SCAN_MO(I) + SCANROT(I,M) * FAREROT(I,M)
+      RCAN_MO(I) = RCAN_MO(I) + RCANROT(I,M) * FAREROT(I,M)
       if (RHOSROT(I,M) > 0.0) ZSNACC_MO(I) = &
                                   ZSNACC_MO(I) + SNOROT(I,M)/RHOSROT(I,M) * FAREROT(I,M)
 
@@ -1239,6 +1254,8 @@ contains
         WSNOACC_MO(I) = WSNOACC_MO(I) + WSNOROT(I,M) * FAREROT(I,M)
       end if
 
+      OVRACC_MO(I) = OVRACC_MO(I) + ROFOROT(I,M) * FAREROT(I,M)
+      ROFBACC_MO(I) = ROFBACC_MO(I) + ROFBROT(I,M) * FAREROT(I,M)
       ROFACC_MO(I) = ROFACC_MO(I) + ROFROT(I,M) * FAREROT(I,M)
       PREACC_MO(I) = PREACC_MO(I) + PREROW(I) * FAREROT(I,M)
       EVAPACC_MO(I) = EVAPACC_MO(I) + QFSROT(I,M) * FAREROT(I,M) ! Only evaporation
@@ -1247,7 +1264,7 @@ contains
         ALTOTACC_MO(I) = ALTOTACC_MO(I) + ( (FSSROW(I) - (FSGVROT(I,M) + FSGSROT(I,M) + FSGGROT(I,M))) &
                          /FSSROW(I) ) * FAREROT(I,M)
         ALSNOACC_MO(I) = ALSNOACC_MO(I) + ALBSROT(I,M)
-        altotcntr_m(i) = altotcntr_m(i) + 1
+        if (M == 1) altotcntr_m(i) = altotcntr_m(i) + 1 ! s.r.c. added if statement to prevent per-tile indexing
       end if
 
       do J = 1,IGND
@@ -1302,12 +1319,16 @@ contains
         QEVPACC_MO(I) = QEVPACC_MO(I)/real(NDMONTH)
         groundHeatFlux_MO(I) = groundHeatFlux_MO(I)/real(NDMONTH)
         SNOACC_MO(I) = SNOACC_MO(I)/real(NDMONTH)
+        SCAN_MO(I) = SCAN_MO(I)/real(NDMONTH)
+        RCAN_MO(I) = RCAN_MO(I)/real(NDMONTH)
         ZSNACC_MO(I) = ZSNACC_MO(I)/real(NDMONTH)
         WSNOACC_MO(I) = WSNOACC_MO(I)/real(NDMONTH)
         TAACC_MO(I) = TAACC_MO(I)/real(NDMONTH)
         ACTLYR_MO(I) = ACTLYR_MO(I)/real(NDMONTH)
         FTABLE_MO(I) = FTABLE_MO(I)/real(NDMONTH)
         MRSO_MO(I) = MRSO_MO(I)/real(NDMONTH)
+        OVRACC_MO(I) = OVRACC_MO(I) /real(NDMONTH)
+        ROFBACC_MO(I) = ROFBACC_MO(I) /real(NDMONTH)
         ROFACC_MO(I) = ROFACC_MO(I) /real(NDMONTH)
         PREACC_MO(I) = PREACC_MO(I) /real(NDMONTH)
         EVAPACC_MO(I) = EVAPACC_MO(I)/real(NDMONTH)
@@ -1333,7 +1354,9 @@ contains
         ! Prepare the timestamp for this month (need in size 1 array)
         timeStamp = consecDays
 
-        call writeOutput1D(lonLocalIndex,latLocalIndex,'sisnthick_mo'   ,timeStamp,'sisnthick', [ZSNACC_MO(I)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'scan_mo'   ,timeStamp,'scanopy', [SCAN_MO(I)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'rcan_mo'   ,timeStamp,'rcanopy', [RCAN_MO(I)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'snd_mo'   ,timeStamp,'snd', [ZSNACC_MO(I)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'fsinacc_mo' ,timeStamp,'rsds', [FSINACC_MO(I)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'fsstar_mo' ,timeStamp,'rss', [FSSTAR_MO])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'flstar_mo' ,timeStamp,'rls', [FLSTAR_MO])
@@ -1346,6 +1369,8 @@ contains
         call writeOutput1D(lonLocalIndex,latLocalIndex,'groundevap',timeStamp,'evspsblsoi', [GROUNDEVAP(I)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'canopyevap',timeStamp,'evspsblveg', [CANOPYEVAP(I)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'evspsbl_mo',timeStamp,'evspsbl', [CANOPYEVAP(I) + GROUNDEVAP(I) + TRANSPACC_MO(I)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'ovracc_mo' ,timeStamp,'mrros', [OVRACC_MO(I)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'rofbacc_mo' ,timeStamp,'mrrob', [ROFBACC_MO(I)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'rofacc_mo' ,timeStamp,'mrro', [ROFACC_MO(I)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'preacc_mo' ,timeStamp,'pr', [PREACC_MO(I)])
         ! call writeOutput1D(lonLocalIndex,latLocalIndex,'evapacc_mo',timeStamp,'evap', [EVAPACC_MO(I)])
@@ -1502,7 +1527,7 @@ contains
       if (FSSROW(I) > 0.0) then
         ALTOTACC_YR(I) = ALTOTACC_YR(I) + ((FSSROW(I) - (FSGVROT(I,M) + FSGSROT(I,M) + FSGGROT(I,M))) &
                          /FSSROW(I) ) * FAREROT(I,M)
-        altotcntr_yr(i) = altotcntr_yr(i) + 1
+        if (M == 1) altotcntr_yr(i) = altotcntr_yr(i) + 1 ! s.r.c. added if statement to prevent per-tile indexing
       end if
 
       ! Check if the active layer has become more shallow or deepened.
@@ -1562,6 +1587,7 @@ contains
       call writeOutput1D(lonLocalIndex,latLocalIndex,'qe_yr'     ,timeStamp,'hfls', [QE_YR])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'rofacc_yr' ,timeStamp,'mrro', [ROFACC_YR(i)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'preacc_yr' ,timeStamp,'pr', [PREACC_YR(i)])
+      call writeOutput1D(lonLocalIndex,latLocalIndex,'taacc_yr' ,timeStamp,'tas', [TAACC_YR(i)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'evapacc_yr' ,timeStamp,'evspsbl', [EVAPACC_YR(i)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'transpacc_yr' ,timeStamp,'tran', [TRANSPACC_YR(i)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'altotacc_yr' ,timeStamp,'albs', [ALTOTACC_YR(i)])
@@ -1591,7 +1617,7 @@ contains
   subroutine convertUnitsCTEM (nltest, nmtest)
 
     use classicParams, only : icc, ignd, iccp1, wtCH4, convertkgC, iccp2
-    use ctemStateVars, only : vrot
+    use ctemStateVars, only : vrot, c_switch
 
     implicit none
 
@@ -1612,6 +1638,8 @@ contains
     rgvegrow          => vrot%rgveg,                    & !< real, dimension(:,:,:) :
     litresvegrow      => vrot%litresveg,                & !< real, dimension(:,:,:,:) :
     soilcresvegrow    => vrot%soilcresveg,              & !< real, dimension(:,:,:,:) :
+    litrfallvegrow    => vrot%litrfallveg,              & !< real, dimension(:,:,:,:) :litterfall for each pft
+    humiftrsvegrow    => vrot%humiftrsveg,              & !< real, dimension(:,:,:,:) : Transfer of humidified litter from litter to soil C pool 
     npprow            => vrot%npp,                      & !< real, dimension(:,:) :
     neprow            => vrot%nep,                      & !< real, dimension(:,:) :
     nbprow            => vrot%nbp,                      & !< real, dimension(:,:) :
@@ -1651,6 +1679,8 @@ contains
             nppvegrow(i,m,j) = nppvegrow(i,m,j) * convertkgC
             nepvegrow(i,m,j) = nepvegrow(i,m,j) * convertkgC
             nbpvegrow(i,m,j) = nbpvegrow(i,m,j) * convertkgC
+            litrfallvegrow(i,m,j) = litrfallvegrow(i,m,j) * convertkgC
+            
             hetroresvegrow(i,m,j) = hetroresvegrow(i,m,j) * convertkgC
             autoresvegrow(i,m,j) = autoresvegrow(i,m,j) * convertkgC
             rmrvegrow(i,m,j) = rmrvegrow(i,m,j) * convertkgC
@@ -1658,7 +1688,10 @@ contains
             do k = 1,ignd
               litresvegrow(i,m,j,k)=litresvegrow(i,m,j,k)*convertkgC
               soilcresvegrow(i,m,j,k)=soilcresvegrow(i,m,j,k)*convertkgC
+              humiftrsvegrow(i,m,j,k) = humiftrsvegrow(i,m,j,k) * convertkgC
             end do
+
+
 
             ! emit_co2,like all fire gas fluxes is in kg {species} / m2 / s. So we need
             ! to convert from kg CO2/m2/s to kg C/m2/s. Since 1 g C = 0.083 mole CO2 = 3.664 g CO2
@@ -1712,7 +1745,7 @@ contains
 
     use classStateVars, only : class_rot
     use ctemStateVars,  only : vrot, c_switch !, resetdaily, ctem_grd ctem_tile,
-    use classicParams,  only : icc, ignd, nmos, iccp1, wtCH4, seed, convertkgC, iccp2
+    use classicParams,  only : icc, ignd, nmos, iccp1, wtCH4, seed, convertkgC, iccp2, convertg2kg, convertkgN
     use outputManager,  only : writeOutput1D, consecDays
 
     implicit none
@@ -1751,8 +1784,6 @@ contains
     real, allocatable, dimension(:) :: tltrleaf_g !<
     real, allocatable, dimension(:) :: gavgltms_g !<
     real, allocatable, dimension(:) :: vgbiomas_g !<
-    real, allocatable, dimension(:) :: vgbiomas_ns_g !<
-    real, allocatable, dimension(:) :: vgbiomas_s_g  !<
     real, allocatable, dimension(:) :: gavglai_g  !<
     real, allocatable, dimension(:) :: gavgscms_g !<
     real, allocatable, dimension(:) :: leafns2s_g !<
@@ -1821,9 +1852,11 @@ contains
     real, allocatable, dimension(:,:) :: anvegrow_g !<
     real, allocatable, dimension(:,:) :: rmatctem_g !<
 
-    real, allocatable, dimension(:)   :: bnf_g         !<
-    real, allocatable, dimension(:)   :: bnf_anthrop_g !<
-    real, allocatable, dimension(:)   :: bnf_natural_g !<
+    real, allocatable, dimension(:)   :: bnf_tot_g     !<
+    real, allocatable, dimension(:)   :: bnf_s_Cveg_g  !<
+    real, allocatable, dimension(:)   :: bnf_free_g    !<
+    real, allocatable, dimension(:)   :: bnf_ant_g     !<
+    real, allocatable, dimension(:)   :: bnf_nat_g     !<
     real, allocatable, dimension(:)   :: nitrif_g      !<
     real, allocatable, dimension(:)   :: no_nit_g      !<
     real, allocatable, dimension(:)   :: no_denit_g    !<
@@ -1837,7 +1870,6 @@ contains
     real, allocatable, dimension(:)   :: appl_fert_g   !<
     real, allocatable, dimension(:)   :: ndep_nh4_g    !<
     real, allocatable, dimension(:)   :: ndep_no3_g    !<
-    real, allocatable, dimension(:)   :: ndemand_wp_g  !<
     real, allocatable, dimension(:)   :: ndemand_wp_npp_g     !<
     real, allocatable, dimension(:)   :: nuptake_p_nh4_g      !<
     real, allocatable, dimension(:)   :: nuptake_p_no3_g      !<
@@ -1917,17 +1949,17 @@ contains
     real, allocatable, dimension(:,:) :: emit_ch4_t !<
     real, allocatable, dimension(:,:) :: smfuncveg_t !<
     real, allocatable, dimension(:,:) :: vgbiomas_t       !<
-    real, allocatable, dimension(:,:) :: vgbiomas_ns_t    !<
-    real, allocatable, dimension(:,:) :: vgbiomas_s_t     !<
     real, allocatable, dimension(:,:) :: leafns2s_t       !<
     real, allocatable, dimension(:,:) :: stemns2s_t       !<
     real, allocatable, dimension(:,:) :: rootns2s_t       !<
     real, allocatable, dimension(:,:) :: re_alloc_s2l_t   !<
     real, allocatable, dimension(:,:) :: re_alloc_r2l_t   !<
     real, allocatable, dimension(:,:) :: re_alloc_sr2l_t  !<
-    real, allocatable, dimension(:,:) :: bnf_t            !<
-    real, allocatable, dimension(:,:) :: bnf_anthrop_t    !<
-    real, allocatable, dimension(:,:) :: bnf_natural_t    !<
+    real, allocatable, dimension(:,:) :: bnf_tot_t        !<
+    real, allocatable, dimension(:,:) :: bnf_s_Cveg_t     !<
+    real, allocatable, dimension(:,:) :: bnf_free_t       !<
+    real, allocatable, dimension(:,:) :: bnf_ant_t        !<
+    real, allocatable, dimension(:,:) :: bnf_nat_t        !<
     real, allocatable, dimension(:,:) :: nitrif_t         !<
     real, allocatable, dimension(:,:) :: no_nit_t         !<
     real, allocatable, dimension(:,:) :: no_denit_t       !<
@@ -1941,7 +1973,6 @@ contains
     real, allocatable, dimension(:,:) :: appl_fert_t      !<
     real, allocatable, dimension(:,:) :: ndep_nh4_t       !<
     real, allocatable, dimension(:,:) :: ndep_no3_t       !<
-    real, allocatable, dimension(:,:) :: ndemand_wp_t     !<
     real, allocatable, dimension(:,:) :: ndemand_wp_npp_t     !<
     real, allocatable, dimension(:,:) :: nuptake_p_nh4_t      !<
     real, allocatable, dimension(:,:) :: nuptake_p_no3_t      !<
@@ -2001,6 +2032,7 @@ contains
     hetroresvegrow    => vrot%hetroresveg,                    & !< real, dimension(:,:,:) :
     autoresvegrow     => vrot%autoresveg,                     & !< real, dimension(:,:,:) :
     litresvegrow      => vrot%litresveg,                      & !< real, dimension(:,:,:,:) :
+    litrfallvegrow    => vrot%litrfallveg,                    & !< real, dimension(:,:,:,:) :
     soilcresvegrow    => vrot%soilcresveg,                    & !< real, dimension(:,:,:,:) :
     rmlvegaccrow      => vrot%rmlvegacc,                      & !< real, dimension(:,:,:) :
     rmsvegrow         => vrot%rmsveg,                         & !< real, dimension(:,:,:) :
@@ -2020,7 +2052,6 @@ contains
     emit_ocrow        => vrot%emit_oc,                        & !< real, dimension(:,:,:) :
     emit_bcrow        => vrot%emit_bc,                        & !< real, dimension(:,:,:) :
     burnfracrow       => vrot%burnfrac,                       & !< real, dimension(:,:) :
-    burnvegfrow       => vrot%burnvegf,                       & !< real, dimension(:,:,:) :
     smfuncvegrow      => vrot%smfuncveg,                      & !< real, dimension(:,:,:) :
     ! btermrow          => vrot%bterm,                          & !< real, dimension(:,:,:) :
     ! ltermrow          => vrot%lterm,                          & !< real, dimension(:,:) :
@@ -2048,7 +2079,7 @@ contains
     nrootmassrow      => vrot%nrootmass,                      & !< real, dimension(:,:,:) :
     nrootmass_NSrow    => vrot%nrootmass_ns,                  & !< real, dimension(:,:,:) :
     nrootmasssrow     => vrot%nrootmass_s,                    & !< real, dimension(:,:,:) :
-    nvgbiomas_vegrow  => vrot%nvgbiomas_veg,                  & !< real, dimension(:,:,:) :
+    nvgbiomasvegrow  => vrot%nvgbiomas_veg,                  & !< real, dimension(:,:,:) :
     c2nveg_lrow       => vrot%c2nveg_l,                       & !< real, dimension(:,:,:) :
     c2nveg_srow       => vrot%c2nveg_s,                       & !< real, dimension(:,:,:) :
     c2nveg_rrow       => vrot%c2nveg_r,                       & !< real, dimension(:,:,:) :
@@ -2056,8 +2087,6 @@ contains
     c2nveg_litrrow    => vrot%c2nveg_litr,                    & !< real, dimension(:,:,:) :
     c2nveg_humusrow   => vrot%c2nveg_humus,                   & !< real, dimension(:,:,:) :
     vgbiomas_vegrow   => vrot%vgbiomas_veg,                   & !< real, dimension(:,:,:) :
-    vgbiomasns_vegrow => vrot%vgbiomasns_veg,                 & !< real, dimension(:,:,:) :
-    vgbiomass_vegrow  => vrot%vgbiomass_veg,                  & !< real, dimension(:,:,:) :
     stemmassrow       => vrot%stemmass,                       & !< real, dimension(:,:,:) :
     stemmass_NSrow     => vrot%stemmass_ns,                   & !< real, dimension(:,:,:) :
     stemmasssrow      => vrot%stemmass_s,                     & !< real, dimension(:,:,:) :
@@ -2078,8 +2107,6 @@ contains
     litresrow         => vrot%litres,                         & !< real, dimension(:,:) :
     socresrow         => vrot%socres,                         & !< real, dimension(:,:) :
     vgbiomasrow       => vrot%vgbiomas,                       & !< real, dimension(:,:) :
-    vgbiomasnsrow     => vrot%vgbiomas_ns,                    & !< real, dimension(:,:) :
-    vgbiomassrow      => vrot%vgbiomas_s,                     & !< real, dimension(:,:) :
     gavgltmsrow       => vrot%gavgltms,                       & !< real, dimension(:,:) :
     gavgscmsrow       => vrot%gavgscms,                       & !< real, dimension(:,:) :
 
@@ -2116,85 +2143,51 @@ contains
     litrfallrow       => vrot%litrfall,                       & !< real, dimension(:,:) :
     humiftrsrow       => vrot%humiftrs,                       & !< real, dimension(:,:) :
 
-    bnfrow            => vrot%bnf,                            & !< real, dimension(:,:)   :
-    bnf_anthroprow    => vrot%bnf_anthrop,                    & !< real, dimension(:,:)   :
-    bnf_naturalrow    => vrot%bnf_natural,                    & !< real, dimension(:,:)   :
-    bnfvegrow         => vrot%bnfveg,                         & !< real, dimension(:,:,:) :
-    nitrifrow         => vrot%nitrif,                         & !< real, dimension(:,:)   :
+    bnftotrow        => vrot%bnf_tot,                      & !< real, dimension(:,:,:)   :
+    bnfsCvegrow      => vrot%bnf_s_Cveg,                   & !< real, dimension(:,:,:)   :
+    bnffreerow       => vrot%bnf_free,                     & !< real, dimension(:,:,:)   :
+    bnfantrow        => vrot%bnf_ant,                      & !< real, dimension(:,:,:)   :
+    bnfnatrow        => vrot%bnf_nat,                      & !< real, dimension(:,:,:)   :
     nitrifvegrow      => vrot%nitrifveg,                      & !< real, dimension(:,:,:) :
-    no_nitrow         => vrot%no_nit,                         & !< real, dimension(:,:)   :
     no_nitvegrow      => vrot%no_nitveg,                      & !< real, dimension(:,:,:) :
-    no_denitrow       => vrot%no_denit,                       & !< real, dimension(:,:)   :
     no_denitvegrow    => vrot%no_denitveg,                    & !< real, dimension(:,:,:) :
-    no_nitdenitrow    => vrot%no_nitdenit,                    & !< real, dimension(:,:)   :
     no_nitdenitvegrow => vrot%no_nitdenitveg,                 & !< real, dimension(:,:,:) :
-    n2o_nitrow        => vrot%n2o_nit,                        & !< real, dimension(:,:)   :
     n2o_nitvegrow     => vrot%n2o_nitveg,                     & !< real, dimension(:,:,:) :
-    n2o_denitrow      => vrot%n2o_denit,                      & !< real, dimension(:,:)   :
     n2o_denitvegrow   => vrot%n2o_denitveg,                   & !< real, dimension(:,:,:) :
-    n2o_nitdenitrow   => vrot%n2o_nitdenit,                   & !< real, dimension(:,:)   :
     n2o_nitdenitvegrow=> vrot%n2o_nitdenitveg,                & !< real, dimension(:,:,:) :
-    n2_denitrow       => vrot%n2_denit,                       & !< real, dimension(:,:)   :
     n2_denitvegrow    => vrot%n2_denitveg,                    & !< real, dimension(:,:,:) :
-    nvolrow           => vrot%nvol,                           & !< real, dimension(:,:)   :
     nvolvegrow        => vrot%nvolveg,                        & !< real, dimension(:,:,:) :
-    nleachrow         => vrot%nleach,                         & !< real, dimension(:,:)   :
     nleachvegrow      => vrot%nleachveg,                      & !< real, dimension(:,:,:) :
     appl_fertrow      => vrot%appl_fert,                      & !< real, dimension(:,:,:) :
     ndep_nh4row       => vrot%ndep_nh4,                       & !< real, dimension(:,:,:) :
     ndep_no3row       => vrot%ndep_no3,                       & !< real, dimension(:,:,:) :
-    ndemandveg_wprow  => vrot%ndemandveg_wp,                  & !< real, dimension(:,:,:) :
     ndemandveg_wp_npprow     => vrot%ndemandveg_wp_npp,       & !< real, dimension(:,:,:) :
-    nuptake_p_nh4row         => vrot%nuptake_p_nh4,           & !< real, dimension(:,:)   :
     nuptakeveg_p_nh4row      => vrot%nuptakeveg_p_nh4,        & !< real, dimension(:,:,:) :
-    nuptake_p_no3row         => vrot%nuptake_p_no3,           & !< real, dimension(:,:)   :
     nuptakeveg_p_no3row      => vrot%nuptakeveg_p_no3,        & !< real, dimension(:,:,:) :
-    nuptake_a_actl_nh4row    => vrot%nuptake_a_actl_nh4,      & !< real, dimension(:,:)   :
     nuptakeveg_a_actl_nh4row => vrot%nuptakeveg_a_actl_nh4,   & !< real, dimension(:,:,:) :
-    nuptake_a_actl_no3row    => vrot%nuptake_a_actl_no3,      & !< real, dimension(:,:)   :
     nuptakeveg_a_actl_no3row => vrot%nuptakeveg_a_actl_no3,   & !< real, dimension(:,:,:) :
     nallocveg_lrow       => vrot%nallocveg_l,                 & !< real, dimension(:,:,:) :
-    nalloc_lrow          => vrot%nalloc_l,                    & !< real, dimension(:,:)   :
     nallocveg_srow       => vrot%nallocveg_s,                 & !< real, dimension(:,:,:) :
-    nalloc_srow          => vrot%nalloc_s,                    & !< real, dimension(:,:)   :
     nallocveg_rrow       => vrot%nallocveg_r,                 & !< real, dimension(:,:,:) :
-    nalloc_rrow          => vrot%nalloc_r,                    & !< real, dimension(:,:)   :
     nresorpedveg_srow    => vrot%nresorpedveg_s,              & !< real, dimension(:,:,:) :
-    nresorped_srow       => vrot%nresorped_s,                 & !< real, dimension(:,:)   :
     nresorpedveg_rrow    => vrot%nresorpedveg_r,              & !< real, dimension(:,:,:) :
-    nresorped_rrow       => vrot%nresorped_r,                 & !< real, dimension(:,:)   :
     nre_allocveg_s2lrow  => vrot%nre_allocveg_s2l,            & !< real, dimension(:,:,:) :
-    nre_alloc_s2lrow     => vrot%nre_alloc_s2l,               & !< real, dimension(:,:)   :
     nre_allocveg_r2lrow  => vrot%nre_allocveg_r2l,            & !< real, dimension(:,:,:) :
-    nre_alloc_r2lrow     => vrot%nre_alloc_r2l,               & !< real, dimension(:,:)   :
     nleafns2svegrow      => vrot%nleafns2sveg,                & !< real, dimension(:,:,:) :
-    nleafns2srow         => vrot%nleafns2s,                   & !< real, dimension(:,:)   :
     nstemns2svegrow      => vrot%nstemns2sveg,                & !< real, dimension(:,:,:) :
-    nstemns2srow         => vrot%nstemns2s,                   & !< real, dimension(:,:)   :
     nrootns2svegrow      => vrot%nrootns2sveg,                & !< real, dimension(:,:,:) :
-    nrootns2srow         => vrot%nrootns2s,                   & !< real, dimension(:,:)   :
     nlitrveg_lrow        => vrot%nlitrveg_l,                  & !< real, dimension(:,:,:) :
-    nlitr_lrow           => vrot%nlitr_l,                     & !< real, dimension(:,:)   :
     nlitrveg_srow        => vrot%nlitrveg_s,                  & !< real, dimension(:,:,:) :
-    nlitr_srow           => vrot%nlitr_s,                     & !< real, dimension(:,:)   :
     nlitrveg_rrow        => vrot%nlitrveg_r,                  & !< real, dimension(:,:,:) :
-    nlitr_rrow           => vrot%nlitr_r,                     & !< real, dimension(:,:)   :
     gl2bl_grass_nfluxrow => vrot%gl2bl_grass_nflux,           & !< real, dimension(:,:,:) :
-    gl2bl_grass_nflux_gavgrow => vrot%gl2bl_grass_nflux_gavg, & !< real, dimension(:,:)   :
     nhumtrsvegrow        => vrot%nhumtrsveg,                  & !< real, dimension(:,:,:) :
-    nhumtrsrow           => vrot%nhumtrs,                     & !< real, dimension(:,:)   :
     nmineralveg_litrrow  => vrot%nmineralveg_litr,            & !< real, dimension(:,:,:) :
-    nmineral_litrrow     => vrot%nmineral_litr,               & !< real, dimension(:,:)   :
     nmineralveg_humusrow => vrot%nmineralveg_humus,           & !< real, dimension(:,:,:) :
-    nmineral_humusrow    => vrot%nmineral_humus,              & !< real, dimension(:,:)   :
     nimmobilveg_nh4row   => vrot%nimmobilveg_nh4,             & !< real, dimension(:,:,:) :
-    nimmobil_nh4row      => vrot%nimmobil_nh4,                & !< real, dimension(:,:)   :
     nimmobilveg_no3row   => vrot%nimmobilveg_no3,             & !< real, dimension(:,:,:) :
-    nimmobil_no3row      => vrot%nimmobil_no3,                & !< real, dimension(:,:)   :
-    fNnetlandvegrow      => vrot%fNnetlandveg,                & !< real, dimension(:,:,:) :
-    fNnetlandrow         => vrot%fNnetland,                   & !< real, dimension(:,:)   :
-    nvgbiomasrow         => vrot%nvgbiomas                    & !< real, dimension(:,:)   :
+    fNnetlandvegrow      => vrot%fNnetlandveg                 & !< real, dimension(:,:,:) :
     )
+    
 
     ! Allocate the grid average and tile average structures
     allocate(gpp_g (nltest),npp_g (nltest),nbp_g (nltest),socres_g (nltest), &
@@ -2202,7 +2195,7 @@ contains
              rml_g (nltest),rms_g (nltest),rg_g (nltest),leaflitr_g (nltest),tltrstem_g (nltest), &
              tltrroot_g (nltest),nep_g (nltest),hetrores_g (nltest),dstcemls_g (nltest), &
              humiftrs_g (nltest),rmr_g (nltest),tltrleaf_g (nltest),gavgltms_g (nltest), &
-             vgbiomas_g (nltest),vgbiomas_ns_g (nltest),vgbiomas_s_g (nltest), gavglai_g (nltest), &
+             vgbiomas_g (nltest), gavglai_g (nltest), &
              gavgscms_g (nltest),gleafmas_g (nltest),gleafmas_ns_g (nltest),gleafmas_s_g (nltest), &
              bleafmas_g (nltest),stemmass_g (nltest),stemmass_ns_g (nltest),stemmass_s_g (nltest), &
              rootmass_g (nltest),rootmass_ns_g (nltest),rootmass_s_g (nltest),litrmass_g (nltest), &
@@ -2213,14 +2206,14 @@ contains
              ch4soills_g (nltest),afrleaf_g (nltest,icc),afrstem_g (nltest,icc), &
              afrroot_g (nltest,icc),lfstatus_g (nltest,icc),rmlvegrow_g (nltest,icc),anvegrow_g(nltest,icc), &
              rmatctem_g (nltest,ignd),leafns2s_g (nltest),stemns2s_g (nltest),rootns2s_g (nltest), &
-             re_alloc_s2l_g(nltest),re_alloc_r2l_g(nltest),re_alloc_sr2l_g(nltest),bnf_g (nltest), &
-             bnf_anthrop_g (nltest),bnf_natural_g (nltest), nh4_mass_g (nltest), no3_mass_g (nltest), &
+             re_alloc_s2l_g(nltest),re_alloc_r2l_g(nltest),re_alloc_sr2l_g(nltest),bnf_tot_g (nltest),bnf_s_Cveg_g (nltest),&
+             bnf_free_g (nltest),bnf_nat_g (nltest),bnf_ant_g (nltest), nh4_mass_g (nltest), no3_mass_g (nltest), &
              nitrif_g(nltest), no_nit_g(nltest), no_denit_g(nltest), no_nitdenit_g(nltest), n2o_nit_g(nltest), &
              n2o_denit_g(nltest), n2o_nitdenit_g(nltest), n2_denit_g(nltest), nvol_g(nltest), nleach_g(nltest), &
              appl_fert_g(nltest), ndep_nh4_g(nltest), ndep_no3_g(nltest), ngleafmas_g (nltest), &
              ngleafmas_ns_g (nltest), ngleafmas_s_g (nltest), nbleafmas_g (nltest), nstemmass_g (nltest), &
              nstemmass_ns_g (nltest), nstemmass_s_g (nltest), nrootmass_g (nltest), nrootmass_ns_g (nltest), &
-             nrootmass_s_g (nltest),  nlitrmass_g (nltest), soilnmas_g (nltest), ndemand_wp_g(nltest), &
+             nrootmass_s_g (nltest),  nlitrmass_g (nltest), soilnmas_g (nltest), &
              ndemand_wp_npp_g(nltest), nuptake_p_nh4_g(nltest), nuptake_p_no3_g(nltest), nuptake_a_actl_nh4_g(nltest), &
              nuptake_a_actl_no3_g(nltest), nalloc_l_g(nltest), nalloc_s_g(nltest), nalloc_r_g(nltest), &
              nresorped_s_g(nltest), nresorped_r_g(nltest), nre_alloc_s2l_g(nltest), nre_alloc_r2l_g(nltest), &
@@ -2235,20 +2228,22 @@ contains
              rootdpth_t (nltest,nmtest),roottemp_t (nltest,nmtest),slai_t (nltest,nmtest),afrroot_t (nltest,nmtest), &
              afrleaf_t (nltest,nmtest),afrstem_t (nltest,nmtest),laimaxg_t (nltest,nmtest),stemmass_t (nltest,nmtest), &
              stemmass_ns_t(nltest,nmtest),stemmass_s_t(nltest,nmtest),vgbiomas_t(nltest,nmtest), &
-             vgbiomas_ns_t(nltest,nmtest),vgbiomas_s_t(nltest,nmtest),nvgbiomas_t(nltest,nmtest), &
+             nvgbiomas_t(nltest,nmtest), &
              rootmass_t(nltest,nmtest),rootmass_ns_t (nltest,nmtest),rootmass_s_t (nltest,nmtest),litrmass_t (nltest,nmtest,ignd), &
              gleafmas_t(nltest,nmtest),gleafmas_ns_t (nltest,nmtest),gleafmas_s_t (nltest,nmtest),bleafmas_t(nltest,nmtest), &
              soilcmas_t(nltest,nmtest,ignd),emit_co2_t (nltest,nmtest),emit_ch4_t (nltest,nmtest),smfuncveg_t (nltest,nmtest), &
              leafns2s_t(nltest,nmtest),stemns2s_t(nltest,nmtest),rootns2s_t (nltest,nmtest), &
-             re_alloc_s2l_t(nltest,nmtest),re_alloc_r2l_t(nltest,nmtest),re_alloc_sr2l_t(nltest,nmtest),bnf_t(nltest,nmtest), &
-             bnf_anthrop_t(nltest,nmtest),bnf_natural_t(nltest,nmtest),nh4_mass_t(nltest,nmtest),no3_mass_t(nltest,nmtest), &
+             re_alloc_s2l_t(nltest,nmtest),re_alloc_r2l_t(nltest,nmtest),re_alloc_sr2l_t(nltest,nmtest), &
+             bnf_tot_t(nltest,nmtest),bnf_s_Cveg_t(nltest,nmtest), &
+             bnf_free_t(nltest,nmtest),bnf_nat_t(nltest,nmtest),bnf_ant_t(nltest,nmtest), &
+             nh4_mass_t(nltest,nmtest),no3_mass_t(nltest,nmtest), &
              nitrif_t(nltest,nmtest), no_nit_t(nltest,nmtest), no_denit_t(nltest,nmtest), no_nitdenit_t(nltest,nmtest), &
              n2o_nit_t(nltest,nmtest), n2o_denit_t(nltest,nmtest), n2o_nitdenit_t(nltest,nmtest), n2_denit_t(nltest,nmtest), &
              nvol_t(nltest,nmtest), nleach_t(nltest,nmtest), appl_fert_t(nltest,nmtest), ndep_nh4_t(nltest,nmtest), &
              ndep_no3_t(nltest,nmtest),ngleafmas_t(nltest,nmtest),ngleafmas_ns_t(nltest,nmtest),ngleafmas_s_t(nltest,nmtest), &
              nbleafmas_t(nltest,nmtest),nstemmass_t(nltest,nmtest),nstemmass_ns_t(nltest,nmtest),nstemmass_s_t(nltest,nmtest), &
              nrootmass_t(nltest,nmtest),nrootmass_ns_t(nltest,nmtest), nrootmass_s_t(nltest,nmtest),soilnmas_t(nltest,nmtest), &
-             nlitrmass_t(nltest,nmtest), ndemand_wp_t(nltest,nmtest), ndemand_wp_npp_t(nltest,nmtest), nuptake_p_nh4_t(nltest,nmtest), &
+             nlitrmass_t(nltest,nmtest), ndemand_wp_npp_t(nltest,nmtest), nuptake_p_nh4_t(nltest,nmtest), &
              nuptake_p_no3_t(nltest,nmtest), nuptake_a_actl_nh4_t(nltest,nmtest), nuptake_a_actl_no3_t(nltest,nmtest), &
              nalloc_l_t(nltest,nmtest), nalloc_s_t(nltest,nmtest), nalloc_r_t(nltest,nmtest), nresorped_s_t(nltest,nmtest), &
              nresorped_r_t(nltest,nmtest), nre_alloc_s2l_t(nltest,nmtest), nre_alloc_r2l_t(nltest,nmtest), &
@@ -2282,13 +2277,13 @@ contains
     stemmass_t(:,:) = 0.0 ; rootmass_t(:,:) = 0.0
     emit_co2_t(:,:) = 0.0; rmatctem_t(:,:,:) = 0.0
     soilcmas_t(:,:,:) = 0.0 ; litrmass_t(:,:,:) = 0.0
-    vgbiomas_ns_g(:) = 0.0 ; vgbiomas_s_g(:) = 0.0 ; bnf_g(:) = 0.0
     gleafmas_ns_g(:) = 0.0 ; gleafmas_s_g(:) = 0.0 ; stemmass_ns_g(:) = 0.0
     stemmass_s_g(:) = 0.0 ; rootmass_ns_g(:) = 0.0 ; rootmass_s_g(:) = 0.0
     leafns2s_g(:) = 0.0 ; stemns2s_g(:) = 0.0 ; rootns2s_g(:) = 0.0
     re_alloc_s2l_g(:) = 0.0 ; re_alloc_r2l_g(:) = 0.0 ; re_alloc_sr2l_g(:) = 0.0
-    bnf_anthrop_g(:) = 0.0 ; bnf_natural_g(:) = 0.0 ; nh4_mass_g(:) = 0.0
-    no3_mass_g(:) = 0.0 ; nitrif_g(:) = 0.0 ; no_nit_g(:) = 0.0 ; no_denit_g(:) = 0.0
+    bnf_tot_g(:) = 0.0; bnf_s_Cveg_g(:) = 0.0
+    bnf_free_g(:) = 0.0 ; bnf_ant_g(:) = 0.0 ; bnf_nat_g(:) = 0.0
+    nh4_mass_g(:) = 0.0 ; no3_mass_g(:) = 0.0 ; nitrif_g(:) = 0.0 ; no_nit_g(:) = 0.0 ; no_denit_g(:) = 0.0
     no_nitdenit_g(:) = 0.0 ; n2o_nit_g(:) = 0.0 ; n2o_denit_g(:) = 0.0
     n2o_nitdenit_g(:) = 0.0 ; n2_denit_g(:) = 0.0 ; nvol_g(:) = 0.0 ; nleach_g(:) = 0.0
     appl_fert_g(:) = 0.0 ; ndep_nh4_g(:) = 0.0 ; ndep_no3_g(:) = 0.0
@@ -2296,8 +2291,7 @@ contains
     nbleafmas_g(:) = 0.0 ; nstemmass_g(:) = 0.0 ; nstemmass_ns_g(:) = 0.0
     nstemmass_s_g(:) = 0.0 ; nrootmass_g(:) = 0.0 ; nrootmass_ns_g(:) = 0.0
     nrootmass_s_g(:) = 0.0 ; nlitrmass_g(:) = 0.0 ; soilnmas_g(:) = 0.0
-    ndemand_wp_g(:) = 0.0 ; ndemand_wp_npp_g(:) = 0.0 ;nuptake_p_nh4_g(:) = 0.0
-    ndemand_wp_t(:,:) = 0.0 ; ndemand_wp_npp_t(:,:) = 0.0 
+    ndemand_wp_npp_g(:) = 0.0 ;nuptake_p_nh4_g(:) = 0.0
     nuptake_p_no3_g(:) = 0.0 ; nuptake_a_actl_nh4_g(:) = 0.0
     nuptake_a_actl_no3_g(:) = 0.0
     nalloc_l_g(:) = 0.0 ; nalloc_s_g(:) = 0.0 ; nalloc_r_g(:) = 0.0
@@ -2310,6 +2304,38 @@ contains
     nhumtrs_g(:) = 0.0 ; nmineral_litr_g(:) = 0.0 ; nmineral_humus_g(:) = 0.0
     nimmobil_nh4_g(:) = 0.0 ; nimmobil_no3_g(:) = 0.0 ; nvgbiomas_g(:) = 0.0
     fNnetland_g(:) = 0.0
+    nh4_mass_t(:,:) = 0.0 ; no3_mass_t(:,:) = 0.0
+    ngleafmas_t(:,:) = 0.0 ; ngleafmas_ns_t(:,:) = 0.0 ; ngleafmas_s_t(:,:) = 0.0
+    nbleafmas_t(:,:) = 0.0 ; nstemmass_t(:,:) = 0.0 ; nstemmass_ns_t(:,:) = 0.0
+    nstemmass_s_t(:,:) = 0.0 ; nrootmass_t(:,:) = 0.0 ; nrootmass_ns_t(:,:) = 0.0
+    nrootmass_s_t(:,:) = 0.0 ; nlitrmass_t(:,:) = 0.0 ; soilnmas_t(:,:) = 0.0
+    nvgbiomas_t(:,:) = 0.0
+    c2n_l_t(:,:) = 0.0 ; c2n_s_t(:,:) = 0.0 ; c2n_r_t(:,:) = 0.0
+    c2n_wp_t(:,:) = 0.0 ; c2n_litr_t(:,:) = 0.0 ; c2n_humus_t(:,:) = 0.0
+    bnf_tot_t(:,:) = 0.0; bnf_s_Cveg_t(:,:) = 0.0
+    bnf_free_t(:,:) = 0.0 ; bnf_ant_t(:,:) = 0.0 ; bnf_nat_t(:,:) = 0.0
+    nitrif_t(:,:) = 0.0 ; no_nit_t(:,:) = 0.0 ; no_denit_t(:,:) = 0.0
+    no_nitdenit_t(:,:) = 0.0 ; n2o_nit_t(:,:) = 0.0 ; n2o_denit_t(:,:) = 0.0
+    n2o_nitdenit_t(:,:) = 0.0 ; n2_denit_t(:,:) = 0.0 ; nvol_t(:,:) = 0.0 ; nleach_t(:,:) = 0.0
+    appl_fert_t(:,:) = 0.0 ; ndep_nh4_t(:,:) = 0.0 ; ndep_no3_t(:,:) = 0.0
+    ndemand_wp_npp_t(:,:) = 0.0 ;nuptake_p_nh4_t(:,:) = 0.0
+    nuptake_p_no3_t(:,:) = 0.0 ; nuptake_a_actl_nh4_t(:,:) = 0.0
+    nuptake_a_actl_no3_t(:,:) = 0.0
+    nalloc_l_t(:,:) = 0.0 ; nalloc_s_t(:,:) = 0.0 ; nalloc_r_t(:,:) = 0.0
+    nresorped_s_t(:,:) = 0.0 ; nresorped_r_t(:,:) = 0.0 ; nre_alloc_s2l_t(:,:) = 0.0
+    nre_alloc_r2l_t(:,:) = 0.0; nleafns2s_t(:,:) = 0.0 ; nstemns2s_t(:,:) = 0.0
+    nrootns2s_t(:,:) = 0.0 ; nlitr_l_t(:,:) = 0.0 ; nlitr_s_t(:,:) = 0.0
+    nlitr_r_t(:,:) = 0.0 ; gl2bl_grass_nflux_t(:,:) = 0.0
+    nhumtrs_t(:,:) = 0.0 ; nmineral_litr_t(:,:) = 0.0 ; nmineral_humus_t(:,:) = 0.0
+    nimmobil_nh4_t(:,:) = 0.0 ; nimmobil_no3_t(:,:) = 0.0
+    fNnetland_t(:,:) = 0.0
+    leafns2s_t(:,:) = 0.0 ; stemns2s_t(:,:) = 0.0 
+    rootns2s_t(:,:) = 0.0 ; re_alloc_s2l_t (:,:) = 0.0 ; vgbiomas_t(:,:) = 0.0
+    re_alloc_r2l_t(:,:) = 0.0 ; re_alloc_sr2l_t(:,:) = 0.0; emit_ch4_t(:,:) = 0.0
+    gleafmas_ns_t(:,:) = 0.0 ; gleafmas_s_t(:,:) = 0.0 ; emit_co2_t(:,:) = 0.0
+    smfuncveg_t(:,:) = 0.0
+    stemmass_ns_t(:,:) = 0.0 ; stemmass_s_t(:,:) = 0.0 ; emit_ch4_g(:) = 0.0
+    rootmass_ns_t(:,:) = 0.0 ; rootmass_s_t(:,:) = 0.0
 
     !> Aggregate to the tile avg vars:
     do i = 1,nltest
@@ -2340,8 +2366,6 @@ contains
           gleafmas_ns_t(i,m) = gleafmas_ns_t(i,m) + gleafmas_NSrow(i,m,j) * fcancmxrow(i,m,j)
           gleafmas_s_t(i,m) = gleafmas_s_t(i,m) + gleafmassrow(i,m,j) * fcancmxrow(i,m,j)
           vgbiomas_t(i,m) = vgbiomas_t(i,m) + vgbiomas_vegrow(i,m,j) * fcancmxrow(i,m,j)
-          vgbiomas_ns_t(i,m) = vgbiomas_ns_t(i,m) + vgbiomasns_vegrow(i,m,j) * fcancmxrow(i,m,j)
-          vgbiomas_s_t(i,m) = vgbiomas_s_t(i,m) + vgbiomass_vegrow(i,m,j) * fcancmxrow(i,m,j)
           bleafmas_t(i,m) = bleafmas_t(i,m) + bleafmasrow(i,m,j) * fcancmxrow(i,m,j)
           stemmass_t(i,m) = stemmass_t(i,m) + stemmassrow(i,m,j) * fcancmxrow(i,m,j)
           stemmass_ns_t(i,m) = stemmass_ns_t(i,m) + stemmass_NSrow(i,m,j) * fcancmxrow(i,m,j)
@@ -2360,82 +2384,67 @@ contains
           end do
 
           if (Ncycle_on) then
-             nh4_mass_t(i,m) = nh4_mass_t(i,m) + nh4_massrow(i,m,j) * fcancmxrow(i,m,j)
-             no3_mass_t(i,m) = no3_mass_t(i,m) + no3_massrow(i,m,j) * fcancmxrow(i,m,j)
-             appl_fert_t(i,m) = appl_fert_t(i,m) + appl_fertrow(i,m,j) * fcancmxrow(i,m,j)
-             ndep_nh4_t(i,m) = ndep_nh4_t(i,m) + ndep_nh4row(i,m,j) * fcancmxrow(i,m,j)
-             ndep_no3_t(i,m) = ndep_no3_t(i,m) + ndep_no3row(i,m,j) * fcancmxrow(i,m,j)
-             ngleafmas_t(i,m) = ngleafmas_t(i,m) + ngleafmasrow(i,m,j) * fcancmxrow(i,m,j)
-             ngleafmas_ns_t(i,m) = ngleafmas_ns_t(i,m) + ngleafmas_NSrow(i,m,j) * fcancmxrow(i,m,j)
-             ngleafmas_s_t(i,m) = ngleafmas_s_t(i,m) + ngleafmassrow(i,m,j) * fcancmxrow(i,m,j)
-             nbleafmas_t(i,m) = nbleafmas_t(i,m) + nbleafmasrow(i,m,j) * fcancmxrow(i,m,j)
-             nstemmass_t(i,m) = nstemmass_t(i,m) + nstemmassrow(i,m,j) * fcancmxrow(i,m,j)
-             nstemmass_ns_t(i,m) = nstemmass_ns_t(i,m) + nstemmass_NSrow(i,m,j) * fcancmxrow(i,m,j)
-             nstemmass_s_t(i,m) = nstemmass_s_t(i,m) + nstemmasssrow(i,m,j) * fcancmxrow(i,m,j)
-             nrootmass_t(i,m) = nrootmass_t(i,m) + nrootmassrow(i,m,j) * fcancmxrow(i,m,j)
-             nrootmass_ns_t(i,m) = nrootmass_ns_t(i,m) + nrootmass_NSrow(i,m,j) * fcancmxrow(i,m,j)
-             nrootmass_s_t(i,m) = nrootmass_s_t(i,m) + nrootmasssrow(i,m,j) * fcancmxrow(i,m,j)
-             nlitrmass_t(i,m) = nlitrmass_t(i,m) + nlitrmassrow(i,m,j) * fcancmxrow(i,m,j)
-             soilnmas_t(i,m) = soilnmas_t(i,m) + soilnmasrow(i,m,j) * fcancmxrow(i,m,j)
-             nvgbiomas_t(i,m) = nvgbiomas_t(i,m) + nvgbiomas_vegrow(i,m,j) * fcancmxrow(i,m,j)
-             ndemand_wp_t(i,m) = ndemand_wp_t(i,m) + ndemandveg_wprow(i,m,j) * fcancmxrow(i,m,j)
-             ndemand_wp_npp_t(i,m) = ndemand_wp_npp_t(i,m) + ndemandveg_wp_npprow(i,m,j) * fcancmxrow(i,m,j)
-
-             if ((ngleafmas_t(i,m) + nbleafmas_t(i,m)) /= 0.0) c2n_l_t(i,m) = &
-                 (gleafmas_t(i,m) + bleafmas_t(i,m)) * 1000. / (ngleafmas_t(i,m) + nbleafmas_t(i,m))
-             if (nstemmass_t(i,m) /= 0.0) c2n_s_t(i,m) = stemmass_t(i,m) * 1000. / nstemmass_t(i,m)
-             if (nrootmass_t(i,m) /= 0.0) c2n_r_t(i,m) = rootmass_t(i,m) * 1000. / nrootmass_t(i,m)
-             if ((ngleafmas_t(i,m) + nbleafmas_t(i,m) + nstemmass_t(i,m) + nrootmass_t(i,m)) /= 0.0) &
-                  c2n_wp_t(i,m) = (gleafmas_t(i,m) + bleafmas_t(i,m) + stemmass_t(i,m) + rootmass_t(i,m)) * 1000. &
-                               / (ngleafmas_t(i,m) + nbleafmas_t(i,m) + nstemmass_t(i,m) + nrootmass_t(i,m))
-             if (nlitrmass_t(i,m) /= 0.0) c2n_litr_t(i,m) = sum(litrmass_t(i,m,:)) * 1000. / nlitrmass_t(i,m)
-             if (soilnmas_t(i,m) /= 0.0) c2n_humus_t(i,m) = sum(soilcmas_t(i,m,:)) * 1000. / soilnmas_t(i,m)
+             nh4_mass_t(i,m) = nh4_mass_t(i,m) + nh4_massrow(i,m,j) * fcancmxrow(i,m,j) * convertg2kg
+             no3_mass_t(i,m) = no3_mass_t(i,m) + no3_massrow(i,m,j) * fcancmxrow(i,m,j) * convertg2kg
+             appl_fert_t(i,m) = appl_fert_t(i,m) + appl_fertrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             ndep_nh4_t(i,m) = ndep_nh4_t(i,m) + ndep_nh4row(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             ndep_no3_t(i,m) = ndep_no3_t(i,m) + ndep_no3row(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             bnf_tot_t(i,m) =  bnf_tot_t(i,m) + bnftotrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             bnf_s_Cveg_t(i,m) = bnf_s_Cveg_t(i,m) + bnfsCvegrow(i,m,j)  * fcancmxrow(i,m,j) * convertkgN
+             bnf_free_t(i,m) = bnf_free_t(i,m) + bnffreerow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             bnf_ant_t(i,m) = bnf_ant_t(i,m) + bnfantrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             bnf_nat_t(i,m) = bnf_nat_t(i,m) + bnfnatrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nitrif_t(i,m) = nitrif_t(i,m) + nitrifvegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             no_nit_t(i,m) = no_nit_t(i,m) + no_nitvegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             no_denit_t(i,m) = no_denit_t(i,m) + no_denitvegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             no_nitdenit_t(i,m) = no_nitdenit_t(i,m) + no_nitdenitvegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             n2o_nit_t(i,m) = n2o_nit_t(i,m) + n2o_nitvegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             n2o_denit_t(i,m) = n2o_denit_t(i,m) + n2o_denitvegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             n2o_nitdenit_t(i,m) = n2o_nitdenit_t(i,m) + n2o_nitdenitvegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             n2_denit_t(i,m) = n2_denit_t(i,m) + n2_denitvegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nvol_t(i,m) = nvol_t(i,m) + nvolvegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nleach_t(i,m) = nleach_t(i,m) + nleachvegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nuptake_p_nh4_t(i,m) = nuptake_p_nh4_t(i,m) + nuptakeveg_p_nh4row(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nuptake_p_no3_t(i,m) = nuptake_p_no3_t(i,m) + nuptakeveg_p_no3row(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nuptake_a_actl_nh4_t(i,m) = nuptake_a_actl_nh4_t(i,m) + nuptakeveg_a_actl_nh4row(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nuptake_a_actl_no3_t(i,m) = nuptake_a_actl_no3_t(i,m) + nuptakeveg_a_actl_no3row(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nalloc_l_t(i,m) = nalloc_l_t(i,m) + nallocveg_lrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nalloc_s_t(i,m) = nalloc_s_t(i,m) + nallocveg_srow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nalloc_r_t(i,m) = nalloc_r_t(i,m) + nallocveg_rrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nresorped_s_t(i,m) = nresorped_s_t(i,m) + nresorpedveg_srow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nresorped_r_t(i,m) = nresorped_r_t(i,m) + nresorpedveg_rrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nre_alloc_s2l_t(i,m) = nre_alloc_s2l_t(i,m) + nre_allocveg_s2lrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nre_alloc_r2l_t(i,m) = nre_alloc_r2l_t(i,m) + nre_allocveg_r2lrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nleafns2s_t(i,m) = nleafns2s_t(i,m) + nleafns2svegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nstemns2s_t(i,m) = nstemns2s_t(i,m) + nstemns2svegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nrootns2s_t(i,m) = nrootns2s_t(i,m) + nrootns2svegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nlitr_l_t(i,m) = nlitr_l_t(i,m) + nlitrveg_lrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nlitr_s_t(i,m) = nlitr_s_t(i,m) + nlitrveg_srow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nlitr_r_t(i,m) = nlitr_r_t(i,m) + nlitrveg_rrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             gl2bl_grass_nflux_t(i,m) = gl2bl_grass_nflux_t(i,m) + gl2bl_grass_nfluxrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nhumtrs_t(i,m) = nhumtrs_t(i,m) + nhumtrsvegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nmineral_litr_t(i,m) = nmineral_litr_t(i,m) + nmineralveg_humusrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nmineral_humus_t(i,m) = nmineral_humus_t(i,m) + nmineralveg_humusrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nimmobil_nh4_t(i,m) = nimmobil_nh4_t(i,m) + nimmobilveg_nh4row(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nimmobil_no3_t(i,m) = nimmobil_no3_t(i,m) + nimmobilveg_no3row(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             fNnetland_t(i,m) = fNnetland_t(i,m) + fNnetlandvegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             ngleafmas_t(i,m) = ngleafmas_t(i,m) + ngleafmasrow(i,m,j) * fcancmxrow(i,m,j) * convertg2kg
+             ngleafmas_ns_t(i,m) = ngleafmas_ns_t(i,m) + ngleafmas_NSrow(i,m,j) * fcancmxrow(i,m,j) * convertg2kg
+             ngleafmas_s_t(i,m) = ngleafmas_s_t(i,m) + ngleafmassrow(i,m,j) * fcancmxrow(i,m,j) * convertg2kg
+             nbleafmas_t(i,m) = nbleafmas_t(i,m) + nbleafmasrow(i,m,j) * fcancmxrow(i,m,j) * convertg2kg
+             nstemmass_t(i,m) = nstemmass_t(i,m) + nstemmassrow(i,m,j) * fcancmxrow(i,m,j) * convertg2kg
+             nstemmass_ns_t(i,m) = nstemmass_ns_t(i,m) + nstemmass_NSrow(i,m,j) * fcancmxrow(i,m,j) * convertg2kg
+             nstemmass_s_t(i,m) = nstemmass_s_t(i,m) + nstemmasssrow(i,m,j) * fcancmxrow(i,m,j) * convertg2kg
+             nrootmass_t(i,m) = nrootmass_t(i,m) + nrootmassrow(i,m,j) * fcancmxrow(i,m,j) * convertg2kg
+             nrootmass_ns_t(i,m) = nrootmass_ns_t(i,m) + nrootmass_NSrow(i,m,j) * fcancmxrow(i,m,j) * convertg2kg
+             nrootmass_s_t(i,m) = nrootmass_s_t(i,m) + nrootmasssrow(i,m,j) * fcancmxrow(i,m,j) * convertg2kg
+             nlitrmass_t(i,m) = nlitrmass_t(i,m) + nlitrmassrow(i,m,j) * fcancmxrow(i,m,j) * convertg2kg
+             soilnmas_t(i,m) = soilnmas_t(i,m) + soilnmasrow(i,m,j) * fcancmxrow(i,m,j) * convertg2kg
+             nvgbiomas_t(i,m) = nvgbiomas_t(i,m) + nvgbiomasvegrow(i,m,j) * fcancmxrow(i,m,j) * convertg2kg
+             ndemand_wp_npp_t(i,m) = ndemand_wp_npp_t(i,m) + ndemandveg_wp_npprow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
           end if !for Ncycle_on
 
         end do ! icc
-
-        ! Following variables come out of CTEM with their per PFT values already multiplied by
-        ! fcancmx so they are already tile averaged.
-
-        if (Ncycle_on) then
-           bnf_t(i,m) = bnfrow(i,m)
-           bnf_anthrop_t(i,m) = bnf_anthroprow(i,m)
-           bnf_natural_t(i,m) = bnf_naturalrow(i,m)
-           nitrif_t(i,m) = nitrifrow(i,m)
-           no_nit_t(i,m) = no_nitrow(i,m)
-           no_denit_t(i,m) = no_denitrow(i,m)
-           no_nitdenit_t(i,m) = no_nitdenitrow(i,m)
-           n2o_nit_t(i,m) = n2o_nitrow(i,m)
-           n2o_denit_t(i,m) = n2o_denitrow(i,m)
-           n2o_nitdenit_t(i,m) = n2o_nitdenitrow(i,m)
-           n2_denit_t(i,m) = n2_denitrow(i,m)
-           nvol_t(i,m) = nvolrow(i,m)
-           nleach_t(i,m) = nleachrow(i,m)
-           nuptake_p_nh4_t(i,m) = nuptake_p_nh4row(i,m)
-           nuptake_p_no3_t(i,m) = nuptake_p_no3row(i,m)
-           nuptake_a_actl_nh4_t(i,m) = nuptake_a_actl_nh4row(i,m)
-           nuptake_a_actl_no3_t(i,m) = nuptake_a_actl_no3row(i,m)
-           nalloc_l_t(i,m) = nalloc_lrow(i,m)
-           nalloc_s_t(i,m) = nalloc_srow(i,m)
-           nalloc_r_t(i,m) = nalloc_rrow(i,m)
-           nresorped_s_t(i,m) = nresorped_srow(i,m)
-           nresorped_r_t(i,m) = nresorped_rrow(i,m)
-           nre_alloc_s2l_t(i,m) = nre_alloc_s2lrow(i,m)
-           nre_alloc_r2l_t(i,m) = nre_alloc_r2lrow(i,m)
-           nleafns2s_t(i,m) = nleafns2srow(i,m)
-           nstemns2s_t(i,m) = nstemns2srow(i,m)
-           nrootns2s_t(i,m) = nrootns2srow(i,m)
-           nlitr_l_t(i,m) = nlitr_lrow(i,m)
-           nlitr_s_t(i,m) = nlitr_srow(i,m)
-           nlitr_r_t(i,m) = nlitr_rrow(i,m)
-           gl2bl_grass_nflux_t(i,m) = gl2bl_grass_nflux_gavgrow(i,m)
-           nhumtrs_t(i,m) = nhumtrsrow(i,m)
-           nmineral_litr_t(i,m) = nmineral_litrrow(i,m)
-           nmineral_humus_t(i,m) = nmineral_humusrow(i,m)
-           nimmobil_nh4_t(i,m) = nimmobil_nh4row(i,m)
-           nimmobil_no3_t(i,m) = nimmobil_no3row(i,m)
-           fNnetland_t(i,m) = fNnetlandrow(i,m)
-        end if !for Ncycle_on
 
         !> Do the bare ground also:
         do k = 1,ignd
@@ -2443,30 +2452,38 @@ contains
           soilcmas_t(i,m,k) = soilcmas_t(i,m,k) + soilcmasrow(i,m,iccp1,k)*barefrac
         end do
         if (Ncycle_on) then
-          nh4_mass_t(i,m) = nh4_mass_t(i,m) + nh4_massrow(i,m,iccp1) * barefrac
-          no3_mass_t(i,m) = no3_mass_t(i,m) + no3_massrow(i,m,iccp1) * barefrac
-          nlitrmass_t(i,m) = nlitrmass_t(i,m) + nlitrmassrow(i,m,iccp1) * barefrac
-          soilnmas_t(i,m) = soilnmas_t(i,m) + soilnmasrow(i,m,iccp1) * barefrac
-          bnf_t(i,m) = bnf_t(i,m) + bnfvegrow(i,m,iccp1) * barefrac
-          nitrif_t(i,m) = nitrif_t(i,m) + nitrifvegrow(i,m,iccp1) * barefrac
-          no_nit_t(i,m) = no_nit_t(i,m) + no_nitvegrow(i,m,iccp1) * barefrac
-          no_denit_t(i,m) = no_denit_t(i,m) + no_denitvegrow(i,m,iccp1) * barefrac
-          no_nitdenit_t(i,m) = no_nitdenit_t(i,m) + no_nitdenitvegrow(i,m,iccp1) * barefrac
-          n2o_nit_t(i,m) = n2o_nit_t(i,m) + n2o_nitvegrow(i,m,iccp1) * barefrac
-          n2o_denit_t(i,m) = n2o_denit_t(i,m) + n2o_denitvegrow(i,m,iccp1) * barefrac
-          n2o_nitdenit_t(i,m) = n2o_nitdenit_t(i,m)+ n2o_nitdenitvegrow(i,m,iccp1) * barefrac
-          n2_denit_t(i,m) = n2_denit_t(i,m) + n2_denitvegrow(i,m,iccp1) * barefrac
-          nvol_t(i,m) = nvol_t(i,m) + nvolvegrow(i,m,iccp1) * barefrac
-          nleach_t(i,m) = nleach_t(i,m) + nleachvegrow(i,m,iccp1) * barefrac
-          appl_fert_t(i,m) = appl_fert_t(i,m) + appl_fertrow(i,m,iccp1) * barefrac
-          ndep_nh4_t(i,m) = ndep_nh4_t(i,m) + ndep_nh4row(i,m,iccp1) * barefrac
-          ndep_no3_t(i,m) = ndep_no3_t(i,m) + ndep_no3row(i,m,iccp1)  * barefrac
-          nhumtrs_t(i,m) = nhumtrs_t(i,m) + nhumtrsvegrow(i,m,iccp1) * barefrac
-          nmineral_litr_t(i,m) = nmineral_litr_t(i,m) + nmineralveg_litrrow(i,m,iccp1) * barefrac
-          nmineral_humus_t(i,m) = nmineral_humus_t(i,m) + nmineralveg_humusrow(i,m,iccp1) * barefrac
-          nimmobil_nh4_t(i,m) = nimmobil_nh4_t(i,m) + nimmobilveg_nh4row(i,m,iccp1) * barefrac
-          nimmobil_no3_t(i,m) = nimmobil_no3_t(i,m) + nimmobilveg_no3row(i,m,iccp1) * barefrac
-          fNnetland_t(i,m) = fNnetland_t(i,m) + fNnetlandvegrow(i,m,iccp1) * barefrac
+          nh4_mass_t(i,m) = nh4_mass_t(i,m) + nh4_massrow(i,m,iccp1) * barefrac * convertg2kg
+          no3_mass_t(i,m) = no3_mass_t(i,m) + no3_massrow(i,m,iccp1) * barefrac * convertg2kg
+          nlitrmass_t(i,m) = nlitrmass_t(i,m) + nlitrmassrow(i,m,iccp1) * barefrac * convertg2kg
+          soilnmas_t(i,m) = soilnmas_t(i,m) + soilnmasrow(i,m,iccp1) * barefrac * convertg2kg
+          appl_fert_t(i,m) = appl_fert_t(i,m) + appl_fertrow(i,m,iccp1) * barefrac * convertkgN
+          ndep_nh4_t(i,m) = ndep_nh4_t(i,m) + ndep_nh4row(i,m,iccp1) * barefrac * convertkgN
+          ndep_no3_t(i,m) = ndep_no3_t(i,m) + ndep_no3row(i,m,iccp1)  * barefrac * convertkgN
+          bnf_tot_t(i,m) =  bnf_tot_t(i,m) + bnftotrow(i,m,iccp1) * barefrac  * convertkgN
+          bnf_free_t(i,m) = bnf_free_t(i,m) + bnffreerow(i,m,iccp1) * barefrac * convertkgN
+          nitrif_t(i,m) = nitrif_t(i,m) + nitrifvegrow(i,m,iccp1) * barefrac * convertkgN
+          no_nit_t(i,m) = no_nit_t(i,m) + no_nitvegrow(i,m,iccp1) * barefrac * convertkgN
+          no_denit_t(i,m) = no_denit_t(i,m) + no_denitvegrow(i,m,iccp1) * barefrac * convertkgN
+          no_nitdenit_t(i,m) = no_nitdenit_t(i,m) + no_nitdenitvegrow(i,m,iccp1) *  barefrac * convertkgN
+          n2o_nit_t(i,m) = n2o_nit_t(i,m) + n2o_nitvegrow(i,m,iccp1) * barefrac * convertkgN
+          n2o_denit_t(i,m) = n2o_denit_t(i,m) + n2o_denitvegrow(i,m,iccp1) * barefrac * convertkgN
+          n2o_nitdenit_t(i,m) = n2o_nitdenit_t(i,m) + n2o_nitdenitvegrow(i,m,iccp1) * barefrac * convertkgN
+          n2_denit_t(i,m) = n2_denit_t(i,m) + n2_denitvegrow(i,m,iccp1) * barefrac * convertkgN
+          nvol_t(i,m) = nvol_t(i,m) + nvolvegrow(i,m,iccp1) * barefrac * convertkgN
+          nleach_t(i,m) = nleach_t(i,m) + nleachvegrow(i,m,iccp1) * barefrac * convertkgN
+          nhumtrs_t(i,m) = nhumtrs_t(i,m) + nhumtrsvegrow(i,m,iccp1) * barefrac * convertkgN
+          nmineral_litr_t(i,m) = nmineral_litr_t(i,m) + nmineralveg_litrrow(i,m,iccp1) * barefrac * convertkgN
+          nmineral_humus_t(i,m) = nmineral_humus_t(i,m) + nmineralveg_humusrow(i,m,iccp1) * barefrac * convertkgN
+          nimmobil_nh4_t(i,m) = nimmobil_nh4_t(i,m) + nimmobilveg_nh4row(i,m,iccp1) * barefrac * convertkgN
+          nimmobil_no3_t(i,m) = nimmobil_no3_t(i,m) + nimmobilveg_no3row(i,m,iccp1) * barefrac * convertkgN
+          fNnetland_t(i,m) = fNnetland_t(i,m) + fNnetlandvegrow(i,m,iccp1) * barefrac * convertkgN
+          if ((ngleafmas_t(i,m) + nbleafmas_t(i,m)) /= 0.0) c2n_l_t(i,m) = &
+             (gleafmas_t(i,m) + bleafmas_t(i,m)) * 1000. / (ngleafmas_t(i,m) + nbleafmas_t(i,m))
+          if (nstemmass_t(i,m) /= 0.0) c2n_s_t(i,m) = stemmass_t(i,m) * 1000. / nstemmass_t(i,m)
+          if (nrootmass_t(i,m) /= 0.0) c2n_r_t(i,m) = rootmass_t(i,m) * 1000. / nrootmass_t(i,m)
+          if ((ngleafmas_t(i,m) + nbleafmas_t(i,m) + nstemmass_t(i,m) + nrootmass_t(i,m)) /= 0.0) &
+             c2n_wp_t(i,m) = (gleafmas_t(i,m) + bleafmas_t(i,m) + stemmass_t(i,m) + rootmass_t(i,m)) * 1000. &
+                             / (ngleafmas_t(i,m) + nbleafmas_t(i,m) + nstemmass_t(i,m) + nrootmass_t(i,m))
           if (nlitrmass_t(i,m) /= 0.0) c2n_litr_t(i,m) = sum(litrmass_t(i,m,:)) * 1000. / nlitrmass_t(i,m)
           if (soilnmas_t(i,m) /= 0.0) c2n_humus_t(i,m) = sum(soilcmas_t(i,m,:)) * 1000. / soilnmas_t(i,m)
         end if !for Ncycle_on
@@ -2487,7 +2504,7 @@ contains
         socres_g(i) = socres_g(i) + socresrow(i,m) * FAREROT(i,m)
         dstcemls_g(i) = dstcemls_g(i) + dstcemlsrow(i,m) * FAREROT(i,m)
         dstcemls3_g(i) = dstcemls3_g(i) + dstcemls3row(i,m) * FAREROT(i,m)
-        litrfall_g(i) = litrfall_g(i) + litrfallrow(i,m) * FAREROT(i,m)
+        litrfall_g(i) = litrfall_g(i) + litrfallrow(i,m) * FAREROT(i,m) !(NOTE:umol CO_2 /m2/s, litrfallveg is kgC/m2/s)
         humiftrs_g(i) = humiftrs_g(i) + humiftrsrow(i,m) * FAREROT(i,m)
         rml_g(i) = rml_g(i) + rmlrow(i,m) * FAREROT(i,m)
         rms_g(i) = rms_g(i) + rmsrow(i,m) * FAREROT(i,m)
@@ -2501,8 +2518,6 @@ contains
         ailcg_g(i) = ailcg_g(i) + ailcg_t(i,m) * FAREROT(i,m)
         ailcb_g(i) = ailcb_g(i) + ailcb_t(i,m) * FAREROT(i,m)
         vgbiomas_g(i) = vgbiomas_g(i) + vgbiomasrow(i,m) * FAREROT(i,m)
-        vgbiomas_ns_g(i) = vgbiomas_ns_g(i) + vgbiomasnsrow(i,m) * FAREROT(i,m)
-        vgbiomas_s_g(i) = vgbiomas_s_g(i) + vgbiomassrow(i,m) * FAREROT(i,m)
         veghght_g(i) = veghght_g(i) + veghght_t(i,m) * FAREROT(i,m)
         gavglai_g(i) = gavglai_g(i) + gavglairow(i,m) * FAREROT(i,m)
         gavgltms_g(i) = gavgltms_g(i) + gavgltmsrow(i,m) * FAREROT(i,m)
@@ -2548,9 +2563,11 @@ contains
 
         end do
         if (Ncycle_on) then
-           bnf_g(i) = bnf_g(i) + bnf_t(i,m) * FAREROT(i,m)
-           bnf_anthrop_g(i) = bnf_anthrop_g(i) + bnf_anthrop_t(i,m) * FAREROT(i,m)
-           bnf_natural_g(i) = bnf_natural_g(i) + bnf_natural_t(i,m) * FAREROT(i,m)
+           bnf_tot_g(i) = bnf_tot_g(i) + bnf_tot_t(i,m) * FAREROT(i,m)
+           bnf_s_Cveg_g(i) = bnf_s_Cveg_g(i) + bnf_s_Cveg_t(i,m) * FAREROT(i,m)
+           bnf_free_g(i) = bnf_free_g(i) + bnf_free_t(i,m) * FAREROT(i,m)
+           bnf_ant_g(i) = bnf_ant_g(i) + bnf_ant_t(i,m) * FAREROT(i,m)
+           bnf_nat_g(i) = bnf_nat_g(i) + bnf_nat_t(i,m) * FAREROT(i,m)
            nh4_mass_g(i) = nh4_mass_g(i) + nh4_mass_t(i,m) * FAREROT(i,m)
            no3_mass_g(i) = no3_mass_g(i) + no3_mass_t(i,m) * FAREROT(i,m)
            nlitrmass_g(i) = nlitrmass_g(i) + nlitrmass_t(i,m) * FAREROT(i,m)
@@ -2565,16 +2582,7 @@ contains
            nrootmass_g(i) = nrootmass_g(i) + nrootmass_t(i,m) * FAREROT(i,m)
            nrootmass_ns_g(i) = nrootmass_ns_g(i) + nrootmass_ns_t(i,m) * FAREROT(i,m)
            nrootmass_s_g(i) = nrootmass_s_g(i) + nrootmass_s_t(i,m) * FAREROT(i,m)
-           nvgbiomas_g(i) = nvgbiomas_g(i) + nvgbiomasrow(i,m) * FAREROT(i,m)
-           if ((ngleafmas_g(i) + nbleafmas_g(i)) /= 0.0) c2n_l_g(i) = &
-               (gleafmas_g(i) + bleafmas_g(i)) * 1000. / (ngleafmas_g(i) + nbleafmas_g(i))
-           if (nstemmass_g(i) /= 0.0) c2n_s_g(i) = stemmass_g(i) * 1000. / nstemmass_g(i)
-           if (nrootmass_g(i) /= 0.0) c2n_r_g(i) = rootmass_g(i) * 1000. / nrootmass_g(i)
-           if ((ngleafmas_g(i) + nbleafmas_g(i) + nstemmass_g(i) + nrootmass_g(i)) /= 0.0) &
-                c2n_wp_g(i) = (gleafmas_g(i) + bleafmas_g(i) + stemmass_g(i) + rootmass_g(i)) * 1000. &
-                             / (ngleafmas_g(i) + nbleafmas_g(i) + nstemmass_g(i) + nrootmass_g(i))
-           if (nlitrmass_g(i) /= 0.0) c2n_litr_g(i) = litrmass_g(i) * 1000. / nlitrmass_g(i)
-           if (soilnmas_g(i) /= 0.0) c2n_humus_g(i) = soilcmas_g(i) * 1000. / soilnmas_g(i)
+           nvgbiomas_g(i) = nvgbiomas_g(i) + nvgbiomas_t(i,m) * FAREROT(i,m)
            nitrif_g(i) = nitrif_g(i) + nitrif_t(i,m) * FAREROT(i,m)
            no_nit_g(i) = no_nit_g(i) + no_nit_t(i,m) * FAREROT(i,m)
            no_denit_g(i) = no_denit_g(i) + no_denit_t(i,m) * FAREROT(i,m)
@@ -2588,7 +2596,6 @@ contains
            appl_fert_g(i) = appl_fert_g(i) + appl_fert_t(i,m) * FAREROT(i,m)
            ndep_nh4_g(i) = ndep_nh4_g(i) + ndep_nh4_t(i,m) * FAREROT(i,m)
            ndep_no3_g(i) = ndep_no3_g(i) + ndep_no3_t(i,m) * FAREROT(i,m)
-           ndemand_wp_g(i) = ndemand_wp_g(i) + ndemand_wp_t(i,m) * FAREROT(i,m)
            ndemand_wp_npp_g(i) = ndemand_wp_npp_g(i) + ndemand_wp_npp_t(i,m) * FAREROT(i,m)
            nuptake_p_nh4_g(i) = nuptake_p_nh4_g(i) + nuptake_p_nh4_t(i,m) * FAREROT(i,m)
            nuptake_p_no3_g(i) = nuptake_p_no3_g(i) + nuptake_p_no3_t(i,m) * FAREROT(i,m)
@@ -2601,6 +2608,10 @@ contains
            nresorped_r_g(i) = nresorped_r_g(i) + nresorped_r_t(i,m) * FAREROT(i,m)
            nre_alloc_s2l_g(i) = nre_alloc_s2l_g(i) + nre_alloc_s2l_t(i,m) * FAREROT(i,m)
            nre_alloc_r2l_g(i) = nre_alloc_r2l_g(i) + nre_alloc_r2l_t(i,m) * FAREROT(i,m)
+           nleafns2s_g(i) = nleafns2s_g(i) + nleafns2s_t(i,m) * FAREROT(i,m)
+           nstemns2s_g(i) = nstemns2s_g(i) + nstemns2s_t(i,m) * FAREROT(i,m)
+           nrootns2s_g(i) = nrootns2s_g(i) + nrootns2s_t(i,m) * FAREROT(i,m)
+
            nlitr_l_g(i) = nlitr_l_g(i) + nlitr_l_t(i,m) * FAREROT(i,m)
            nlitr_s_g(i) = nlitr_s_g(i) + nlitr_s_t(i,m) * FAREROT(i,m)
            nlitr_r_g(i) = nlitr_r_g(i) + nlitr_r_t(i,m) * FAREROT(i,m)
@@ -2615,6 +2626,19 @@ contains
         end if !for Ncycle_on
 
       end do ! loop 70 ! nmtest
+
+      if (Ncycle_on) then
+         if ((ngleafmas_g(i) + nbleafmas_g(i)) /= 0.0) c2n_l_g(i) = &
+             (gleafmas_g(i) + bleafmas_g(i)) * 1000. / (ngleafmas_g(i) + nbleafmas_g(i))
+         if (nstemmass_g(i) /= 0.0) c2n_s_g(i) = stemmass_g(i) * 1000. / nstemmass_g(i)
+         if (nrootmass_g(i) /= 0.0) c2n_r_g(i) = rootmass_g(i) * 1000. / nrootmass_g(i)
+         if ((ngleafmas_g(i) + nbleafmas_g(i) + nstemmass_g(i) + nrootmass_g(i)) /= 0.0) &
+              c2n_wp_g(i) = (gleafmas_g(i) + bleafmas_g(i) + stemmass_g(i) + rootmass_g(i)) * 1000. &
+                           / (ngleafmas_g(i) + nbleafmas_g(i) + nstemmass_g(i) + nrootmass_g(i))
+         if (nlitrmass_g(i) /= 0.0) c2n_litr_g(i) = litrmass_g(i) * 1000. / nlitrmass_g(i)
+         if (soilnmas_g(i) /= 0.0) c2n_humus_g(i) = soilcmas_g(i) * 1000. / soilnmas_g(i)
+      end if
+
     end do ! loop 60 ! nltest
 
     i = 1 ! offline nltest is always 1.
@@ -2659,6 +2683,7 @@ contains
     call writeOutput1D(lonLocalIndex,latLocalIndex,'rootmass_NS_d_g',timeStamp,'cRoot_ns',[rootmass_ns_g(i)])
     call writeOutput1D(lonLocalIndex,latLocalIndex,'rootmasss_d_g',timeStamp,'cRoot_s',[rootmass_s_g(i)])
     call writeOutput1D(lonLocalIndex,latLocalIndex,'ailcg_d_g',timeStamp,'lai',[ailcg_g(i)])
+    call writeOutput1D(lonLocalIndex,latLocalIndex,'burnfrac_d_g',timeStamp,'burntFractionAll',[burnfrac_g(i)])
     if (Ncycle_on) then
        call writeOutput1D(lonLocalIndex,latLocalIndex,'ngleafmas_d_g',timeStamp,'nLeaf',[ngleafmas_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'ngleafmas_NS_d_g',timeStamp,'nLeaf_ns',[ngleafmas_ns_g(i)])
@@ -2670,7 +2695,6 @@ contains
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmass_d_g',timeStamp,'nRoot',[nrootmass_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmass_NS_d_g',timeStamp,'nRoot_ns',[nrootmass_ns_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmasss_d_g',timeStamp,'nRoot_s',[nrootmass_s_g(i)])
-       call writeOutput1D(lonLocalIndex,latLocalIndex,'ndemand_wp_d_g' ,timeStamp,'ndemand', [ndemand_wp_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'ndemand_wp_npp_d_g' ,timeStamp,'ndemand_npp', [ndemand_wp_npp_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'c2n_l_d_g' ,timeStamp,'c2n_l', [c2n_l_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'c2n_s_d_g' ,timeStamp,'c2n_s', [c2n_s_g(i)])
@@ -2683,9 +2707,11 @@ contains
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nlitrmass_d_g',timeStamp,'nLitter',[nlitrmass_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'soilnmas_d_g',timeStamp,'nSoil',[soilnmas_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nvgbiomas_d_g',timeStamp,'nVeg',[nvgbiomas_g(i)])
-       call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_d_g' ,timeStamp,'bnf', [bnf_g(i)])
-       call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_anthrop_d_g' ,timeStamp,'bnf_anthrop', [bnf_anthrop_g(i)])
-       call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_natural_d_g' ,timeStamp,'bnf_natural', [bnf_natural_g(i)])
+       call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_tot_d_g' ,timeStamp,'bnf_tot', [bnf_tot_g(i)])
+       call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_s_Cveg_d_g' ,timeStamp,'bnf_s_Cveg', [bnf_s_Cveg_g(i)])
+       call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_free_d_g' ,timeStamp,'bnf_free', [bnf_free_g(i)])
+       call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_ant_d_g' ,timeStamp,'bnf_ant', [bnf_ant_g(i)])
+       call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_nat_d_g' ,timeStamp,'bnf_nat', [bnf_nat_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nitrif_d_g' ,timeStamp,'nitrif', [nitrif_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'no_nit_d_g' ,timeStamp,'no_nit', [no_nit_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'no_denit_d_g' ,timeStamp,'no_denit', [no_denit_g(i)])
@@ -2751,6 +2777,12 @@ contains
                 call writeOutput1D(lonLocalIndex,latLocalIndex,'rootmass_d',timeStamp,'cRoot',[rootmassrow(i,m,:)])
                 call writeOutput1D(lonLocalIndex,latLocalIndex,'ailcg_d',timeStamp,'lai',[ailcgrow(i,m,:)])
                 call writeOutput1D(lonLocalIndex,latLocalIndex,'litrfall_d',timeStamp,'fVegLitter',[tltrleafrow(i,m,:) + tltrstemrow(i,m,:) + tltrrootrow(i,m,:)])
+                
+                call writeOutput1D(lonLocalIndex,latLocalIndex,'leaflitr_d',timeStamp,'fLeafLitter',[tltrleafrow(i,m,:)])
+                call writeOutput1D(lonLocalIndex,latLocalIndex,'stemlitr_d',timeStamp,'fStemLitter',[tltrstemrow(i,m,:)])
+                call writeOutput1D(lonLocalIndex,latLocalIndex,'rootlitr_d',timeStamp,'fRootLitter',[tltrrootrow(i,m,:)])
+               
+
                 !do k = 1,iccp2
                 !  call writeOutput1D(lonLocalIndex,latLocalIndex,'litrMassPerLay_d',timeStamp,'cLitterperlay',[litrmassrow(i,m,k,:)])
                 !  call writeOutput1D(lonLocalIndex,latLocalIndex,'soilCMasPerLay_d',timeStamp,'cSoilperlay',[soilcmasrow(i,m,k,:)])
@@ -2807,7 +2839,6 @@ contains
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmass_NS_d_t',timeStamp,'nRoot_ns',[nrootmass_ns_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmasss_d_t',timeStamp,'nRoot_s',[nrootmass_s_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nvgbiomas_d_t',timeStamp,'nVeg',[nvgbiomas_t(i,:)])
-            call writeOutput1D(lonLocalIndex,latLocalIndex,'ndemand_wp_d_t',timeStamp,'ndemand',[ndemand_wp_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'ndemand_wp_npp_d_t',timeStamp,'ndemand_npp',[ndemand_wp_npp_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'c2n_l_d_t' ,timeStamp,'c2n_l', [c2n_l_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'c2n_s_d_t' ,timeStamp,'c2n_s', [c2n_s_t(i,:)])
@@ -2819,9 +2850,11 @@ contains
             call writeOutput1D(lonLocalIndex,latLocalIndex,'soilnmas_d_t',timeStamp,'nSoil',[soilnmas_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nh4_mass_d_t',timeStamp,'nh4',[nh4_mass_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'no3_mass_d_t',timeStamp,'no3',[no3_mass_t(i,:)])
-            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_d_t',timeStamp,'bnf',[bnf_t(i,:)])
-            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_anthrop_d_t',timeStamp,'bnf_anthrop',[bnf_anthrop_t(i,:)])
-            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_natural_d_t',timeStamp,'bnf_natural',[bnf_natural_t(i,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_tot_d_t',timeStamp,'bnf_tot',[bnf_tot_t(i,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_s_Cveg_d_t',timeStamp,'bnf_s_Cveg',[bnf_s_Cveg_t(i,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_free_d_t',timeStamp,'bnf_free',[bnf_free_t(i,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_ant_d_t',timeStamp,'bnf_ant',[bnf_ant_t(i,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_nat_d_t',timeStamp,'bnf_nat',[bnf_nat_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nitrif_d_t',timeStamp,'nitrif',[nitrif_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'no_nit_d_t',timeStamp,'no_nit',[no_nit_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'no_denit_d_t',timeStamp,'no_denit',[no_denit_t(i,:)])
@@ -2871,13 +2904,13 @@ contains
                rootdpth_g,roottemp_g,totcmass_g,tcanoacc_out_g,burnfrac_g,smfuncveg_g , &
                lucemcom_g,lucltrin_g,lucsocin_g,emit_co2_g,emit_ch4_g,ch4WetSpec_g,wetfdyn_g,ch4WetDyn_g , &
                ch4soills_g,afrleaf_g,afrstem_g,afrroot_g,lfstatus_g,rmlvegrow_g,anvegrow_g, &
-               vgbiomas_ns_g,vgbiomas_s_g,gleafmas_ns_g ,gleafmas_s_g,stemmass_ns_g ,stemmass_s_g , &
+               gleafmas_ns_g ,gleafmas_s_g,stemmass_ns_g ,stemmass_s_g , &
                rootmass_ns_g,rootmass_s_g,leafns2s_g,stemns2s_g,rootns2s_g,re_alloc_s2l_g,re_alloc_r2l_g , &
-               re_alloc_sr2l_g,bnf_g,bnf_anthrop_g,bnf_natural_g,nh4_mass_g,no3_mass_g,nitrif_g,no_nit_g , &
+               re_alloc_sr2l_g,bnf_tot_g,bnf_s_Cveg_g,bnf_free_g,bnf_nat_g,bnf_ant_g,nh4_mass_g,no3_mass_g,nitrif_g,no_nit_g , &
                no_denit_g,no_nitdenit_g,n2o_nit_g,n2o_denit_g,n2o_nitdenit_g,n2_denit_g,nvol_g,nleach_g , &
                appl_fert_g,ndep_nh4_g,ndep_no3_g,ngleafmas_g ,ngleafmas_ns_g,ngleafmas_s_g,nbleafmas_g , &
                nstemmass_g,nstemmass_ns_g,nstemmass_s_g,nrootmass_g,nrootmass_ns_g,nrootmass_s_g,nlitrmass_g, &
-               soilnmas_g,ndemand_wp_g,ndemand_wp_npp_g,nuptake_p_nh4_g,nuptake_p_no3_g,nuptake_a_actl_nh4_g, &
+               soilnmas_g,ndemand_wp_npp_g,nuptake_p_nh4_g,nuptake_p_no3_g,nuptake_a_actl_nh4_g, &
                nuptake_a_actl_no3_g,nalloc_l_g,nalloc_s_g,nalloc_r_g,nresorped_s_g,nresorped_r_g , &
                nre_alloc_s2l_g,nre_alloc_r2l_g,nlitr_l_g,nlitr_s_g,nlitr_r_g,gl2bl_grass_nflux_g,c2n_l_g , &
                c2n_s_g,c2n_r_g,c2n_wp_g,c2n_litr_g,c2n_humus_g,nhumtrs_g,nmineral_litr_g,nmineral_humus_g , &
@@ -2886,13 +2919,13 @@ contains
 
     deallocate(leaflitr_t,tltrleaf_t,tltrstem_t,tltrroot_t,ailcg_t,ailcb_t,rmatctem_t,veghght_t , &
                rootdpth_t,roottemp_t,slai_t,afrroot_t,afrleaf_t,afrstem_t,laimaxg_t,stemmass_t , &
-               vgbiomas_ns_t,vgbiomas_s_t,gleafmas_ns_t,gleafmas_s_t,stemmass_ns_t,stemmass_s_t , &
+               gleafmas_ns_t,gleafmas_s_t,stemmass_ns_t,stemmass_s_t , &
                rootmass_ns_t,rootmass_s_t,leafns2s_t,stemns2s_t,rootns2s_t,re_alloc_s2l_t,re_alloc_r2l_t , &
-               re_alloc_sr2l_t,bnf_t,bnf_anthrop_t,bnf_natural_t,nh4_mass_t,no3_mass_t,nitrif_t , &
+               re_alloc_sr2l_t,bnf_tot_t,bnf_s_Cveg_t,bnf_free_t,bnf_nat_t,bnf_ant_t,nh4_mass_t,no3_mass_t,nitrif_t , &
                no_nit_t,no_denit_t,no_nitdenit_t,n2o_nit_t,n2o_denit_t,n2o_nitdenit_t,n2_denit_t , &
                nvol_t,nleach_t,appl_fert_t,ndep_nh4_t,ndep_no3_t,ngleafmas_t,ngleafmas_ns_t , &
                ngleafmas_s_t,nbleafmas_t ,nstemmass_t,nstemmass_ns_t,nstemmass_s_t,nrootmass_t , &
-               nrootmass_ns_t,nrootmass_s_t,nlitrmass_t,soilnmas_t,ndemand_wp_t,ndemand_wp_npp_t , &
+               nrootmass_ns_t,nrootmass_s_t,nlitrmass_t,soilnmas_t,ndemand_wp_npp_t , &
                nuptake_p_nh4_t,nuptake_p_no3_t,nuptake_a_actl_nh4_t,nuptake_a_actl_no3_t , &
                nalloc_l_t,nalloc_s_t,nalloc_r_t,nresorped_s_t,nresorped_r_t,nre_alloc_s2l_t , &
                nre_alloc_r2l_t,nlitr_l_t,nlitr_s_t,nlitr_r_t,gl2bl_grass_nflux_t , &
@@ -2920,7 +2953,7 @@ contains
     use classStateVars, only : class_rot
     use ctemStateVars,  only : ctem_tile_mo, vrot, ctem_grd_mo, c_switch, &
                                resetMonthEnd, ctem_mo, tracer
-    use classicParams,  only : icc, iccp1, nmon, mmday, monthend, monthdays, seed, iccp2, ignd
+    use classicParams,  only : icc, iccp1, nmon, mmday, monthend, monthdays, seed, iccp2, ignd, convertkgN, convertg2kg
     use outputManager,  only : writeOutput1D, consecDays
 
     implicit none
@@ -2992,8 +3025,6 @@ contains
     re_alloc_r2l_mo       =>ctem_mo%re_alloc_r2l_mo,               & !< real, dimension(:,:,:) :
     re_alloc_sr2l_mo      =>ctem_mo%re_alloc_sr2l_mo,              & !< real, dimension(:,:,:) :
     vgbiomas_mo           =>ctem_mo%vgbiomas_mo,                   & !< real, dimension(:,:,:) :
-    vgbiomasns_mo         =>ctem_mo%vgbiomasns_mo,                 & !< real, dimension(:,:,:) :
-    vgbiomass_mo          =>ctem_mo%vgbiomass_mo,                  & !< real, dimension(:,:,:) :
     autores_mo            =>ctem_mo%autores_mo,                    & !< real, dimension(:,:,:) :
     soilres_mo            =>ctem_mo%soilres_mo,                    & !< real, dimension(:,:,:) :
     totcmass_mo           =>ctem_mo%totcmass_mo,                   & !< real, dimension(:,:,:) :
@@ -3041,9 +3072,11 @@ contains
     burnfrac_mo           =>ctem_mo%burnfrac_mo,                   & !< real, dimension(:,:,:) :
     smfuncveg_mo          =>ctem_mo%smfuncveg_mo,                  & !< real, dimension(:,:,:) :
 
-    bnf_mo                =>ctem_mo%bnf_mo,                        & !< real, dimension(:,:,:) :
-    bnf_anthrop_mo        =>ctem_mo%bnf_anthrop_mo,                & !< real, dimension(:,:,:) :
-    bnf_natural_mo        =>ctem_mo%bnf_natural_mo,                & !< real, dimension(:,:,:) :
+    bnf_tot_mo            =>ctem_mo%bnf_tot_mo,                    & !< real, dimension(:,:,:) :
+    bnf_s_Cveg_mo         =>ctem_mo%bnf_s_Cveg_mo,                 & !< real, dimension(:,:,:) :
+    bnf_free_mo           =>ctem_mo%bnf_free_mo,                   & !< real, dimension(:,:,:) :
+    bnf_ant_mo            =>ctem_mo%bnf_ant_mo,                    & !< real, dimension(:,:,:) :
+    bnf_nat_mo            =>ctem_mo%bnf_nat_mo,                    & !< real, dimension(:,:,:) :
     nitrif_mo             =>ctem_mo%nitrif_mo,                     & !< real, dimension(:,:,:) :
     no_nit_mo             =>ctem_mo%no_nit_mo,                     & !< real, dimension(:,:,:) :
     no_denit_mo           =>ctem_mo%no_denit_mo,                   & !< real, dimension(:,:,:) :
@@ -3057,7 +3090,6 @@ contains
     appl_fert_mo          =>ctem_mo%appl_fert_mo,                  & !< real, dimension(:,:,:) :
     ndep_nh4_mo           =>ctem_mo%ndep_nh4_mo,                   & !< real, dimension(:,:,:) :
     ndep_no3_mo           =>ctem_mo%ndep_no3_mo,                   & !< real, dimension(:,:,:) :
-    ndemand_wp_mo         =>ctem_mo%ndemand_wp_mo,                 & !< real, dimension(:,:,:) :
     ndemand_wp_npp_mo     =>ctem_mo%ndemand_wp_npp_mo,             & !< real, dimension(:,:,:) :
     nuptake_p_nh4_mo      =>ctem_mo%nuptake_p_nh4_mo,              & !< real, dimension(:,:,:) :
     nuptake_p_no3_mo      =>ctem_mo%nuptake_p_no3_mo,              & !< real, dimension(:,:,:) :
@@ -3083,6 +3115,7 @@ contains
     nimmobil_nh4_mo       =>ctem_mo%nimmobil_nh4_mo,               & !< real, dimension(:,:,:) :
     nimmobil_no3_mo       =>ctem_mo%nimmobil_no3_mo,               & !< real, dimension(:,:,:) :
     nvgbiomas_mo          =>ctem_mo%nvgbiomas_mo,                  & !< real, dimension(:,:,:) :
+    nstress_mo            =>ctem_mo%nstress_mo,                    & !< real, dimension(:,:,:) :
     fNnetland_mo          =>ctem_mo%fNnetland_mo,                  & !< real, dimension(:,:,:) :
 
     laimaxg_mo_t          =>ctem_tile_mo%laimaxg_mo_t,             & !< real, dimension(:,:) :
@@ -3107,8 +3140,6 @@ contains
     re_alloc_r2l_mo_t     =>ctem_tile_mo%re_alloc_r2l_mo_t,        & !< real, dimension(:,:) :
     re_alloc_sr2l_mo_t    =>ctem_tile_mo%re_alloc_sr2l_mo_t,       & !< real, dimension(:,:) :
     vgbiomas_mo_t         =>ctem_tile_mo%vgbiomas_mo_t,            & !< real, dimension(:,:) :
-    vgbiomasns_mo_t       =>ctem_tile_mo%vgbiomasns_mo_t,          & !< real, dimension(:,:) :
-    vgbiomass_mo_t        =>ctem_tile_mo%vgbiomass_mo_t,           & !< real, dimension(:,:) :
     autores_mo_t          =>ctem_tile_mo%autores_mo_t,             & !< real, dimension(:,:) :
     soilres_mo_t          =>ctem_tile_mo%soilres_mo_t,             & !< real, dimension(:,:) :
     totcmass_mo_t         =>ctem_tile_mo%totcmass_mo_t,            & !< real, dimension(:,:) :
@@ -3167,9 +3198,11 @@ contains
     wind_mo_t             =>ctem_tile_mo%wind_mo_t,                & !< real, dimension(:,:) :
     fProductDecomp_mo_t   =>ctem_tile_mo%fProductDecomp_mo_t,      & !< real, dimension(:,:) : Respiration of carbon from the LUC product pools (litter and soil C iccp2 position) \f$[kg C m^{-2} s^{-1}]\f$
 
-    bnf_mo_t              =>ctem_tile_mo%bnf_mo_t,                 & !< real, dimension(:,:) :
-    bnf_anthrop_mo_t      =>ctem_tile_mo%bnf_anthrop_mo_t,         & !< real, dimension(:,:) :
-    bnf_natural_mo_t      =>ctem_tile_mo%bnf_natural_mo_t,         & !< real, dimension(:,:) :
+    bnf_tot_mo_t          =>ctem_tile_mo%bnf_tot_mo_t,             & !< real, dimension(:,:) :
+    bnf_s_Cveg_mo_t       =>ctem_tile_mo%bnf_s_Cveg_mo_t,          & !< real, dimension(:,:) :
+    bnf_free_mo_t         =>ctem_tile_mo%bnf_free_mo_t,            & !< real, dimension(:,:) :
+    bnf_ant_mo_t          =>ctem_tile_mo%bnf_ant_mo_t,             & !< real, dimension(:,:) :
+    bnf_nat_mo_t          =>ctem_tile_mo%bnf_nat_mo_t,             & !< real, dimension(:,:) :
     nitrif_mo_t           =>ctem_tile_mo%nitrif_mo_t,              & !< real, dimension(:,:) :
     no_nit_mo_t           =>ctem_tile_mo%no_nit_mo_t,              & !< real, dimension(:,:) :
     no_denit_mo_t         =>ctem_tile_mo%no_denit_mo_t,            & !< real, dimension(:,:) :
@@ -3183,7 +3216,6 @@ contains
     appl_fert_mo_t        =>ctem_tile_mo%appl_fert_mo_t,           & !< real, dimension(:,:) :
     ndep_nh4_mo_t         =>ctem_tile_mo%ndep_nh4_mo_t,            & !< real, dimension(:,:) :
     ndep_no3_mo_t         =>ctem_tile_mo%ndep_no3_mo_t,            & !< real, dimension(:,:) :
-    ndemand_wp_mo_t       =>ctem_tile_mo%ndemand_wp_mo_t,          & !< real, dimension(:,:) :
     ndemand_wp_npp_mo_t   =>ctem_tile_mo%ndemand_wp_npp_mo_t,      & !< real, dimension(:,:) :
     nuptake_p_nh4_mo_t    =>ctem_tile_mo%nuptake_p_nh4_mo_t,       & !< real, dimension(:,:) :
     nuptake_p_no3_mo_t    =>ctem_tile_mo%nuptake_p_no3_mo_t,       & !< real, dimension(:,:) :
@@ -3210,6 +3242,7 @@ contains
     nimmobil_no3_mo_t     =>ctem_tile_mo%nimmobil_no3_mo_t,        & !< real, dimension(:,:) :
     fNnetland_mo_t        =>ctem_tile_mo%fNnetland_mo_t,           & !< real, dimension(:,:) :
     nvgbiomas_mo_t        =>ctem_tile_mo%nvgbiomas_mo_t,           & !< real, dimension(:,:) :
+    nstress_mo_t          =>ctem_tile_mo%nstress_mo_t,             & !< real, dimension(:,:) :
 
     gppvegrow         => vrot%gppveg,                              & !< real, dimension(:,:,:) :
     vcmax0row         => vrot%vcmax0,                              & !< real, dimension(:,:,:) :
@@ -3283,8 +3316,6 @@ contains
     c2nveg_litrrow    => vrot%c2nveg_litr,                         & !< real, dimension(:,:,:) :
     c2nveg_humusrow   => vrot%c2nveg_humus,                        & !< real, dimension(:,:,:) :
     vgbiomas_vegrow   => vrot%vgbiomas_veg,                        & !< real, dimension(:,:,:) :
-    vgbiomasns_vegrow => vrot%vgbiomasns_veg,                      & !< real, dimension(:,:,:) :
-    vgbiomass_vegrow  => vrot%vgbiomass_veg,                       & !< real, dimension(:,:,:) :
     gleafmasrow       => vrot%gleafmas,                            & !< real, dimension(:,:,:) :
     gleafmas_NSrow     => vrot%gleafmas_ns,                        & !< real, dimension(:,:,:) :
     gleafmassrow      => vrot%gleafmas_s,                          & !< real, dimension(:,:,:) :
@@ -3310,83 +3341,51 @@ contains
     tracerMossCMassrot   => tracer%mossCMassrot,                   & !< real, dimension(:,:) : Tracer mass in moss biomass, \f$kg C/m^2\f$
     tracerMossLitrMassrot => tracer%mossLitrMassrot,               & !< real, dimension(:,:) : Tracer mass in moss litter, \f$kg C/m^2\f$
 
-    bnfrow            => vrot%bnf,                                 & !< real, dimension(:,:)   :
-    bnf_anthroprow    => vrot%bnf_anthrop,                         & !< real, dimension(:,:)   :
-    bnf_naturalrow    => vrot%bnf_natural,                         & !< real, dimension(:,:)   :
-    bnfvegrow         => vrot%bnfveg,                              & !< real, dimension(:,:,:) :
-    nitrifrow         => vrot%nitrif,                              & !< real, dimension(:,:)   :
+    bnftotrow        => vrot%bnf_tot,                           & !< real, dimension(:,:,:)   :
+    bnfsCvegrow      => vrot%bnf_s_Cveg,                        & !< real, dimension(:,:,:)   :
+    bnffreerow       => vrot%bnf_free,                          & !< real, dimension(:,:,:)   :
+    bnfantrow        => vrot%bnf_ant,                           & !< real, dimension(:,:,:)   :
+    bnfnatrow        => vrot%bnf_nat,                           & !< real, dimension(:,:,:)   :
     nitrifvegrow      => vrot%nitrifveg,                           & !< real, dimension(:,:,:) :
-    no_nitrow         => vrot%no_nit,                              & !< real, dimension(:,:)   :
     no_nitvegrow      => vrot%no_nitveg,                           & !< real, dimension(:,:,:) :
-    no_denitrow       => vrot%no_denit,                            & !< real, dimension(:,:)   :
     no_denitvegrow    => vrot%no_denitveg,                         & !< real, dimension(:,:,:) :
-    no_nitdenitrow    => vrot%no_nitdenit,                         & !< real, dimension(:,:)   :
     no_nitdenitvegrow => vrot%no_nitdenitveg,                      & !< real, dimension(:,:,:) :
-    n2o_nitrow        => vrot%n2o_nit,                             & !< real, dimension(:,:)   :
     n2o_nitvegrow     => vrot%n2o_nitveg,                          & !< real, dimension(:,:,:) :
-    n2o_denitrow      => vrot%n2o_denit,                           & !< real, dimension(:,:)   :
     n2o_denitvegrow   => vrot%n2o_denitveg,                        & !< real, dimension(:,:,:) :
-    n2o_nitdenitrow   => vrot%n2o_nitdenit,                        & !< real, dimension(:,:)   :
     n2o_nitdenitvegrow=> vrot%n2o_nitdenitveg,                     & !< real, dimension(:,:,:) :
-    n2_denitrow       => vrot%n2_denit,                            & !< real, dimension(:,:)   :
     n2_denitvegrow    => vrot%n2_denitveg,                         & !< real, dimension(:,:,:) :
-    nvolrow           => vrot%nvol,                                & !< real, dimension(:,:)   :
     nvolvegrow        => vrot%nvolveg,                             & !< real, dimension(:,:,:) :
-    nleachrow         => vrot%nleach,                              & !< real, dimension(:,:)   :
     nleachvegrow      => vrot%nleachveg,                           & !< real, dimension(:,:,:) :
     appl_fertrow      => vrot%appl_fert,                           & !< real, dimension(:,:,:) :
     ndep_nh4row       => vrot%ndep_nh4,                            & !< real, dimension(:,:,:) :
     ndep_no3row       => vrot%ndep_no3,                            & !< real, dimension(:,:,:) :
-    ndemandveg_wprow  => vrot%ndemandveg_wp,                       & !< real, dimension(:,:,:) :
     ndemandveg_wp_npprow     => vrot%ndemandveg_wp_npp,            & !< real, dimension(:,:,:) :
-    nuptake_p_nh4row         => vrot%nuptake_p_nh4,                & !< real, dimension(:,:)   :
     nuptakeveg_p_nh4row      => vrot%nuptakeveg_p_nh4,             & !< real, dimension(:,:,:) :
-    nuptake_p_no3row         => vrot%nuptake_p_no3,                & !< real, dimension(:,:)   :
     nuptakeveg_p_no3row      => vrot%nuptakeveg_p_no3,             & !< real, dimension(:,:,:) :
-    nuptake_a_actl_nh4row    => vrot%nuptake_a_actl_nh4,           & !< real, dimension(:,:)   :
     nuptakeveg_a_actl_nh4row => vrot%nuptakeveg_a_actl_nh4,        & !< real, dimension(:,:,:) :
-    nuptake_a_actl_no3row    => vrot%nuptake_a_actl_no3,           & !< real, dimension(:,:)   :
     nuptakeveg_a_actl_no3row => vrot%nuptakeveg_a_actl_no3,        & !< real, dimension(:,:,:) :
-    nalloc_lrow              => vrot%nalloc_l,                     & !< real, dimension(:,:)   :
     nallocveg_lrow           => vrot%nallocveg_l,                  & !< real, dimension(:,:,:) :
-    nalloc_srow              => vrot%nalloc_s,                     & !< real, dimension(:,:)   :
     nallocveg_srow           => vrot%nallocveg_s,                  & !< real, dimension(:,:,:) :
-    nalloc_rrow              => vrot%nalloc_r,                     & !< real, dimension(:,:)   :
     nallocveg_rrow           => vrot%nallocveg_r,                  & !< real, dimension(:,:,:) :
-    nresorped_srow           => vrot%nresorped_s,                  & !< real, dimension(:,:)   :
     nresorpedveg_srow        => vrot%nresorpedveg_s,               & !< real, dimension(:,:,:) :
-    nresorped_rrow           => vrot%nresorped_r,                  & !< real, dimension(:,:)   :
     nresorpedveg_rrow        => vrot%nresorpedveg_r,               & !< real, dimension(:,:,:) :
-    nre_alloc_s2lrow         => vrot%nre_alloc_s2l,                & !< real, dimension(:,:)   :
     nre_allocveg_s2lrow      => vrot%nre_allocveg_s2l,             & !< real, dimension(:,:,:) :
-    nre_alloc_r2lrow         => vrot%nre_alloc_r2l,                & !< real, dimension(:,:)   :
     nre_allocveg_r2lrow      => vrot%nre_allocveg_r2l,             & !< real, dimension(:,:,:) :
-    nleafns2srow             => vrot%nleafns2s,                    & !< real, dimension(:,:)   :
     nleafns2svegrow          => vrot%nleafns2sveg,                 & !< real, dimension(:,:,:) :
-    nstemns2srow             => vrot%nstemns2s,                    & !< real, dimension(:,:)   :
     nstemns2svegrow          => vrot%nstemns2sveg,                 & !< real, dimension(:,:,:) :
-    nrootns2srow             => vrot%nrootns2s,                    & !< real, dimension(:,:)   :
     nrootns2svegrow          => vrot%nrootns2sveg,                 & !< real, dimension(:,:,:) :
-    nlitr_lrow               => vrot%nlitr_l,                      & !< real, dimension(:,:)   :
     nlitrveg_lrow            => vrot%nlitrveg_l,                   & !< real, dimension(:,:,:) :
-    nlitr_srow               => vrot%nlitr_s,                      & !< real, dimension(:,:)   :
     nlitrveg_srow            => vrot%nlitrveg_s,                   & !< real, dimension(:,:,:) :
-    nlitr_rrow               => vrot%nlitr_r,                      & !< real, dimension(:,:)   :
     nlitrveg_rrow            => vrot%nlitrveg_r,                   & !< real, dimension(:,:,:) :
     gl2bl_grass_nfluxrow     => vrot%gl2bl_grass_nflux,            & !< real, dimension(:,:,:) :
-    nhumtrsrow               => vrot%nhumtrs,                      & !< real, dimension(:,:)   :
     nhumtrsvegrow            => vrot%nhumtrsveg,                   & !< real, dimension(:,:,:) :
-    nmineral_litrrow         => vrot%nmineral_litr,                & !< real, dimension(:,:)   :
     nmineralveg_litrrow      => vrot%nmineralveg_litr,             & !< real, dimension(:,:,:) :
-    nmineral_humusrow        => vrot%nmineral_humus,               & !< real, dimension(:,:)   :
     nmineralveg_humusrow     => vrot%nmineralveg_humus,            & !< real, dimension(:,:,:) :
-    nimmobil_nh4row          => vrot%nimmobil_nh4,                 & !< real, dimension(:,:)   :
     nimmobilveg_nh4row       => vrot%nimmobilveg_nh4,              & !< real, dimension(:,:,:) :
-    nimmobil_no3row          => vrot%nimmobil_no3,                 & !< real, dimension(:,:)   :
     nimmobilveg_no3row       => vrot%nimmobilveg_no3,              & !< real, dimension(:,:,:) :
-    fNnetlandrow             => vrot%fNnetland,                    & !< real, dimension(:,:)   :
     fNnetlandvegrow          => vrot%fNnetlandveg,                 & !< real, dimension(:,:,:) :
     nvgbiomas_vegrow         => vrot%nvgbiomas_veg,                & !< real, dimension(:,:,:) :
+    nstressrow               => vrot%nstress,                           & !< real, dimension(:,:,:)   :
 
     laimaxg_mo_g        =>ctem_grd_mo%laimaxg_mo_g,                & !< real, dimension(:) :
     stemmass_mo_g       =>ctem_grd_mo%stemmass_mo_g,               & !< real, dimension(:) :
@@ -3439,8 +3438,6 @@ contains
     litres_mo_g         =>ctem_grd_mo%litres_mo_g,                 & !< real, dimension(:,:) :
     soilcres_mo_g       =>ctem_grd_mo%soilcres_mo_g,               & !< real, dimension(:,:) :
     vgbiomas_mo_g       =>ctem_grd_mo%vgbiomas_mo_g,               & !< real, dimension(:) :
-    vgbiomasns_mo_g     =>ctem_grd_mo%vgbiomasns_mo_g,             & !< real, dimension(:) :
-    vgbiomass_mo_g      =>ctem_grd_mo%vgbiomass_mo_g,              & !< real, dimension(:) :
     totcmass_mo_g       =>ctem_grd_mo%totcmass_mo_g,               & !< real, dimension(:) :
     emit_co2_mo_g       =>ctem_grd_mo%emit_co2_mo_g,               & !< real, dimension(:) :
     emit_co_mo_g        =>ctem_grd_mo%emit_co_mo_g,                & !< real, dimension(:) :
@@ -3468,11 +3465,14 @@ contains
     ch4WetDyn_mo_g      =>ctem_grd_mo%ch4WetDyn_mo_g,              & !< real, dimension(:) :
     ch4soills_mo_g      =>ctem_grd_mo%ch4soills_mo_g,              & !< real, dimension(:) :
     cProduct_mo_g       =>ctem_grd_mo%cProduct_mo_g,               & !< real, dimension(:) : Carbon in the LUC product pools (litter and soil C iccp2 position) \f$[kg C m^{-2}]\f$
+    nProduct_mo_g       =>ctem_grd_mo%nProduct_mo_g,               & !< real, dimension(:) : Nitrogen in the LUC product pools (litter and soil N iccp2 position) \f$[g N m^{-2}]\f$
     fProductDecomp_mo_g =>ctem_grd_mo%fProductDecomp_mo_g,         & !< real, dimension(:) : Respiration of carbon from the LUC product pools (litter and soil C iccp2 position) \f$[kg C m^{-2} s^{-
 
-    bnf_mo_g            =>ctem_grd_mo%bnf_mo_g,                    & !< real, dimension(:) :
-    bnf_anthrop_mo_g    =>ctem_grd_mo%bnf_anthrop_mo_g,            & !< real, dimension(:) :
-    bnf_natural_mo_g    =>ctem_grd_mo%bnf_natural_mo_g,            & !< real, dimension(:) :
+    bnf_tot_mo_g        =>ctem_grd_mo%bnf_tot_mo_g,                & !< real, dimension(:) :
+    bnf_s_Cveg_mo_g     =>ctem_grd_mo%bnf_s_Cveg_mo_g,             & !< real, dimension(:) :
+    bnf_free_mo_g       =>ctem_grd_mo%bnf_free_mo_g,               & !< real, dimension(:) :
+    bnf_ant_mo_g        =>ctem_grd_mo%bnf_ant_mo_g,                & !< real, dimension(:) :
+    bnf_nat_mo_g        =>ctem_grd_mo%bnf_nat_mo_g,                & !< real, dimension(:) :
     nitrif_mo_g         =>ctem_grd_mo%nitrif_mo_g,                 & !< real, dimension(:) :
     no_nit_mo_g         =>ctem_grd_mo%no_nit_mo_g,                 & !< real, dimension(:) :
     no_denit_mo_g       =>ctem_grd_mo%no_denit_mo_g,               & !< real, dimension(:) :
@@ -3486,7 +3486,6 @@ contains
     appl_fert_mo_g      =>ctem_grd_mo%appl_fert_mo_g,              & !< real, dimension(:) :
     ndep_nh4_mo_g       =>ctem_grd_mo%ndep_nh4_mo_g,               & !< real, dimension(:) :
     ndep_no3_mo_g       =>ctem_grd_mo%ndep_no3_mo_g,               & !< real, dimension(:) :
-    ndemand_wp_mo_g     =>ctem_grd_mo%ndemand_wp_mo_g,             & !< real, dimension(:) :
     ndemand_wp_npp_mo_g =>ctem_grd_mo%ndemand_wp_npp_mo_g,         & !< real, dimension(:) :
     nuptake_p_nh4_mo_g  =>ctem_grd_mo%nuptake_p_nh4_mo_g,          & !< real, dimension(:) :
     nuptake_p_no3_mo_g  =>ctem_grd_mo%nuptake_p_no3_mo_g,          & !< real, dimension(:) :
@@ -3512,11 +3511,12 @@ contains
     nimmobil_nh4_mo_g   =>ctem_grd_mo%nimmobil_nh4_mo_g,           & !< real, dimension(:) :
     nimmobil_no3_mo_g   =>ctem_grd_mo%nimmobil_no3_mo_g,           & !< real, dimension(:) :
     fNnetland_mo_g      =>ctem_grd_mo%fNnetland_mo_g,              & !< real, dimension(:) :
-    nvgbiomas_mo_g      =>ctem_grd_mo%nvgbiomas_mo_g               & !< real, dimension(:) :
+    nvgbiomas_mo_g      =>ctem_grd_mo%nvgbiomas_mo_g,               & !< real, dimension(:) :
+    nstress_mo_g        =>ctem_grd_mo%nstress_mo_g                & !< real, dimension(:) :
     )
 
 
-
+    
 
 
     !> ------------
@@ -3562,8 +3562,7 @@ contains
         do k = 1,ignd
           litres_mo(i,m,j,k) = litres_mo(i,m,j,k) + litresvegrow(i,m,j,k)*oneOverDPM
           soilcres_mo(i,m,j,k) = soilcres_mo(i,m,j,k) + soilcresvegrow(i,m,j,k)*oneOverDPM
-          ! Let accumulate,not fluxes nor meant to be mean values.
-          humiftrsveg_mo(i,m,j) = humiftrsveg_mo(i,m,j) + humiftrsvegrow(i,m,j,k)
+          humiftrsveg_mo(i,m,j) = humiftrsveg_mo(i,m,j) + humiftrsvegrow(i,m,j,k)*oneOverDPM
         end do
         emit_co2_mo(i,m,j) = emit_co2_mo(i,m,j) + emit_co2row(i,m,j) * oneOverDPM
         emit_co_mo(i,m,j) = emit_co_mo(i,m,j) + emit_corow(i,m,j) * oneOverDPM
@@ -3586,46 +3585,53 @@ contains
         litrfallveg_mo(i,m,j) = litrfallveg_mo(i,m,j) + litrfallvegrow(i,m,j)
 
         vcmax0_mo(i,m,j) = vcmax0_mo(i,m,j) + vcmax0row(i,m,j)*oneOverDPM
+
+        ! Note that the following are recorded in units of g N m^-2 mo^-1:
         if (Ncycle_on) then
-           bnf_mo(i,m,j) = bnf_mo(i,m,j) + bnfvegrow(i,m,j)
-           nitrif_mo(i,m,j) = nitrif_mo(i,m,j) + nitrifvegrow(i,m,j)
-           no_nit_mo(i,m,j) = no_nit_mo(i,m,j) + no_nitvegrow(i,m,j)
-           no_denit_mo(i,m,j) = no_denit_mo(i,m,j) + no_denitvegrow(i,m,j)
-           no_nitdenit_mo(i,m,j) = no_nitdenit_mo(i,m,j) + no_nitdenitvegrow(i,m,j)
-           n2o_nit_mo(i,m,j) = n2o_nit_mo(i,m,j) + n2o_nitvegrow(i,m,j)
-           n2o_denit_mo(i,m,j) = n2o_denit_mo(i,m,j) + n2o_denitvegrow(i,m,j)
-           n2o_nitdenit_mo(i,m,j) = n2o_nitdenit_mo(i,m,j) + n2o_nitdenitvegrow(i,m,j)
-           n2_denit_mo(i,m,j) = n2_denit_mo(i,m,j) + n2_denitvegrow(i,m,j)
-           nvol_mo(i,m,j) = nvol_mo(i,m,j) + nvolvegrow(i,m,j)
-           nleach_mo(i,m,j) = nleach_mo(i,m,j) + nleachvegrow(i,m,j)
-           appl_fert_mo(i,m,j) = appl_fert_mo(i,m,j) + appl_fertrow(i,m,j)
-           ndep_nh4_mo(i,m,j) = ndep_nh4_mo(i,m,j) + ndep_nh4row(i,m,j)
-           ndep_no3_mo(i,m,j) = ndep_no3_mo(i,m,j) + ndep_no3row(i,m,j)
-           ndemand_wp_npp_mo(i,m,j) = ndemand_wp_npp_mo(i,m,j) + ndemandveg_wp_npprow(i,m,j)
-           nuptake_p_nh4_mo(i,m,j) = nuptake_p_nh4_mo(i,m,j) + nuptakeveg_p_nh4row(i,m,j)
-           nuptake_p_no3_mo(i,m,j) = nuptake_p_no3_mo(i,m,j) + nuptakeveg_p_no3row(i,m,j)
-           nuptake_a_actl_nh4_mo(i,m,j) = nuptake_a_actl_nh4_mo(i,m,j) + nuptakeveg_a_actl_nh4row(i,m,j)
-           nuptake_a_actl_no3_mo(i,m,j) = nuptake_a_actl_no3_mo(i,m,j) + nuptakeveg_a_actl_no3row(i,m,j)
-           nalloc_l_mo(i,m,j) = nalloc_l_mo(i,m,j) + nallocveg_lrow(i,m,j)
-           nalloc_s_mo(i,m,j) = nalloc_s_mo(i,m,j) + nallocveg_srow(i,m,j)
-           nalloc_r_mo(i,m,j) = nalloc_r_mo(i,m,j) + nallocveg_rrow(i,m,j)
-           nresorped_s_mo(i,m,j) = nresorped_s_mo(i,m,j) + nresorpedveg_srow(i,m,j)
-           nresorped_r_mo(i,m,j) = nresorped_r_mo(i,m,j) + nresorpedveg_rrow(i,m,j)
-           nre_alloc_s2l_mo(i,m,j) = nre_alloc_s2l_mo(i,m,j) + nre_allocveg_s2lrow(i,m,j)
-           nre_alloc_r2l_mo(i,m,j) = nre_alloc_r2l_mo(i,m,j) + nre_allocveg_r2lrow(i,m,j)
-           nleafns2s_mo(i,m,j) = nleafns2s_mo(i,m,j) + nleafns2svegrow(i,m,j)
-           nstemns2s_mo(i,m,j) = nstemns2s_mo(i,m,j) + nstemns2svegrow(i,m,j)
-           nrootns2s_mo(i,m,j) = nrootns2s_mo(i,m,j) + nrootns2svegrow(i,m,j)
-           nlitr_l_mo(i,m,j) = nlitr_l_mo(i,m,j) + nlitrveg_lrow(i,m,j)
-           nlitr_s_mo(i,m,j) = nlitr_s_mo(i,m,j) + nlitrveg_srow(i,m,j)
-           nlitr_r_mo(i,m,j) = nlitr_r_mo(i,m,j) + nlitrveg_rrow(i,m,j)
-           gl2bl_grass_nflux_mo(i,m,j) = gl2bl_grass_nflux_mo(i,m,j) + gl2bl_grass_nfluxrow(i,m,j)
-           nhumtrs_mo(i,m,j) = nhumtrs_mo(i,m,j) + nhumtrsvegrow(i,m,j)
-           nmineral_litr_mo(i,m,j) = nmineral_litr_mo(i,m,j) + nmineralveg_litrrow(i,m,j)
-           nmineral_humus_mo(i,m,j) = nmineral_humus_mo(i,m,j) + nmineralveg_humusrow(i,m,j)
-           nimmobil_nh4_mo(i,m,j) = nimmobil_nh4_mo(i,m,j) + nimmobilveg_nh4row(i,m,j)
-           nimmobil_no3_mo(i,m,j) = nimmobil_no3_mo(i,m,j) + nimmobilveg_no3row(i,m,j)
-           fNnetland_mo(i,m,j) = fNnetland_mo(i,m,j) + fNnetlandvegrow(i,m,j)
+           bnf_free_mo(i,m,j) = bnf_free_mo(i,m,j) + bnffreerow(i,m,j) * oneOverDPM * convertkgN
+           bnf_ant_mo(i,m,j) = bnf_ant_mo(i,m,j) + bnfantrow(i,m,j) * oneOverDPM * convertkgN
+           bnf_nat_mo(i,m,j) = bnf_nat_mo(i,m,j) + bnfnatrow(i,m,j) * oneOverDPM * convertkgN
+           bnf_tot_mo(i,m,j) = bnf_tot_mo(i,m,j) + bnftotrow(i,m,j) * oneOverDPM * convertkgN
+           bnf_s_Cveg_mo(i,m,j) = bnf_s_Cveg_mo(i,m,j) + bnfsCvegrow(i,m,j) * oneOverDPM * convertkgN
+           nstress_mo(i,m,j) = nstress_mo(i,m,j) + nstressrow(i,m,j) * oneOverDPM * convertkgN
+           nitrif_mo(i,m,j) = nitrif_mo(i,m,j) + nitrifvegrow(i,m,j) * oneOverDPM * convertkgN
+           no_nit_mo(i,m,j) = no_nit_mo(i,m,j) + no_nitvegrow(i,m,j) * oneOverDPM * convertkgN
+           no_denit_mo(i,m,j) = no_denit_mo(i,m,j) + no_denitvegrow(i,m,j) * oneOverDPM * convertkgN
+           no_nitdenit_mo(i,m,j) = no_nitdenit_mo(i,m,j) + no_nitdenitvegrow(i,m,j) * oneOverDPM * convertkgN
+           n2o_nit_mo(i,m,j) = n2o_nit_mo(i,m,j) + n2o_nitvegrow(i,m,j) * oneOverDPM * convertkgN
+           n2o_denit_mo(i,m,j) = n2o_denit_mo(i,m,j) + n2o_denitvegrow(i,m,j) * oneOverDPM * convertkgN
+           n2o_nitdenit_mo(i,m,j) = n2o_nitdenit_mo(i,m,j) + n2o_nitdenitvegrow(i,m,j) * oneOverDPM * convertkgN
+           n2_denit_mo(i,m,j) = n2_denit_mo(i,m,j) + n2_denitvegrow(i,m,j) * oneOverDPM * convertkgN
+           nvol_mo(i,m,j) = nvol_mo(i,m,j) + nvolvegrow(i,m,j) * oneOverDPM * convertkgN
+           nleach_mo(i,m,j) = nleach_mo(i,m,j) + nleachvegrow(i,m,j) * oneOverDPM * convertkgN
+           appl_fert_mo(i,m,j) = appl_fert_mo(i,m,j) + appl_fertrow(i,m,j) * oneOverDPM * convertkgN
+           ndep_nh4_mo(i,m,j) = ndep_nh4_mo(i,m,j) + ndep_nh4row(i,m,j) * oneOverDPM * convertkgN
+           ndep_no3_mo(i,m,j) = ndep_no3_mo(i,m,j) + ndep_no3row(i,m,j) * oneOverDPM * convertkgN
+           ndemand_wp_npp_mo(i,m,j) = ndemand_wp_npp_mo(i,m,j) + ndemandveg_wp_npprow(i,m,j) * oneOverDPM * convertkgN
+           nuptake_p_nh4_mo(i,m,j) = nuptake_p_nh4_mo(i,m,j) + nuptakeveg_p_nh4row(i,m,j) * oneOverDPM * convertkgN
+           nuptake_p_no3_mo(i,m,j) = nuptake_p_no3_mo(i,m,j) + nuptakeveg_p_no3row(i,m,j) * oneOverDPM * convertkgN
+           nuptake_a_actl_nh4_mo(i,m,j) = nuptake_a_actl_nh4_mo(i,m,j) + nuptakeveg_a_actl_nh4row(i,m,j) * oneOverDPM * convertkgN
+           nuptake_a_actl_no3_mo(i,m,j) = nuptake_a_actl_no3_mo(i,m,j) + nuptakeveg_a_actl_no3row(i,m,j) * oneOverDPM * convertkgN
+           nalloc_l_mo(i,m,j) = nalloc_l_mo(i,m,j) + nallocveg_lrow(i,m,j) * oneOverDPM * convertkgN
+           nalloc_s_mo(i,m,j) = nalloc_s_mo(i,m,j) + nallocveg_srow(i,m,j) * oneOverDPM * convertkgN
+           nalloc_r_mo(i,m,j) = nalloc_r_mo(i,m,j) + nallocveg_rrow(i,m,j) * oneOverDPM * convertkgN
+           nresorped_s_mo(i,m,j) = nresorped_s_mo(i,m,j) + nresorpedveg_srow(i,m,j) * oneOverDPM * convertkgN
+           nresorped_r_mo(i,m,j) = nresorped_r_mo(i,m,j) + nresorpedveg_rrow(i,m,j) * oneOverDPM * convertkgN
+           nre_alloc_s2l_mo(i,m,j) = nre_alloc_s2l_mo(i,m,j) + nre_allocveg_s2lrow(i,m,j) * oneOverDPM * convertkgN
+           nre_alloc_r2l_mo(i,m,j) = nre_alloc_r2l_mo(i,m,j) + nre_allocveg_r2lrow(i,m,j) * oneOverDPM * convertkgN
+           nleafns2s_mo(i,m,j) = nleafns2s_mo(i,m,j) + nleafns2svegrow(i,m,j) * oneOverDPM * convertkgN
+           nstemns2s_mo(i,m,j) = nstemns2s_mo(i,m,j) + nstemns2svegrow(i,m,j) * oneOverDPM * convertkgN
+           nrootns2s_mo(i,m,j) = nrootns2s_mo(i,m,j) + nrootns2svegrow(i,m,j) * oneOverDPM * convertkgN
+           nlitr_l_mo(i,m,j) = nlitr_l_mo(i,m,j) + nlitrveg_lrow(i,m,j) * oneOverDPM * convertkgN
+           nlitr_s_mo(i,m,j) = nlitr_s_mo(i,m,j) + nlitrveg_srow(i,m,j) * oneOverDPM * convertkgN
+           nlitr_r_mo(i,m,j) = nlitr_r_mo(i,m,j) + nlitrveg_rrow(i,m,j) * oneOverDPM * convertkgN
+           gl2bl_grass_nflux_mo(i,m,j) = gl2bl_grass_nflux_mo(i,m,j) + gl2bl_grass_nfluxrow(i,m,j) * oneOverDPM * convertkgN
+           nhumtrs_mo(i,m,j) = nhumtrs_mo(i,m,j) + nhumtrsvegrow(i,m,j) * oneOverDPM * convertkgN
+           nmineral_litr_mo(i,m,j) = nmineral_litr_mo(i,m,j) + nmineralveg_litrrow(i,m,j) * oneOverDPM * convertkgN
+           nmineral_humus_mo(i,m,j) = nmineral_humus_mo(i,m,j) + nmineralveg_humusrow(i,m,j) * oneOverDPM * convertkgN
+           nimmobil_nh4_mo(i,m,j) = nimmobil_nh4_mo(i,m,j) + nimmobilveg_nh4row(i,m,j) * oneOverDPM * convertkgN
+           nimmobil_no3_mo(i,m,j) = nimmobil_no3_mo(i,m,j) + nimmobilveg_no3row(i,m,j) * oneOverDPM * convertkgN
+           fNnetland_mo(i,m,j) = fNnetland_mo(i,m,j) + fNnetlandvegrow(i,m,j) * oneOverDPM * convertkgN
         end if
 
       end do ! j
@@ -3640,28 +3646,27 @@ contains
                                  + soilcresvegrow(i,m,iccp1,k) * oneOverDPM
       end do
       if (Ncycle_on) then
-        bnf_mo(i,m,iccp1) = bnf_mo(i,m,iccp1) + bnfvegrow(i,m,iccp1)
-        nitrif_mo(i,m,iccp1) = nitrif_mo(i,m,iccp1) + nitrifvegrow(i,m,iccp1)
-        no_nit_mo(i,m,iccp1) = no_nit_mo(i,m,iccp1) + no_nitvegrow(i,m,iccp1)
-        no_denit_mo(i,m,iccp1) = no_denit_mo(i,m,iccp1) + no_denitvegrow(i,m,iccp1)
-        no_nitdenit_mo(i,m,iccp1) = no_nitdenit_mo(i,m,iccp1) + no_nitdenitvegrow(i,m,iccp1)
-        n2o_nit_mo(i,m,iccp1) = n2o_nit_mo(i,m,iccp1) + n2o_nitvegrow(i,m,iccp1)
-        n2o_denit_mo(i,m,iccp1) = n2o_denit_mo(i,m,iccp1) + n2o_denitvegrow(i,m,iccp1)
-        n2o_nitdenit_mo(i,m,iccp1) = n2o_nitdenit_mo(i,m,iccp1) + n2o_nitdenitvegrow(i,m,iccp1)
-        n2_denit_mo(i,m,iccp1) = n2_denit_mo(i,m,iccp1) + n2_denitvegrow(i,m,iccp1)
-        nvol_mo(i,m,iccp1) = nvol_mo(i,m,iccp1) + nvolvegrow(i,m,iccp1)
-        nleach_mo(i,m,iccp1) = nleach_mo(i,m,iccp1) + nleachvegrow(i,m,iccp1)
-        appl_fert_mo(i,m,iccp1) = appl_fert_mo(i,m,iccp1) + appl_fertrow(i,m,iccp1)
-        ndep_nh4_mo(i,m,iccp1) = ndep_nh4_mo(i,m,iccp1) + ndep_nh4row(i,m,iccp1)
-        ndep_no3_mo(i,m,iccp1) = ndep_no3_mo(i,m,iccp1) + ndep_no3row(i,m,iccp1)
-        nhumtrs_mo(i,m,iccp1) = nhumtrs_mo(i,m,iccp1) + nhumtrsvegrow(i,m,iccp1)
-        nmineral_litr_mo(i,m,iccp1) = nmineral_litr_mo(i,m,iccp1) + nmineralveg_litrrow(i,m,iccp1)
-        nmineral_humus_mo(i,m,iccp1) = nmineral_humus_mo(i,m,iccp1) + nmineralveg_humusrow(i,m,iccp1)
-        nimmobil_nh4_mo(i,m,iccp1) = nimmobil_nh4_mo(i,m,iccp1) + nimmobilveg_nh4row(i,m,iccp1)
-        nimmobil_no3_mo(i,m,iccp1) = nimmobil_no3_mo(i,m,iccp1) + nimmobilveg_no3row(i,m,iccp1)
-        fNnetland_mo(i,m,iccp1) = fNnetland_mo(i,m,iccp1) + fNnetlandvegrow(i,m,iccp1)
-        bnf_anthrop_mo_t(i,m) = bnf_anthrop_mo_t(i,m) + bnf_anthroprow(i,m)
-        bnf_natural_mo_t(i,m) = bnf_natural_mo_t(i,m) + bnf_naturalrow(i,m)
+        bnf_free_mo(i,m,iccp1) = bnf_free_mo(i,m,iccp1) + bnffreerow(i,m,iccp1) * oneOverDPM * convertkgN
+        bnf_tot_mo(i,m,iccp1) = bnf_tot_mo(i,m,iccp1) + bnftotrow(i,m,iccp1) * oneOverDPM * convertkgN
+        nitrif_mo(i,m,iccp1) = nitrif_mo(i,m,iccp1) + nitrifvegrow(i,m,iccp1) * oneOverDPM * convertkgN
+        no_nit_mo(i,m,iccp1) = no_nit_mo(i,m,iccp1) + no_nitvegrow(i,m,iccp1) * oneOverDPM * convertkgN
+        no_denit_mo(i,m,iccp1) = no_denit_mo(i,m,iccp1) + no_denitvegrow(i,m,iccp1) * oneOverDPM * convertkgN
+        no_nitdenit_mo(i,m,iccp1) = no_nitdenit_mo(i,m,iccp1) + no_nitdenitvegrow(i,m,iccp1) * oneOverDPM * convertkgN
+        n2o_nit_mo(i,m,iccp1) = n2o_nit_mo(i,m,iccp1) + n2o_nitvegrow(i,m,iccp1) * oneOverDPM * convertkgN
+        n2o_denit_mo(i,m,iccp1) = n2o_denit_mo(i,m,iccp1) + n2o_denitvegrow(i,m,iccp1) * oneOverDPM * convertkgN
+        n2o_nitdenit_mo(i,m,iccp1) = n2o_nitdenit_mo(i,m,iccp1) + n2o_nitdenitvegrow(i,m,iccp1) * oneOverDPM * convertkgN
+        n2_denit_mo(i,m,iccp1) = n2_denit_mo(i,m,iccp1) + n2_denitvegrow(i,m,iccp1) * oneOverDPM * convertkgN
+        nvol_mo(i,m,iccp1) = nvol_mo(i,m,iccp1) + nvolvegrow(i,m,iccp1) * oneOverDPM * convertkgN
+        nleach_mo(i,m,iccp1) = nleach_mo(i,m,iccp1) + nleachvegrow(i,m,iccp1) * oneOverDPM * convertkgN
+        appl_fert_mo(i,m,iccp1) = appl_fert_mo(i,m,iccp1) + appl_fertrow(i,m,iccp1) * oneOverDPM * convertkgN
+        ndep_nh4_mo(i,m,iccp1) = ndep_nh4_mo(i,m,iccp1) + ndep_nh4row(i,m,iccp1) * oneOverDPM * convertkgN
+        ndep_no3_mo(i,m,iccp1) = ndep_no3_mo(i,m,iccp1) + ndep_no3row(i,m,iccp1) * oneOverDPM * convertkgN
+        nhumtrs_mo(i,m,iccp1) = nhumtrs_mo(i,m,iccp1) + nhumtrsvegrow(i,m,iccp1) * oneOverDPM * convertkgN
+        nmineral_litr_mo(i,m,iccp1) = nmineral_litr_mo(i,m,iccp1) + nmineralveg_litrrow(i,m,iccp1) * oneOverDPM * convertkgN
+        nmineral_humus_mo(i,m,iccp1) = nmineral_humus_mo(i,m,iccp1) + nmineralveg_humusrow(i,m,iccp1) * oneOverDPM * convertkgN
+        nimmobil_nh4_mo(i,m,iccp1) = nimmobil_nh4_mo(i,m,iccp1) + nimmobilveg_nh4row(i,m,iccp1) * oneOverDPM * convertkgN
+        nimmobil_no3_mo(i,m,iccp1) = nimmobil_no3_mo(i,m,iccp1) + nimmobilveg_no3row(i,m,iccp1) * oneOverDPM * convertkgN
+        fNnetland_mo(i,m,iccp1) = fNnetland_mo(i,m,iccp1) + fNnetlandvegrow(i,m,iccp1) * oneOverDPM * convertkgN
       end if ! Ncycle_on
 
       !> Accumulate monthly outputs at the per tile level.
@@ -3692,8 +3697,6 @@ contains
           do j = 1,icc
 
             vgbiomas_mo(i,m,j) = vgbiomas_vegrow(i,m,j)
-            vgbiomasns_mo(i,m,j) = vgbiomasns_vegrow(i,m,j)
-            vgbiomass_mo(i,m,j) = vgbiomass_vegrow(i,m,j)
             stemmass_mo(i,m,j) = stemmassrow(i,m,j)
             stemmass_NS_mo(i,m,j) = stemmass_NSrow(i,m,j)
             stemmasss_mo(i,m,j) = stemmasssrow(i,m,j)
@@ -3711,24 +3714,22 @@ contains
               totcmass_mo(i,m,j) = totcmass_mo(i,m,j) + litrmassrow(i,m,j,k) + soilcmasrow(i,m,j,k)
             end do
             if (Ncycle_on) then
-               nh4_mass_mo(i,m,j) = nh4_massrow(i,m,j)
-               no3_mass_mo(i,m,j) = no3_massrow(i,m,j)
-               ngleafmas_mo(i,m,j) = ngleafmasrow(i,m,j)
-               ngleafmas_NS_mo(i,m,j) = ngleafmas_NSrow(i,m,j)
-               ngleafmass_mo(i,m,j) = ngleafmassrow(i,m,j)
-               nbleafmas_mo(i,m,j) = nbleafmasrow(i,m,j)
-               nstemmass_mo(i,m,j) = nstemmassrow(i,m,j)
-               nstemmass_NS_mo(i,m,j) = nstemmass_NSrow(i,m,j)
-               nstemmasss_mo(i,m,j) = nstemmasssrow(i,m,j)
-               nrootmass_mo(i,m,j) = nrootmassrow(i,m,j)
-               nrootmass_NS_mo(i,m,j) = nrootmass_NSrow(i,m,j)
-               nrootmasss_mo(i,m,j) = nrootmasssrow(i,m,j)
-               nlitrmass_mo(i,m,j) = nlitrmassrow(i,m,j)
-               soilnmas_mo(i,m,j) = soilnmasrow(i,m,j)
-               nvgbiomas_mo(i,m,j) = nvgbiomas_vegrow(i,m,j)
-               ndemand_wp_mo(i,m,j) = ndemandveg_wprow(i,m,j)
-               if (ngleafmas_mo(i,m,j) /= 0.0) c2n_l_mo(i,m,j) = &
-                   gleafmas_mo(i,m,j) * 1000. / ngleafmas_mo(i,m,j)
+               nh4_mass_mo(i,m,j) = nh4_massrow(i,m,j) * convertg2kg
+               no3_mass_mo(i,m,j) = no3_massrow(i,m,j) * convertg2kg
+               ngleafmas_mo(i,m,j) = ngleafmasrow(i,m,j) * convertg2kg
+               ngleafmas_NS_mo(i,m,j) = ngleafmas_NSrow(i,m,j) * convertg2kg
+               ngleafmass_mo(i,m,j) = ngleafmassrow(i,m,j) * convertg2kg
+               nbleafmas_mo(i,m,j) = nbleafmasrow(i,m,j) * convertg2kg
+               nstemmass_mo(i,m,j) = nstemmassrow(i,m,j) * convertg2kg
+               nstemmass_NS_mo(i,m,j) = nstemmass_NSrow(i,m,j) * convertg2kg
+               nstemmasss_mo(i,m,j) = nstemmasssrow(i,m,j) * convertg2kg
+               nrootmass_mo(i,m,j) = nrootmassrow(i,m,j) * convertg2kg
+               nrootmass_NS_mo(i,m,j) = nrootmass_NSrow(i,m,j) * convertg2kg
+               nrootmasss_mo(i,m,j) = nrootmasssrow(i,m,j) * convertg2kg
+               nlitrmass_mo(i,m,j) = nlitrmassrow(i,m,j) * convertg2kg
+               soilnmas_mo(i,m,j) = soilnmasrow(i,m,j) * convertg2kg
+               nvgbiomas_mo(i,m,j) = nvgbiomas_vegrow(i,m,j) * convertg2kg
+               if (ngleafmas_mo(i,m,j) /= 0.0) c2n_l_mo(i,m,j) = gleafmas_mo(i,m,j) * 1000. / ngleafmas_mo(i,m,j)
                if (nstemmass_mo(i,m,j) /= 0.0) c2n_s_mo(i,m,j) = stemmass_mo(i,m,j) * 1000. / nstemmass_mo(i,m,j)
                if (nrootmass_mo(i,m,j) /= 0.0) c2n_r_mo(i,m,j) = rootmass_mo(i,m,j) * 1000. / nrootmass_mo(i,m,j)
                if ((ngleafmas_mo(i,m,j) + nstemmass_mo(i,m,j) + nrootmass_mo(i,m,j)) /= 0.0) &
@@ -3738,7 +3739,7 @@ contains
                if (soilnmas_mo(i,m,j) /= 0.0) c2n_humus_mo(i,m,j) = sum(soilcmas_mo(i,m,j,:)) * 1000. / soilnmas_mo(i,m,j)
             end if
 
-          end do ! loop 867
+          end do ! j
 
           !> Do the bare fraction too
           do k = 1,ignd
@@ -3748,10 +3749,10 @@ contains
                                     + soilcmasrow(i,m,iccp1,k) + litrmassrow(i,m,iccp1,k)
           end do
           if (Ncycle_on) then
-            nh4_mass_mo(i,m,iccp1) = nh4_massrow(i,m,iccp1)
-            no3_mass_mo(i,m,iccp1) = no3_massrow(i,m,iccp1)
-            nlitrmass_mo(i,m,iccp1) = nlitrmassrow(i,m,iccp1)
-            soilnmas_mo(i,m,iccp1) = soilnmasrow(i,m,iccp1)
+            nh4_mass_mo(i,m,iccp1) = nh4_massrow(i,m,iccp1) * convertg2kg
+            no3_mass_mo(i,m,iccp1) = no3_massrow(i,m,iccp1) * convertg2kg
+            nlitrmass_mo(i,m,iccp1) = nlitrmassrow(i,m,iccp1) * convertg2kg
+            soilnmas_mo(i,m,iccp1) = soilnmasrow(i,m,iccp1) * convertg2kg
             if (nlitrmass_mo(i,m,iccp1) /= 0.0) c2n_litr_mo(i,m,iccp1) = sum(litrmass_mo(i,m,iccp1,:)) * 1000. / nlitrmass_mo(i,m,iccp1)
             if (soilnmas_mo(i,m,iccp1) /= 0.0) c2n_humus_mo(i,m,iccp1) = sum(soilcmas_mo(i,m,iccp1,:)) * 1000. / soilnmas_mo(i,m,iccp1)
           end if
@@ -3761,8 +3762,6 @@ contains
           !> Now find the per tile values:
           do j = 1,icc
             vgbiomas_mo_t(i,m) = vgbiomas_mo_t(i,m) + vgbiomas_mo(i,m,j) * fcancmxrow(i,m,j)
-            vgbiomasns_mo_t(i,m) = vgbiomasns_mo_t(i,m) + vgbiomasns_mo(i,m,j) * fcancmxrow(i,m,j)
-            vgbiomass_mo_t(i,m) = vgbiomass_mo_t(i,m) + vgbiomass_mo(i,m,j) * fcancmxrow(i,m,j)
             do k = 1,ignd
               litrmass_mo_t(i,m,k) = litrmass_mo_t(i,m,k) + litrmass_mo(i,m,j,k) * fcancmxrow(i,m,j)
               soilcmas_mo_t(i,m,k) = soilcmas_mo_t(i,m,k) + soilcmas_mo(i,m,j,k) * fcancmxrow(i,m,j)
@@ -3793,19 +3792,17 @@ contains
               nrootmass_NS_mo_t(i,m) = nrootmass_NS_mo_t(i,m) + nrootmass_NS_mo(i,m,j) * fcancmxrow(i,m,j)
               nrootmasss_mo_t(i,m) = nrootmasss_mo_t(i,m) + nrootmasss_mo(i,m,j) * fcancmxrow(i,m,j)
               nvgbiomas_mo_t(i,m) = nvgbiomas_mo_t(i,m) + nvgbiomas_mo(i,m,j) * fcancmxrow(i,m,j)
-              ndemand_wp_mo_t(i,m) = ndemand_wp_mo_t(i,m) + ndemand_wp_mo(i,m,j) * fcancmxrow(i,m,j)
-              if (ngleafmas_mo_t(i,m) /= 0.0) c2n_l_mo_t(i,m) = &
-                  gleafmas_mo_t(i,m) * 1000. / ngleafmas_mo_t(i,m)
-              if (nstemmass_mo_t(i,m) /= 0.0) c2n_s_mo_t(i,m) = stemmass_mo_t(i,m) * 1000. / nstemmass_mo_t(i,m)
-              if (nrootmass_mo_t(i,m) /= 0.0) c2n_r_mo_t(i,m) = rootmass_mo_t(i,m) * 1000. / nrootmass_mo_t(i,m)
-              if ((ngleafmas_mo_t(i,m) + nstemmass_mo_t(i,m) + nrootmass_mo_t(i,m)) /= 0.0) &
-                   c2n_wp_mo_t(i,m) = (gleafmas_mo_t(i,m) + stemmass_mo_t(i,m) + rootmass_mo_t(i,m)) * 1000. &
-                                / (ngleafmas_mo_t(i,m) + nstemmass_mo_t(i,m) + nrootmass_mo_t(i,m))
-              if (nlitrmass_mo_t(i,m) /= 0.0) c2n_litr_mo_t(i,m) = sum(litrmass_mo_t(i,m,:)) * 1000. / nlitrmass_mo_t(i,m)
-              if (soilnmas_mo_t(i,m) /= 0.0) c2n_humus_mo_t(i,m) = sum(soilcmas_mo_t(i,m,:)) * 1000. / soilnmas_mo_t(i,m)
             end if !Ncycle_on
             barefrac = barefrac - fcancmxrow(i,m,j)
-          end do
+          end do !j
+          if(Ncycle_on) then
+            if (ngleafmas_mo_t(i,m) /= 0.0) c2n_l_mo_t(i,m) = gleafmas_mo_t(i,m) * 1000. / ngleafmas_mo_t(i,m)
+            if (nstemmass_mo_t(i,m) /= 0.0) c2n_s_mo_t(i,m) = stemmass_mo_t(i,m) * 1000. / nstemmass_mo_t(i,m)
+            if (nrootmass_mo_t(i,m) /= 0.0) c2n_r_mo_t(i,m) = rootmass_mo_t(i,m) * 1000. / nrootmass_mo_t(i,m)
+            if ((ngleafmas_mo_t(i,m) + nstemmass_mo_t(i,m) + nrootmass_mo_t(i,m)) /= 0.0) &
+                 c2n_wp_mo_t(i,m) = (gleafmas_mo_t(i,m) + stemmass_mo_t(i,m) + rootmass_mo_t(i,m)) * 1000. &
+                            / (ngleafmas_mo_t(i,m) + nstemmass_mo_t(i,m) + nrootmass_mo_t(i,m))
+          end if
 
           !> Also add in the bare fraction contributions.
           do k = 1,ignd
@@ -3825,8 +3822,6 @@ contains
 
           !> Now find the gridcell level values:
           vgbiomas_mo_g(i) = vgbiomas_mo_g(i) + vgbiomas_mo_t(i,m) * FAREROT(i,m)
-          vgbiomasns_mo_g(i) = vgbiomasns_mo_g(i) + vgbiomasns_mo_t(i,m) * FAREROT(i,m)
-          vgbiomass_mo_g(i) = vgbiomass_mo_g(i) + vgbiomass_mo_t(i,m) * FAREROT(i,m)
           do k = 1,ignd
             litrmass_mo_g(i,k) = litrmass_mo_g(i,k) + litrmass_mo_t(i,m,k) * FAREROT(i,m)
             soilcmas_mo_g(i,k) = soilcmas_mo_g(i,k) + soilcmas_mo_t(i,m,k) * FAREROT(i,m)
@@ -3863,19 +3858,22 @@ contains
             nrootmass_NS_mo_g(i) = nrootmass_NS_mo_g(i) + nrootmass_NS_mo_t(i,m) * FAREROT(i,m)
             nrootmasss_mo_g(i) = nrootmasss_mo_g(i) + nrootmasss_mo_t(i,m) * FAREROT(i,m)
             nvgbiomas_mo_g(i) = nvgbiomas_mo_g(i) + nvgbiomas_mo_t(i,m) * FAREROT(i,m)
-            ndemand_wp_mo_g(i) = ndemand_wp_mo_g(i) + ndemand_wp_mo_t(i,m) * FAREROT(i,m)
-            if (ngleafmas_mo_g(i) /= 0.0) c2n_l_mo_g(i) = &
-                gleafmas_mo_g(i) * 1000. / ngleafmas_mo_g(i)
-            if (nstemmass_mo_g(i) /= 0.0) c2n_s_mo_g(i) = stemmass_mo_g(i) * 1000. / nstemmass_mo_g(i)
-            if (nrootmass_mo_g(i) /= 0.0) c2n_r_mo_g(i) = rootmass_mo_g(i) * 1000. / nrootmass_mo_g(i)
-            if ((ngleafmas_mo_g(i) + nstemmass_mo_g(i) + nrootmass_mo_g(i)) /= 0.0) &
-                 c2n_wp_mo_g(i) = (gleafmas_mo_g(i) + stemmass_mo_g(i) + rootmass_mo_g(i)) * 1000. &
-                              / (ngleafmas_mo_g(i) + nstemmass_mo_g(i) + nrootmass_mo_g(i))
-            if (nlitrmass_mo_g(i) /= 0.0) c2n_litr_mo_g(i) = sum(litrmass_mo_g(i,:)) * 1000. / nlitrmass_mo_g(i)
-            if (soilnmas_mo_g(i) /= 0.0) c2n_humus_mo_g(i) = sum(soilcmas_mo_g(i,:)) * 1000. / soilnmas_mo_g(i)
+            nProduct_mo_g(i) = nProduct_mo_g(i) &
+                               + (nlitrmassrow(i,m,iccp2) &
+                               + soilnmasrow(i,m,iccp2)) * FAREROT(i,m)
           end if !for Ncycle_on
 
-        end do ! loop 866  ! nmtest loop.
+        end do ! m 
+        if(Ncycle_on) then
+          if (ngleafmas_mo_g(i) /= 0.0) c2n_l_mo_g(i) = gleafmas_mo_g(i) * 1000. / ngleafmas_mo_g(i)
+          if (nstemmass_mo_g(i) /= 0.0) c2n_s_mo_g(i) = stemmass_mo_g(i) * 1000. / nstemmass_mo_g(i)
+          if (nrootmass_mo_g(i) /= 0.0) c2n_r_mo_g(i) = rootmass_mo_g(i) * 1000. / nrootmass_mo_g(i)
+          if ((ngleafmas_mo_g(i) + nstemmass_mo_g(i) + nrootmass_mo_g(i)) /= 0.0) &
+              c2n_wp_mo_g(i) = (gleafmas_mo_g(i) + stemmass_mo_g(i) + rootmass_mo_g(i)) * 1000. &
+                           / (ngleafmas_mo_g(i) + nstemmass_mo_g(i) + nrootmass_mo_g(i))
+          if (nlitrmass_mo_g(i) /= 0.0) c2n_litr_mo_g(i) = sum(litrmass_mo_g(i,:)) * 1000. / nlitrmass_mo_g(i)
+          if (soilnmas_mo_g(i) /= 0.0) c2n_humus_mo_g(i) = sum(soilcmas_mo_g(i,:)) * 1000. / soilnmas_mo_g(i)
+        end if
 
       end if ! mmday (mid-month instantaneous value)
 
@@ -3937,7 +3935,12 @@ contains
             humiftrs_mo_t(i,m) = humiftrs_mo_t(i,m) + humiftrsveg_mo(i,m,j) * fcancmxrow(i,m,j)
             vcmax0_mo_t(i,m) = vcmax0_mo_t(i,m) + vcmax0_mo(i,m,j) * fcancmxrow(i,m,j)
             if (Ncycle_on) then
-                bnf_mo_t(i,m) = bnf_mo_t(i,m) + bnf_mo(i,m,j) * fcancmxrow(i,m,j)
+                bnf_free_mo_t(i,m) = bnf_free_mo_t(i,m) + bnf_free_mo(i,m,j) * fcancmxrow(i,m,j)
+                bnf_ant_mo_t(i,m) = bnf_ant_mo_t(i,m) + bnf_ant_mo(i,m,j) * fcancmxrow(i,m,j)
+                bnf_nat_mo_t(i,m) = bnf_nat_mo_t(i,m) + bnf_nat_mo(i,m,j) * fcancmxrow(i,m,j)
+                bnf_tot_mo_t(i,m) = bnf_tot_mo_t(i,m) + bnf_tot_mo(i,m,j) * fcancmxrow(i,m,j)
+                bnf_s_Cveg_mo_t(i,m) = bnf_s_Cveg_mo_t(i,m) + bnf_s_Cveg_mo(i,m,j) * fcancmxrow(i,m,j)
+                nstress_mo_t(i,m) = nstress_mo_t(i,m) + nstress_mo(i,m,j) * fcancmxrow(i,m,j)
                 nitrif_mo_t(i,m) = nitrif_mo_t(i,m) + nitrif_mo(i,m,j) * fcancmxrow(i,m,j)
                 no_nit_mo_t(i,m) = no_nit_mo_t(i,m) + no_nit_mo(i,m,j) * fcancmxrow(i,m,j)
                 no_denit_mo_t(i,m) = no_denit_mo_t(i,m) + no_denit_mo(i,m,j) * fcancmxrow(i,m,j)
@@ -4001,6 +4004,7 @@ contains
             barefrac = barefrac - fcancmxrow(i,m,j)
 
           end do ! j
+          if (Ncycle_on .and. sum(fcancmxrow(i,m,:)) > 0.0) nstress_mo_t(i,m) = nstress_mo_t(i,m)/sum(fcancmxrow(i,m,:))
 
           nep_mo_t(i,m) = nep_mo_t(i,m) + nep_mo(i,m,iccp1) * barefrac
           ! nbp_mo_t(i,m)=nbp_mo_t(i,m)+nbp_mo(i,m,iccp1)*barefrac
@@ -4017,7 +4021,8 @@ contains
           ! for per tile and per gridcell outputting.
           nbp_mo_t(i,m) = nbprow(i,m)
           if (Ncycle_on) then
-            bnf_mo_t(i,m) = bnf_mo_t(i,m) + bnf_mo(i,m,iccp1) * barefrac
+            bnf_free_mo_t(i,m) = bnf_free_mo_t(i,m) + bnf_free_mo(i,m,iccp1) * barefrac
+            bnf_tot_mo_t(i,m) = bnf_tot_mo_t(i,m) + bnf_tot_mo(i,m,iccp1) * barefrac
             nitrif_mo_t(i,m) = nitrif_mo_t(i,m) + nitrif_mo(i,m,iccp1) * barefrac
             no_nit_mo_t(i,m) = no_nit_mo_t(i,m) + no_nit_mo(i,m,iccp1) * barefrac
             no_denit_mo_t(i,m) = no_denit_mo_t(i,m) + no_denit_mo(i,m,iccp1) * barefrac
@@ -4092,9 +4097,12 @@ contains
           humiftrs_mo_g(i) = humiftrs_mo_g(i) + humiftrs_mo_t(i,m) * FAREROT(i,m)
           vcmax0_mo_g(i) = vcmax0_mo_g(i) + vcmax0_mo_t(i,m) * FAREROT(i,m)
           if (Ncycle_on) then
-            bnf_mo_g(i) = bnf_mo_g(i) + bnf_mo_t(i,m) * FAREROT(i,m)
-            bnf_anthrop_mo_g(i) = bnf_anthrop_mo_g(i) + bnf_anthrop_mo_t(i,m) * FAREROT(i,m)
-            bnf_natural_mo_g(i) = bnf_natural_mo_g(i) + bnf_natural_mo_t(i,m) * FAREROT(i,m)
+            bnf_tot_mo_g(i) = bnf_tot_mo_g(i) + bnf_tot_mo_t(i,m) * FAREROT(i,m)
+            bnf_s_Cveg_mo_g(i) = bnf_s_Cveg_mo_g(i) + bnf_s_Cveg_mo_t(i,m) * FAREROT(i,m)
+            bnf_free_mo_g(i) = bnf_free_mo_g(i) + bnf_free_mo_t(i,m) * FAREROT(i,m)
+            bnf_ant_mo_g(i) = bnf_ant_mo_g(i) + bnf_ant_mo_t(i,m) * FAREROT(i,m)
+            bnf_nat_mo_g(i) = bnf_nat_mo_g(i) + bnf_nat_mo_t(i,m) * FAREROT(i,m)
+            nstress_mo_g(i) = nstress_mo_g(i) + nstress_mo_t(i,m) * FAREROT(i,m)
             nitrif_mo_g(i) = nitrif_mo_g(i) + nitrif_mo_t(i,m) * FAREROT(i,m)
             no_nit_mo_g(i) = no_nit_mo_g(i) + no_nit_mo_t(i,m) * FAREROT(i,m)
             no_denit_mo_g(i) = no_denit_mo_g(i) + no_denit_mo_t(i,m) * FAREROT(i,m)
@@ -4143,7 +4151,8 @@ contains
 
           fProductDecomp_mo_g(i) = fProductDecomp_mo_g(i) + fProductDecomp_mo_t(i,m) * FAREROT(i,m)
 
-        end do ! loop 900
+        end do !m
+        if (Ncycle_on .and. sum(FAREROT(i,:)) > 0.0) nstress_mo_g(i) = nstress_mo_g(i)/sum(FAREROT(i,:))
 
         imonth = nt
 
@@ -4207,9 +4216,11 @@ contains
           call writeOutput1D(lonLocalIndex,latLocalIndex,'wetfpres_mo_g' ,timeStamp,'wetlandFracPresc',[wetfpres_mo_g(i)])
         end if
         if (Ncycle_on) then
-          call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_mo_g',timeStamp,'bnf',[bnf_mo_g(i)])
-          call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_anthrop_mo_g',timeStamp,'bnf_anthrop',[bnf_anthrop_mo_g(i)])
-          call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_natural_mo_g',timeStamp,'bnf_natural',[bnf_natural_mo_g(i)])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_tot_mo_g',timeStamp,'bnf_tot',[bnf_tot_mo_g(i)])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_s_Cveg_mo_g',timeStamp,'bnf_s_Cveg',[bnf_s_Cveg_mo_g(i)])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_free_mo_g',timeStamp,'bnf_free',[bnf_free_mo_g(i)])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_ant_mo_g',timeStamp,'bnf_ant',[bnf_ant_mo_g(i)])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_nat_mo_g',timeStamp,'bnf_nat',[bnf_nat_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'nh4_mass_mo_g',timeStamp,'nh4',[nh4_mass_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'no3_mass_mo_g',timeStamp,'no3',[no3_mass_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'ngleafmas_mo_g',timeStamp,'nLeaf',[ngleafmas_mo_g(i)])
@@ -4222,8 +4233,6 @@ contains
           call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmass_mo_g',timeStamp,'nRoot',[nrootmass_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmass_NS_mo_g',timeStamp,'nRoot_ns',[nrootmass_NS_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmasss_mo_g',timeStamp,'nRoot_s',[nrootmasss_mo_g(i)])
-          call writeOutput1D(lonLocalIndex,latLocalIndex,'ndemand_wp_mo_g',timeStamp,'ndemand',[ndemand_wp_mo_g(i)])
-          call writeOutput1D(lonLocalIndex,latLocalIndex,'ndemand_wp_npp_mo_g',timeStamp,'ndemand_npp',[ndemand_wp_npp_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'nlitrmass_mo_g',timeStamp,'nLitter',[nlitrmass_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'soilnmas_mo_g',timeStamp,'nSoil',[soilnmas_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'nitrif_mo_g',timeStamp,'nitrif',[nitrif_mo_g(i)])
@@ -4239,6 +4248,7 @@ contains
           call writeOutput1D(lonLocalIndex,latLocalIndex,'appl_fert_mo_g',timeStamp,'nfer_nh4',[appl_fert_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'ndep_nh4_mo_g',timeStamp,'ndep_nh4',[ndep_nh4_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'ndep_no3_mo_g',timeStamp,'ndep_no3',[ndep_no3_mo_g(i)])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'ndemand_wp_npp_mo_g',timeStamp,'ndemand_npp',[ndemand_wp_npp_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_p_nh4_mo_g',timeStamp,'nuptake_p_nh4',[nuptake_p_nh4_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_p_no3_mo_g',timeStamp,'nuptake_p_no3',[nuptake_p_no3_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_a_actl_nh4_mo_g',timeStamp,'nuptake_a_actl_nh4',[nuptake_a_actl_nh4_mo_g(i)])
@@ -4269,6 +4279,7 @@ contains
           call writeOutput1D(lonLocalIndex,latLocalIndex,'nimmobil_nh4_mo_g',timeStamp,'nimmobil_nh4',[nimmobil_nh4_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'nimmobil_no3_mo_g',timeStamp,'nimmobil_no3',[nimmobil_no3_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'nvgbiomas_mo_g',timeStamp,'nVeg',[nvgbiomas_mo_g(i)])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'nstress_mo_g',timeStamp,'nstress',[nstress_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'fNnetland_mo_g',timeStamp,'fNnetland',[fNnetland_mo_g(i)])
         end if ! Ncycle_on
 
@@ -4298,6 +4309,9 @@ contains
                              [lucsocin_mo_g(i) + lucltrin_mo_g(i) + luc_emc_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'fProductDecomp_mo_g' ,timeStamp,'fProductDecomp',[fProductDecomp_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'cProduct_mo_g' ,timeStamp,'cProduct',[cProduct_mo_g(i)])
+          if (Ncycle_on) then
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'nProduct_mo_g' ,timeStamp,'nProduct',[nProduct_mo_g(i)])
+          end if
         end if
 
         if (PFTCompetition) then
@@ -4361,6 +4375,13 @@ contains
               call writeOutput1D(lonLocalIndex,latLocalIndex,'soilnmas_mo',timeStamp,'nSoil',[soilnmas_mo(i,m,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'nh4_mass_mo',timeStamp,'nh4',[nh4_mass_mo(i,m,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'no3_mass_mo',timeStamp,'no3',[no3_mass_mo(i,m,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_tot_mo',timeStamp,'bnf_tot',[bnf_tot_mo(i,m,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_nat_mo',timeStamp,'bnf_nat',[bnf_nat_mo(i,m,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_ant_mo',timeStamp,'bnf_ant',[bnf_ant_mo(i,m,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_free_mo',timeStamp,'bnf_free',[bnf_free_mo(i,m,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_s_Cveg_mo',timeStamp,'bnf_s_Cveg',[bnf_s_Cveg_mo(i,m,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'nvgbiomas_mo',timeStamp,'nVeg',[nvgbiomas_mo(i,m,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'nstress_mo',timeStamp,'nstress',[nstress_mo(i,m,:)])
             end if ! Ncycle_on
 
             if (dofire .or. lnduseon) then
@@ -4454,8 +4475,6 @@ contains
               call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmass_mo_t',timeStamp,'nRoot',[nrootmass_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmass_NS_mo_t',timeStamp,'nRoot_ns',[nrootmass_NS_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmasss_mo_t',timeStamp,'nRoot_s',[nrootmasss_mo_t(i,:)])
-              call writeOutput1D(lonLocalIndex,latLocalIndex,'ndemand_wp_mo_t',timeStamp,'ndemand',[ndemand_wp_mo_t(i,:)])
-              call writeOutput1D(lonLocalIndex,latLocalIndex,'ndemand_wp_npp_mo_t',timeStamp,'ndemand_npp',[ndemand_wp_npp_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'c2n_l_mo_t' ,timeStamp,'c2n_l', [c2n_l_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'c2n_s_mo_t' ,timeStamp,'c2n_s', [c2n_s_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'c2n_r_mo_t' ,timeStamp,'c2n_r', [c2n_r_mo_t(i,:)])
@@ -4464,9 +4483,11 @@ contains
               call writeOutput1D(lonLocalIndex,latLocalIndex,'c2n_humus_mo_t' ,timeStamp,'c2n_humus', [c2n_humus_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'nlitrmass_mo_t',timeStamp,'nLitter',[nlitrmass_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'soilnmas_mo_t',timeStamp,'nSoil',[soilnmas_mo_t(i,:)])
-              call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_mo_t',timeStamp,'bnf',[bnf_mo_t(i,:)])
-              call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_anthrop_mo_t',timeStamp,'bnf_anthrop',[bnf_anthrop_mo_t(i,:)])
-              call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_natural_mo_t',timeStamp,'bnf_natural',[bnf_natural_mo_t(i,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_tot_mo_t',timeStamp,'bnf_tot',[bnf_tot_mo_t(i,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_s_Cveg_mo_t',timeStamp,'bnf_s_Cveg',[bnf_s_Cveg_mo_t(i,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_free_mo_t',timeStamp,'bnf_free',[bnf_free_mo_t(i,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_ant_mo_t',timeStamp,'bnf_ant',[bnf_ant_mo_t(i,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_nat_mo_t',timeStamp,'bnf_nat',[bnf_nat_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'nh4_mass_mo_t',timeStamp,'nh4',[nh4_mass_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'no3_mass_mo_t',timeStamp,'no3',[no3_mass_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'nitrif_mo_t',timeStamp,'nitrif',[nitrif_mo_t(i,:)])
@@ -4482,6 +4503,7 @@ contains
               call writeOutput1D(lonLocalIndex,latLocalIndex,'appl_fert_mo_t',timeStamp,'nfer_nh4',[appl_fert_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'ndep_nh4_mo_t',timeStamp,'ndep_nh4',[ndep_nh4_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'ndep_no3_mo_t',timeStamp,'ndep_no3',[ndep_no3_mo_t(i,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'ndemand_wp_npp_mo_t',timeStamp,'ndemand_npp',[ndemand_wp_npp_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_p_nh4_mo_t',timeStamp,'nuptake_p_nh4',[nuptake_p_nh4_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_p_no3_mo_t',timeStamp,'nuptake_p_no3',[nuptake_p_no3_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_a_actl_nh4_mo_t',timeStamp,'nuptake_a_actl_nh4',[nuptake_a_actl_nh4_mo_t(i,:)])
@@ -4507,6 +4529,7 @@ contains
               call writeOutput1D(lonLocalIndex,latLocalIndex,'nimmobil_no3_mo_t',timeStamp,'nimmobil_no3',[nimmobil_no3_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'fNnetland_mo_t',timeStamp,'fNnetland',[fNnetland_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'nvgbiomas_mo_t',timeStamp,'nVeg',[nvgbiomas_mo_t(i,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'nstress_mo_t',timeStamp,'nstress',[nstress_mo_t(i,:)])
              end if ! Ncycle
 
             if (dofire) then
@@ -4549,7 +4572,7 @@ contains
     use classStateVars, only : class_rot
     use ctemStateVars,  only : ctem_tile_yr, vrot, ctem_grd_yr, c_switch, ctem_yr, &
                                resetYearEnd, vgat
-    use classicParams,  only : icc, iccp1, seed, iccp2, ignd, nlat, nmos
+    use classicParams,  only : icc, iccp1, seed, iccp2, ignd, nlat, nmos, convertkgN, convertg2kg
     use outputManager,  only : writeOutput1D, consecDays
 
     implicit none
@@ -4619,8 +4642,6 @@ contains
     re_alloc_r2l_yr     =>ctem_yr%re_alloc_r2l_yr,                 & !< real, dimension(:,:,:) :
     re_alloc_sr2l_yr    =>ctem_yr%re_alloc_sr2l_yr,                & !< real, dimension(:,:,:) :
     vgbiomas_yr         =>ctem_yr%vgbiomas_yr,                     & !< real, dimension(:,:,:) :
-    vgbiomasns_yr       =>ctem_yr%vgbiomasns_yr,                   & !< real, dimension(:,:,:) :
-    vgbiomass_yr        =>ctem_yr%vgbiomass_yr,                    & !< real, dimension(:,:,:) :
     autores_yr          =>ctem_yr%autores_yr,                      & !< real, dimension(:,:,:) :
     totcmass_yr         =>ctem_yr%totcmass_yr,                     & !< real, dimension(:,:,:) :
     litrmass_yr         =>ctem_yr%litrmass_yr,                     & !< real, dimension(:,:,:,:) :
@@ -4663,9 +4684,11 @@ contains
     burnfrac_yr         =>ctem_yr%burnfrac_yr,                     & !< real, dimension(:,:,:) :
     smfuncveg_yr        =>ctem_yr%smfuncveg_yr,                    & !< real, dimension(:,:,:) :
     veghght_yr          =>ctem_yr%veghght_yr,                      & !< real, dimension(:,:,:) :
-    bnf_yr              =>ctem_yr%bnf_yr,                          & !< real, dimension(:,:,:) :
-    bnf_anthrop_yr      =>ctem_yr%bnf_anthrop_yr,                  & !< real, dimension(:,:,:) :
-    bnf_natural_yr      =>ctem_yr%bnf_natural_yr,                  & !< real, dimension(:,:,:) :
+    bnf_tot_yr          =>ctem_yr%bnf_tot_yr,                      & !< real, dimension(:,:,:) :
+    bnf_s_Cveg_yr       =>ctem_yr%bnf_s_Cveg_yr,                   & !< real, dimension(:,:,:) :
+    bnf_free_yr         =>ctem_yr%bnf_free_yr,                     & !< real, dimension(:,:,:) :
+    bnf_ant_yr          =>ctem_yr%bnf_ant_yr,                      & !< real, dimension(:,:,:) :
+    bnf_nat_yr          =>ctem_yr%bnf_nat_yr,                      & !< real, dimension(:,:,:) :
     nitrif_yr           =>ctem_yr%nitrif_yr,                       & !< real, dimension(:,:,:) :
     no_nit_yr           =>ctem_yr%no_nit_yr,                       & !< real, dimension(:,:,:) :
     no_denit_yr         =>ctem_yr%no_denit_yr,                     & !< real, dimension(:,:,:) :
@@ -4679,7 +4702,6 @@ contains
     appl_fert_yr        =>ctem_yr%appl_fert_yr,                    & !< real, dimension(:,:,:) :
     ndep_nh4_yr         =>ctem_yr%ndep_nh4_yr,                     & !< real, dimension(:,:,:) :
     ndep_no3_yr         =>ctem_yr%ndep_no3_yr,                     & !< real, dimension(:,:,:) :
-    ndemand_wp_yr       =>ctem_yr%ndemand_wp_yr,                   & !< real, dimension(:,:,:) :
     ndemand_wp_npp_yr   =>ctem_yr%ndemand_wp_npp_yr,               & !< real, dimension(:,:,:) :
     nuptake_p_nh4_yr    =>ctem_yr%nuptake_p_nh4_yr,                & !< real, dimension(:,:,:) :
     nuptake_p_no3_yr    =>ctem_yr%nuptake_p_no3_yr,                & !< real, dimension(:,:,:) :
@@ -4733,8 +4755,6 @@ contains
     re_alloc_r2l_yr_t     =>ctem_tile_yr%re_alloc_r2l_yr_t,        & !< real, dimension(:,:) :
     re_alloc_sr2l_yr_t    =>ctem_tile_yr%re_alloc_sr2l_yr_t,       & !< real, dimension(:,:) :
     vgbiomas_yr_t         =>ctem_tile_yr%vgbiomas_yr_t,            & !< real, dimension(:,:) :
-    vgbiomasns_yr_t       =>ctem_tile_yr%vgbiomasns_yr_t,          & !< real, dimension(:,:) :
-    vgbiomass_yr_t        =>ctem_tile_yr%vgbiomass_yr_t,           & !< real, dimension(:,:) :
     autores_yr_t          =>ctem_tile_yr%autores_yr_t,             & !< real, dimension(:,:) :
     totcmass_yr_t         =>ctem_tile_yr%totcmass_yr_t,            & !< real, dimension(:,:) :
     litrmass_yr_t         =>ctem_tile_yr%litrmass_yr_t,            & !< real, dimension(:,:,:) :
@@ -4786,11 +4806,14 @@ contains
     ch4soills_yr_t        =>ctem_tile_yr%ch4soills_yr_t,           & !< real, dimension(:,:) :
     veghght_yr_t          =>ctem_tile_yr%veghght_yr_t,             & !< real, dimension(:,:) :
     peatdep_yr_t          =>ctem_tile_yr%peatdep_yr_t,             & !< real, dimension(:,:) :
+    peatSoilC_yr_t        =>ctem_tile_yr%peatSoilC_yr_t,           & !< real, dimension(:,:) :
     fProductDecomp_yr_t   =>ctem_tile_yr%fProductDecomp_yr_t,      & !< real, dimension(:,:) : Respiration of carbon from the LUC product pools (litter and soil C iccp2 position) \f$[kg C m^{-2} s^{-1}]\f$
 
-    bnf_yr_t            =>ctem_tile_yr%bnf_yr_t,                   & !< real, dimension(:,:) :
-    bnf_anthrop_yr_t    =>ctem_tile_yr%bnf_anthrop_yr_t,           & !< real, dimension(:,:) :
-    bnf_natural_yr_t    =>ctem_tile_yr%bnf_natural_yr_t,           & !< real, dimension(:,:) :
+    bnf_tot_yr_t        =>ctem_tile_yr%bnf_tot_yr_t,               & !< real, dimension(:,:) :
+    bnf_s_Cveg_yr_t     =>ctem_tile_yr%bnf_s_Cveg_yr_t,            & !< real, dimension(:,:) :
+    bnf_free_yr_t       =>ctem_tile_yr%bnf_free_yr_t,              & !< real, dimension(:,:) :
+    bnf_ant_yr_t        =>ctem_tile_yr%bnf_ant_yr_t,               & !< real, dimension(:,:) :
+    bnf_nat_yr_t        =>ctem_tile_yr%bnf_nat_yr_t,               & !< real, dimension(:,:) :
     nitrif_yr_t         =>ctem_tile_yr%nitrif_yr_t,                & !< real, dimension(:,:) :
     no_nit_yr_t         =>ctem_tile_yr%no_nit_yr_t,                & !< real, dimension(:,:) :
     no_denit_yr_t       =>ctem_tile_yr%no_denit_yr_t,              & !< real, dimension(:,:) :
@@ -4804,7 +4827,6 @@ contains
     appl_fert_yr_t      =>ctem_tile_yr%appl_fert_yr_t,             & !< real, dimension(:,:) :
     ndep_nh4_yr_t       =>ctem_tile_yr%ndep_nh4_yr_t,              & !< real, dimension(:,:) :
     ndep_no3_yr_t       =>ctem_tile_yr%ndep_no3_yr_t,              & !< real, dimension(:,:) :
-    ndemand_wp_yr_t     =>ctem_tile_yr%ndemand_wp_yr_t,            & !< real, dimension(:,:) :
     ndemand_wp_npp_yr_t =>ctem_tile_yr%ndemand_wp_npp_yr_t,        & !< real, dimension(:,:) :
     nuptake_p_nh4_yr_t  =>ctem_tile_yr%nuptake_p_nh4_yr_t,         & !< real, dimension(:,:) :
     nuptake_p_no3_yr_t  =>ctem_tile_yr%nuptake_p_no3_yr_t,         & !< real, dimension(:,:) :
@@ -4896,8 +4918,6 @@ contains
     nrootmass_NSrow    => vrot%nrootmass_ns,                       & !< real, dimension(:,:,:) :
     nrootmasssrow     => vrot%nrootmass_s,                         & !< real, dimension(:,:,:) :
     vgbiomas_vegrow   => vrot%vgbiomas_veg,                        & !< real, dimension(:,:,:) :
-    vgbiomasns_vegrow => vrot%vgbiomasns_veg,                      & !< real, dimension(:,:,:) :
-    vgbiomass_vegrow  => vrot%vgbiomass_veg,                       & !< real, dimension(:,:,:) :
     gleafmasrow       => vrot%gleafmas,                            & !< real, dimension(:,:,:) :
     gleafmas_NSrow     => vrot%gleafmas_ns,                        & !< real, dimension(:,:,:) :
     gleafmassrow      => vrot%gleafmas_s,                          & !< real, dimension(:,:,:) :
@@ -4911,82 +4931,50 @@ contains
     fcancmxrow        => vrot%fcancmx,                             & !< real, dimension(:,:,:) :
     veghghtrow        => vrot%veghght,                             & !< real, dimension(:,:,:) :
     peatdeprow        => vrot%peatdep,                             & !< real, dimension(:,:) :
+    peatSoilC        => vrot%peatSoilC,                            & !< real, dimension(:,:) :
 
-    bnfrow            => vrot%bnf,                                 & !< real, dimension(:,:)   :
-    bnf_anthroprow    => vrot%bnf_anthrop,                         & !< real, dimension(:,:)   :
-    bnf_naturalrow    => vrot%bnf_natural,                         & !< real, dimension(:,:)   :
-    bnfvegrow         => vrot%bnfveg,                              & !< real, dimension(:,:,:) :
-    nitrifrow         => vrot%nitrif,                              & !< real, dimension(:,:)   :
+    bnftotrow        => vrot%bnf_tot,                           & !< real, dimension(:,:,:)   :
+    bnfsCvegrow      => vrot%bnf_s_Cveg,                        & !< real, dimension(:,:,:)   :
+    bnffreerow       => vrot%bnf_free,                          & !< real, dimension(:,:,:)   :
+    bnfantrow        => vrot%bnf_ant,                           & !< real, dimension(:,:,:)   :
+    bnfnatrow        => vrot%bnf_nat,                           & !< real, dimension(:,:,:)   :
     nitrifvegrow      => vrot%nitrifveg,                           & !< real, dimension(:,:,:) :
-    no_nitrow         => vrot%no_nit,                              & !< real, dimension(:,:)   :
     no_nitvegrow      => vrot%no_nitveg,                           & !< real, dimension(:,:,:) :
-    no_denitrow       => vrot%no_denit,                            & !< real, dimension(:,:)   :
     no_denitvegrow    => vrot%no_denitveg,                         & !< real, dimension(:,:,:) :
-    no_nitdenitrow    => vrot%no_nitdenit,                         & !< real, dimension(:,:)   :
     no_nitdenitvegrow => vrot%no_nitdenitveg,                      & !< real, dimension(:,:,:) :
-    n2o_nitrow        => vrot%n2o_nit,                             & !< real, dimension(:,:)   :
     n2o_nitvegrow     => vrot%n2o_nitveg,                          & !< real, dimension(:,:,:) :
-    n2o_denitrow      => vrot%n2o_denit,                           & !< real, dimension(:,:)   :
     n2o_denitvegrow   => vrot%n2o_denitveg,                        & !< real, dimension(:,:,:) :
-    n2o_nitdenitrow   => vrot%n2o_nitdenit,                        & !< real, dimension(:,:)   :
     n2o_nitdenitvegrow=> vrot%n2o_nitdenitveg,                     & !< real, dimension(:,:,:) :
-    n2_denitrow       => vrot%n2_denit,                            & !< real, dimension(:,:)   :
     n2_denitvegrow    => vrot%n2_denitveg,                         & !< real, dimension(:,:,:) :
-    nvolrow           => vrot%nvol,                                & !< real, dimension(:,:)   :
     nvolvegrow        => vrot%nvolveg,                             & !< real, dimension(:,:,:) :
-    nleachrow         => vrot%nleach,                              & !< real, dimension(:,:)   :
     nleachvegrow      => vrot%nleachveg,                           & !< real, dimension(:,:,:) :
     appl_fertrow      => vrot%appl_fert,                           & !< real, dimension(:,:,:) :
     ndep_nh4row       => vrot%ndep_nh4,                            & !< real, dimension(:,:,:) :
     ndep_no3row       => vrot%ndep_no3,                            & !< real, dimension(:,:,:) :
-    ndemandveg_wprow  => vrot%ndemandveg_wp,                       & !< real, dimension(:,:,:) :
     ndemandveg_wp_npprow    => vrot%ndemandveg_wp_npp,             & !< real, dimension(:,:,:) :
-    nuptake_p_nh4row        => vrot%nuptake_p_nh4,                 & !< real, dimension(:,:)   :
     nuptakeveg_p_nh4row     => vrot%nuptakeveg_p_nh4,              & !< real, dimension(:,:,:) :
-    nuptake_p_no3row        => vrot%nuptake_p_no3,                 & !< real, dimension(:,:)   :
     nuptakeveg_p_no3row     => vrot%nuptakeveg_p_no3,              & !< real, dimension(:,:,:) :
-    nuptake_a_actl_nh4row   => vrot%nuptake_a_actl_nh4,            & !< real, dimension(:,:)   :
     nuptakeveg_a_actl_nh4row=> vrot%nuptakeveg_a_actl_nh4,         & !< real, dimension(:,:,:) :
-    nuptake_a_actl_no3row   => vrot%nuptake_a_actl_no3,            & !< real, dimension(:,:)   :
     nuptakeveg_a_actl_no3row=> vrot%nuptakeveg_a_actl_no3,         & !< real, dimension(:,:,:) :
-    nalloc_lrow       => vrot%nalloc_l,                            & !< real, dimension(:,:)   :
     nallocveg_lrow    => vrot%nallocveg_l,                         & !< real, dimension(:,:,:) :
-    nalloc_srow       => vrot%nalloc_s,                            & !< real, dimension(:,:)   :
     nallocveg_srow    => vrot%nallocveg_s,                         & !< real, dimension(:,:,:) :
-    nalloc_rrow       => vrot%nalloc_r,                            & !< real, dimension(:,:)   :
     nallocveg_rrow    => vrot%nallocveg_r,                         & !< real, dimension(:,:,:) :
-    nresorped_srow    => vrot%nresorped_s,                         & !< real, dimension(:,:)   :
     nresorpedveg_srow => vrot%nresorpedveg_s,                      & !< real, dimension(:,:,:) :
-    nresorped_rrow    => vrot%nresorped_r,                         & !< real, dimension(:,:)   :
     nresorpedveg_rrow => vrot%nresorpedveg_r,                      & !< real, dimension(:,:,:) :
-    nre_alloc_s2lrow  => vrot%nre_alloc_s2l,                       & !< real, dimension(:,:)   :
     nre_allocveg_s2lrow=> vrot%nre_allocveg_s2l,                   & !< real, dimension(:,:,:) :
-    nre_alloc_r2lrow  => vrot%nre_alloc_r2l,                       & !< real, dimension(:,:)   :
     nre_allocveg_r2lrow=> vrot%nre_allocveg_r2l,                   & !< real, dimension(:,:,:) :
-    nleafns2srow      => vrot%nleafns2s,                           & !< real, dimension(:,:)   :
     nleafns2svegrow   => vrot%nleafns2sveg,                        & !< real, dimension(:,:,:) :
-    nstemns2srow      => vrot%nstemns2s,                           & !< real, dimension(:,:)   :
     nstemns2svegrow   => vrot%nstemns2sveg,                        & !< real, dimension(:,:,:) :
-    nrootns2srow      => vrot%nrootns2s,                           & !< real, dimension(:,:)   :
     nrootns2svegrow   => vrot%nrootns2sveg,                        & !< real, dimension(:,:,:) :
-    nlitr_lrow        => vrot%nlitr_l,                             & !< real, dimension(:,:)   :
     nlitrveg_lrow     => vrot%nlitrveg_l,                          & !< real, dimension(:,:,:) :
-    nlitr_srow        => vrot%nlitr_s,                             & !< real, dimension(:,:)   :
     nlitrveg_srow     => vrot%nlitrveg_s,                          & !< real, dimension(:,:,:) :
-    nlitr_rrow        => vrot%nlitr_r,                             & !< real, dimension(:,:)   :
     nlitrveg_rrow     => vrot%nlitrveg_r,                          & !< real, dimension(:,:,:) :
     gl2bl_grass_nfluxrow=> vrot%gl2bl_grass_nflux,                 & !< real, dimension(:,:,:) :
-    nhumtrsrow        => vrot%nhumtrs,                             & !< real, dimension(:,:)   :
     nhumtrsvegrow     => vrot%nhumtrsveg,                          & !< real, dimension(:,:,:) :
-    nmineral_litrrow  => vrot%nmineral_litr,                       & !< real, dimension(:,:)   :
     nmineralveg_litrrow=> vrot%nmineralveg_litr,                   & !< real, dimension(:,:,:) :
-    nmineral_humusrow => vrot%nmineral_humus,                      & !< real, dimension(:,:)   :
     nmineralveg_humusrow=> vrot%nmineralveg_humus,                 & !< real, dimension(:,:,:) :
-    nimmobil_nh4row   => vrot%nimmobil_nh4,                        & !< real, dimension(:,:)   :
     nimmobilveg_nh4row=> vrot%nimmobilveg_nh4,                     & !< real, dimension(:,:,:) :
-    nimmobil_no3row   => vrot%nimmobil_no3,                        & !< real, dimension(:,:)   :
     nimmobilveg_no3row=> vrot%nimmobilveg_no3,                     & !< real, dimension(:,:,:) :
-    fNnetlandrow      => vrot%fNnetland,                           & !< real, dimension(:,:)   :
     fNnetlandvegrow   => vrot%fNnetlandveg,                        & !< real, dimension(:,:,:) :
     c2nveg_lrow       => vrot%c2nveg_l,                            & !< real, dimension(:,:,:) :
     c2nveg_srow       => vrot%c2nveg_s,                            & !< real, dimension(:,:,:) :
@@ -5046,8 +5034,6 @@ contains
     soilcres_yr_g         =>ctem_grd_yr%soilcres_yr_g,             & !< real, dimension(:,:) :
     litrfall_yr_g         =>ctem_grd_yr%litrfall_yr_g,             & !< real, dimension(:) :
     vgbiomas_yr_g         =>ctem_grd_yr%vgbiomas_yr_g,             & !< real, dimension(:) :
-    vgbiomasns_yr_g       =>ctem_grd_yr%vgbiomasns_yr_g,           & !< real, dimension(:) :
-    vgbiomass_yr_g        =>ctem_grd_yr%vgbiomass_yr_g,            & !< real, dimension(:) :
     totcmass_yr_g         =>ctem_grd_yr%totcmass_yr_g,             & !< real, dimension(:) :
     emit_co2_yr_g         =>ctem_grd_yr%emit_co2_yr_g,             & !< real, dimension(:) :
     emit_co_yr_g          =>ctem_grd_yr%emit_co_yr_g,              & !< real, dimension(:) :
@@ -5075,11 +5061,15 @@ contains
     ch4soills_yr_g        =>ctem_grd_yr%ch4soills_yr_g,            & !< real, dimension(:) :
     veghght_yr_g          =>ctem_grd_yr%veghght_yr_g,              & !< real, dimension(:) :
     peatdep_yr_g          =>ctem_grd_yr%peatdep_yr_g,              & !< real, dimension(:) :
+    peatSoilC_yr_g        =>ctem_grd_yr%peatSoilC_yr_g,            & !< real, dimension(:) :
     cProduct_yr_g         =>ctem_grd_yr%cProduct_yr_g,             & !< real, dimension(:) : Carbon in the LUC product pools (litter and soil C iccp2 position) \f$[kg C m^{-2}]\f$
+    nProduct_yr_g         =>ctem_grd_yr%nProduct_yr_g,             & !< real, dimension(:) : Nitrogen in the LUC product pools (litter and soil N iccp2 position) \f$[g N m^{-2}]\f$
     fProductDecomp_yr_g   =>ctem_grd_yr%fProductDecomp_yr_g,       & !< real, dimension(:) : Respiration of carbon from the LUC product pools (litter and soil C iccp2 position) \f$[kg C m^{-2} s^{-1}]\f$
-    bnf_yr_g              =>ctem_grd_yr%bnf_yr_g,                  & !< real, dimension(:) :
-    bnf_anthrop_yr_g      =>ctem_grd_yr%bnf_anthrop_yr_g,          & !< real, dimension(:) :
-    bnf_natural_yr_g      =>ctem_grd_yr%bnf_natural_yr_g,          & !< real, dimension(:) :
+    bnf_tot_yr_g          =>ctem_grd_yr%bnf_tot_yr_g,              & !< real, dimension(:) :
+    bnf_s_Cveg_yr_g       =>ctem_grd_yr%bnf_s_Cveg_yr_g,           & !< real, dimension(:) :
+    bnf_free_yr_g         =>ctem_grd_yr%bnf_free_yr_g,             & !< real, dimension(:) :
+    bnf_ant_yr_g          =>ctem_grd_yr%bnf_ant_yr_g,              & !< real, dimension(:) :
+    bnf_nat_yr_g          =>ctem_grd_yr%bnf_nat_yr_g,              & !< real, dimension(:) :
     nitrif_yr_g           =>ctem_grd_yr%nitrif_yr_g,               & !< real, dimension(:) :
     no_nit_yr_g           =>ctem_grd_yr%no_nit_yr_g,               & !< real, dimension(:) :
     no_denit_yr_g         =>ctem_grd_yr%no_denit_yr_g,             & !< real, dimension(:) :
@@ -5093,7 +5083,6 @@ contains
     appl_fert_yr_g        =>ctem_grd_yr%appl_fert_yr_g,            & !< real, dimension(:) :
     ndep_nh4_yr_g         =>ctem_grd_yr%ndep_nh4_yr_g,             & !< real, dimension(:) :
     ndep_no3_yr_g         =>ctem_grd_yr%ndep_no3_yr_g,             & !< real, dimension(:) :
-    ndemand_wp_yr_g       =>ctem_grd_yr%ndemand_wp_yr_g,           & !< real, dimension(:) :
     ndemand_wp_npp_yr_g   =>ctem_grd_yr%ndemand_wp_npp_yr_g,       & !< real, dimension(:) :
     nuptake_p_nh4_yr_g    =>ctem_grd_yr%nuptake_p_nh4_yr_g,        & !< real, dimension(:) :
     nuptake_p_no3_yr_g    =>ctem_grd_yr%nuptake_p_no3_yr_g,        & !< real, dimension(:) :
@@ -5172,48 +5161,54 @@ contains
         ! Let accumulate, not a flux or a mean value.
         burnfrac_yr(i,m,j) = burnfrac_yr(i,m,j) + burnvegfrow(i,m,j)
         litrfall_yr(i,m,j) = litrfall_yr(i,m,j) + litrfallvegrow(i,m,j)
+
+        ! Note that the following are recorded in units of g N m^-2 yr^-1:
         if (Ncycle_on) then
-          appl_fert_yr(i,m,j) = appl_fert_yr(i,m,j) + appl_fertrow(i,m,j)
-          ndep_nh4_yr(i,m,j) = ndep_nh4_yr(i,m,j) + ndep_nh4row(i,m,j)
-          ndep_no3_yr(i,m,j) = ndep_no3_yr(i,m,j) + ndep_no3row(i,m,j)
-          bnf_yr(i,m,j) = bnf_yr(i,m,j) + bnfvegrow(i,m,j)
-          nitrif_yr(i,m,j) = nitrif_yr(i,m,j) + nitrifvegrow(i,m,j)
-          no_nit_yr(i,m,j) = no_nit_yr(i,m,j) + no_nitvegrow(i,m,j)
-          no_denit_yr(i,m,j) = no_denit_yr(i,m,j) + no_denitvegrow(i,m,j)
-          no_nitdenit_yr(i,m,j) = no_nitdenit_yr(i,m,j) + no_nitdenitvegrow(i,m,j)
-          n2o_nit_yr(i,m,j) = n2o_nit_yr(i,m,j) + n2o_nitvegrow(i,m,j)
-          n2o_denit_yr(i,m,j) = n2o_denit_yr(i,m,j) + n2o_denitvegrow(i,m,j)
-          n2o_nitdenit_yr(i,m,j) = n2o_nitdenit_yr(i,m,j) + n2o_nitdenitvegrow(i,m,j)
-          n2_denit_yr(i,m,j) = n2_denit_yr(i,m,j) + n2_denitvegrow(i,m,j)
-          nvol_yr(i,m,j) = nvol_yr(i,m,j) + nvolvegrow(i,m,j)
-          nleach_yr(i,m,j) = nleach_yr(i,m,j) + nleachvegrow(i,m,j)
-          ndemand_wp_npp_yr(i,m,j) = ndemand_wp_npp_yr(i,m,j) + ndemandveg_wp_npprow(i,m,j)
-          nuptake_p_nh4_yr(i,m,j) = nuptake_p_nh4_yr(i,m,j) + nuptakeveg_p_nh4row(i,m,j)
-          nuptake_p_no3_yr(i,m,j) = nuptake_p_no3_yr(i,m,j) + nuptakeveg_p_no3row(i,m,j)
+          appl_fert_yr(i,m,j) = appl_fert_yr(i,m,j) + appl_fertrow(i,m,j) * oneOverDPY * convertkgN
+          ndep_nh4_yr(i,m,j) = ndep_nh4_yr(i,m,j) + ndep_nh4row(i,m,j) * oneOverDPY * convertkgN
+          ndep_no3_yr(i,m,j) = ndep_no3_yr(i,m,j) + ndep_no3row(i,m,j) * oneOverDPY * convertkgN
+          bnf_free_yr(i,m,j) = bnf_free_yr(i,m,j) + bnffreerow(i,m,j) * oneOverDPY * convertkgN
+          bnf_ant_yr(i,m,j) = bnf_ant_yr(i,m,j) + bnfantrow(i,m,j) * oneOverDPY * convertkgN
+          bnf_nat_yr(i,m,j) = bnf_nat_yr(i,m,j) + bnfnatrow(i,m,j) * oneOverDPY * convertkgN
+          bnf_tot_yr(i,m,j) = bnf_tot_yr(i,m,j) + bnftotrow(i,m,j) * oneOverDPY * convertkgN
+          bnf_s_Cveg_yr(i,m,j) = bnf_s_cVeg_yr(i,m,j) + bnfscVegrow(i,m,j) * oneOverDPY * convertkgN
+          nitrif_yr(i,m,j) = nitrif_yr(i,m,j) + nitrifvegrow(i,m,j) * oneOverDPY * convertkgN
+          no_nit_yr(i,m,j) = no_nit_yr(i,m,j) + no_nitvegrow(i,m,j) * oneOverDPY * convertkgN
+          no_denit_yr(i,m,j) = no_denit_yr(i,m,j) + no_denitvegrow(i,m,j) * oneOverDPY * convertkgN
+          no_nitdenit_yr(i,m,j) = no_nitdenit_yr(i,m,j) + no_nitdenitvegrow(i,m,j) * oneOverDPY * convertkgN
+          n2o_nit_yr(i,m,j) = n2o_nit_yr(i,m,j) + n2o_nitvegrow(i,m,j) * oneOverDPY * convertkgN
+          n2o_denit_yr(i,m,j) = n2o_denit_yr(i,m,j) + n2o_denitvegrow(i,m,j) * oneOverDPY * convertkgN
+          n2o_nitdenit_yr(i,m,j) = n2o_nitdenit_yr(i,m,j) + n2o_nitdenitvegrow(i,m,j) * oneOverDPY * convertkgN
+          n2_denit_yr(i,m,j) = n2_denit_yr(i,m,j) + n2_denitvegrow(i,m,j) * oneOverDPY * convertkgN
+          nvol_yr(i,m,j) = nvol_yr(i,m,j) + nvolvegrow(i,m,j) * oneOverDPY * convertkgN
+          nleach_yr(i,m,j) = nleach_yr(i,m,j) + nleachvegrow(i,m,j) * oneOverDPY * convertkgN
+          ndemand_wp_npp_yr(i,m,j) = ndemand_wp_npp_yr(i,m,j) + ndemandveg_wp_npprow(i,m,j) * oneOverDPY * convertkgN
+          nuptake_p_nh4_yr(i,m,j) = nuptake_p_nh4_yr(i,m,j) + nuptakeveg_p_nh4row(i,m,j) * oneOverDPY * convertkgN
+          nuptake_p_no3_yr(i,m,j) = nuptake_p_no3_yr(i,m,j) + nuptakeveg_p_no3row(i,m,j) * oneOverDPY * convertkgN
           nuptake_a_actl_nh4_yr(i,m,j) = nuptake_a_actl_nh4_yr(i,m,j) &
-                                         + nuptakeveg_a_actl_nh4row(i,m,j)
+                                         + nuptakeveg_a_actl_nh4row(i,m,j) * oneOverDPY * convertkgN
           nuptake_a_actl_no3_yr(i,m,j) = nuptake_a_actl_no3_yr(i,m,j) &
-                                         + nuptakeveg_a_actl_no3row(i,m,j)
-          nalloc_l_yr(i,m,j) = nalloc_l_yr(i,m,j) + nallocveg_lrow(i,m,j)
-          nalloc_s_yr(i,m,j) = nalloc_s_yr(i,m,j) + nallocveg_srow(i,m,j)
-          nalloc_r_yr(i,m,j) = nalloc_r_yr(i,m,j) + nallocveg_rrow(i,m,j)
-          nresorped_s_yr(i,m,j) = nresorped_s_yr(i,m,j) + nresorpedveg_srow(i,m,j)
-          nresorped_r_yr(i,m,j) = nresorped_r_yr(i,m,j) + nresorpedveg_rrow(i,m,j)
-          nre_alloc_s2l_yr(i,m,j) = nre_alloc_s2l_yr(i,m,j) + nre_allocveg_s2lrow(i,m,j)
-          nre_alloc_r2l_yr(i,m,j) = nre_alloc_r2l_yr(i,m,j) + nre_allocveg_r2lrow(i,m,j)
-          nleafns2s_yr(i,m,j) = nleafns2s_yr(i,m,j) + nleafns2svegrow(i,m,j)
-          nstemns2s_yr(i,m,j) = nstemns2s_yr(i,m,j) + nstemns2svegrow(i,m,j)
-          nrootns2s_yr(i,m,j) = nrootns2s_yr(i,m,j) + nrootns2svegrow(i,m,j)
-          nlitr_l_yr(i,m,j) = nlitr_l_yr(i,m,j) + nlitrveg_lrow(i,m,j)
-          nlitr_s_yr(i,m,j) = nlitr_s_yr(i,m,j) + nlitrveg_srow(i,m,j)
-          nlitr_r_yr(i,m,j) = nlitr_r_yr(i,m,j) + nlitrveg_rrow(i,m,j)
-          gl2bl_grass_nflux_yr(i,m,j) = gl2bl_grass_nflux_yr(i,m,j) + gl2bl_grass_nfluxrow(i,m,j)
-          nhumtrs_yr(i,m,j) = nhumtrs_yr(i,m,j) + nhumtrsvegrow(i,m,j)
-          nmineral_litr_yr(i,m,j) = nmineral_litr_yr(i,m,j) + nmineralveg_litrrow(i,m,j)
-          nmineral_humus_yr(i,m,j) = nmineral_humus_yr(i,m,j) + nmineralveg_humusrow(i,m,j)
-          nimmobil_nh4_yr(i,m,j) = nimmobil_nh4_yr(i,m,j) + nimmobilveg_nh4row(i,m,j)
-          nimmobil_no3_yr(i,m,j) = nimmobil_no3_yr(i,m,j) + nimmobilveg_no3row(i,m,j)
-          fNnetland_yr(i,m,j) = fNnetland_yr(i,m,j) + fNnetlandvegrow(i,m,j)
+                                         + nuptakeveg_a_actl_no3row(i,m,j) * oneOverDPY * convertkgN
+          nalloc_l_yr(i,m,j) = nalloc_l_yr(i,m,j) + nallocveg_lrow(i,m,j) * oneOverDPY * convertkgN
+          nalloc_s_yr(i,m,j) = nalloc_s_yr(i,m,j) + nallocveg_srow(i,m,j) * oneOverDPY * convertkgN
+          nalloc_r_yr(i,m,j) = nalloc_r_yr(i,m,j) + nallocveg_rrow(i,m,j) * oneOverDPY * convertkgN
+          nresorped_s_yr(i,m,j) = nresorped_s_yr(i,m,j) + nresorpedveg_srow(i,m,j) * oneOverDPY * convertkgN
+          nresorped_r_yr(i,m,j) = nresorped_r_yr(i,m,j) + nresorpedveg_rrow(i,m,j) * oneOverDPY * convertkgN
+          nre_alloc_s2l_yr(i,m,j) = nre_alloc_s2l_yr(i,m,j) + nre_allocveg_s2lrow(i,m,j) * oneOverDPY * convertkgN
+          nre_alloc_r2l_yr(i,m,j) = nre_alloc_r2l_yr(i,m,j) + nre_allocveg_r2lrow(i,m,j) * oneOverDPY * convertkgN
+          nleafns2s_yr(i,m,j) = nleafns2s_yr(i,m,j) + nleafns2svegrow(i,m,j) * oneOverDPY * convertkgN
+          nstemns2s_yr(i,m,j) = nstemns2s_yr(i,m,j) + nstemns2svegrow(i,m,j) * oneOverDPY * convertkgN
+          nrootns2s_yr(i,m,j) = nrootns2s_yr(i,m,j) + nrootns2svegrow(i,m,j) * oneOverDPY * convertkgN
+          nlitr_l_yr(i,m,j) = nlitr_l_yr(i,m,j) + nlitrveg_lrow(i,m,j) * oneOverDPY * convertkgN
+          nlitr_s_yr(i,m,j) = nlitr_s_yr(i,m,j) + nlitrveg_srow(i,m,j) * oneOverDPY * convertkgN
+          nlitr_r_yr(i,m,j) = nlitr_r_yr(i,m,j) + nlitrveg_rrow(i,m,j) * oneOverDPY * convertkgN
+          gl2bl_grass_nflux_yr(i,m,j) = gl2bl_grass_nflux_yr(i,m,j) + gl2bl_grass_nfluxrow(i,m,j) * oneOverDPY * convertkgN
+          nhumtrs_yr(i,m,j) = nhumtrs_yr(i,m,j) + nhumtrsvegrow(i,m,j) * oneOverDPY * convertkgN
+          nmineral_litr_yr(i,m,j) = nmineral_litr_yr(i,m,j) + nmineralveg_litrrow(i,m,j) * oneOverDPY * convertkgN
+          nmineral_humus_yr(i,m,j) = nmineral_humus_yr(i,m,j) + nmineralveg_humusrow(i,m,j) * oneOverDPY * convertkgN
+          nimmobil_nh4_yr(i,m,j) = nimmobil_nh4_yr(i,m,j) + nimmobilveg_nh4row(i,m,j) * oneOverDPY * convertkgN
+          nimmobil_no3_yr(i,m,j) = nimmobil_no3_yr(i,m,j) + nimmobilveg_no3row(i,m,j) * oneOverDPY * convertkgN
+          fNnetland_yr(i,m,j) = fNnetland_yr(i,m,j) + fNnetlandvegrow(i,m,j) * oneOverDPY * convertkgN
         end if !Ncycle_on
 
       end do ! loop 884
@@ -5229,31 +5224,31 @@ contains
       nbp_yr(i,m,iccp1) = nbp_yr(i,m,iccp1) + nbpvegrow(i,m,iccp1) * oneOverDPY
 
       if (Ncycle_on) then
-          appl_fert_yr(i,m,iccp1) = appl_fert_yr(i,m,iccp1) + appl_fertrow(i,m,iccp1)
-          ndep_nh4_yr(i,m,iccp1) = ndep_nh4_yr(i,m,iccp1) + ndep_nh4row(i,m,iccp1)
-          ndep_no3_yr(i,m,iccp1) = ndep_no3_yr(i,m,iccp1) + ndep_no3row(i,m,iccp1)
-          bnf_yr(i,m,iccp1) = bnf_yr(i,m,iccp1) + bnfvegrow(i,m,iccp1)
-          nitrif_yr(i,m,iccp1) = nitrif_yr(i,m,iccp1) + nitrifvegrow(i,m,iccp1)
-          no_nit_yr(i,m,iccp1) = no_nit_yr(i,m,iccp1) + no_nitvegrow(i,m,iccp1)
-          no_denit_yr(i,m,iccp1) = no_denit_yr(i,m,iccp1) + no_denitvegrow(i,m,iccp1)
-          no_nitdenit_yr(i,m,iccp1) = no_nitdenit_yr(i,m,iccp1) + no_nitdenitvegrow(i,m,iccp1)
-          n2o_nit_yr(i,m,iccp1) = n2o_nit_yr(i,m,iccp1) + n2o_nitvegrow(i,m,iccp1)
-          n2o_denit_yr(i,m,iccp1) = n2o_denit_yr(i,m,iccp1) + n2o_denitvegrow(i,m,iccp1)
-          n2o_nitdenit_yr(i,m,iccp1) = n2o_nitdenit_yr(i,m,iccp1) + n2o_nitdenitvegrow(i,m,iccp1)
-          n2_denit_yr(i,m,iccp1) = n2_denit_yr(i,m,iccp1) + n2_denitvegrow(i,m,iccp1)
-          nvol_yr(i,m,iccp1) = nvol_yr(i,m,iccp1) + nvolvegrow(i,m,iccp1)
-          nleach_yr(i,m,iccp1) = nleach_yr(i,m,iccp1) + nleachvegrow(i,m,iccp1)
-          nhumtrs_yr(i,m,iccp1) = nhumtrs_yr(i,m,iccp1) + nhumtrsvegrow(i,m,iccp1)
-          nmineral_litr_yr(i,m,iccp1) = nmineral_litr_yr(i,m,iccp1) + nmineralveg_litrrow(i,m,iccp1)
-          nmineral_humus_yr(i,m,iccp1) = nmineral_humus_yr(i,m,iccp1) + nmineralveg_humusrow(i,m,iccp1)
-          nimmobil_nh4_yr(i,m,iccp1) = nimmobil_nh4_yr(i,m,iccp1) + nimmobilveg_nh4row(i,m,iccp1)
-          nimmobil_no3_yr(i,m,iccp1) = nimmobil_no3_yr(i,m,iccp1) + nimmobilveg_no3row(i,m,iccp1)
-          fNnetland_yr(i,m,iccp1) = fNnetland_yr(i,m,iccp1) + fNnetlandvegrow(i,m,iccp1)
+          appl_fert_yr(i,m,iccp1) = appl_fert_yr(i,m,iccp1) + appl_fertrow(i,m,iccp1) * oneOverDPY * convertkgN
+          ndep_nh4_yr(i,m,iccp1) = ndep_nh4_yr(i,m,iccp1) + ndep_nh4row(i,m,iccp1) * oneOverDPY * convertkgN
+          ndep_no3_yr(i,m,iccp1) = ndep_no3_yr(i,m,iccp1) + ndep_no3row(i,m,iccp1) * oneOverDPY * convertkgN
+          bnf_free_yr(i,m,iccp1) = bnf_free_yr(i,m,iccp1) + bnffreerow(i,m,iccp1) * oneOverDPY * convertkgN
+          bnf_tot_yr(i,m,iccp1) = bnf_tot_yr(i,m,iccp1) + bnftotrow(i,m,iccp1) * oneOverDPY * convertkgN
+          nitrif_yr(i,m,iccp1) = nitrif_yr(i,m,iccp1) + nitrifvegrow(i,m,iccp1) * oneOverDPY * convertkgN
+          no_nit_yr(i,m,iccp1) = no_nit_yr(i,m,iccp1) + no_nitvegrow(i,m,iccp1) * oneOverDPY * convertkgN
+          no_denit_yr(i,m,iccp1) = no_denit_yr(i,m,iccp1) + no_denitvegrow(i,m,iccp1) * oneOverDPY * convertkgN
+          no_nitdenit_yr(i,m,iccp1) = no_nitdenit_yr(i,m,iccp1) + no_nitdenitvegrow(i,m,iccp1) * oneOverDPY * convertkgN
+          n2o_nit_yr(i,m,iccp1) = n2o_nit_yr(i,m,iccp1) + n2o_nitvegrow(i,m,iccp1) * oneOverDPY * convertkgN
+          n2o_denit_yr(i,m,iccp1) = n2o_denit_yr(i,m,iccp1) + n2o_denitvegrow(i,m,iccp1) * oneOverDPY * convertkgN
+          n2o_nitdenit_yr(i,m,iccp1) = n2o_nitdenit_yr(i,m,iccp1) + n2o_nitdenitvegrow(i,m,iccp1) * oneOverDPY * convertkgN
+          n2_denit_yr(i,m,iccp1) = n2_denit_yr(i,m,iccp1) + n2_denitvegrow(i,m,iccp1) * oneOverDPY * convertkgN
+          nvol_yr(i,m,iccp1) = nvol_yr(i,m,iccp1) + nvolvegrow(i,m,iccp1) * oneOverDPY * convertkgN
+          nleach_yr(i,m,iccp1) = nleach_yr(i,m,iccp1) + nleachvegrow(i,m,iccp1) * oneOverDPY * convertkgN
+          nhumtrs_yr(i,m,iccp1) = nhumtrs_yr(i,m,iccp1) + nhumtrsvegrow(i,m,iccp1) * oneOverDPY * convertkgN
+          nmineral_litr_yr(i,m,iccp1) = nmineral_litr_yr(i,m,iccp1) + nmineralveg_litrrow(i,m,iccp1) * oneOverDPY * convertkgN
+          nmineral_humus_yr(i,m,iccp1) = nmineral_humus_yr(i,m,iccp1) + nmineralveg_humusrow(i,m,iccp1) * oneOverDPY * convertkgN
+          nimmobil_nh4_yr(i,m,iccp1) = nimmobil_nh4_yr(i,m,iccp1) + nimmobilveg_nh4row(i,m,iccp1) * oneOverDPY * convertkgN
+          nimmobil_no3_yr(i,m,iccp1) = nimmobil_no3_yr(i,m,iccp1) + nimmobilveg_no3row(i,m,iccp1) * oneOverDPY * convertkgN
+          fNnetland_yr(i,m,iccp1) = fNnetland_yr(i,m,iccp1) + fNnetlandvegrow(i,m,iccp1) * oneOverDPY * convertkgN
         end if
-        bnf_anthrop_yr_t(i,m) = bnf_anthrop_yr_t(i,m) + bnf_anthroprow(i,m)
-        bnf_natural_yr_t(i,m) = bnf_natural_yr_t(i,m) + bnf_naturalrow(i,m)
 
       peatdep_yr_t(i,m) = peatdeprow(i,m)      ! YW September 04,2015
+      peatSoilC_yr_t(i,m) = peatSoilC(i,m)     !s.r.c added peat carbon output
 
       !> Accumulate the variables at the per tile level
       ! lterm_yr_t(i,m) = lterm_yr_t(i,m) + ltermrow(i,m) * oneOverDPY
@@ -5295,8 +5290,6 @@ contains
           rootmasss_yr(i,m,j) = rootmasssrow(i,m,j)
           veghght_yr(i,m,j) = veghghtrow(i,m,j)
           vgbiomas_yr(i,m,j) = vgbiomas_vegrow(i,m,j)
-          vgbiomasns_yr(i,m,j) = vgbiomasns_vegrow(i,m,j)
-          vgbiomass_yr(i,m,j) = vgbiomass_vegrow(i,m,j)
           totcmass_yr(i,m,j) = vgbiomas_yr(i,m,j)
           do k = 1,ignd
             litrmass_yr(i,m,j,k) = litrmassrow(i,m,j,k)
@@ -5306,23 +5299,21 @@ contains
           end do
 
           if (Ncycle_on) then
-              nh4_mass_yr(i,m,j) = nh4_massrow(i,m,j)
-              no3_mass_yr(i,m,j) = no3_massrow(i,m,j)
-              ngleafmas_yr(i,m,j) = ngleafmasrow(i,m,j)
-              ngleafmas_NS_yr(i,m,j) = ngleafmas_NSrow(i,m,j)
-              ngleafmass_yr(i,m,j) = ngleafmassrow(i,m,j)
-              nbleafmas_yr(i,m,j) = nbleafmasrow(i,m,j)
-              nstemmass_yr(i,m,j) = nstemmassrow(i,m,j)
-              nstemmass_NS_yr(i,m,j) = nstemmass_NSrow(i,m,j)
-              nstemmasss_yr(i,m,j) = nstemmasssrow(i,m,j)
-              nrootmass_yr(i,m,j) = nrootmassrow(i,m,j)
-              nrootmass_NS_yr(i,m,j) = nrootmass_NSrow(i,m,j)
-              nrootmasss_yr(i,m,j) = nrootmasssrow(i,m,j)
-              nlitrmass_yr(i,m,j) = nlitrmassrow(i,m,j)
-              soilnmas_yr(i,m,j) = soilnmasrow(i,m,j)
-              nvgbiomas_yr(i,m,j) = nvgbiomas_vegrow(i,m,j)
-              ndemand_wp_yr(i,m,j) = ndemandveg_wprow(i,m,j)
-
+              nh4_mass_yr(i,m,j) = nh4_massrow(i,m,j) * convertg2kg
+              no3_mass_yr(i,m,j) = no3_massrow(i,m,j) * convertg2kg
+              ngleafmas_yr(i,m,j) = ngleafmasrow(i,m,j) * convertg2kg
+              ngleafmas_NS_yr(i,m,j) = ngleafmas_NSrow(i,m,j) * convertg2kg
+              ngleafmass_yr(i,m,j) = ngleafmassrow(i,m,j) * convertg2kg
+              nbleafmas_yr(i,m,j) = nbleafmasrow(i,m,j) * convertg2kg
+              nstemmass_yr(i,m,j) = nstemmassrow(i,m,j) * convertg2kg
+              nstemmass_NS_yr(i,m,j) = nstemmass_NSrow(i,m,j) * convertg2kg
+              nstemmasss_yr(i,m,j) = nstemmasssrow(i,m,j) * convertg2kg
+              nrootmass_yr(i,m,j) = nrootmassrow(i,m,j) * convertg2kg
+              nrootmass_NS_yr(i,m,j) = nrootmass_NSrow(i,m,j) * convertg2kg
+              nrootmasss_yr(i,m,j) = nrootmasssrow(i,m,j) * convertg2kg
+              nlitrmass_yr(i,m,j) = nlitrmassrow(i,m,j) * convertg2kg
+              soilnmas_yr(i,m,j) = soilnmasrow(i,m,j) * convertg2kg
+              nvgbiomas_yr(i,m,j) = nvgbiomas_vegrow(i,m,j) * convertg2kg
               if ((ngleafmas_yr(i,m,j) + nbleafmas_yr(i,m,j)) /= 0.0) c2n_l_yr(i,m,j) = &
                   (gleafmas_yr(i,m,j) + bleafmas_yr(i,m,j)) * 1000. / (ngleafmas_yr(i,m,j) + nbleafmas_yr(i,m,j))
               if (nstemmass_yr(i,m,j) /= 0.0) c2n_s_yr(i,m,j) = stemmass_yr(i,m,j) * 1000. / nstemmass_yr(i,m,j)
@@ -5332,11 +5323,11 @@ contains
                                  / (ngleafmas_yr(i,m,j) + nbleafmas_yr(i,m,j) + nstemmass_yr(i,m,j) + nrootmass_yr(i,m,j))
               if (nlitrmass_yr(i,m,j) /= 0.0) c2n_litr_yr(i,m,j) = sum(litrmass_yr(i,m,j,:)) * 1000. / nlitrmass_yr(i,m,j)
               if (soilnmas_yr(i,m,j) /= 0.0) c2n_humus_yr(i,m,j) = sum(soilcmas_yr(i,m,j,:)) * 1000. / soilnmas_yr(i,m,j)
-
             end if ! Ncycle_on
-        end do ! loop 925
+        end do ! j 
 
         peatdep_yr_g(i) = peatdep_yr_g(i) + peatdep_yr_t(i,m) * farerot(i,m)    ! YW September 04,2015
+        peatSoilC_yr_g(i) = peatSoilC_yr_g(i) + peatSoilC_yr_t(i,m) * farerot(i,m)    !s.r.c added peat carbon output
 
         do k = 1,ignd
           litrmass_yr(i,m,iccp1,k) = litrmassrow(i,m,iccp1,k)
@@ -5345,10 +5336,10 @@ contains
         end do
         barefrac = 1.0
         if (Ncycle_on) then
-          nh4_mass_yr(i,m,iccp1) = nh4_massrow(i,m,iccp1)
-          no3_mass_yr(i,m,iccp1) = no3_massrow(i,m,iccp1)
-          nlitrmass_yr(i,m,iccp1)= nlitrmassrow(i,m,iccp1)
-          soilnmas_yr(i,m,iccp1) = soilnmasrow(i,m,iccp1)
+          nh4_mass_yr(i,m,iccp1) = nh4_massrow(i,m,iccp1) * convertg2kg
+          no3_mass_yr(i,m,iccp1) = no3_massrow(i,m,iccp1) * convertg2kg
+          nlitrmass_yr(i,m,iccp1)= nlitrmassrow(i,m,iccp1) * convertg2kg
+          soilnmas_yr(i,m,iccp1) = soilnmasrow(i,m,iccp1) * convertg2kg
           if (nlitrmass_yr(i,m,iccp1) /= 0.0) c2n_litr_yr(i,m,iccp1) = &
               sum(litrmass_yr(i,m,iccp1,:)) * 1000. / nlitrmass_yr(i,m,iccp1)
           if (soilnmas_yr(i,m,iccp1) /= 0.0) c2n_humus_yr(i,m,iccp1) = &
@@ -5386,19 +5377,14 @@ contains
             nrootmasss_yr_t(i,m) = nrootmasss_yr_t(i,m) + nrootmasss_yr(i,m,j) * fcancmxrow(i,m,j)
             nlitrmass_yr_t(i,m) = nlitrmass_yr_t(i,m) + nlitrmass_yr(i,m,j) * fcancmxrow(i,m,j)
             soilnmas_yr_t(i,m) = soilnmas_yr_t(i,m) + soilnmas_yr(i,m,j) * fcancmxrow(i,m,j)
-            if ((ngleafmas_yr_t(i,m) + nbleafmas_yr_t(i,m)) /= 0.0) c2n_l_yr_t(i,m) = &
-                (gleafmas_yr_t(i,m) + bleafmas_yr_t(i,m)) * 1000. / (ngleafmas_yr_t(i,m) + nbleafmas_yr_t(i,m))
-            if (nstemmass_yr_t(i,m) /= 0.0) c2n_s_yr_t(i,m) = stemmass_yr_t(i,m) * 1000. / nstemmass_yr_t(i,m)
-            if (nrootmass_yr_t(i,m) /= 0.0) c2n_r_yr_t(i,m) = rootmass_yr_t(i,m) * 1000. / nrootmass_yr_t(i,m)
-            if ((ngleafmas_yr_t(i,m) + nbleafmas_yr_t(i,m) + nstemmass_yr_t(i,m) + nrootmass_yr_t(i,m)) /= 0.0) &
-                c2n_wp_yr_t(i,m) = (gleafmas_yr_t(i,m) + bleafmas_yr_t(i,m) + stemmass_yr_t(i,m) + rootmass_yr_t(i,m)) * 1000. &
-                                  / (ngleafmas_yr_t(i,m) + nbleafmas_yr_t(i,m) + nstemmass_yr_t(i,m) + nrootmass_yr_t(i,m))
-            if (nlitrmass_yr_t(i,m) /= 0.0) c2n_litr_yr_t(i,m) = sum(litrmass_yr_t(i,m,:)) * 1000. / nlitrmass_yr_t(i,m)
-            if (soilnmas_yr_t(i,m) /= 0.0) c2n_humus_yr_t(i,m) = sum(soilcmas_yr_t(i,m,:)) * 1000. / soilnmas_yr_t(i,m)
             appl_fert_yr_t(i,m) = appl_fert_yr_t(i,m) + appl_fert_yr(i,m,j) * fcancmxrow(i,m,j)
             ndep_nh4_yr_t(i,m) = ndep_nh4_yr_t(i,m) + ndep_nh4_yr(i,m,j) * fcancmxrow(i,m,j)
             ndep_no3_yr_t(i,m) = ndep_no3_yr_t(i,m) + ndep_no3_yr(i,m,j) * fcancmxrow(i,m,j)
-            bnf_yr_t(i,m) = bnf_yr_t(i,m) + bnf_yr(i,m,j) * fcancmxrow(i,m,j)
+            bnf_free_yr_t(i,m) = bnf_free_yr_t(i,m) + bnf_free_yr(i,m,j) * fcancmxrow(i,m,j)
+            bnf_ant_yr_t(i,m) = bnf_ant_yr_t(i,m) + bnf_ant_yr(i,m,j) * fcancmxrow(i,m,j)
+            bnf_nat_yr_t(i,m) = bnf_nat_yr_t(i,m) + bnf_nat_yr(i,m,j) * fcancmxrow(i,m,j)
+            bnf_tot_yr_t(i,m) = bnf_tot_yr_t(i,m) + bnf_tot_yr(i,m,j) * fcancmxrow(i,m,j)
+            bnf_s_Cveg_yr_t(i,m) = bnf_s_cVeg_yr_t(i,m) + bnf_s_cVeg_yr(i,m,j) * fcancmxrow(i,m,j)
             nitrif_yr_t(i,m) = nitrif_yr_t(i,m) + nitrif_yr(i,m,j) * fcancmxrow(i,m,j)
             no_nit_yr_t(i,m) = no_nit_yr_t(i,m) + no_nit_yr(i,m,j) * fcancmxrow(i,m,j)
             no_denit_yr_t(i,m) = no_denit_yr_t(i,m) + no_denit_yr(i,m,j) * fcancmxrow(i,m,j)
@@ -5411,7 +5397,6 @@ contains
             n2_denit_yr_t(i,m) = n2_denit_yr_t(i,m) + n2_denit_yr(i,m,j) * fcancmxrow(i,m,j)
             nvol_yr_t(i,m) = nvol_yr_t(i,m) + nvol_yr(i,m,j) * fcancmxrow(i,m,j)
             nleach_yr_t(i,m) = nleach_yr_t(i,m) + nleach_yr(i,m,j) * fcancmxrow(i,m,j)
-            ndemand_wp_yr_t(i,m) = ndemand_wp_yr_t(i,m) + ndemand_wp_yr(i,m,j) * fcancmxrow(i,m,j)
             ndemand_wp_npp_yr_t(i,m) = ndemand_wp_npp_yr_t(i,m) &
                                        + ndemand_wp_npp_yr(i,m,j) * fcancmxrow(i,m,j)
             nuptake_p_nh4_yr_t(i,m) = nuptake_p_nh4_yr_t(i,m) &
@@ -5454,8 +5439,6 @@ contains
             fNnetland_yr_t(i,m) = fNnetland_yr_t(i,m) + fNnetland_yr(i,m,j) * fcancmxrow(i,m,j)
           end if !for Ncycle_on
           vgbiomas_yr_t(i,m) = vgbiomas_yr_t(i,m) + vgbiomas_yr(i,m,j) * fcancmxrow(i,m,j)
-          vgbiomasns_yr_t(i,m) = vgbiomasns_yr_t(i,m) + vgbiomasns_yr(i,m,j) * fcancmxrow(i,m,j)
-          vgbiomass_yr_t(i,m) = vgbiomass_yr_t(i,m) + vgbiomass_yr(i,m,j) * fcancmxrow(i,m,j)
           totcmass_yr_t(i,m) = totcmass_yr_t(i,m) + totcmass_yr(i,m,j) * fcancmxrow(i,m,j)
           npp_yr_t(i,m) = npp_yr_t(i,m) + npp_yr(i,m,j) * fcancmxrow(i,m,j)
           gpp_yr_t(i,m) = gpp_yr_t(i,m) + gpp_yr(i,m,j) * fcancmxrow(i,m,j)
@@ -5498,6 +5481,15 @@ contains
           end do
 
         end do ! j
+        if(Ncycle_on) then
+          if ((ngleafmas_yr_t(i,m) + nbleafmas_yr_t(i,m)) /= 0.0) c2n_l_yr_t(i,m) = &
+              (gleafmas_yr_t(i,m) + bleafmas_yr_t(i,m)) * 1000. / (ngleafmas_yr_t(i,m) + nbleafmas_yr_t(i,m))
+          if (nstemmass_yr_t(i,m) /= 0.0) c2n_s_yr_t(i,m) = stemmass_yr_t(i,m) * 1000. / nstemmass_yr_t(i,m)
+          if (nrootmass_yr_t(i,m) /= 0.0) c2n_r_yr_t(i,m) = rootmass_yr_t(i,m) * 1000. / nrootmass_yr_t(i,m)
+          if ((ngleafmas_yr_t(i,m) + nbleafmas_yr_t(i,m) + nstemmass_yr_t(i,m) + nrootmass_yr_t(i,m)) /= 0.0) &
+              c2n_wp_yr_t(i,m) = (gleafmas_yr_t(i,m) + bleafmas_yr_t(i,m) + stemmass_yr_t(i,m) + rootmass_yr_t(i,m)) * 1000. &
+                                / (ngleafmas_yr_t(i,m) + nbleafmas_yr_t(i,m) + nstemmass_yr_t(i,m) + nrootmass_yr_t(i,m))
+        end if
 
         do k = 1,ignd
           litrmass_yr_t(i,m,k) = litrmass_yr_t(i,m,k) + litrmass_yr(i,m,iccp1,k) * barefrac
@@ -5517,12 +5509,11 @@ contains
           no3_mass_yr_t(i,m) = no3_mass_yr_t(i,m) + no3_mass_yr(i,m,iccp1) * barefrac
           nlitrmass_yr_t(i,m) = nlitrmass_yr_t(i,m) + nlitrmass_yr(i,m,iccp1) * barefrac
           soilnmas_yr_t(i,m) = soilnmas_yr_t(i,m) + soilnmas_yr(i,m,iccp1) * barefrac
-          if (nlitrmass_yr_t(i,m) /= 0.0) c2n_litr_yr_t(i,m) = sum(litrmass_yr_t(i,m,:)) * 1000. / nlitrmass_yr_t(i,m)
-          if (soilnmas_yr_t(i,m) /= 0.0) c2n_humus_yr_t(i,m) = sum(soilcmas_yr_t(i,m,:)) * 1000. / soilnmas_yr_t(i,m)
           appl_fert_yr_t(i,m) = appl_fert_yr_t(i,m) + appl_fert_yr(i,m,iccp1) * barefrac
           ndep_nh4_yr_t(i,m) = ndep_nh4_yr_t(i,m) + ndep_nh4_yr(i,m,iccp1) * barefrac
           ndep_no3_yr_t(i,m) = ndep_no3_yr_t(i,m) + ndep_no3_yr(i,m,iccp1) * barefrac
-          bnf_yr_t(i,m) = bnf_yr_t(i,m) + bnf_yr(i,m,iccp1) * barefrac
+          bnf_free_yr_t(i,m) = bnf_free_yr_t(i,m) + bnf_free_yr(i,m,iccp1) * barefrac
+          bnf_tot_yr_t(i,m) = bnf_tot_yr_t(i,m) + bnf_tot_yr(i,m,iccp1) * barefrac
           nitrif_yr_t(i,m) = nitrif_yr_t(i,m) + nitrif_yr(i,m,iccp1) * barefrac
           no_nit_yr_t(i,m) = no_nit_yr_t(i,m) + no_nit_yr(i,m,iccp1) * barefrac
           no_denit_yr_t(i,m) = no_denit_yr_t(i,m) + no_denit_yr(i,m,iccp1) * barefrac
@@ -5541,6 +5532,8 @@ contains
           nimmobil_nh4_yr_t(i,m) = nimmobil_nh4_yr_t(i,m) + nimmobil_nh4_yr(i,m,iccp1) * barefrac
           nimmobil_no3_yr_t(i,m) = nimmobil_no3_yr_t(i,m) + nimmobil_no3_yr(i,m,iccp1) * barefrac
           fNnetland_yr_t(i,m) = fNnetland_yr_t(i,m) + fNnetland_yr(i,m,iccp1) * barefrac
+          if (nlitrmass_yr_t(i,m) /= 0.0) c2n_litr_yr_t(i,m) = sum(litrmass_yr_t(i,m,:)) * 1000. / nlitrmass_yr_t(i,m)
+          if (soilnmas_yr_t(i,m) /= 0.0) c2n_humus_yr_t(i,m) = sum(soilcmas_yr_t(i,m,:)) * 1000. / soilnmas_yr_t(i,m)
         end if !for Ncycle_on
 
         !> Add values to the per gridcell vars
@@ -5562,8 +5555,6 @@ contains
           soilcres_yr_g(i,k) = soilcres_yr_g(i,k) + soilcres_yr_t(i,m,k) * FAREROT(i,m)
         end do
         vgbiomas_yr_g(i) = vgbiomas_yr_g(i) + vgbiomas_yr_t(i,m) * FAREROT(i,m)
-        vgbiomasns_yr_g(i) = vgbiomasns_yr_g(i) + vgbiomasns_yr_t(i,m) * FAREROT(i,m)
-        vgbiomass_yr_g(i) = vgbiomass_yr_g(i) + vgbiomass_yr_t(i,m) * FAREROT(i,m)
         totcmass_yr_g(i) = totcmass_yr_g(i) + totcmass_yr_t(i,m) * FAREROT(i,m)
         npp_yr_g(i) = npp_yr_g(i) + npp_yr_t(i,m) * FAREROT(i,m)
         gpp_yr_g(i) = gpp_yr_g(i) + gpp_yr_t(i,m) * FAREROT(i,m)
@@ -5628,19 +5619,11 @@ contains
           nrootmass_NS_yr_g(i) = nrootmass_NS_yr_g(i) + nrootmass_NS_yr_t(i,m) * FAREROT(i,m)
           nrootmasss_yr_g(i) = nrootmasss_yr_g(i) + nrootmasss_yr_t(i,m) * FAREROT(i,m)
           nvgbiomas_yr_g(i) = nvgbiomas_yr_g(i) + nvgbiomas_yr_t(i,m) * FAREROT(i,m)
-          if ((ngleafmas_yr_g(i) + nbleafmas_yr_g(i)) /= 0.0) c2n_l_yr_g(i) = &
-              (gleafmas_yr_g(i) + bleafmas_yr_g(i)) * 1000. / (ngleafmas_yr_g(i) + nbleafmas_yr_g(i))
-          if (nstemmass_yr_g(i) /= 0.0) c2n_s_yr_g(i) = stemmass_yr_g(i) * 1000. / nstemmass_yr_g(i)
-          if (nrootmass_yr_g(i) /= 0.0) c2n_r_yr_g(i) = rootmass_yr_g(i) * 1000. / nrootmass_yr_g(i)
-          if ((ngleafmas_yr_g(i) + nbleafmas_yr_g(i) + nstemmass_yr_g(i) + nrootmass_yr_g(i)) /= 0.0) &
-              c2n_wp_yr_g(i) = (gleafmas_yr_g(i) + bleafmas_yr_g(i) + stemmass_yr_g(i) + rootmass_yr_g(i)) * 1000. &
-                                / (ngleafmas_yr_g(i) + nbleafmas_yr_g(i) + nstemmass_yr_g(i) + nrootmass_yr_g(i))
-          if (nlitrmass_yr_g(i) /= 0.0) c2n_litr_yr_g(i) = sum(litrmass_yr_g(i,:)) * 1000. / nlitrmass_yr_g(i)
-          if (soilnmas_yr_g(i) /= 0.0) c2n_humus_yr_g(i) = sum(soilcmas_yr_g(i,:)) * 1000. / soilnmas_yr_g(i)
-
-          bnf_yr_g(i) = bnf_yr_g(i) + bnf_yr_t(i,m) * FAREROT(i,m)
-          bnf_anthrop_yr_g(i) = bnf_anthrop_yr_g(i) + bnf_anthrop_yr_t(i,m) * FAREROT(i,m)
-          bnf_natural_yr_g(i) = bnf_natural_yr_g(i) + bnf_natural_yr_t(i,m) * FAREROT(i,m)
+          bnf_tot_yr_g(i) = bnf_tot_yr_g(i) + bnf_tot_yr_t(i,m) * FAREROT(i,m)
+          bnf_s_Cveg_yr_g(i) = bnf_s_Cveg_yr_g(i) + bnf_s_Cveg_yr_t(i,m) * FAREROT(i,m)
+          bnf_free_yr_g(i) = bnf_free_yr_g(i) + bnf_free_yr_t(i,m) * FAREROT(i,m)
+          bnf_ant_yr_g(i) = bnf_ant_yr_g(i) + bnf_ant_yr_t(i,m) * FAREROT(i,m)
+          bnf_nat_yr_g(i) = bnf_nat_yr_g(i) + bnf_nat_yr_t(i,m) * FAREROT(i,m)
           nitrif_yr_g(i) = nitrif_yr_g(i) + nitrif_yr_t(i,m) * FAREROT(i,m)
           no_nit_yr_g(i) = no_nit_yr_g(i) + no_nit_yr_t(i,m) * FAREROT(i,m)
           no_denit_yr_g(i) = no_denit_yr_g(i) + no_denit_yr_t(i,m) * FAREROT(i,m)
@@ -5654,7 +5637,6 @@ contains
           appl_fert_yr_g(i) = appl_fert_yr_g(i) + appl_fert_yr_t(i,m) * FAREROT(i,m)
           ndep_nh4_yr_g(i) = ndep_nh4_yr_g(i) + ndep_nh4_yr_t(i,m) * FAREROT(i,m)
           ndep_no3_yr_g(i) = ndep_no3_yr_g(i) + ndep_no3_yr_t(i,m) * FAREROT(i,m)
-          ndemand_wp_yr_g(i) = ndemand_wp_yr_g(i) + ndemand_wp_yr_t(i,m) * FAREROT(i,m)
           ndemand_wp_npp_yr_g(i) = ndemand_wp_npp_yr_g(i) + ndemand_wp_npp_yr_t(i,m) * FAREROT(i,m)
           nuptake_p_nh4_yr_g(i) = nuptake_p_nh4_yr_g(i) + nuptake_p_nh4_yr_t(i,m) * FAREROT(i,m)
           nuptake_p_no3_yr_g(i) = nuptake_p_no3_yr_g(i) + nuptake_p_no3_yr_t(i,m) * FAREROT(i,m)
@@ -5681,9 +5663,24 @@ contains
           nimmobil_nh4_yr_g(i) = nimmobil_nh4_yr_g(i) + nimmobil_nh4_yr_t(i,m) * FAREROT(i,m)
           nimmobil_no3_yr_g(i) = nimmobil_no3_yr_g(i) + nimmobil_no3_yr_t(i,m) * FAREROT(i,m)
           fNnetland_yr_g(i) = fNnetland_yr_g(i) + fNnetland_yr_t(i,m) * FAREROT(i,m)
+          nProduct_yr_g(i) = nProduct_yr_g(i) &
+                             + (nlitrmassrow(i,m,iccp2) &
+                             + soilnmasrow(i,m,iccp2)) * FAREROT(i,m)
         end if !for Ncycle_on
 
       end do ! loop 900 ! m
+
+      if (Ncycle_on) then
+        if ((ngleafmas_yr_g(i) + nbleafmas_yr_g(i)) /= 0.0) c2n_l_yr_g(i) = &
+            (gleafmas_yr_g(i) + bleafmas_yr_g(i)) * 1000. / (ngleafmas_yr_g(i) + nbleafmas_yr_g(i))
+        if (nstemmass_yr_g(i) /= 0.0) c2n_s_yr_g(i) = stemmass_yr_g(i) * 1000. / nstemmass_yr_g(i)
+        if (nrootmass_yr_g(i) /= 0.0) c2n_r_yr_g(i) = rootmass_yr_g(i) * 1000. / nrootmass_yr_g(i)
+        if ((ngleafmas_yr_g(i) + nbleafmas_yr_g(i) + nstemmass_yr_g(i) + nrootmass_yr_g(i)) /= 0.0) &
+            c2n_wp_yr_g(i) = (gleafmas_yr_g(i) + bleafmas_yr_g(i) + stemmass_yr_g(i) + rootmass_yr_g(i)) * 1000. &
+                              / (ngleafmas_yr_g(i) + nbleafmas_yr_g(i) + nstemmass_yr_g(i) + nrootmass_yr_g(i))
+        if (nlitrmass_yr_g(i) /= 0.0) c2n_litr_yr_g(i) = sum(litrmass_yr_g(i,:)) * 1000. / nlitrmass_yr_g(i)
+        if (soilnmas_yr_g(i) /= 0.0) c2n_humus_yr_g(i) = sum(soilcmas_yr_g(i,:)) * 1000. / soilnmas_yr_g(i)
+      end if
 
       !> Write to annual output files:
 
@@ -5723,9 +5720,11 @@ contains
       call writeOutput1D(lonLocalIndex,latLocalIndex,'ch4soills_yr_g' ,timeStamp,'soilCH4cons',[ch4soills_yr_g(i)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'vcmax0_yr_g',timeStamp,'vcmax0',[vcmax0_yr_g(i)])
       if (Ncycle_on) then
-        call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_yr_g',timeStamp,'bnf',[bnf_yr_g(i)])
-        call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_anthrop_yr_g',timeStamp,'bnf_anthrop',[bnf_anthrop_yr_g(i)])
-        call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_natural_yr_g',timeStamp,'bnf_natural',[bnf_natural_yr_g(i)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_tot_yr_g',timeStamp,'bnf_tot',[bnf_tot_yr_g(i)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_s_Cveg_yr_g',timeStamp,'bnf_s_Cveg',[bnf_s_Cveg_yr_g(i)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_free_yr_g',timeStamp,'bnf_free',[bnf_free_yr_g(i)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_ant_yr_g',timeStamp,'bnf_ant',[bnf_ant_yr_g(i)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_nat_yr_g',timeStamp,'bnf_nat',[bnf_nat_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'ngleafmas_yr_g',timeStamp,'nLeaf',[ngleafmas_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'ngleafmas_NS_yr_g',timeStamp,'nLeaf_ns',[ngleafmas_NS_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'ngleafmass_yr_g',timeStamp,'nLeaf_s',[ngleafmass_yr_g(i)])
@@ -5736,7 +5735,6 @@ contains
         call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmass_yr_g',timeStamp,'nRoot',[nrootmass_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmass_NS_yr_g',timeStamp,'nRoot_ns',[nrootmass_NS_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmasss_yr_g',timeStamp,'nRoot_s',[nrootmasss_yr_g(i)])
-        call writeOutput1D(lonLocalIndex,latLocalIndex,'ndemand_wp_yr_g',timeStamp,'ndemand',[ndemand_wp_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'ndemand_wp_npp_yr_g',timeStamp,'ndemand_npp',[ndemand_wp_npp_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'c2n_l_yr_g',timeStamp,'c2n_l', [c2n_l_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'c2n_s_yr_g',timeStamp,'c2n_s', [c2n_s_yr_g(i)])
@@ -5788,6 +5786,9 @@ contains
         call writeOutput1D(lonLocalIndex,latLocalIndex,'fNnetland_yr_g',timeStamp,'fNnetland',[fNnetland_yr_g(i)])
       end if ! Ncycle
 
+      call writeOutput1D(lonLocalIndex,latLocalIndex,'peatdep_yr_g' ,timeStamp,'peatdep', [peatdep_yr_g(i)]) !s.r.c added peat depth output
+      call writeOutput1D(lonLocalIndex,latLocalIndex,'peatSoilC_yr_g' ,timeStamp,'peatSoilC', [peatSoilC_yr_g(i)]) !s.r.c added peat carbon output
+      
       call writeOutput1D(lonLocalIndex,latLocalIndex,'litrMassPerLay_yr_g',timeStamp,'cLitterperlay',[litrmass_yr_g(i,:)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'soilCMasPerLay_yr_g',timeStamp,'cSoilperlay',[soilcmas_yr_g(i,:)])
 
@@ -5851,6 +5852,9 @@ contains
                            [lucsocin_yr_g(i) + lucltrin_yr_g(i) + luc_emc_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'fProductDecomp_yr_g' ,timeStamp,'fProductDecomp',[fProductDecomp_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'cProduct_yr_g' ,timeStamp,'cProduct',[cProduct_yr_g(i)])
+        if (Ncycle_on) then
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'nProduct_yr_g' ,timeStamp,'nProduct',[nProduct_yr_g(i)])
+        end if
       end if
 
       if (doperpftoutput) then
@@ -5863,13 +5867,13 @@ contains
           call writeOutput1D(lonLocalIndex,latLocalIndex,'laimaxg_yr' ,timeStamp,'lai', [laimaxg_yr(i,m,:)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'vgbiomas_yr',timeStamp,'cVeg',[vgbiomas_yr(i,m,:)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmas_yr',timeStamp,'cLeaf',[gleafmas_yr(i,m,:)])
-          !call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmas_NS_yr',timeStamp,'cLeaf_ns',[gleafmas_NS_yr(i,m,:)])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmas_NS_yr',timeStamp,'cLeaf_ns',[gleafmas_NS_yr(i,m,:)])
           !call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmass_yr',timeStamp,'cLeaf_s',[gleafmass_yr(i,m,:)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'stemmass_yr',timeStamp,'cStem',[stemmass_yr(i,m,:)])
-          !call writeOutput1D(lonLocalIndex,latLocalIndex,'stemmass_NS_yr',timeStamp,'cStem_ns',[stemmass_NS_yr(i,m,:)])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'stemmass_NS_yr',timeStamp,'cStem_ns',[stemmass_NS_yr(i,m,:)])
           !call writeOutput1D(lonLocalIndex,latLocalIndex,'stemmasss_yr',timeStamp,'cStem_s',[stemmasss_yr(i,m,:)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'rootmass_yr',timeStamp,'cRoot',[rootmass_yr(i,m,:)])
-          !call writeOutput1D(lonLocalIndex,latLocalIndex,'rootmass_NS_yr',timeStamp,'cRoot_ns',[rootmass_NS_yr(i,m,:)])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'rootmass_NS_yr',timeStamp,'cRoot_ns',[rootmass_NS_yr(i,m,:)])
           !call writeOutput1D(lonLocalIndex,latLocalIndex,'rootmasss_yr',timeStamp,'cRoot_s',[rootmasss_yr(i,m,:)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'totcmass_yr',timeStamp,'cLand',[totcmass_yr(i,m,:)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'npp_yr'     ,timeStamp,'npp',[npp_yr(i,m,:)])
@@ -5924,7 +5928,7 @@ contains
         
           call writeOutput1D(lonLocalIndex,latLocalIndex,'vcmax0_yr'  ,timeStamp,'vcmax0',[vcmax0_yr(i,m,:)])
           if (Ncycle_on) then
-            !call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_yr',timeStamp,'bnf',[bnf_yr(i,m,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'nvgbiomas_yr',timeStamp,'nVeg',[nvgbiomas_yr(i,m,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nh4_mass_yr',timeStamp,'nh4',[nh4_mass_yr(i,m,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'no3_mass_yr',timeStamp,'no3',[no3_mass_yr(i,m,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'ngleafmas_yr',timeStamp,'nLeaf',[ngleafmas_yr(i,m,:)])
@@ -5933,6 +5937,15 @@ contains
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmass_yr',timeStamp,'nRoot',[nrootmass_yr(i,m,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nlitrmass_yr',timeStamp,'nLitter',[nlitrmass_yr(i,m,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'soilnmas_yr',timeStamp,'nSoil',[soilnmas_yr(i,m,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_tot_yr',timeStamp,'bnf_tot',[bnf_tot_yr(i,m,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_nat_yr',timeStamp,'bnf_nat',[bnf_nat_yr(i,m,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_ant_yr',timeStamp,'bnf_ant',[bnf_ant_yr(i,m,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_free_yr',timeStamp,'bnf_free',[bnf_free_yr(i,m,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_s_Cveg_yr',timeStamp,'bnf_s_Cveg',[bnf_s_Cveg_yr(i,m,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_p_nh4_yr',timeStamp,'nuptake_p_nh4',[nuptake_p_nh4_yr(i,m,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_p_no3_yr',timeStamp,'nuptake_p_no3',[nuptake_p_no3_yr(i,m,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_a_actl_nh4_yr',timeStamp,'nuptake_a_actl_nh4',[nuptake_a_actl_nh4_yr(i,m,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_a_actl_no3_yr',timeStamp,'nuptake_a_actl_no3',[nuptake_a_actl_no3_yr(i,m,:)])
           end if ! Ncycle
 
           if (dofire .or. lnduseon) then
@@ -6006,9 +6019,11 @@ contains
           deallocate(bulkSoilResp)
 
           if (Ncycle_on) then
-            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_yr_t',timeStamp,'bnf',[bnf_yr_t(i,:)])
-            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_anthrop_yr_t',timeStamp,'bnf_anthrop',[bnf_anthrop_yr_t(i,:)])
-            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_natural_yr_t',timeStamp,'bnf_natural',[bnf_natural_yr_t(i,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_tot_yr_t',timeStamp,'bnf_tot',[bnf_tot_yr_t(i,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_s_Cveg_yr_t',timeStamp,'bnf_s_Cveg',[bnf_s_Cveg_yr_t(i,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_free_yr_t',timeStamp,'bnf_free',[bnf_free_yr_t(i,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_ant_yr_t',timeStamp,'bnf_ant',[bnf_ant_yr_t(i,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_nat_yr_t',timeStamp,'bnf_nat',[bnf_nat_yr_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nh4_mass_yr_t',timeStamp,'nh4',[nh4_mass_yr_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'no3_mass_yr_t',timeStamp,'no3',[no3_mass_yr_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'ngleafmas_yr_t',timeStamp,'nLeaf',[ngleafmas_yr_t(i,:)])
@@ -6021,7 +6036,6 @@ contains
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmass_yr_t',timeStamp,'nRoot',[nrootmass_yr_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmass_NS_yr_t',timeStamp,'nRoot_ns',[nrootmass_NS_yr_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nrootmasss_yr_t',timeStamp,'nRoot_s',[nrootmasss_yr_t(i,:)])
-            call writeOutput1D(lonLocalIndex,latLocalIndex,'ndemand_wp_yr_t',timeStamp,'ndemand',[ndemand_wp_yr_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'ndemand_wp_npp_yr_t',timeStamp,'ndemand_npp',[ndemand_wp_npp_yr_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'c2n_l_yr_t',timeStamp,'c2n_l', [c2n_l_yr_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'c2n_s_yr_t',timeStamp,'c2n_s', [c2n_s_yr_t(i,:)])
@@ -6071,6 +6085,9 @@ contains
             call writeOutput1D(lonLocalIndex,latLocalIndex,'fNnetland_yr_t',timeStamp,'fNnetland',[fNnetland_yr_t(i,:)])
           end if ! Ncycle
 
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'peatdep_yr_t' ,timeStamp,'peatdep', [peatdep_yr_t(i,:)]) !s.r.c added peat depth output
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'peatSoilC_yr_t' ,timeStamp,'peatSoilC', [peatSoilC_yr_t(i,:)]) !s.r.c added peat carbon output
+
           if (transientOBSWETF .or. fixedYearOBSWETF /= - 9999) then
             call writeOutput1D(lonLocalIndex,latLocalIndex,'ch4WetSpec_yr_t' ,timeStamp,'wetlandCH4spec',[ch4WetSpec_yr_t(i,:)])
           end if
@@ -6093,7 +6110,7 @@ contains
       call resetYearEnd(nltest, nmtest)
 
     end if ! if iday=365/366
-
+  
     end associate
   end subroutine ctem_annual_aw
   !! @}

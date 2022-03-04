@@ -589,7 +589,7 @@ contains
 
     fixedFormat = localFormat
     allocate(ncGet4DVar(fixedFormat(1), fixedFormat(2), fixedFormat(3), fixedFormat(4)))
-    ncGet4DVar = reshape(ncGetVar(fileId, label, start, localCount), fixedFormat)
+    ncGet4DVar = reshape(ncGetVar(fileId, label, start, localCount), fixedFormat, order = [1,3,4,2]) !s.r.c added order argument to ensure soil and litter C are read in correctly
   end function ncGet4DVar
   !! @}
   !-----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -659,7 +659,7 @@ contains
   !> \ingroup fileIOMOdule_ncPut2DVar
   !! @{
   !> Writes a local variable of 2D input values
-  !! Takes in a 2D array (of either real :: or int elements) and writes it into a netCDF structure, according to start and count
+  !! Takes in a 2D array (of either real or int elements) and writes it into a netCDF structure, according to start and count
   subroutine ncPut2DVar (fileId, label, realValues, intValues, start, count)
     implicit none
     integer, intent(in)                                     :: fileId   !< File id

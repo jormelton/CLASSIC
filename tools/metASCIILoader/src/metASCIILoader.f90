@@ -265,7 +265,6 @@ contains
             call ncPutAtt(fileId, varId, 'calendar', charValues = 'proleptic_gregorian')
             call ncEndDef(fileId)
             call ncPutDimValues(fileId, 'time', time, count = [size(time)])
-
             call ncRedef(fileId)
 
             ! Define the variable

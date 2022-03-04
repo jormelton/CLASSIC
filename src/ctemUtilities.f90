@@ -39,7 +39,30 @@ contains
 
   end function genSortIndex
   !! @}
+  ! --------------------------------------------------------------------------------------------------------------------
+  !> \ingroup ctemutilities_genSortIndex
+  !! @{
+  !> Calculates the specific leaf area based on leaf life span.
+  function calcSLA(ipeatland,sort)
 
+    use classicParams, only : icc, lfespany, lfespany_peat, &
+                              ilg, specsla, abszero
+
+    implicit none
+
+    real :: calcSLA
+    integer, intent(in) :: ipeatland !< Peatland flag, non-peatlands are 0.
+    integer, intent(in) :: sort      !< index for correspondence between 9 pfts and the 12 values in parameters vectors
+
+    if (ipeatland /= 1 .and. ipeatland /= 2) then ! Uplands
+      calcSLA = 25.0 * (lfespany(sort) ** ( -0.50))
+    else ! peatlands
+      calcSLA = 25.0 * (lfespany_peat(sort) ** ( -0.50))
+    end if 
+    if (specsla(sort) > abszero) calcSLA = specsla(sort)
+
+  end function calcSLA
+  !! @}
   ! --------------------------------------------------------------------------------------------------------------------
   !> \ingroup ctemutilities_dayEndCTEMPreparation
   !! @{
@@ -296,10 +319,6 @@ contains
 
     associate( &
     ipeatlandrow      => vrot%ipeatland,                & !< integer, dimension(:,:) : 
-    co2i1cgrow        => vrot%co2i1cg,                  & !< real, dimension(:,:,:) : 
-    co2i1csrow        => vrot%co2i1cs,                  & !< real, dimension(:,:,:) : 
-    co2i2cgrow        => vrot%co2i2cg,                  & !< real, dimension(:,:,:) : 
-    co2i2csrow        => vrot%co2i2cs,                  & !< real, dimension(:,:,:) : 
     slairow           => vrot%slai,                     & !< real, dimension(:,:,:) : 
     fsnowacc_t        => ctem_tile%fsnowacc_t,          & !< real, dimension(:) : 
     CFLUX_GAacc_t     => ctem_tile%CFLUX_GAacc_t,       & !< real, dimension(:) : 
@@ -312,28 +331,18 @@ contains
     thliqacc_t        => ctem_tile%thliqacc_t,          & !< real, dimension(:,:) : 
     thiceacc_t        => ctem_tile%thiceacc_t,          & !< real, dimension(:,:) : 
     vgbiomasrow       => vrot%vgbiomas,                 & !< real, dimension(:,:) : 
-    vgbiomasnsrow     => vrot%vgbiomas_ns,              & !< real, dimension(:,:) : 
-    vgbiomassrow      => vrot%vgbiomas_s,               & !< real, dimension(:,:) : 
     gavglairow        => vrot%gavglai,                  & !< real, dimension(:,:) : 
     gavgltmsrow       => vrot%gavgltms,                 & !< real, dimension(:,:) : 
     gavgscmsrow       => vrot%gavgscms,                 & !< real, dimension(:,:) : 
     lucemcomrow       => vrot%lucemcom,                 & !< real, dimension(:,:) : 
     lucltrinrow       => vrot%lucltrin,                 & !< real, dimension(:,:) : 
     lucsocinrow       => vrot%lucsocin,                 & !< real, dimension(:,:) : 
-    colddaysrow       => vrot%colddays,                 & !< integer, dimension(:,:,:) : 
-    flhrlossrow       => vrot%flhrloss,                 & !< real, dimension(:,:,:) : 
-    stmhrlosrow       => vrot%stmhrlos,                 & !< real, dimension(:,:,:) : 
-    rothrlosrow       => vrot%rothrlos,                 & !< real, dimension(:,:,:) : 
-    tymaxlairow       => vrot%tymaxlai,                 & !< real, dimension(:,:,:) : 
     grwtheffrow       => vrot%grwtheff,                 & !< real, dimension(:,:,:) : 
     lystmmasrow       => vrot%lystmmas,                 & !< real, dimension(:,:,:) : 
     lyrotmasrow       => vrot%lyrotmas,                 & !< real, dimension(:,:,:) : 
     lmaxtrow          => vrot%lmaxt,                    & !< real, dimension(:,:,:) : 
     smaxtrow          => vrot%smaxt,                    & !< real, dimension(:,:,:) : 
     rmaxtrow          => vrot%rmaxt,                    & !< real, dimension(:,:,:) : 
-    lygleafmasmaxrow  => vrot%lygleafmasmax,            & !< real, dimension(:,:,:) : 
-    lystemmassmaxrow  => vrot%lystemmassmax,            & !< real, dimension(:,:,:) : 
-    lyrootmassmaxrow  => vrot%lyrootmassmax,            & !< real, dimension(:,:,:) : 
     fcanrot           => class_rot%fcanrot,             & !< real, dimension(:,:,:) : 
     gleafmasrow       => vrot%gleafmas,                 & !< real, dimension(:,:,:) :! 
     gleafmas_NSrow     => vrot%gleafmas_ns,             & !< real, dimension(:,:,:) :! 
@@ -377,10 +386,6 @@ contains
     ! ------
 
     ! Initialize to zero:
-    co2i1csrow(:,:,:) = 0.0     ! intercellular co2 concentrations
-    co2i1cgrow(:,:,:) = 0.0
-    co2i2csrow(:,:,:) = 0.0
-    co2i2cgrow(:,:,:) = 0.0
     slairow(:,:,:) = 0.0        ! if bio2str is not called we need to initialize this to zero
     fsnowacc_t(:) = 0.0         ! daily accu. fraction of snow
     CFLUX_GAacc_t(:) = 0.0      ! daily accu. boundary layer aerodynamic conductance \f$[m day^{-1} ]\f$
@@ -393,25 +398,15 @@ contains
     thliqacc_t(:,:) = 0.0
     thiceacc_t(:,:) = 0.0
     vgbiomasrow(:,:) = 0.0
-    vgbiomasnsrow(:,:) = 0.0
-    vgbiomassrow(:,:) = 0.0
     gavglairow(:,:) = 0.0
     gavgltmsrow(:,:) = 0.0
     gavgscmsrow(:,:) = 0.0
     lucemcomrow(:,:) = 0.0      ! land use change combustion emission losses
     lucltrinrow(:,:) = 0.0      ! land use change inputs to litter pool
     lucsocinrow(:,:) = 0.0      ! land use change inputs to soil c pool
-    colddaysrow(:,:,:) = 0      ! cold days counter for ndl dcd and crops
-    flhrlossrow(:,:,:) = 0.0     ! fall/harvest loss
-    stmhrlosrow(:,:,:) = 0.0     ! stem harvest loss for crops
-    rothrlosrow(:,:,:) = 0.0     ! root death for crops
-    tymaxlairow(:,:,:) = 0.0
     lmaxtrow(:,:,:) = 0.0
     smaxtrow(:,:,:) = 0.0
     rmaxtrow(:,:,:) = 0.0
-    lygleafmasmaxrow(:,:,:) = 0.0
-    lystemmassmaxrow(:,:,:) = 0.0
-    lyrootmassmaxrow(:,:,:) = 0.0
 
     do i = 1,nltest ! loop 115
       do m = 1,nmtest
@@ -420,12 +415,6 @@ contains
             vgbiomasrow(i,m) = vgbiomasrow(i,m) + fcancmxrow(i,m,j) * &
                                (gleafmasrow(i,m,j) + stemmassrow(i,m,j) + &
                                rootmassrow(i,m,j) + bleafmasrow(i,m,j))
-            vgbiomasnsrow(i,m) = vgbiomasnsrow(i,m) + fcancmxrow(i,m,j) * &
-                                  (gleafmas_NSrow(i,m,j) + stemmass_NSrow(i,m,j) + &
-                                  rootmass_NSrow(i,m,j))
-            vgbiomassrow(i,m) = vgbiomassrow(i,m) + fcancmxrow(i,m,j) * &
-                                 (gleafmassrow(i,m,j) + stemmasssrow(i,m,j) + &
-                                 rootmasssrow(i,m,j) + bleafmasrow(i,m,j))
              
             do k = 1,ignd
               gavgltmsrow(i,m)=gavgltmsrow(i,m)+fcancmxrow(i,m,j)* &
@@ -433,10 +422,7 @@ contains
               gavgscmsrow(i,m)=gavgscmsrow(i,m)+fcancmxrow(i,m,j)* &
                   &         soilcmasrow(i,m,j,k)
             end do ! ignd
-          
-            lystmmasrow(i,m,j) = stemmassrow(i,m,j)
-            lyrotmasrow(i,m,j) = rootmassrow(i,m,j)
-            
+                      
           else ! bareground or consider peatland pools 
             if (ipeatlandrow(i,m) == 0) then ! NON-peatland tile
               ! Only add the litter and soil C since this is bareground.

@@ -25,6 +25,7 @@ module outputManager
   public :: writeOutput1D
   public  :: closeNCFiles
   public :: checkForTime
+  public :: writeStaticVars
 
   !> Stores geographic information about the total domain and the region to be simulated
   type simulationDomain
@@ -719,13 +720,8 @@ contains
         stop
       end if
 
-      if (jdsty /= readMetStartYear .and. metLoop /= 1) then 
-        print*,'** addTime says: You cannot output daily files with metLoop > 1 and jdsty /= readMetStartYear'
-        stop 
-      end if 
-      
-      if (jdsty /= readMetStartYear .and. (leap)) then 
-        print*,'** addTime says: You cannot output daily files with leap years and jdsty /= readMetStartYear'
+      if ((leap) .and. metLoop /= 1) then 
+        print*,'** addTime says: You cannot output daily files with metLoop > 1 and leap=true'
         stop 
       end if 
       
@@ -739,7 +735,7 @@ contains
         write( * , * )styr,' to ',endyr
         print * ,'Requested was:'
         print * ,jdsty,' to ',jdendy
-        stop
+        print*,'proceeding with simulation but verify outputs'
       end if
 
       totyrs2 = jdendy - jdsty + 1
@@ -755,13 +751,13 @@ contains
       ! the model results.
       if (jdsty > readMetStartYear) then 
         do i = readMetStartYear, jdsty - 1
-          if (leap) call findLeapYears(styr + n - 1,leapnow,lastDOY)
+          if (leap) call findLeapYears(i,leapnow,lastDOY)
             runningDays = runningDays + lastDOY
         end do   
       end if 
       
       do i = jdsty + 1, totyrs2 + jdsty
-        if (leap) call findLeapYears(styr + i - 1,leapnow,lastDOY)
+        if (leap) call findLeapYears(i - 1,leapnow,lastDOY)
         st = max(1, jdstd)
         en = min(jdendd, lastDOY)
         totsteps = totsteps + (en - st + 1)
@@ -827,13 +823,13 @@ contains
       ! the model results.
       if (jhhsty > readMetStartYear) then 
         do i = readMetStartYear, jhhsty - 1
-          if (leap) call findLeapYears(styr + n - 1,leapnow,lastDOY)
+          if (leap) call findLeapYears(i,leapnow,lastDOY)
             runningDays = runningDays + lastDOY
         end do   
       end if 
 
       do i = jhhsty + 1, totyrs2 + jhhsty
-        if (leap) call findLeapYears(styr + i - 1,leapnow,lastDOY)
+        if (leap) call findLeapYears(i,leapnow,lastDOY)
         st = max(1, jhhstd) 
         en = min(jhhendd, lastDOY) 
         totsteps = totsteps + (en - st + 1) * numsteps
@@ -869,8 +865,6 @@ contains
   subroutine writeOutput1D (lonLocalIndex,latLocalIndex,key,timeStamp,label,data,specStart)
 
     use fileIOModule
-
-
 
     implicit none
 
@@ -982,6 +976,118 @@ contains
     end if
 
   end subroutine closeNCFiles
+  !! @}
+  !---------------------------------------------------------------------------------------
+ !---------------------------------------------------------------------------------------
+
+  !> \ingroup outputmanager_writeStaticVars
+  !> @{
+  !> This creates and writes to an output file for a static field coming from the
+  !! model initialization file. 
+  !> @author Joe Melton
+  subroutine writeStaticVars(svarname,slongName,sunits,sVar)
+
+    use fileIOModule
+
+    implicit none
+
+    character( * ), intent(in) :: svarname, slongName, sunits
+    real, intent(in)  :: sVar(:,:)
+
+    character(350) :: fileName
+    integer  :: ncid, lonDimId, latDimId, varid, nc_type, i, k
+    integer :: dummyId(0)
+
+    associate(projectedGrid => c_switch%projectedGrid) !< logical: 
+
+    ! ---
+    ! Set precision of output.
+    if (kind(1.0) == r8) then
+      nc_type=nf90_double
+    else
+      nc_type=nf90_float
+    endif
+
+    ! Create the filename
+    fileName = trim(c_switch%output_directory) // '/' // &
+                      trim(svarname) // '.nc'
+    
+    ! Create the file to be written to
+    ncid = ncCreate(fileName, cmode = NF90_CLOBBER)
+    
+    call ncPutAtt(ncid, nf90_global, 'title',charvalues = 'CLASSIC output file')
+    call ncPutAtt(ncid,nf90_global,'Conventions',charvalues = 'COARDS') ! FLAG remove?
+    call ncPutAtt(ncid,nf90_global,'node_offset',intvalues = 1)
+
+    !----1 - Longitude and Latitude
+
+    lonDimId = ncDefDim(ncid,'lon',myDomain%cntx)
+    latDimId = ncDefDim(ncid,'lat',myDomain%cnty)
+
+    if (.not. projectedGrid) then
+      varid = ncDefVar(ncid,'longitude',nf90_double,[lonDimId])
+    else
+      varid = ncDefVar(ncid,'longitude',nf90_double,[lonDimId, latDimId])
+    end if
+    call ncPutAtt(ncid,varid,'standard_name',charvalues = 'Longitude')
+    call ncPutAtt(ncid,varid,'long_name',charvalues = 'longitude')
+    call ncPutAtt(ncid,varid,'units',charvalues = 'degrees_east')
+    
+    if (.not. projectedGrid) then
+      varid = ncDefVar(ncid,'latitude',nf90_double,[latDimId])
+    else
+      varid = ncDefVar(ncid,'latitude',nf90_double,[londimId, latDimId])
+    end if
+    call ncPutAtt(ncid,varid,'long_name',charvalues = 'latitude')
+    call ncPutAtt(ncid,varid,'standard_name',charvalues = 'Latitude')
+    call ncPutAtt(ncid,varid,'units',charvalues = 'degrees_north')
+    
+    varid = ncDefVar(ncid, trim(svarname), nc_type, [lonDimId,latDimId])
+    
+    call ncPutAtt(ncid,varid,'long_name',charvalues = slongName)
+    call ncPutAtt(ncid,varid,'units',charvalues = sunits)
+    call ncPutAtt(ncid,varid,'_FillValue',realvalues = fill_value)
+
+    call ncEndDef(ncid)
+
+    ! Fill in the dimension variables and define the model output vars
+    if (.not. projectedGrid) then
+      call ncPutDimValues(ncid, 'lon', realValues = myDomain%lonUnique, count = (/myDomain%cntx/))
+      call ncPutDimValues(ncid, 'lat', realValues = myDomain%latUnique, count = (/myDomain%cnty/))
+    else ! projected grid
+      ! Since these are flattened arrays we will use the ncPutVar function which will reshape them
+      ! call ncPutVar(ncid, 'lon', realValues = myDomain%allLonValues,start = [1, 1], count = [myDomain%cntx,myDomain%cnty])
+      ! call ncPutVar(ncid, 'lat', realValues = myDomain%allLatValues,start = [1, 1], count = [myDomain%cntx,myDomain%cnty])
+      ! Use arrays that store the lats/lons for the part of the domain being processed.
+      call ncPutVar(ncid, 'lon', realValues = myDomain%lonUnique,start = [1,1], count = [myDomain%cntx,myDomain%cnty])
+      call ncPutVar(ncid, 'lat', realValues = myDomain%latUnique,start = [1,1], count = [myDomain%cntx,myDomain%cnty])
+    end if
+    
+    ! write to the file the svar, but only takes 1D.
+    do k = 1, myDomain%cntx
+      call ncPutVar(ncid, trim(svarname), realValues = sVar(k,:),start = [k,1], count = [1,myDomain%cnty])
+    end do 
+    !call ncPut2DVar(ncid, trim(svarname), realValues = sVar,start = [myDomain%lonLocalIndex,myDomain%latLocalIndex], count = [myDomain%cntx,myDomain%cnty])
+
+    !call checkNC(nf90_put_var(ncid, varid, sVar), tag = 'writeStaticVars('// trim(svarname) //')' )
+    !call ncPutVar(ncid, svarname, realValues = sVar,start = [1,1], count = [myDomain%cntx,myDomain%cnty])
+
+    if (projectedGrid) then
+      ! Identify lat/lon as the coordinate variables (used by cdo) for rotated lat-lon grids.
+      call ncPutAtt(ncid,varid,'coordinates',charvalues = 'lat lon')
+      ! Add variable with coordinates of rotated pole specified via attributes.
+      ! The dimension ID is not optional for the ncDefVar function in fileIOModule.F90, so use a dummy array of size 0.
+      varid = ncDefVar(ncid, 'rotated_pole',nf90_byte,dummyId)
+      call ncPutAtt(ncid,varid,'grid_mapping_name',charvalues = 'rotated_latitude_longitude')
+      call ncPutAtt(ncid,varid,'grid_north_pole_latitude',realvalues = 42.5)
+      call ncPutAtt(ncid,varid,'grid_north_pole_longitude',realvalues = 83.)
+    end if
+
+    call closeNCFiles(ncid)
+    
+    end associate
+
+  end subroutine writeStaticVars
   !! @}
   !---------------------------------------------------------------------------------------
 

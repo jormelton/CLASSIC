@@ -20,4 +20,6 @@ cite*
 *_pycache_*
 make_classic.sh
 *.simg
+.vscode
+.ipynb_checkpoints
 

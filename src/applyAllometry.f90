@@ -29,6 +29,8 @@ contains
   !! vegetated fraction are updated
   !!
   !> @author V. Arora, J. Melton, Y. Peng, S. Sun
+  ! NOTE: All of the non-structural/structural C pools are not 
+  ! presently in use but remain passed in for future use!
   subroutine allometry (gleafmas, gleafmas_ns, gleafmas_s, bleafmas, & ! In  ! Formerly bio2str
                         stemmass, stemmass_ns, stemmass_s, rootmass, & ! In
                         rootmass_ns, rootmass_s, il1, il2, ilg, & ! In
@@ -37,12 +39,13 @@ contains
                         cmasvegc, veghght, rootdpth, alvisc, alnirc, paic, slaic)    ! Out
 
     use classicParams,    only : ignd, icc, ican, abszero, epszero, &
-                                 l2max, kk, eta, kappa, kn, lfespany, &
-                                 fracbofg, specsla, abar, avertmas, &
+                                 l2max, kk, eta , eta_peat, kappa, &
+                                 kappa_peat, kn, lfespany, lfespany_peat, &
+                                 fracbofg, specsla, abar, abar_peat, avertmas, &
                                  alpha, prcnslai, minslai, mxrtdpth, &
                                  albvis, albnir, classpfts, nol2pfts, &
                                  reindexPFTs
-    use ctemUtilities,    only : genSortIndex
+    use ctemUtilities,    only : genSortIndex, calcSLA
 
     implicit none
 
@@ -52,8 +55,6 @@ contains
     integer :: i, j, k, m, n
     integer :: sort(icc)
     integer :: kend
-
-    logical :: deeproots
 
     real, intent(in) :: fcancmx(ilg,icc)      !< max. fractional coverages of ctem's 9 pfts. this is different from fcanc and fcancs
     !! (which may vary with snow depth). fcancmx doesn't change, unless of course its changed by
@@ -107,16 +108,6 @@ contains
     real :: totala(ilg,icc)       !<
     real :: rmat_sum              !<
 
-    !> CLASS' original root parameterization has deeper roots than CTEM's
-    !! default values based on literature. in the coupled model this leads
-    !! to lower evapotranspiration (et) values. an option is provided here to
-    !! deepen roots, but this will also increase photosynthesis and vegetation
-    !! biomass slightly, due to more access to soil water. so while use of
-    !! deeper roots is desirable in the coupled global model, one may decide
-    !! to use ctem's default parameterizarion for stand alone simulations, and
-    !! set deeproots to .false.
-    deeproots = .false.
-
     !     ---------------------------------------------------------------
     !
     !     initialization
@@ -158,14 +149,6 @@ contains
     !
     !>
     !! ------ 1. conversion of leaf biomass into leaf area index -------
-    !!
-    !! find specific leaf area (sla, m2/kg) using leaf life span
-    !!
-    do j = 1,icc
-      sla(j) = 25.0 * (lfespany(sort(j)) ** ( - 0.50))
-      if (specsla(sort(j)) > abszero) sla(j) = specsla(sort(j))
-    end do
-
     !>
     !! Convert leaf biomass into lai. brown leaves could have less
     !! lai than the green leaves for the same leaf mass. for now we
@@ -176,6 +159,10 @@ contains
     !!
     do j = 1,icc ! loop 150
       do i = il1,il2 ! loop 160
+        
+        ! find specific leaf area (sla, m2/kg) using leaf life span
+        sla(j) = calcSLA(ipeatland(i),sort(j))
+        
         if (fcancmx(i,j) > 0.0) then
           ailcg(i,j) = sla(j) * gleafmas(i,j) !FLAG chk use structural JM 2020
           ailcb(i,j) = sla(j) * bleafmas(i,j) * fracbofg
@@ -328,11 +315,13 @@ contains
     !! Estimate parameter b of variable root profile parameterization
     !!
     do j = 1,icc
-      if (deeproots) then
-        b(j) = (abar(sort(j)) - 1.5) * (avertmas(sort(j)) ** alpha(sort(j)))
-      else
-        b(j) = abar(sort(j)) * (avertmas(sort(j)) ** alpha(sort(j)))
-      end if
+      do i = il1,il2 
+        if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! uplands 
+          b(j) = abar(sort(j)) * (avertmas(sort(j)) ** alpha(sort(j)))
+        else !peatlands
+          b(j) = abar_peat(sort(j)) * (avertmas(sort(j)) ** alpha(sort(j)))
+        end if
+      end do  
     end do
 
     !> Use b to estimate 99% rooting depth
@@ -344,7 +333,7 @@ contains
           useb(i,m) = b(m)
           usealpha(i,m) = alpha(sort(m))
           rootdpth(i,m) = (4.605 * (rootmass(i,m) ** alpha(sort(m)))) / b(m)  !FLAG chk use structural JM 2020
-
+          
           !> If estimated rooting depth is greater than the perennially-frozen
           !! soil depth, the permeable soil depth or the maximum rooting depth
           !! then adjust rooting depth and parameter alpha. The soildepth is
@@ -488,8 +477,13 @@ contains
     do j = 1,icc ! loop 500
       do i = il1,il2 ! loop 510
         if (fcancmx(i,j) > 0.0) then
-          slai(i,j) = ((stemmass_s(i,j) + rootmass_s(i,j)) &
+          if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! uplands
+            slai(i,j) = ((stemmass_s(i,j) + rootmass_s(i,j)) &
                       / eta(sort(j))) ** (1. / kappa(sort(j)))
+          else !peatland
+            slai(i,j) = ((stemmass_s(i,j) + rootmass_s(i,j)) &
+                      / eta_peat(sort(j))) ** (1. / kappa_peat(sort(j)))                      
+          end if 
           slai(i,j) = (prcnslai(sort(j)) / 100.0) * sla(j) * slai(i,j)
 
           !> need a minimum slai to be able to grow from scratch. consider this as model seeds.

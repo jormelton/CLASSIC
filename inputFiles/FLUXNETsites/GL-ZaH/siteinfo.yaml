@@ -1,4 +1,4 @@
-name: "DK-ZaH"
+name: "GL-ZaH"
 full_name: "Zackenberg Heath"
 biome: "GRA"
 lon: -20.5503
@@ -11,7 +11,7 @@ ZRFM:  2.76
 PFTs: 56 % BdlEvgSh, 9% BdlDCoSh # use same PFT naming convention as in run_parameters.txt/model code.
 leap: ".true." #.true. if the meteorology contains leap years
 notes: " 
-Greenland Heath tundra
+Greenland Heath tundra (renamed from DK-ZaH to GL-ZaH in 2020 update of FLUXNET2015)
 
 Vegetation:
 

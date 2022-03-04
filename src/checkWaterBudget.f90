@@ -122,7 +122,8 @@ subroutine checkWaterBudget (ISFC, PCPR, EVAP, RUNOFF, WLOST, RAICAN, SNOCAN, & 
   !
   !     * TEMPORARY VARIABLES.
   !
-  real :: ACCLMT, BALLMT, CANFAC, SNOFAC
+  real :: ACCLMT, BALLMT, CANFAC
+  real :: SNOFAC(ILG)
   !
   !     * SOIL INFORMATION ARRAYS.
   !
@@ -269,10 +270,10 @@ subroutine checkWaterBudget (ISFC, PCPR, EVAP, RUNOFF, WLOST, RAICAN, SNOCAN, & 
           SNOCAN(KPTBDI),SNOCNI(KPTBDI),ZPOND(KPTBDI), &
           ZPONDI(KPTBDI)
     write(6,6460) ZSNOW(KPTBDI) * RHOSNO(KPTBDI), &
-         SNOFAC * SNOWI(KPTBDI),WSNOW(KPTBDI),WSNOWI(KPTBDI), &
-         SNOFAC * SNOWI(KPTBDI) - ZSNOW(KPTBDI) * RHOSNO(KPTBDI), &
+         SNOFAC(KPTBDI) * SNOWI(KPTBDI),WSNOW(KPTBDI),WSNOWI(KPTBDI), &
+         SNOFAC(KPTBDI) * SNOWI(KPTBDI) - ZSNOW(KPTBDI) * RHOSNO(KPTBDI), &
          WSNOWI(KPTBDI) - WSNOW(KPTBDI)
-    write(6,6460) ZSNOW(KPTBDI),RHOSNO(KPTBDI),SNOFAC, &
+    write(6,6460) ZSNOW(KPTBDI),RHOSNO(KPTBDI),SNOFAC(KPTBDI), &
          SNOWI(KPTBDI)
     do J = 1,IG ! loop 250
       write(6,6460) &
@@ -314,16 +315,16 @@ subroutine checkWaterBudget (ISFC, PCPR, EVAP, RUNOFF, WLOST, RAICAN, SNOCAN, & 
     if (FI(I) > 0. .and. ZSNOW(I) > 0.) XSNOW(I) = 1.0
     if (FI(I) > 0. .and. ISAND(I,1) > - 4) then
       if (ISFC == 1 .or. ISFC == 2) then
-        SNOFAC = 1.0 / (FCS(I) + FGS(I))
+        SNOFAC(I) = 1.0 / (FCS(I) + FGS(I))
       else
-        SNOFAC = 0.0
+        SNOFAC(I) = 0.0
       end if
       BAL(I) = PCPR(I) * DELT - &    ! precip
                EVAP(I) * RHOW * DELT - &    ! evap
                RUNOFF(I) * RHOW + WLOST(I) - & ! runoff + wlost
                CANFAC * (RAICAN(I) - RAICNI(I) + SNOCAN(I) - SNOCNI(I)) - & ! canopy snow and water
                (ZPOND(I) - ZPONDI(I)) * RHOW - & ! ponded
-               ZSNOW(I) * RHOSNO(I) + SNOFAC * SNOWI(I) - & ! snow
+               ZSNOW(I) * RHOSNO(I) + SNOFAC(I) * SNOWI(I) - & ! snow
                WSNOW(I) + WSNOWI(I)
 
       do J = 1,IG ! loop 275
@@ -347,10 +348,10 @@ subroutine checkWaterBudget (ISFC, PCPR, EVAP, RUNOFF, WLOST, RAICAN, SNOCAN, & 
           SNOCAN(IPTBAD),SNOCNI(IPTBAD),ZPOND(IPTBAD), &
           ZPONDI(IPTBAD)
     write(6,6460) ZSNOW(IPTBAD) * RHOSNO(IPTBAD), &
-         SNOFAC * SNOWI(IPTBAD),WSNOW(IPTBAD),WSNOWI(IPTBAD), &
-         SNOFAC * SNOWI(IPTBAD) - ZSNOW(IPTBAD) * RHOSNO(IPTBAD), &
+         SNOFAC(IPTBAD) * SNOWI(IPTBAD),WSNOW(IPTBAD),WSNOWI(IPTBAD), &
+         SNOFAC(IPTBAD) * SNOWI(IPTBAD) - ZSNOW(IPTBAD) * RHOSNO(IPTBAD), &
          WSNOWI(IPTBAD) - WSNOW(IPTBAD)
-    write(6,6460) ZSNOW(IPTBAD),RHOSNO(IPTBAD),SNOFAC, &
+    write(6,6460) ZSNOW(IPTBAD),RHOSNO(IPTBAD),SNOFAC(IPTBAD), &
          SNOWI(IPTBAD)
     do J = 1,IG ! loop 350
       write(6,6460) &

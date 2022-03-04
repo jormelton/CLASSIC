@@ -18,14 +18,20 @@ contains
   subroutine mortalty (stemmass, stemmass_ns, stemmass_s, & ! In
                        rootmass, rootmass_ns, rootmass_s, & ! In
                        ailcg, gleafmas, gleafmas_ns, gleafmas_s, & ! In
-                       bleafmas, il1, il2, ilg, & ! In
-                       leapnow, iday, sort, fcancmx, & ! In
+                       nstemmass, nstemmass_ns, nstemmass_s, & ! In
+                       nrootmass, nrootmass_ns, nrootmass_s, & ! In
+                       ngleafmas, ngleafmas_ns, ngleafmas_s, & ! In
+                       il1, il2, ilg, & ! In
+                       leapnow, iday, sort, fcancmx, ipeatland, & ! In
                        useTracer, tracerStemMass, tracerRootMass, tracerGLeafMass, & ! In
                        lystmmas, lyrotmas, tymaxlai, grwtheff, & ! In/Out
                        stemltrm, stemltrm_ns, stemltrm_s, & ! Out
                        rootltrm, rootltrm_ns, rootltrm_s, & ! Out   
                        glealtrm, glealtrm_ns, glealtrm_s, geremort, & ! Out
-                       intrmort, tracerStemMort, tracerRootMort, tracerGLeafMort) ! Out
+                       intrmort, tracerStemMort, tracerRootMort, tracerGLeafMort, & ! Out
+                       stemltrm_n, stemltrm_ns_n, stemltrm_s_n, & ! Out
+                       rootltrm_n, rootltrm_ns_n, rootltrm_s_n, & ! Out
+                       glealtrm_n, glealtrm_ns_n, glealtrm_s_n) ! Out
     !
     !     07  Dec 2018  - Pass ilg back in as an argument
     !     V. Arora
@@ -44,7 +50,9 @@ contains
     !                     vegetation dies due to reduced growth efficiency
     !                     or due to aging (the intrinsic mortality)
     !
-    use classicParams, only : icc, kk, zero, mxmortge, kmort1, maxage
+    use classicParams, only : icc, kk, zero, mxmortge, kmort1, maxage, maxage_peat
+
+    use ctemStatevars, only : c_switch
 
     implicit none
 
@@ -52,6 +60,7 @@ contains
     integer, intent(in) :: il1    !< il1=1
     integer, intent(in) :: il2    !< il2=ilg
     integer, intent(in) :: iday   !< day of the year
+    integer, intent(in) :: ipeatland(ilg) !< Peatland flag, non-peatlands are 0.
     integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
     !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
     !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
@@ -69,11 +78,19 @@ contains
     real, intent(in) :: gleafmas(ilg,icc) !< green leaf mass for each of the 9 ctem pfts, \f$(kg C/m^2)\f$
     real, intent(in) :: gleafmas_ns(ilg,icc) !< non-structural green leaf mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
     real, intent(in) :: gleafmas_s(ilg,icc)  !< structural green leaf mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
+    real, intent(in) :: ngleafmas(ilg,icc)      !< N green leaf mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(in) :: ngleafmas_ns(ilg,icc)   !< N non-structural green leaf mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(in) :: ngleafmas_s(ilg,icc)    !< N structural green leaf mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(in) :: nstemmass(ilg,icc)      !< N stem mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(in) :: nstemmass_ns(ilg,icc)   !< N non-structural stem mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(in) :: nstemmass_s(ilg,icc)    !< N structural stem mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(in) :: nrootmass(ilg,icc)      !< N root mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(in) :: nrootmass_ns(ilg,icc)   !< N non-structural root mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(in) :: nrootmass_s(ilg,icc)    !< N structural root mass for individual PFTs (\f$g N/m^2\f)
     real, intent(in) :: tracerStemMass(:,:)  !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
     real, intent(in) :: tracerRootMass(:,:)  !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
     real, intent(in) :: tracerGLeafMass(:,:) !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
     real, intent(in) :: ailcg(ilg,icc)    !< green or live lai
-    real, intent(in) :: bleafmas(ilg,icc) !< brown leaf mass for each of the 9 ctem pfts, \f$(kg C/m^2)\f$
     real, intent(inout) :: grwtheff(ilg,icc) !< growth efficiency. change in biomass per year per unit max. lai (g c/m2)/(m2/m2)
     real, intent(inout) :: lystmmas(ilg,icc) !< stem mass at the end of last year
     real, intent(inout) :: lyrotmas(ilg,icc) !< root mass at the end of last year
@@ -87,6 +104,15 @@ contains
     real, intent(out) :: glealtrm(ilg,icc) !< green leaf litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(out) :: glealtrm_ns(ilg,icc) !< non-structural green leaf litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(out) :: glealtrm_s(ilg,icc)  !< structural green leaf litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(out) :: stemltrm_n(ilg,icc) !< N stem litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(out) :: stemltrm_ns_n(ilg,icc) !< N non-structural stem litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(out) :: stemltrm_s_n(ilg,icc)  !< N structural stem litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(out) :: rootltrm_n(ilg,icc) !< N root litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(out) :: rootltrm_ns_n(ilg,icc) !< N non-structural root litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(out) :: rootltrm_s_n(ilg,icc)  !< N structural root litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(out) :: glealtrm_n(ilg,icc) !< N green leaf litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(out) :: glealtrm_ns_n(ilg,icc) !< N non-structural green leaf litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(out) :: glealtrm_s_n(ilg,icc)  !< N structural green leaf litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(out) :: geremort(ilg,icc) !< growth efficiency related mortality (1/day)
     real, intent(out) :: intrmort(ilg,icc) !< intrinsic mortality (1/day)
     real, intent(out) :: tracerStemMort(ilg,icc) !< Tracer stem litter from mortality \f$tracer C units/m^2\f$
@@ -96,6 +122,10 @@ contains
 
     integer :: i, j, k, n
     real :: tempVarMort
+
+    associate( &
+     Ncycle_on => c_switch%Ncycle_on                     & !< logical: true if nitrogen cycle is on.
+    )
 
     ! Initialize required arrays to zero
     stemltrm = 0.0
@@ -107,6 +137,15 @@ contains
     glealtrm = 0.0
     glealtrm_ns = 0.0
     glealtrm_s = 0.0
+    stemltrm_n = 0.0
+    stemltrm_ns_n = 0.0
+    stemltrm_s_n = 0.0
+    rootltrm_n = 0.0
+    rootltrm_ns_n = 0.0
+    rootltrm_s_n = 0.0
+    glealtrm_n = 0.0
+    glealtrm_ns_n = 0.0
+    glealtrm_s_n = 0.0
     geremort = 0.0
     intrmort = 0.0
     tracerStemMort = 0.0
@@ -164,7 +203,11 @@ contains
       do i = il1,il2
         if (fcancmx(i,j) > 0.0) then
           if (maxage(n) > zero) then
-            intrmort(i,j) = 1.0 - exp( - 4.605 / maxage(n))
+            if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
+              intrmort(i,j) = 1.0 - exp( - 4.605 / maxage(n))
+            else !peatlands
+              intrmort(i,j) = 1.0 - exp( - 4.605 / maxage_peat(n))
+            end if 
           else
             intrmort(i,j) = 0.0
           end if
@@ -199,11 +242,23 @@ contains
             tracerRootMort(i,j) = tracerRootMass(i,j) * tempVarMort
             tracerGLeafMort(i,j) = tracerGLeafMass(i,j) * tempVarMort
           end if
+          if (Ncycle_on) then
+           stemltrm_n(i,j) = nstemmass(i,j) * tempVarMort
+           stemltrm_ns_n(i,j) = nstemmass_ns(i,j) * tempVarMort
+           stemltrm_s_n(i,j) = nstemmass_s(i,j) * tempVarMort
+           rootltrm_n(i,j) = nrootmass(i,j) * tempVarMort
+           rootltrm_ns_n(i,j) = nrootmass_ns(i,j) * tempVarMort
+           rootltrm_s_n(i,j) = nrootmass_s(i,j) * tempVarMort
+           glealtrm_n(i,j) = ngleafmas(i,j) * tempVarMort
+           glealtrm_ns_n(i,j) = ngleafmas_ns(i,j) * tempVarMort
+           glealtrm_s_n(i,j) = ngleafmas_s(i,j) * tempVarMort
+          end if
         end if
       end do ! loop 310
     end do ! loop 300
 
-    return
+    end associate
+
   end subroutine mortalty
   !! @}
 
@@ -214,17 +269,25 @@ contains
   !! litter into the litter pool. The mortality for green grasses doesn't generate litter, instead they turn brown.
   !> @author Vivek Arora and Joe Melton
   subroutine updatePoolsMortality (il1, il2, ilg, stemltrm, stemltrm_ns, & ! In
-                                   stemltrm_s, rootltrm, rootltrm_ns, & ! In
-                                   rootltrm_s, useTracer, & ! In
+                                   stemltrm_s, rootltrm, rootltrm_ns, rootltrm_s, & ! In
+                                   stemltrm_n, stemltrm_ns_n, & ! In
+                                   stemltrm_s_n, rootltrm_n, rootltrm_ns_n, rootltrm_s_n, & ! In
+                                   useTracer, & ! In
                                    rmatctem, tracerStemMort, tracerRootMort, tracerGLeafMort, & ! In
                                    stemmass, stemmass_ns, stemmass_s, & ! In/Out
                                    rootmass, rootmass_ns, rootmass_s, litrmass, & ! In/Out
                                    glealtrm, glealtrm_ns, glealtrm_s, & ! In/Out
                                    gleafmas, gleafmas_ns, gleafmas_s, bleafmas, & ! In/Out
+                                   nstemmass, nstemmass_ns, nstemmass_s, & ! In/Out
+                                   nrootmass, nrootmass_ns, nrootmass_s, nlitrmass, & ! In/Out
+                                   glealtrm_n, glealtrm_ns_n, glealtrm_s_n, & ! In/Out
+                                   ngleafmas, ngleafmas_ns, ngleafmas_s, nbleafmas, & ! In/Out
                                    tracerLitrMass, & ! In/Out
                                    tracerStemMass, tracerRootMass, tracerGLeafMass, tracerBLeafMass) ! In/Out
 
     use classicParams, only : ican, nol2pfts, classpfts, ignd, icc, reindexPFTs
+
+    use ctemStatevars, only : c_switch
 
     implicit none
 
@@ -237,6 +300,12 @@ contains
     real, intent(in)    :: rootltrm(:,:)   !< root litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(in)    :: rootltrm_ns(ilg,icc) !< non-structural root litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(in)    :: rootltrm_s(ilg,icc)  !< structural root litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(in)    :: stemltrm_n(:,:)   !< N stem litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(in)    :: stemltrm_ns_n(ilg,icc) !< N non-structural stem litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(in)    :: stemltrm_s_n(ilg,icc)  !< N structural stem litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(in)    :: rootltrm_n(:,:)   !< N root litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(in)    :: rootltrm_ns_n(ilg,icc) !< N non-structural root litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(in)    :: rootltrm_s_n(ilg,icc)  !< N structural root litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(in)    :: rmatctem(:,:,:) !< fraction of roots for each of ctem's 9 pfts in each soil layer
     real, intent(in) :: tracerStemMort(ilg,icc) !< Tracer stem litter from mortality \f$tracer C units/m^2\f$
     real, intent(in) :: tracerRootMort(ilg,icc) !< Tracer stem litter from mortality \f$tracer C units/m^2\f$
@@ -249,6 +318,9 @@ contains
     real, intent(inout) :: glealtrm(:,:)   !< green leaf litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(inout) :: glealtrm_ns(:,:) !< non-structural green leaf litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(inout) :: glealtrm_s(:,:)  !< structural green leaf litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(inout) :: glealtrm_n(:,:)   !< N green leaf litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(inout) :: glealtrm_ns_n(:,:) !< N non-structural green leaf litter generated due to mortality \f$(kg C/m^2)\f$
+    real, intent(inout) :: glealtrm_s_n(:,:)  !< N structural green leaf litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(inout) :: stemmass(:,:)   !< stem mass for each of the ctem pfts, \f$(kg C/m^2)\f$
     real, intent(inout) :: stemmass_ns(:,:) !< non-structural stem mass for each of the ctem pfts, \f$(kg C/m^2)\f$
     real, intent(inout) :: stemmass_s(:,:)  !< structural stem mass for each of the ctem pfts, \f$(kg C/m^2)\f$
@@ -260,6 +332,17 @@ contains
     real, intent(inout) :: gleafmas_ns(:,:) !< non-structural green leaf mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
     real, intent(inout) :: gleafmas_s(:,:)  !< structural green leaf mass for each of the 9 ctem pfts, \f$kg c/m^2\f$ 
     real, intent(inout) :: bleafmas(:,:)   !< brown leaf mass for each of the ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(inout) :: nstemmass(:,:)   !< N stem mass for each of the ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(inout) :: nstemmass_ns(:,:) !< N non-structural stem mass for each of the ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(inout) :: nstemmass_s(:,:)  !< N structural stem mass for each of the ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(inout) :: nrootmass(:,:)   !< N root mass for each of the ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(inout) :: nrootmass_ns(:,:) !< N non-structural root mass for each of the ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(inout) :: nrootmass_s(:,:)  !< N structural root mass for each of the ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(inout) :: nlitrmass(:,:) !< N litter mass for each of the ctem pfts + bare + LUC product pools, \f$(kg C/m^2)\f$
+    real, intent(inout) :: ngleafmas(:,:)   !< N green leaf mass for each of the ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(inout) :: ngleafmas_ns(:,:) !< N non-structural green leaf mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
+    real, intent(inout) :: ngleafmas_s(:,:)  !< N structural green leaf mass for each of the 9 ctem pfts, \f$kg c/m^2\f$ 
+    real, intent(inout) :: nbleafmas(:,:)   !< N brown leaf mass for each of the ctem pfts, \f$(kg C/m^2)\f$
     real, intent(inout) :: tracerStemMass(:,:)  !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
     real, intent(inout) :: tracerRootMass(:,:)  !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
     real, intent(inout) :: tracerGLeafMass(:,:) !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
@@ -269,39 +352,67 @@ contains
 
     integer :: k1, j, m, k2, i, k
 
+    associate( &
+    Ncycle_on => c_switch%Ncycle_on                     & !< logical: true if nitrogen cycle is on.
+    )
+
     !> Update leaf, stem, and root biomass pools to take into loss due to mortality, and put the
     !! litter into the litter pool. the mortality for green grasses doesn't generate litter, instead they turn brown.
     do j = 1,ican
       do m = reindexPFTs(j,1),reindexPFTs(j,2)
         do i = il1,il2
 
-          stemmass(i,m) = stemmass(i,m) - stemltrm(i,m)
+          !stemmass(i,m) = stemmass(i,m) - stemltrm(i,m)
           stemmass_ns(i,m) = stemmass_ns(i,m) - stemltrm_ns(i,m)
           stemmass_s(i,m) = stemmass_s(i,m) - stemltrm_s(i,m)
-          rootmass(i,m) = rootmass(i,m) - rootltrm(i,m)
+          stemmass(i,m) = stemmass_ns(i,m) + stemmass_s(i,m)
+          
+          !rootmass(i,m) = rootmass(i,m) - rootltrm(i,m)
           rootmass_ns(i,m) = rootmass_ns(i,m) - rootltrm_ns(i,m)
           rootmass_s(i,m) = rootmass_s(i,m) - rootltrm_s(i,m)
+          rootmass(i,m) = rootmass_ns(i,m) + rootmass_s(i,m)
 
           if (useTracer > 0) then ! Update the tracer pools if being used.
             tracerStemMass(i,m) = tracerStemMass(i,m) - tracerStemMort(i,m)
             tracerRootMass(i,m) = tracerRootMass(i,m) - tracerRootMort(i,m)
           end if
 
+          if (Ncycle_on) then
+            nstemmass(i,m) = nstemmass(i,m) - stemltrm_n(i,m)
+            nstemmass_ns(i,m) = nstemmass_ns(i,m) - stemltrm_ns_n(i,m)
+            nstemmass_s(i,m) = nstemmass_s(i,m) - stemltrm_s_n(i,m)
+            nrootmass(i,m) = nrootmass(i,m) - rootltrm_n(i,m)
+            nrootmass_ns(i,m) = nrootmass_ns(i,m) - rootltrm_ns_n(i,m)
+            nrootmass_s(i,m) = nrootmass_s(i,m) - rootltrm_s_n(i,m)
+          end if
+
           select case (classpfts(j))
 
           case ('NdlTr' , 'BdlTr', 'Crops', 'BdlSh')
 
-            gleafmas(i,m) = gleafmas(i,m) - glealtrm(i,m)
+            ! gleafmas(i,m) = gleafmas(i,m) - glealtrm(i,m)
             gleafmas_ns(i,m) = gleafmas_ns(i,m) - glealtrm_ns(i,m)
             gleafmas_s(i,m) = gleafmas_s(i,m) - glealtrm_s(i,m)
+
+            ! refind the total
+            gleafmas(i,m) = gleafmas_ns(i,m) + gleafmas_s(i,m)
 
             if (useTracer > 0) tracerGLeafMass(i,m) = tracerGLeafMass(i,m) - tracerGLeafMort(i,m)
 
+            if (Ncycle_on) then
+             ngleafmas(i,m) = ngleafmas(i,m) - glealtrm_n(i,m)
+             ngleafmas_ns(i,m) = ngleafmas_ns(i,m) - glealtrm_ns_n(i,m)
+             ngleafmas_s(i,m) = ngleafmas_s(i,m) - glealtrm_s_n(i,m)
+            end if
+
           case ('Grass')    ! grasses
 
-            gleafmas(i,m) = gleafmas(i,m) - glealtrm(i,m)
+            !gleafmas(i,m) = gleafmas(i,m) - glealtrm(i,m)
             gleafmas_ns(i,m) = gleafmas_ns(i,m) - glealtrm_ns(i,m)
             gleafmas_s(i,m) = gleafmas_s(i,m) - glealtrm_s(i,m)
+            ! refind the total
+            gleafmas(i,m) = gleafmas_ns(i,m) + gleafmas_s(i,m)
+            
             bleafmas(i,m) = bleafmas(i,m) + glealtrm(i,m)
             glealtrm(i,m) = 0.0
             glealtrm_ns(i,m) = 0.0
@@ -311,6 +422,16 @@ contains
               tracerGLeafMass(i,m) = tracerGLeafMass(i,m) - tracerGLeafMort(i,m)
               tracerBLeafMass(i,m) = tracerBLeafMass(i,m) + tracerGLeafMort(i,m)
               tracerGLeafMort(i,m) = 0.0
+            end if
+
+            if (Ncycle_on) then
+             ngleafmas(i,m) = ngleafmas(i,m) - glealtrm_n(i,m)
+             ngleafmas_ns(i,m) = ngleafmas_ns(i,m) - glealtrm_ns_n(i,m)
+             ngleafmas_s(i,m) = ngleafmas_s(i,m) - glealtrm_s_n(i,m)
+             nbleafmas(i,m) = nbleafmas(i,m) + glealtrm_n(i,m)
+             glealtrm_n(i,m) = 0.0
+             glealtrm_ns_n(i,m) = 0.0
+             glealtrm_s_n(i,m) = 0.0
             end if
 
           case default
@@ -331,16 +452,27 @@ contains
               if (useTracer > 0) tracerLitrMass(i,m,k) = tracerLitrMass(i,m,k) + tracerStemMort(i,m) &
                                                 + tracerRootMort(i,m) * rmatctem(i,m,k) &
                                                 + tracerGLeafMort(i,m)
+
+
             else
               litrmass(i,m,k) = litrmass(i,m,k) + rootltrm(i,m) * rmatctem(i,m,k)
   
               if (useTracer > 0) tracerLitrMass(i,m,k) = tracerLitrMass(i,m,k) + tracerRootMort(i,m) * rmatctem(i,m,k)
-  
+ 
             end if
           end do 
+
+          if (Ncycle_on) then
+            nlitrmass(i,m) = nlitrmass(i,m) + stemltrm_n(i,m) &
+                                            + rootltrm_n(i,m) &
+                                            + glealtrm_n(i,m)
+          end if
+
         end do ! loop 840
       end do ! loop 835
     end do ! loop 830
+
+  end associate
 
   end subroutine updatePoolsMortality
   !! @}

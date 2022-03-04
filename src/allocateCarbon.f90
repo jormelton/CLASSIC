@@ -18,86 +18,76 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
                      rmatctem, gleafmas, gleafmas_ns, gleafmas_s, & ! In
                      stemmass, stemmass_ns, stemmass_s, rootmass, & ! In
                      rootmass_ns, rootmass_s, radl, sort, fcancmx, & ! In
-                     isand, THFC, THLW, afrleaf, afrstem, & ! In
-                     afrroot, wtstatus, ltstatus, & ! Out
-                     afrleaf_redu_nh, afrleaf_redu_sh, daylngth) ! Out
-
-    use classicParams, only : eta, kappa, kn, abszero, epszero, icc, &
-                             ignd, ican, omega, epsilonl, &
+                     isand, THFC, THLW, ipeatland, dayl, dayl_max, & ! In
+                     afrleaf, afrstem, afrroot, wtstatus, ltstatus) ! Out
+                     
+    use classicParams, only : eta, kappa, eta_peat, kappa_peat, kn, abszero, icc, &
+                             ignd, ican, omega, epsilonl, epszero, &
                              epsilons, epsilonr, caleaf, castem, &
-                             caroot, consallo, rtsrmin, aldrlfon, &
+                             caroot, consallo, rtsrmin, rtsrmin_peat, aldrlfon, &
                              classpfts, nol2pfts, reindexPFTs, pi, ctempfts
     implicit none
 
-    integer, intent(in) :: ilg !<
-    integer, intent(in) :: il1 !< il1=1
-    integer, intent(in) :: il2 !< il2=ilg
+    integer, intent(in) :: ilg                 !< nlat * nmos
+    integer, intent(in) :: il1                 !< il1=1
+    integer, intent(in) :: il2                 !< il2=ilg
     integer :: i, j, k, m, n
-    integer, intent(in) :: iday !< day of year
-    integer, intent(in) :: lfstatus(ilg,icc) !< leaf status. an integer :: indicating if leaves are
-    !! in "max. growth", "normal growth", "fall/harvest",
-    !! or "no leaves" mode. see phenolgy subroutine for more details.
-    !
-    integer, intent(in) :: sort(icc) !< index for correspondence between 9 pfts and the
-    !! 12 values in parameters vectors
+    integer, intent(in) :: iday                !< day of year
+    integer, intent(in) :: lfstatus(ilg,icc)   !< leaf status. an integer :: indicating if leaves are
+                                               !! in "max. growth", "normal growth", "fall/harvest",
+                                               !! or "no leaves" mode. see phenolgy subroutine for more details.
+    integer, intent(in) :: ipeatland(ilg)      !< Peatland flag: 0 = not a peatland, 1 = bog, 2 = fen
+    integer, intent(in) :: sort(icc)           !< index for correspondence between 9 pfts and the
+                                               !! 12 values in parameters vectors
     integer, intent(in) :: isand(ilg,ignd)
-    !
-    real, intent(in)   :: ailcg(ilg,icc) !< green or live leaf area index
-    real, intent(in)   :: thliq(ilg,ignd) !< liquid soil moisture content in 3 soil layers
-    real, intent(in)   :: THLW(ilg,ignd) !< wilting point soil moisture content
-    real, intent(in)   :: THFC(ilg,ignd) !< field capacity soil moisture content
-    real, intent(in)   :: rootmass(ilg,icc) !< root mass for each of the 9 ctem pfts, kg c/m2
+    real, intent(in)   :: ailcg(ilg,icc)       !< green or live leaf area index
+    real, intent(in)   :: thliq(ilg,ignd)      !< liquid soil moisture content in 3 soil layers
+    real, intent(in)   :: THLW(ilg,ignd)       !< wilting point soil moisture content
+    real, intent(in)   :: THFC(ilg,ignd)       !< field capacity soil moisture content
+    real, intent(in)   :: rootmass(ilg,icc)    !< root mass for each of the 9 ctem pfts, kg c/m2
     real, intent(in)   :: rootmass_ns(ilg,icc) !< non-structural root mass for each of the 9 ctem pfts, kg c/m2
     real, intent(in)   :: rootmass_s(ilg,icc)  !< structural root mass for each of the 9 ctem pfts, kg c/m2
     real, intent(in)   :: rmatctem(ilg,icc,ignd) !< fraction of roots in each soil layer for each pft
-    real, intent(in)   :: gleafmas(ilg,icc) !< green or live leaf mass in kg c/m2, for the 9 pfts
+    real, intent(in)   :: gleafmas(ilg,icc)    !< green or live leaf mass in kg c/m2, for the 9 pfts
     real, intent(in)   :: gleafmas_ns(ilg,icc) !< non-structural green or live leaf mass in kg c/m2, for the 9 pfts
     real, intent(in)   :: gleafmas_s(ilg,icc)  !< structural green or live leaf mass in kg c/m2, for the 9 pfts
-    real, intent(in)   :: stemmass(ilg,icc) !< stem mass for each of the 9 ctem pfts, kg c/m2
+    real, intent(in)   :: stemmass(ilg,icc)    !< stem mass for each of the 9 ctem pfts, kg c/m2
     real, intent(in)   :: stemmass_ns(ilg,icc) !< non-structural stem mass for each of the 9 ctem pfts, kg c/m2
     real, intent(in)   :: stemmass_s(ilg,icc)  !< structural stem mass for each of the 9 ctem pfts, kg c/m2
-    !
-    real, intent(inout)   :: afrleaf(ilg,icc) !< allocation fraction for leaves
-    real, intent(inout)   :: afrstem(ilg,icc) !< allocation fraction for stem
-    real, intent(inout)   :: afrroot(ilg,icc) !< allocation fraction for root
-    real, intent(inout)  :: wtstatus(ilg,icc) !< soil water status (0 dry -> 1 wet)
-    real, intent(inout)  :: ltstatus(ilg,icc) !< light status
-    real, intent(in)      :: fcancmx(ilg,icc) !< max. fractional coverage of ctem's 9 pfts, but this can be
-    !! modified by land-use change,and competition between pfts
+    real, intent(in)   :: dayl_max(ilg)        !< maximum daylength at each location (hours)
+    real, intent(in)   :: dayl(ilg)            !< daylength at each location (hours)
+    real, intent(in)   :: fcancmx(ilg,icc)     !< max. fractional coverage of ctem's 9 pfts, but this can be
+                                               !! modified by land-use change,and competition between pfts
     real, intent(in)   :: radl(ilg)            !<latitude in radians
-    real, intent(out)  :: afrleaf_redu_nh(ilg) !< coeff. for reducing afrleaf after summer solstice in N. hemisphere
-    real, intent(out)  :: afrleaf_redu_sh(ilg) !< coeff. for reducing afrleaf after summer solstice in S. hemisphere
-    real, intent(out)  :: daylngth(ilg)        !<
     !
+    real, intent(out)   :: afrleaf(ilg,icc) !< allocation fraction for leaves
+    real, intent(out)   :: afrstem(ilg,icc) !< allocation fraction for stem
+    real, intent(out)   :: afrroot(ilg,icc) !< allocation fraction for root
+    real, intent(out)  :: wtstatus(ilg,icc) !< soil water status (0 dry -> 1 wet)
+    real, intent(out)  :: ltstatus(ilg,icc) !< light status
+    
+    real  :: afrleaf_redu(ilg) !< coeff. for reducing afrleaf after solstice
     real  :: avTHLW(ilg,icc), aTHFC(ilg,icc), avthliq(ilg,icc)
     real  :: nstatus(ilg,icc)
     real  :: wnstatus(ilg,icc), denom, mnstrtms(ilg,icc), &
              diff, term1, term2, &
              aleaf(ilg,icc), astem(ilg,icc), aroot(ilg,icc), &
              tot_rmat_ctem(ilg,icc)
-
-    real  :: day
-    real  :: theta, thetamax_nh, thetamax_sh
-    real  :: decli, declimax_nh, declimax_sh
-    real  :: term, termmax_nh, termmax_sh 
-    real  :: daylngthmax_nh(ilg), daylngthmax_sh(ilg)
     character(8) :: pftkind
 
     ! --------------
     ! initialize required arrays to 0
-    do i = il1,il2 ! loop 130
-        afrleaf_redu_nh(i) = 0.0
-        afrleaf_redu_sh(i) = 0.0
-    end do ! loop 130 
-    !
     do j = 1,icc ! loop 140
       do i = il1,il2 ! loop 150
-        afrleaf(i,j) = 0.0    !< allocation fraction for leaves
-        afrstem(i,j) = 0.0    !< allocation fraction for stem
-        afrroot(i,j) = 0.0    !< allocation fraction for root
-        aleaf(i,j) = 0.0    !< temporary variable
-        astem(i,j) = 0.0    !< temporary variable
-        aroot(i,j) = 0.0    !< temporary variable
+        ! Set the allocation fractions to a large negative number
+        ! to ensure it will trigger the error checks at the end
+        ! if not written to.
+        afrleaf(i,j) = -9999.    !< allocation fraction for leaves
+        afrstem(i,j) = -9999.    !< allocation fraction for stem
+        afrroot(i,j) = -9999.    !< allocation fraction for root
+        aleaf(i,j) = -9999.    !< temporary variable
+        astem(i,j) = -9999.    !< temporary variable
+        aroot(i,j) = -9999.    !< temporary variable
         !! averaged over the root zone
         avTHLW(i,j) = 0.0   !< wilting point soil moisture
         aTHFC(i,j) = 0.0   !< field capacity soil moisture
@@ -105,11 +95,9 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
         tot_rmat_ctem(i,j) = 0.0 !< temp var.
         wtstatus(i,j) = 0.0   !< water status
         ltstatus(i,j) = 0.0   !< light status
-        nstatus(i,j) = 0.0   !< nitrogen status, if and when we
-        !< will have n cycle in the model
+        nstatus(i,j) = 0.0   !< nitrogen status, if and when we will have n cycle in the model
         wnstatus(i,j) = 0.0   !< min. of water & n status
-        mnstrtms(i,j) = 0.0   !< min. (stem+root) biomass needed to
-        !! support leaves
+        mnstrtms(i,j) = 0.0   !< min. (stem+root) biomass needed to support leaves
       end do ! loop 150
     end do ! loop 140
 
@@ -237,8 +225,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
     do j = 1,icc ! loop 430
       do i = il1,il2 ! loop 440
         if (fcancmx(i,j) > 0.0) then
-          !if (abs(afrstem(i,j) + afrroot(i,j) + afrleaf(i,j) - 1.0) > abszero) then
-          if (abs(afrstem(i,j) + afrroot(i,j) + afrleaf(i,j) - 1.0) > epszero) then ! FLAG: EC - precision dependent
+          if (abs(afrstem(i,j) + afrroot(i,j) + afrleaf(i,j) - 1.0) > epszero) then ! precision dependent (epszero)
             write(6,2000) i,j,(afrstem(i,j) + afrroot(i,j) + afrleaf(i,j))
 2000        format(' at (i) = (',i3,'),pft = ',i2,'  allocation fractions not adding to one. sum  = ',e14.7)
             call errorHandler('allocate', - 3)
@@ -251,7 +238,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
     !! rules.
     !!
     !! rule 1 which states that at the time of leaf onset which corresponds
-    !! to leaf status equal to 1, more c is allocated to leaves so
+    !! to leaf status equal to 1, more C is allocated to leaves so
     !! that they can grow asap. in addition when leaf status is
     !! "fall/harvest" then nothing is allocated to leaves.
     !!
@@ -259,7 +246,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
       do m = reindexPFTs(j,1),reindexPFTs(j,2) ! loop 505
         do i = il1,il2 ! loop 510
           if (fcancmx(i,m) > 0.0) then
-            if (lfstatus(i,m) == 1) then
+            if (lfstatus(i,m) == 1) then !leaf out (leaf onset)
               aleaf(i,m) = aldrlfon(sort(m))
 
               !> for grasses we use the usual allocation even at leaf onset
@@ -268,12 +255,13 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
               case ('Grass')
                 aleaf(i,m) = afrleaf(i,m)
               case ('NdlTr' , 'BdlTr', 'Crops', 'BdlSh')
-                ! Do nothing for non-grass
+                ! Non-grass keep the default value (aldrlfon)
               case default
                 print * ,'Unknown CLASS PFT in allocate ',classpfts(j)
                 call errorHandler('allocate', - 4)
               end select
 
+              ! now adjust the stem/root for the new leaf
               diff  = afrleaf(i,m) - aleaf(i,m)
               if ((afrstem(i,m) + afrroot(i,m)) > abszero) then
                 term1 = afrstem(i,m)/(afrstem(i,m) + afrroot(i,m))
@@ -282,14 +270,20 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
                 term1 = 0.0
                 term2 = 0.0
               end if
+
               astem(i,m) = afrstem(i,m) + diff * term1
               aroot(i,m) = afrroot(i,m) + diff * term2
               afrleaf(i,m) = aleaf(i,m)
               afrstem(i,m) = max(0.0,astem(i,m))
               afrroot(i,m) = max(0.0,aroot(i,m))
-            else if (lfstatus(i,m) == 3) then
+
+            else if (lfstatus(i,m) == 3) then ! leaf off (fall/harvest)
+
+              ! don't put any C into the leaves so set to 0 and adjust
+              ! the stem/root accordingly.
               aleaf(i,m) = 0.0
               diff  = afrleaf(i,m) - aleaf(i,m)
+
               if ((afrstem(i,m) + afrroot(i,m)) > abszero) then
                 term1 = afrstem(i,m)/(afrstem(i,m) + afrroot(i,m))
                 term2 = afrroot(i,m)/(afrstem(i,m) + afrroot(i,m))
@@ -297,6 +291,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
                 term1 = 0.0
                 term2 = 0.0
               end if
+
               astem(i,m) = afrstem(i,m) + diff * term1
               aroot(i,m) = afrroot(i,m) + diff * term2
               afrleaf(i,m) = aleaf(i,m)
@@ -309,12 +304,12 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
     end do ! loop 500
 
     !>
-    !! rule 2 overrides rule 1 above and makes sure that we do not allow the
-    !! amount of leaves on trees and crops (i.e. pfts 1 to 7) to exceed
+    !! Rule 2 overrides rule 1 above and makes sure that we do not allow the
+    !! amount of leaves on trees and crops to exceed
     !! an amount such that the remaining woody biomass cannot support.
     !! if this happens, allocation to leaves is reduced and most npp
     !! is allocated to stem and roots, in a proportion based on calculated
-    !! afrstem and afrroot. for grasses this rule essentially constrains
+    !! afrstem and afrroot. For grasses this rule essentially constrains
     !! the root:shoot ratio, meaning that the model grasses can't have
     !! lots of leaves without having a reasonable amount of roots.
     !!
@@ -322,13 +317,20 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
       n = sort(j)
       do i = il1,il2 ! loop 540
         if (fcancmx(i,j) > 0.0) then
-          !         find min. stem+root biomass needed to support the green leaf
-          !         biomass.
-          mnstrtms(i,j) = eta(n) * (gleafmas(i,j) ** kappa(n))
+
+          ! Find min. stem and root biomass needed to support the green leaf biomass.
+          if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then !uplands 
+            mnstrtms(i,j) = eta(n) * (gleafmas(i,j) ** kappa(n))
+          else !peatland 
+            mnstrtms(i,j) = eta_peat(n) * (gleafmas(i,j) ** kappa_peat(n))
+          end if 
           !
-          if ( (stemmass_s(i,j) + rootmass_s(i,j)) < mnstrtms(i,j)) then
+          if ( (stemmass_s(i,j) + rootmass_s(i,j)) < mnstrtms(i,j)) then ! FLAG - why use the _s here but not other places? JM Aug 2021
+            ! if the stem and root mass is below that need to support
+            ! the leaf mass, then reduce the leaf allocation and increase
+            ! the stem and root.
             if ( (afrstem(i,j) + afrroot(i,j)) > abszero) then
-              aleaf(i,j) = min(0.05,afrleaf(i,j))
+              aleaf(i,j) = min(0.05,afrleaf(i,j)) !set to a max of 0.05
               diff  = afrleaf(i,j) - aleaf(i,j)
               term1 = afrstem(i,j)/(afrstem(i,j) + afrroot(i,j))
               term2 = afrroot(i,j)/(afrstem(i,j) + afrroot(i,j))
@@ -349,20 +351,29 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
       end do ! loop 540
     end do ! loop 530
     !>
-    !! make sure that root:shoot ratio is at least equal to rtsrmin. if not
+    !! Make sure that root to shoot ratio is at least equal to rtsrmin. if not
     !! allocate more to root and decrease allocation to stem.
     !!
     do j = 1,icc ! loop 541
       n = sort(j)
       do i = il1,il2 ! loop 542
         if (fcancmx(i,j) > 0.0) then
-          if ((stemmass(i,j) + gleafmas(i,j)) > 0.05) then
-            if ((rootmass(i,j) / (stemmass(i,j) + gleafmas(i,j))) < rtsrmin(n)) then
-              astem(i,j) = min(0.05,afrstem(i,j))
-              diff = afrstem(i,j) - astem(i,j)
-              afrstem(i,j) = afrstem(i,j) - diff
-              afrroot(i,j) = afrroot(i,j) + diff
-            end if
+          if ((stemmass(i,j) + gleafmas(i,j)) > 0.05) then ! only do so if have some amount of stem and green leaf
+            if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then !uplands          
+              if ((rootmass(i,j) / (stemmass(i,j) + gleafmas(i,j))) < rtsrmin(n)) then
+                astem(i,j) = min(0.05,afrstem(i,j))
+                diff = afrstem(i,j) - astem(i,j)
+                afrstem(i,j) = afrstem(i,j) - diff
+                afrroot(i,j) = afrroot(i,j) + diff
+              end if
+            else ! peatlands
+              if ((rootmass(i,j) / (stemmass(i,j) + gleafmas(i,j))) < rtsrmin_peat(n)) then
+                astem(i,j) = min(0.05,afrstem(i,j))
+                diff = afrstem(i,j) - astem(i,j)
+                afrstem(i,j) = afrstem(i,j) - diff
+                afrroot(i,j) = afrroot(i,j) + diff
+              end if
+            end if 
           end if
         end if
       end do ! loop 542
@@ -370,37 +381,10 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
     !>
     !> Reducing allocation fraction to leaf after summer solstice for 
     !! ndl-dcd, bdl-dcd-cold, and c3 grasses.
-    !! This is part of our model improvement to obtain an earlier leafout
-    !! similar to observation.
-    !
-    !! Find day length using day of year and latitude
-    day = real(iday)
-    theta = 0.2163108 + 2.0 * atan(0.9671396 * tan(0.0086 * (day-186.0)))
-    thetamax_nh = 0.2163108 + 2.0 * atan(0.9671396 * &
-                                    tan(0.0086 * (172 - 186.0)))
-    thetamax_sh = 0.2163108 + 2.0 * atan(0.9671396 * &
-                                    tan(0.0086 * (356 - 186.0)))
-    decli = asin(0.39795 * cos(theta))  ! solar declination
-    declimax_nh = asin(0.39795 * cos(thetamax_nh))
-    declimax_sh = asin(0.39795 * cos(thetamax_sh))
 
     do i = il1,il2 ! loop 543
-
-       term = (sin(radl(i)) * sin(decli))/(cos(radl(i)) * cos(decli))
-       term = max(-1.0,min(term,1.0))
-       termmax_nh = (sin(radl(i)) * sin(declimax_nh))/ &
-                                    (cos(radl(i)) * cos(declimax_nh))
-       termmax_sh = (sin(radl(i)) * sin(declimax_sh))/ &
-                                    (cos(radl(i)) * cos(declimax_sh))
-       termmax_nh = max(-1.0,min(termmax_nh,1.0))
-       termmax_sh = max(-1.0,min(termmax_sh,1.0))
- 
-       daylngth(i) = 24.0 - (24.0/pi) * acos(term)
-       daylngthmax_nh(i) = 24.0 - (24.0/pi) * acos(termmax_nh)
-       daylngthmax_sh(i) = 24.0 - (24.0/pi) * acos(termmax_sh)
- 
-       do j = 1, icc ! loop 544
-          pftkind = ctempfts(j)
+      do j = 1, icc ! loop 544
+        pftkind = ctempfts(j)
           select case (pftkind)
 
           case ('NdlDcdTr','BdlDCoTr','GrassC3 ','BdlDCoSh','Sedge   ')
@@ -408,27 +392,16 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
           if ( ailcg(i,j) > 0.0 ) then
  
             aleaf(i,j) = afrleaf(i,j)
-            !astem(i,j) = afrstem(i,j)
-            !aroot(i,j) = afrroot(i,j)
 
-            ! Northern Hemisphere, after summer solstice 
-            if ( iday >= 172 .and. radl(i) > 0. .and. lfstatus(i,j) /= 4 ) then
-                if (daylngth(i) > daylngthmax_nh(i)) daylngthmax_nh(i) = daylngth(i)
-                afrleaf_redu_nh(i) = min(1.0, (daylngth(i)/(daylngth(i) + &
-                                     (daylngthmax_nh(i) - daylngth(i)) * 0.5 * &
-                                     (tanh(20.*(radl(i) - 0.698131)) + 1.)))**20)
-                aleaf(i,j) = afrleaf(i,j) * afrleaf_redu_nh(i)
+            if ( (iday >= 172 .and. radl(i) > 0.) .or. & ! N. Hemi past summer solstice
+                 ((iday >= 356 .or. iday <= 172) .and. radl(i) < 0.) .and. &  ! S. Hemi past summer solstice
+                 lfstatus(i,j) /= 4 ) then
 
-             ! Southern hemisphere, after summer solstice 
-             else if( (iday >= 356 .or. iday <= 172) .and. radl(i) < 0..and. &
-                      lfstatus(i,j) /= 4) then
- 
-                if (daylngth(i) > daylngthmax_sh(i)) daylngthmax_sh(i) = daylngth(i) 
-                afrleaf_redu_sh(i) = min(1.0, (daylngth(i)/(daylngth(i) + &
-                                     (daylngthmax_sh(i) - daylngth(i)) * 0.5 * &
-                                     (tanh(20.*(-radl(i) - 0.698131)) + 1.)))**20)
-                aleaf(i,j)=  afrleaf(i,j) * afrleaf_redu_sh(i)
- 
+                afrleaf_redu(i) = min(1.0, (dayl(i)/(dayl(i) + &
+                                     (dayl_max(i) - dayl(i)) * 0.5 * &
+                                     (tanh(20.*(abs(radl(i)) - 0.698131)) + 1.)))**20)
+                aleaf(i,j) = afrleaf(i,j) * afrleaf_redu(i)
+
              end if !N/S solstice
  
              diff = afrleaf(i,j) - aleaf(i,j)
@@ -484,8 +457,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
     do j = 1,icc ! loop 580
       do i = il1,il2 ! loop 590
         if (fcancmx(i,j) > 0.0) then
-          !if (abs(afrstem(i,j) + afrroot(i,j) + afrleaf(i,j) - 1.0) > abszero) then
-          if (abs(afrstem(i,j) + afrroot(i,j) + afrleaf(i,j) - 1.0) > epszero) then ! FLAG: EC - precision dependent
+          if (abs(afrstem(i,j) + afrroot(i,j) + afrleaf(i,j) - 1.0) > epszero) then !  precision dependent (epszero)
             write(6,2300) i,j,(afrstem(i,j) + afrroot(i,j) + afrleaf(i,j))
 2300        format(' at (i) = (',i3,'),pft = ',i2,'  allocation fractions &
  not adding to one. sum  = ',f12.7)
@@ -619,15 +591,10 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
     real :: rootns2s_stp(ilg,icc)  !< carbon flux from non-structural to structural leaf pool, (\f$mu mol CO_2 m^{-2} s^{-1}\f)$
 
     !> initialize required arrays to zero
-    do j = 1,icc
-        do i = il1, il2
-           leafns2s_stp(i,j) = 0.0 
-           stemns2s_stp(i,j) = 0.0
-           rootns2s_stp(i,j) = 0.0
-           nppvgstp(i,j)     = 0.0
-        end do ! loop 120
-    end do ! loop 110
-
+    leafns2s_stp(:,:) = 0.0 
+    stemns2s_stp(:,:) = 0.0
+    rootns2s_stp(:,:) = 0.0
+   
     convertUnits = deltat / 963.62
 
     !>
@@ -651,21 +618,13 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
         !! from units of u mol co2/m2.sec -> \f$(kg C/m^2)\f$ sequestered
         !! or respired over the model time step (deltat)
 
-        gppvgstp(i,j) = gppveg(i,j) * convertUnits !+ add2allo(i,j)
+        gppvgstp(i,j) = gppveg(i,j) * convertUnits
 
         !> Remove the cost of making reproductive tissues. This cost can
         !! only be removed when NPP is positive.
         reprocost(i,j) = max(0., nppveg(i,j) * repro_fraction)
 
-        ! Not in use. We now use a constant reproductive cost as the prior formulation
-        ! produces perturbations that do not allow closing of the C balance. JM Jun 2014.
-        ! nppvgstp(i,j)=nppveg(i,j)*(1.0/963.62)*deltat*(1.-lambda(i,j))
-        !     &                  + add2allo(i,j)
         nppvgstp(i,j) = (nppveg(i,j) - reprocost(i,j)) * convertUnits
-
-        ! Amount of c related to horizontal expansion
-        ! Not in use. JM Jun 2014
-        ! expbalvg(i,j)=-1.0*nppveg(i,j)*deltat*lambda(i,j)+ add2allo(i,j)*(963.62/1.0)
 
         rmlvgstp(i,j) = rmlveg(i,j) * convertUnits
         rmsvgstp(i,j) = rmsveg(i,j) * convertUnits
@@ -692,15 +651,15 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
               ntchrTracer = afrroot(i,j) * tracerNPPstp
             end if
           else ! We lose C,not gain.
-            ntchlveg(i,j) = - rmlvgstp(i,j) + afrleaf(i,j) * gppvgstp(i,j)
-            ntchsveg(i,j) = - rmsvgstp(i,j) + afrstem(i,j) * gppvgstp(i,j)
-            ntchrveg(i,j) = - rmrvgstp(i,j) + afrroot(i,j) * gppvgstp(i,j)
+            ntchlveg(i,j) = -rmlvgstp(i,j) + afrleaf(i,j) * gppvgstp(i,j)
+            ntchsveg(i,j) = -rmsvgstp(i,j) + afrstem(i,j) * gppvgstp(i,j)
+            ntchrveg(i,j) = -rmrvgstp(i,j) + afrroot(i,j) * gppvgstp(i,j)
 
             if (useTracer > 0) then ! If tracer in use,do the same for the tracer. Note
               ! the tracerGPP units are converted in place.
-              ntchlTracer = - tracerRMLstp + afrleaf(i,j) * (tracerGPP(i,j) * convertUnits)
-              ntchsTracer = - rmsTracerstp + afrstem(i,j) * (tracerGPP(i,j) * convertUnits)
-              ntchrTracer = - rmrTracerstp + afrroot(i,j) * (tracerGPP(i,j) * convertUnits)
+              ntchlTracer = -tracerRMLstp + afrleaf(i,j) * (tracerGPP(i,j) * convertUnits)
+              ntchsTracer = -rmsTracerstp + afrstem(i,j) * (tracerGPP(i,j) * convertUnits)
+              ntchrTracer = -rmrTracerstp + afrroot(i,j) * (tracerGPP(i,j) * convertUnits)
             end if
 
           end if
@@ -711,14 +670,14 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
           !! should be zero because we set maintenance respiration from storage/imaginary
           !! leaves equal to zero. in loop 180
           !!
-          ntchlveg(i,j) = - rmlvgstp(i,j)
-          ntchsveg(i,j) = - rmsvgstp(i,j)
-          ntchrveg(i,j) = - rmrvgstp(i,j)
+          ntchlveg(i,j) = -rmlvgstp(i,j)
+          ntchsveg(i,j) = -rmsvgstp(i,j)
+          ntchrveg(i,j) = -rmrvgstp(i,j)
 
           if (useTracer > 0) then
-            ntchlTracer = - tracerRMLstp
-            ntchsTracer = - rmsTracerstp
-            ntchrTracer = - rmrTracerstp
+            ntchlTracer = -tracerRMLstp
+            ntchsTracer = -rmsTracerstp
+            ntchrTracer = -rmrTracerstp
           end if
 
           !> Since no real leaves are on, make allocation fractions equal to zero.
@@ -730,8 +689,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
 
         !> Ratio of the non-structural leaf pool to its approximate maximum during
         !! normal growth mode         
-        if ((.not. leapnow .and. mod(iday,365) == 1) .or. &
-            (leapnow .and. mod(iday,366) == 1)) then ! at the begining of each year
+        if ((.not. leapnow .and. iday == 365) .or. (leapnow .and. iday == 366)) then ! at the begining of each year
            lygleafmasmax(i,j) = lmaxt(i,j)
            lystemmassmax(i,j) = smaxt(i,j)
            lyrootmassmax(i,j) = rmaxt(i,j)
@@ -739,39 +697,41 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
            smaxt(i,j) = 0.
            rmaxt(i,j) = 0.
         end if
+
+        ! Now do the updates in case the new values are larger than the presently stored.
         if (gleafmas(i,j) > lmaxt(i,j)) lmaxt(i,j) = gleafmas(i,j)
         if (stemmass(i,j) > smaxt(i,j)) smaxt(i,j) = stemmass(i,j)
         if (rootmass(i,j) > rmaxt(i,j)) rmaxt(i,j) = rootmass(i,j)
-
-        if (lygleafmasmax(i,j) == 0.) then
-           ns2t_l_ratio = gleafmas_ns(i,j) / gleafmasmax(sort(j))
+      
+        if (lygleafmasmax(i,j) > zero) then
+          ns2t_l_ratio = gleafmas_ns(i,j) / lygleafmasmax(i,j)
         else
-           ns2t_l_ratio = gleafmas_ns(i,j) / lygleafmasmax(i,j)
+          ns2t_l_ratio = gleafmas_ns(i,j) / gleafmasmax(sort(j))
         end if
 
-        if (lystemmassmax(i,j) == 0.) then
-           select case (pftkind)
-           case ('NdlEvgTr' , 'NdlDcdTr', 'BdlEvgTr','BdlDCoTr', 'BdlDDrTr', &
-                 'CropC3  ','CropC4  ', 'BdlEvgSh', 'BdlDCoSh') ! trees and crops
-                 ns2t_s_ratio = stemmass_ns(i,j) / stemmassmax(sort(j))
-           case ('GrassC3 ','GrassC4 ', 'Sedge   ')
-                 ns2t_s_ratio = 0.0
-           case default
-                 print * ,'Unknown CTEM PFT in updatePoolsAllocateRepro ',ctempfts(j)
-                !call errorHandler('ctem', - 1)
-           end select
+        select case (pftkind)
+        case ('NdlEvgTr' , 'NdlDcdTr', 'BdlEvgTr','BdlDCoTr', 'BdlDDrTr', &
+              'CropC3  ','CropC4  ', 'BdlEvgSh', 'BdlDCoSh') ! trees and crops
+              if (lystemmassmax(i,j) > zero) then
+                ns2t_s_ratio = stemmass_ns(i,j) / lystemmassmax(i,j)
+              else
+                ns2t_s_ratio = stemmass_ns(i,j) / stemmassmax(sort(j))
+              end if
+        case ('GrassC3 ','GrassC4 ', 'Sedge   ') ! grasses with no stem component
+              ns2t_s_ratio = 0.0
+        case default
+              print *,'Unknown CTEM PFT in updatePoolsAllocateRepro ',ctempfts(j)
+              call errorHandler('updatePoolsAllocateRepro', - 1)
+        end select          
+        
+        if (lyrootmassmax(i,j) > zero) then
+          ns2t_r_ratio = rootmass_ns(i,j) / lyrootmassmax(i,j)
         else
-           ns2t_s_ratio = stemmass_ns(i,j) / lystemmassmax(i,j)
-        end if
-
-        if (lyrootmassmax(i,j) == 0.) then
-           ns2t_r_ratio = rootmass_ns(i,j) / rootmassmax(sort(j))
-        else
-           ns2t_r_ratio = rootmass_ns(i,j) / lyrootmassmax(i,j)
+          ns2t_r_ratio = rootmass_ns(i,j) / rootmassmax(sort(j))
         end if
 
         !> Carbon flux from non-structural to structural pools
-        if (lfstatus(i,j) /= 4 .and. nppvgstp(i,j) > 0.0 ) then
+        if (lfstatus(i,j) /= 4 .and. nppvgstp(i,j) > zero ) then
            leafns2s_stp(i,j) = Fmax_leaf(sort(j)) * ntchlveg(i,j) &
                                * max(0.,ns2t_l_ratio - min_ns2t_l(sort(j)))
            stemns2s_stp(i,j) = Fmax_stem(sort(j)) * ntchsveg(i,j) &
@@ -781,14 +741,14 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
         end if
 
         ! Converting units to u-mol C/m^2.day
-        leafns2s(i,j) = leafns2s_stp(i,j)*(1./convertUnits)
-        stemns2s(i,j) = stemns2s_stp(i,j)*(1./convertUnits)
-        rootns2s(i,j) = rootns2s_stp(i,j)*(1./convertUnits)
-
+        leafns2s(i,j) = leafns2s_stp(i,j) * (1. / convertUnits)
+        stemns2s(i,j) = stemns2s_stp(i,j) * (1. / convertUnits)
+        rootns2s(i,j) = rootns2s_stp(i,j) * (1. / convertUnits)
+        
         ! updating pools
-        gleafmas(i,j) = gleafmas(i,j) + ntchlveg(i,j)
-        stemmass(i,j) = stemmass(i,j) + ntchsveg(i,j)
-        rootmass(i,j) = rootmass(i,j) + ntchrveg(i,j)
+        !gleafmas(i,j) = gleafmas(i,j) + ntchlveg(i,j)
+        !stemmass(i,j) = stemmass(i,j) + ntchsveg(i,j)
+        !rootmass(i,j) = rootmass(i,j) + ntchrveg(i,j)
 
         if (useTracer > 0) then
           tracerGLeafMass(i,j) = tracerGLeafMass(i,j) + ntchlTracer
@@ -798,30 +758,34 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
 
         !> Preventing negative pools for two situations that happens during positive
         !! and negative net change. This does not happen very frequently.
-        !A) -ve _ns pool when leafns2s = 0 & netchange < 0
-        if (gleafmas_ns(i,j) - leafns2s_stp(i,j) + ntchlveg(i,j) < 0.0 .and. &
-           leafns2s_stp(i,j) == 0.0 .and. ntchlveg(i,j) < 0.0 ) then
-           if ((gleafmas_s(i,j) + ntchlveg(i,j)) >= 0.0) then
-              gleafmas_ns(i,j) = gleafmas_ns(i,j)
+
+        !A) negative non-structural pool when leafns2s = 0 & netchange < 0
+        if (gleafmas_ns(i,j) - leafns2s_stp(i,j) + ntchlveg(i,j) < 0. .and. &
+           leafns2s_stp(i,j) < zero .and. ntchlveg(i,j) < 0. ) then
+           if ((gleafmas_s(i,j) + ntchlveg(i,j)) >= 0.) then
+              !gleafmas_ns(i,j) = gleafmas_ns(i,j)
               gleafmas_s(i,j)  = gleafmas_s(i,j) + ntchlveg(i,j)
            else if ((gleafmas_s(i,j) + ntchlveg(i,j)) < 0.0 .and. abs(ntchlveg(i,j)) < zero) then
-              gleafmas(i,j)    = gleafmas(i,j)- ntchlveg(i,j)
+              gleafmas(i,j)    = gleafmas(i,j) - ntchlveg(i,j)
               ntchlveg(i,j)    = 0.0
-              gleafmas_ns(i,j) = gleafmas_ns(i,j)
-              gleafmas_s(i,j)  = gleafmas_s(i,j)
+             ! gleafmas_ns(i,j) = gleafmas_ns(i,j)
+             ! gleafmas_s(i,j)  = gleafmas_s(i,j)
            end if
-        !B) -ve _ns pool when leafns2s > netchange
-        else if (gleafmas_ns(i,j) - leafns2s_stp(i,j) + ntchlveg(i,j) < 0.0 .and. &
-           leafns2s_stp(i,j).gt.0.0 .and. ntchlveg(i,j) > 0.0 ) then
+        !B) negative non-structural pool pool when leafns2s > netchange
+        else if (gleafmas_ns(i,j) - leafns2s_stp(i,j) + ntchlveg(i,j) < 0. .and. &
+           leafns2s_stp(i,j) > zero .and. ntchlveg(i,j) > 0.) then
            leafns2s_stp(i,j)= ntchlveg(i,j)
            gleafmas_ns(i,j) = gleafmas_ns(i,j)- leafns2s_stp(i,j) + ntchlveg(i,j)
            gleafmas_s(i,j)  = gleafmas_s(i,j) + leafns2s_stp(i,j)
-        !C) normal situation: net change will be subtracted out from _ns pool
+        !C) normal situation: net change will be subtracted out from non-structural pool
         else
            gleafmas_ns(i,j) = gleafmas_ns(i,j)- leafns2s_stp(i,j) + ntchlveg(i,j)
            gleafmas_s(i,j)  = gleafmas_s(i,j) + leafns2s_stp(i,j)
         end if
         !
+        !> Leaf updates are now complete so recreate the total leaf pool
+        gleafmas(i,j) = gleafmas_ns(i,j) + gleafmas_s(i,j)
+
         if (stemmass_ns(i,j) - stemns2s_stp(i,j) + ntchsveg(i,j) < 0.0 .and. &
            stemns2s_stp(i,j) == 0.0 .and. ntchsveg(i,j) < 0.0 ) then
            if ((stemmass_s(i,j) + ntchsveg(i,j)) >= 0.0) then
@@ -843,6 +807,9 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
            stemmass_s(i,j)  = stemmass_s(i,j)  + stemns2s_stp(i,j)
         end if
         !
+        !> Stem updates are now complete so recreate the total stem pool
+        stemmass(i,j) = stemmass_ns(i,j) + stemmass_s(i,j)
+
         if (rootmass_ns(i,j) - rootns2s_stp(i,j) + ntchrveg(i,j) < 0.0 .and. &
            rootns2s_stp(i,j) == 0.0 .and. ntchrveg(i,j) < 0.0 ) then
            if ((rootmass_s(i,j) + ntchrveg(i,j)) >= 0.0) then
@@ -864,6 +831,9 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
            rootmass_s(i,j)  = rootmass_s(i,j) + rootns2s_stp(i,j)
         end if
         !
+        !> Root updates are now complete so recreate the total root pool
+        rootmass(i,j) = rootmass_ns(i,j) + rootmass_s(i,j)
+
         ! Converting  to u-mol c/m^2.day
            leafns2s(i,j) = leafns2s_stp(i,j) * 963.62
            stemns2s(i,j) = stemns2s_stp(i,j) * 963.62
@@ -918,15 +888,42 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
         !! rootmass to zero if they get too small
         !!
         if (bleafmas(i,j) < zero) bleafmas(i,j) = 0.0
-        if (gleafmas(i,j) < zero) gleafmas(i,j) = 0.0
-        if (gleafmas_ns(i,j) < zero) gleafmas_ns(i,j) = 0.0
-        if (gleafmas_s(i,j) < zero) gleafmas_s(i,j) = 0.0
-        if (stemmass(i,j) < zero) stemmass(i,j) = 0.0
-        if (stemmass_ns(i,j) < zero) stemmass_ns(i,j) = 0.0
-        if (stemmass_s(i,j) < zero) stemmass_s(i,j) = 0.0
-        if (rootmass(i,j) < zero) rootmass(i,j) = 0.0
-        if (rootmass_ns(i,j) < zero) rootmass_ns(i,j) = 0.0
-        if (rootmass_s(i,j) < zero) rootmass_s(i,j) = 0.0
+        ! green leaf
+        if (gleafmas_ns(i,j) < zero) then 
+          gleafmas(i,j) = gleafmas(i,j) - gleafmas_ns(i,j)
+          gleafmas_ns(i,j) = 0.0
+        end if 
+        if (gleafmas_s(i,j) < zero) then 
+          gleafmas(i,j) = gleafmas(i,j) - gleafmas_s(i,j)
+          gleafmas_s(i,j) = 0.0
+        end if       
+        if (gleafmas(i,j) < zero) then 
+          gleafmas(i,j) = 0.0 ; gleafmas_ns(i,j) = 0.0 ; gleafmas_s(i,j) = 0.0
+        end if 
+        ! stem
+        if (stemmass_ns(i,j) < zero) then 
+          stemmass(i,j) = stemmass(i,j) - stemmass_ns(i,j)
+          stemmass_ns(i,j) = 0.0
+        end if 
+        if (stemmass_s(i,j) < zero) then 
+          stemmass(i,j) = stemmass(i,j) - stemmass_s(i,j)
+          stemmass_s(i,j) = 0.0
+        end if       
+        if (stemmass(i,j) < zero) then 
+          stemmass(i,j) = 0.0 ; stemmass_ns(i,j) = 0.0 ; stemmass_s(i,j) = 0.0
+        end if 
+        ! root
+        if (rootmass_ns(i,j) < zero) then 
+          rootmass(i,j) = rootmass(i,j) - rootmass_ns(i,j)
+          rootmass_ns(i,j) = 0.0
+        end if 
+        if (rootmass_s(i,j) < zero) then 
+          rootmass(i,j) = rootmass(i,j) - rootmass_s(i,j)
+          rootmass_s(i,j) = 0.0
+        end if       
+        if (rootmass(i,j) < zero) then 
+          rootmass(i,j) = 0.0 ; rootmass_ns(i,j) = 0.0 ; rootmass_s(i,j) = 0.0
+        end if 
 
         if (useTracer > 0) then
           if (bleafmas(i,j) < zero) tracerBLeafMass(i,j) = 0.0
@@ -934,7 +931,6 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
           if (stemmass(i,j) < zero) tracerStemMass(i,j) = 0.0
           if (rootmass(i,j) < zero) tracerRootMass(i,j) = 0.0
         end if
-
 
       end do ! loop 610
     end do ! loop 600

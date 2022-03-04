@@ -206,7 +206,6 @@ subroutine waterInfiltrateUnsat (WMOVE, TMOVE, LZF, NINF, ZF, TRMDR, R, TR, & ! 
       TIMPND(I) = (ZF(I) * (THLINF(I,LZF(I)) - THLIQX(I,LZF(I))) + &
                   WADJ(I)) / R(I)
       TIMPND(I) = MAX(TIMPND(I),0.0)
-      if (ZF(I) > 10.0) TIMPND(I) = 1.0E+8
       !
       !     * IN THE CASE WHERE THE TIME TO PONDING EXCEEDS OR EQUALS THE
       !     * TIME REMAINING IN THE CURRENT MODEL STEP, RECALCULATE THE

@@ -8,20 +8,80 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
                                   IL1, IL2, IG, ICC, ISNOW, SLAI, & !In
                                   THFC, THLW, FCANCMX, L2MAX, NOL2PFTS, & !In
                                   REDCOEFF_VCMAX, GLEAFMAS, NGLEAFMAS, Ncycle_on, & !In
-                                  VCMAX0, & !In/Out
-                                  CO2I1, CO2I2, & ! In/Out
-                                  RC, AN_VEG, RML_VEG, DAYL, DAYL_MAX) ! Out
+                                  DAYL, DAYL_MAX, ipeatland, & ! In 
+                                  VCMAX0, CO2I1, CO2I2, & ! In/Out
+                                  RC, AN_VEG, RML_VEG) ! Out
 
-  !
   use classicParams, only : KN, TUP, TLOW, alpha_phtsyn, omega_phtsyn, &
-                            ISC4, MM, BB, VPD0, SN, SMSCALE, VMAX, REQITER, &
+                            ISC4, MM, BB, VPD0, SN, SMSCALE, VMAX, VMAX_peat, &
                             CO2IMAX, BETA1, BETA2, INICO2I, CHI, RMLCOEFF, &
                             GAMMA_W, GAMMA_M, TFREZ, ZERO, STD_PRESS, &
-                            ALPHA_VCMAX, BETA_VCMAX
+                            ALPHA_VCMAX, BETA_VCMAX, REQITER, ctempfts
   use generalutils,  only : calcEsat
 
   implicit none
+  
+  logical, intent(in) :: Ncycle_on  !< True if simulation includes Nitrogen Cycle processes
+  integer, intent(in) :: ILG      !< NO. OF GRID CELLS IN LATITUDE CIRCLE
+  integer, intent(in) :: IC       !< NO. OF CLASS VEGETATION TYPES, 4
+  integer, intent(in) :: IL1      !< IL1=1
+  integer, intent(in) :: IL2      !< IL2=ILG
+  integer, intent(in) :: IG       !< NO. OF SOIL LAYERS, 3
+  integer, intent(in) :: ICC      !< NO. OF CTEM's PFTs, CURRENTLY 9
+  integer, intent(in) :: ISNOW    !< integer, intent(in) (0 or 1) TELLING IF PHTSYN IS TO BE RUN OVER CANOPY OVER SNOW OR CANOPY OVER GROUND SUBAREA
+  integer, intent(in) :: NOL2PFTS(IC) !<
+  integer, intent(in) :: L2MAX    !< MAX. NUMBER OF LEVEL 2 PFTs
+  real, intent(in) :: FCANC(ILG,ICC) !< FRACTIONAL COVERAGE OF CTEM's 9 PFTs
+  real, intent(in) :: AILCG(ILG,ICC) !< GREEN LEAF AREA INDEX FOR USE BY PHOTOSYNTHESIS, \f$M^2/M^2\f$
+  real, intent(in) :: TCAN(ILG)      !< CANOPY TEMPERATURE, KELVIN
+  real, intent(in) :: FC(ILG)        !< SUM OF ALL FCANC OVER A GIVEN SUB-AREA
+  real, intent(in) :: CFLUX(ILG)     !< AERODYNAMIC CONDUCTANCE, M/S
+  real, intent(in) :: SLAI(ILG,ICC)  !< SCREEN LEVEL HUMIDITY IN KG/KG - STORAGE LAI. THIS LAI IS USED FOR PHTSYN EVEN IF ACTUAL LAI IS ZERO. ESTIMATE OF NET PHOTOSYNTHESIS BASED ON SLAI IS USED FOR INITIATING LEAF ONSET. SEE PHENOLGY SUBROUTINE FOR MORE DETAILS.
+  real, intent(in) :: QA(ILG)        !<
+  integer, intent(in) :: ipeatland(ilg)        !< Peatland flag, non-peatlands are 0.
+  real, intent(in) :: CO2CONC(ILG) !< ATMOS. \f$CO_2\f$ IN PPM, AND THEN CONVERT IT TO PARTIAL PRESSURE, PASCALS, CO2A, FOR USE IN THIS SUBROUTINE
+  real, intent(in) :: PRESSG(ILG)      !< ATMOS. PRESSURE, PASCALS
+  real, intent(in) :: QSWV(ILG)        !< ABSORBED VISIBLE PART OF SHORTWAVE RADIATION, \f$W/M^2\f$
+  real, intent(in) :: TA(ILG)          !< AIR TEMPERATURE IN KELVINS
+  real, intent(in) :: RMAT(ILG, ICC,IG) !< FRACTION OF ROOTS IN EACH LAYER (grid cell, vegetation, layer)
+  real, intent(in) :: REDCOEFF_VCMAX(ILG,ICC) !< Reduction coefficient of the VCMAX0
+  real, intent(in) :: NGLEAFMAS(ILG,ICC)      !< GREEN LEAF NITROGEN MASS FOR INDIVIDUAL PFTS (\f$g N/m^2\f$)
+  real, intent(in) :: GLEAFMAS(ILG,ICC)       !< GREEN LEAF CARBON MASS FOR INDIVIDUAL PFTS (\f$kg C/m^2\f$)
+  integer, intent(in) :: ISAND(ILG,IG) !< SAND INDEX.
+  real, intent(in) :: DAYL_MAX(ILG)      !< MAXIMUM DAYLENGTH FOR THAT LOCATION
+  real, intent(in) :: DAYL(ILG)          !< DAYLENGTH FOR THAT LOCATION
+  real, intent(in) :: THLIQ(ILG,IG)    !< LIQUID MOIS. CONTENT OF 3 SOIL LAYERS
+  real, intent(in) :: THFC(ILG,IG)     !< SOIL FIELD CAPACITY.
+  real, intent(in) :: THLW(ILG,IG)     !< SOIL WILT CAPACITY.
+  real, intent(in) :: FCANCMX(ILG,ICC) !< MAX. FRACTIONAL COVERAGES OF biogeochemical PFTs. 
+                                       !! THIS IS DIFFERENT FROM FCANC AND FCANCS (WHICH MAY VARY WITH SNOW DEPTH).
+                                       !! FCANCMX DOESN'T CHANGE, UNLESS OF COURSE ITS CHANGED BY LAND USE CHANGE OR DYNAMIC VEGETATION.
+  real, intent(in) :: COSZS(ILG)   !< COS OF ZENITH ANGLE
+  real, intent(in) :: XDIFFUS(ILG) !< FRACTION OF DIFFUSED PAR
+  real, intent(inout) :: VCMAX0(ILG,ICC)  !< Max. N-dependent photosynthetic rate at the top of canopy (\f$(mol CO_2 m^{-2} s^{-1}\f$)
+  real, intent(inout) :: CO2I1(ILG,ICC)   !< INTERCELLULAR \f$CO_2\f$ CONCENTRATION FROM THE PREVIOUS TIME STEP WHICH GETS UPDATED FOR THE SINGLE LEAF OR THE SUNLIT PART OF THE TWO LEAF MODEL
+  real, intent(inout) :: CO2I2(ILG,ICC)   !< INTERCELLULAR \f$CO_2\f$ CONCENTRATION FOR THE SHADED PART OF THE TWO LEAF MODEL FROM THE PREVIOUS TIME STEP
+  real, intent(out) :: RC(ILG)      !< GRID-AVERAGED STOMATAL RESISTANCE, S/M
+  real, intent(out) :: RML_VEG(ILG,ICC) !< LEAF RESPIRATION RATE, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$) FOR EACH PFT
+  real, intent(out) :: AN_VEG(ILG,ICC)  !< NET PHOTOSYNTHESIS RATE, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$) FOR EACH PFT
+
   !
+  real :: Q10_FUNCD        !<
+  real :: NGLEAFMAS0(ILG,ICC)   !< GREEN LEAF NITROGEN MASS AT THE TOP OF THE CANOPY FOR INDIVIDUAL PFTS (\f$g N/m^2\f$)
+  real :: Q10
+  real :: Q10_FUNCN        !<
+  real :: Q10_FUNC         !<
+  real :: TEMP_B
+  real :: TEMP_C
+  real :: TEMP_R
+  real :: TEMP_Q1
+  real :: TEMP_Q2
+  real :: TEMP_JP
+  real ::  TEMP_AN
+  real :: CA               !<
+  real :: CB               !<
+  integer :: PS_COUP, LEAFOPT, K1, K2, ICOUNT, IT_COUNT, I, J, M, N  !<
+  
   integer, DIMENSION(:,:), ALLOCATABLE  :: USESLAI
   integer, DIMENSION(:), ALLOCATABLE    :: SORT
 
@@ -47,74 +107,12 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
                                            A_VEG_SUN, A_VEG_SHA, RML_SUN, RML_SHA, AN_SUN, AN_SHA, &
                                            CO2LS_SUN, CO2LS_SHA, AILCG_SUN, AILCG_SHA, GC_SUN, GC_SHA, &
                                            GCTU_SUN, GCTU_SHA
-
-  logical, intent(in) :: Ncycle_on  !< True if simulation includes Nitrogen Cycle processes
-  integer, intent(in) :: ILG      !< NO. OF GRID CELLS IN LATITUDE CIRCLE
-  integer, intent(in) :: IC       !< NO. OF CLASS VEGETATION TYPES, 4
-  integer, intent(in) :: IL1      !< IL1=1
-  integer, intent(in) :: IL2      !< IL2=ILG
-  integer, intent(in) :: IG       !< NO. OF SOIL LAYERS, 3
-  integer, intent(in) :: ICC      !< NO. OF CTEM's PFTs, CURRENTLY 9
-  integer, intent(in) :: ISNOW    !< integer, intent(in) (0 or 1) TELLING IF PHTSYN IS TO BE RUN OVER CANOPY OVER SNOW OR CANOPY OVER GROUND SUBAREA
-  integer, intent(in) :: NOL2PFTS(IC) !<
-  integer, intent(in) :: L2MAX    !< MAX. NUMBER OF LEVEL 2 PFTs
-  integer :: PS_COUP, LEAFOPT, K1, K2, ICOUNT, IT_COUNT, I, J, M, N  !<
-  !
-  real, intent(in) :: FCANC(ILG,ICC) !< FRACTIONAL COVERAGE OF CTEM's 9 PFTs
-  real, intent(in) :: AILCG(ILG,ICC) !< GREEN LEAF AREA INDEX FOR USE BY PHOTOSYNTHESIS, \f$M^2/M^2\f$
-  real, intent(in) :: TCAN(ILG)      !< CANOPY TEMPERATURE, KELVIN
-  real, intent(in) :: FC(ILG)        !< SUM OF ALL FCANC OVER A GIVEN SUB-AREA
-  real, intent(in) :: CFLUX(ILG)     !< AERODYNAMIC CONDUCTANCE, M/S
-  real, intent(in) :: SLAI(ILG,ICC)  !< SCREEN LEVEL HUMIDITY IN KG/KG - STORAGE LAI. THIS LAI IS USED FOR PHTSYN EVEN IF ACTUAL LAI IS ZERO. ESTIMATE OF NET PHOTOSYNTHESIS BASED ON SLAI IS USED FOR INITIATING LEAF ONSET. SEE PHENOLGY SUBROUTINE FOR MORE DETAILS.
-  real, intent(in) :: QA(ILG)        !<
-  !
-  real, intent(in) :: CO2CONC(ILG) !< ATMOS. \f$CO_2\f$ IN PPM, AND THEN CONVERT IT TO PARTIAL PRESSURE, PASCALS, CO2A, FOR USE IN THIS SUBROUTINE
-  real :: Q10_FUNCN        !<
-  real :: Q10_FUNC         !<
-  real, intent(in) :: PRESSG(ILG)      !< ATMOS. PRESSURE, PASCALS
-  real, intent(out) :: RML_VEG(ILG,ICC) !< LEAF RESPIRATION RATE, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$) FOR EACH PFT
-  real, intent(out) :: AN_VEG(ILG,ICC)  !< NET PHOTOSYNTHESIS RATE, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$) FOR EACH PFT
-  real, intent(in) :: QSWV(ILG)        !< ABSORBED VISIBLE PART OF SHORTWAVE RADIATION, \f$W/M^2\f$
-  real, intent(in) :: TA(ILG)          !< AIR TEMPERATURE IN KELVINS
-  real, intent(in) :: RMAT(ILG, ICC,IG) !< FRACTION OF ROOTS IN EACH LAYER (grid cell, vegetation, layer)
-  real, intent(in) :: REDCOEFF_VCMAX(ILG,ICC) !< Reduction coefficient of the VCMAX0
-  real, intent(in) :: NGLEAFMAS(ILG,ICC)      !< GREEN LEAF NITROGEN MASS FOR INDIVIDUAL PFTS (\f$g N/m^2\f$)
-  real, intent(in) :: GLEAFMAS(ILG,ICC)       !< GREEN LEAF CARBON MASS FOR INDIVIDUAL PFTS (\f$kg C/m^2\f$)
-  real, intent(inout) :: VCMAX0(ILG,ICC)      !< Max. N-dependent photosynthetic rate at the top of canopy (\f$(mol CO_2 m^{-2} s^{-1}\f$)
-  real, intent(inout) :: CO2I1(ILG,ICC)   !< INTERCELLULAR \f$CO_2\f$ CONCENTRATION FROM THE PREVIOUS TIME STEP WHICH GETS UPDATED FOR THE SINGLE LEAF OR THE SUNLIT PART OF THE TWO LEAF MODEL
-  real, intent(inout) :: CO2I2(ILG,ICC)   !< INTERCELLULAR \f$CO_2\f$ CONCENTRATION FOR THE SHADED PART OF THE TWO LEAF MODEL FROM THE PREVIOUS TIME STEP
-  real :: CA               !<
-  real :: CB               !<
-  real, intent(in) :: THLIQ(ILG,IG)    !< LIQUID MOIS. CONTENT OF 3 SOIL LAYERS
-  real, intent(in) :: THFC(ILG,IG)     !< SOIL FIELD CAPACITY.
-  real, intent(in) :: THLW(ILG,IG)     !< SOIL WILT CAPACITY.
-  real, intent(in) :: FCANCMX(ILG,ICC) !< MAX. FRACTIONAL COVERAGES OF CTEM's 8 PFTs. THIS IS DIFFERENT FROM FCANC AND FCANCS (WHICH MAY VARY WITH SNOW DEPTH).
-  !< FCANCMX DOESN'T CHANGE, UNLESS OF COURSE ITS CHANGED BY LAND USE CHANGE OR DYNAMIC VEGETATION.
-  real :: Q10_FUNCD        !<
-  real :: NGLEAFMAS0(ILG,ICC)   !< GREEN LEAF NITROGEN MASS AT THE TOP OF THE CANOPY FOR INDIVIDUAL PFTS (\f$g N/m^2\f$)
-  real :: Q10
-  real, intent(out) :: RC(ILG)      !< GRID-AVERAGED STOMATAL RESISTANCE, S/M
-  real, intent(in) :: COSZS(ILG)   !< COS OF ZENITH ANGLE
-  real, intent(in) :: XDIFFUS(ILG) !< FRACTION OF DIFFUSED PAR
-  !
-  real :: TEMP_B
-  real :: TEMP_C
-  real :: TEMP_R
-  real :: TEMP_Q1
-  real :: TEMP_Q2
-  real :: TEMP_JP
-  real ::  TEMP_AN
-  !
-  integer, intent(in) :: ISAND(ILG,IG) !< SAND INDEX.
-  real, intent(in) :: DAYL_MAX(ILG)      !< MAXIMUM DAYLENGTH FOR THAT LOCATION
-  real, intent(in) :: DAYL(ILG)          !< DAYLENGTH FOR THAT LOCATION
   !
   !     FOR LIMITING CO2 UPTAKE
   !
   real :: DELTA_CO2(ILG)
   real :: N_EFFECT(ILG)
   logical :: SMOOTH, MIN2, MIN3
-  !
   !
   real :: TEMP_PHI1, TEMP_PHI2, EA, EASAT, T_TEMP(ILG)
   !     -----------------------------------------------------------------
@@ -526,23 +524,34 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
             NGLEAFMAS0(I,M) = NGLEAFMAS(I,M) / FPAR(I,M)
  
             if (NGLEAFMAS0(I,M) < 1.E-20) NGLEAFMAS0(I,M) = 0.0
-            if (GLEAFMAS(I,M) /= 0.0 .and. AILCG(I,M) > 0.0) then
- 
-               VCMAX0(I,M) = ALPHA_VCMAX(SORT(M)) * NGLEAFMAS0(I,M) + &
+            if (GLEAFMAS(I,M) /= 0.0 .and. AILCG(I,M) > 0.0 .and. NGLEAFMAS0(I,M) > 0.0) then
+
+               VCMAX0(I,M) = ALPHA_VCMAX(SORT(M)) * NGLEAFMAS0(I,M) /AILCG(I,M) + & 
                              BETA_VCMAX(SORT(M))
-               VCMAX0(I,M) = MAX(VCMAX0(I,M),0.5 * VMAX(SORT(M)))
-               VCMAX0(I,M) = MIN(VCMAX0(I,M),2.0 * VMAX(SORT(M)))
+               if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
+                  VCMAX0(I,M) = MAX(VCMAX0(I,M),0.5 * VMAX(SORT(M)))
+                  VCMAX0(I,M) = MIN(VCMAX0(I,M),1.5 * VMAX(SORT(M)))
+               else !peatlands
+                  VCMAX0(I,M) = MAX(VCMAX0(I,M),0.5 * VMAX_peat(SORT(M)))
+                  VCMAX0(I,M) = MIN(VCMAX0(I,M),1.5 * VMAX_peat(SORT(M)))
+               end if 
                if (REDCOEFF_VCMAX(I,M) /= 0.0) VCMAX0(I,M) = VCMAX0(I,M) * REDCOEFF_VCMAX(I,M)
 
             else
- 
-               VCMAX0(I,M) = VMAX(SORT(M))
- 
+               if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
+                  VCMAX0(I,M) = VMAX(SORT(M))
+               else ! peatlands
+                  VCMAX0(I,M) = VMAX_peat(SORT(M))
+               end if 
             end if
  
           else
  
-            VCMAX0(I,M) = VMAX(SORT(M))
+             if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
+                VCMAX0(I,M) = VMAX(SORT(M))
+             else ! peatlands
+                VCMAX0(I,M) = VMAX_peat(SORT(M))
+             end if 
  
           end if ! N cycle
  
@@ -555,13 +564,19 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
           !! BDL-EVG tropical should vary intra-annually (see their figure 8).
           !!
           !!Also included seasonally varying Vmax for shrubs for tundra (G. Meyer, June 2019)
+          !!Edited to ensure compatibility with new PFTs (S. Curasi, November 2021) 
 
-          if ((m == 2 .or. m == 4)) then
-            vcmax0(i,m) = vcmax0(i,m) * (dayl(i) / dayl_max(i)) ** 2
-          else if ((m == 11 .or. m == 12)) then ! shrubs
-            vcmax0(i,m) = vcmax0(i,m) * (dayl(i) / dayl_max(i)) ** 2
-          else ! evergreens,crops,and grasses
-            vcmax0(i,m) = vcmax0(i,m)
+          if ((ctempfts(m) == 'NdlDcdTr') .or. (ctempfts(m) == 'BdlDCoTr')) then !deciduous trees
+	          vcmax0(i,m) = vcmax0(i,m) * (dayl(i) / dayl_max(i)) ** 2
+          else if ((ctempfts(m) == 'BdlEvgSh') .or. (ctempfts(m) == 'BdlDCoSh')) then ! shrubs
+	          vcmax0(i,m) = vcmax0(i,m) * (dayl(i) / dayl_max(i)) ** 2
+          else if ((ctempfts(m) == 'NdlEvgTr') .or. (ctempfts(m) == 'BdlEvgTr') .or. (ctempfts(m) == 'BdlDDrTr') .or. &
+          (ctempfts(m) == 'CropC3') .or. (ctempfts(m) == 'CropC4') .or. (ctempfts(m) == 'GrassC3') .or. (ctempfts(m) == 'GrassC4') .or. &
+          (ctempfts(m) == 'Sedge')) then !evergreens,crops,and grasses
+	          vcmax0(i,m) = vcmax0(i,m)
+          else
+	          print * ,'Unknown CTEM PFT in photosynCanopyConduct ',ctempfts(m)
+	          call errorHandler('PHTSYN', - 1)
           end if
 
           vmaxc(i,m) = vcmax0(i,m) * fpar(i,m)

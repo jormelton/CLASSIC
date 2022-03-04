@@ -71,11 +71,11 @@ subroutine SNOW_ALBVAL (albdif, albdir, & ! OUTPUT
   COMMON /SNOWALBLUT/ albdif_lut,albdir_lut,snow_alb_lut_init
 
   ! ABORT IF THE LUT HAS NOT BEEN READ IN
-  if (snow_alb_lut_init /= 1) then
-    write(6, * ) 'SNOW ALBEDO LUT HAS NOT BEEN INITIALIZED', &
-               snow_alb_lut_init
-    call errorHandler('SNOW_ALBVAL', - 1)
-  end if
+  ! if (snow_alb_lut_init /= 1) then
+  !   write(6, * ) 'SNOW ALBEDO LUT HAS NOT BEEN INITIALIZED', &
+  !              snow_alb_lut_init
+  !   call errorHandler('SNOW_ALBVAL', - 1)
+  ! end if
 
   ! ABORT IF THE NUMBER OF BANDS IN THE LUT DOES NOT MATCH SIZE PASSED IN
   if (nbnd_lut /= nbnd) then

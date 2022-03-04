@@ -66,11 +66,11 @@ subroutine SNOW_TRANVAL (trandif, trandir, & ! OUTPUT
 
   COMMON /SNOWTRANLUT/ trandif_lut,trandir_lut,snow_tran_lut_init
   ! ABORT IF THE LUT HAS NOT BEEN READ IN
-  if (snow_tran_lut_init /= 1) then
-    write(6, * ) 'SNOW TRANSMISSION LUT HAS NOT BEEN INITIALIZED', &
- snow_tran_lut_init
-    call errorHandler('SNOW_TRANVAL', - 1)
-  end if
+!   if (snow_tran_lut_init /= 1) then
+!     write(6, * ) 'SNOW TRANSMISSION LUT HAS NOT BEEN INITIALIZED', &
+!  snow_tran_lut_init
+!     call errorHandler('SNOW_TRANVAL', - 1)
+!   end if
   ! ABORT IF THE NUMBER OF BANDS IN THE LUT DOES NOT MATCH SIZE PASSED IN
   if (nbnd_lut /= nbnd) then
     write(6, * ) 'MISMATCH IN NUMBER OF WAVELENGTH INTERVALS'

@@ -314,16 +314,19 @@ contains
     !! anemometer-level wind speed [m]
     real, intent(in) :: ZDHROW (NL) !< User-specified height associated with diagnosed
     !! screen-level variables [m]
-    real, intent(in) :: FSVHROW(NL) !< Visible radiation incident on horizontal
-    !! surface \f$[W m^{-2}]\f$
-    real, intent(in) :: FSIHROW(NL) !< Near-infrared radiation incident on horizontal
-    !! surface \f$[W m^{-2}]\f$
-    real, intent(in) :: CSZROW (NL) !< Cosine of solar zenith angle [ ]
-    real, intent(in) :: FSGROL (NL) !< Total shortwave radiation absorbed by land surface  [W m-2]
-    real, intent(in) :: FLGROL (NL) !< Total longwave radiation absorbed by land surface  [W m-2]
-    real, intent(in) :: FDLROL (NL) !< Downwelling longwave radiation at bottom of
-    !! atmosphere \f$[W m^{-2}]\f$
 
+    ! Radiation-related variables.
+    ! FLAG: These should be renamed to "rot" as they contain a tile dimension.
+    real, intent(in) :: FSVHROW(NL,NM) !< Visible radiation incident on horizontal surface \f$[W m^{-2}]\f$
+    real, intent(in) :: FSIHROW(NL,NM) !< Near-infrared radiation incident on horizontal surface \f$[W m^{-2}]\f$
+    real, intent(in) :: FSGROL (NL,NM) !< Total shortwave radiation absorbed by land surface  [W m-2]
+    real, intent(in) :: FLGROL (NL,NM) !< Total longwave radiation absorbed by land surface  [W m-2]
+    real, intent(in) :: FDLROL (NL,NM) !< Downwelling longwave radiation at bottom of atmosphere \f$[W m^{-2}]\f$
+    real, intent(in) ::  FSDBROL(NL,NM,NBS) !< Direct solar radiation in each modelled wavelength band  [W m-2]
+    real, intent(in) ::  FSFBROL(NL,NM,NBS) !< Diffuse solar radiation in each modelled wavelength band  [W m-2]
+    real, intent(in) ::  FSSBROL(NL,NM,NBS) !< Total solar radiation in each modelled wavelength band  [W m-2]
+
+    real, intent(in) :: CSZROW (NL) !< Cosine of solar zenith angle [ ]
     real, intent(in) :: ULROW  (NL) !< Zonal component of wind speed \f$[m s^{-1}]\f$
     real, intent(in) :: VLROW  (NL) !< Meridional component of wind speed \f$[m s^{-1}]\f$
     real, intent(in) :: TAROW  (NL) !< Air temperature at reference height [K]
@@ -351,10 +354,6 @@ contains
     real, intent(in) :: RADJ   (NL) !< Latitude of grid cell (positive north of equator) [rad]
     real, intent(in) :: VMODL  (NL) !< Wind speed at reference height \f$[m s^{-1}]\f$
     real, intent(in) :: DEPBROW(NL) ! Black carbon deposition rate  [kg m-2 s-1]
-
-    real, intent(in) ::  FSDBROL(NL,NBS) !< Direct solar radiation in each modelled wavelength band  [W m-2]
-    real, intent(in) ::  FSFBROL(NL,NBS) !< Diffuse solar radiation in each modelled wavelength band  [W m-2]
-    real, intent(in) ::  FSSBROL(NL,NBS) !< Total solar radiation in each modelled wavelength band  [W m-2]
 
     !
     real, intent(out) :: ZRFMGAT(ILG), ZRFHGAT(ILG), ZDMGAT (ILG), ZDHGAT (ILG), &
@@ -417,12 +416,14 @@ contains
       ZRFHGAT(K) = ZRFHROW(ILMOS(K))
       ZDMGAT (K) = ZDMROW(ILMOS(K))
       ZDHGAT (K) = ZDHROW(ILMOS(K))
-      FSVHGAT(K) = FSVHROW(ILMOS(K))
-      FSIHGAT(K) = FSIHROW(ILMOS(K))
+
+      FSVHGAT(K) = FSVHROW(ILMOS(K),JLMOS(K))
+      FSIHGAT(K) = FSIHROW(ILMOS(K),JLMOS(K))
+      FSGGAT (K) = FSGROL (ILMOS(K),JLMOS(K))
+      FLGGAT (K) = FLGROL (ILMOS(K),JLMOS(K))
+      FDLGAT (K) = FDLROL (ILMOS(K),JLMOS(K))
+
       CSZGAT (K) = CSZROW (ILMOS(K))
-      FSGGAT (K) = FSGROL (ILMOS(K))
-      FLGGAT (K) = FLGROL (ILMOS(K))
-      FDLGAT (K) = FDLROL (ILMOS(K))
       ULGAT  (K) = ULROW  (ILMOS(K))
       VLGAT  (K) = VLROW  (ILMOS(K))
       TAGAT  (K) = TAROW  (ILMOS(K))
@@ -507,9 +508,9 @@ contains
     !
     do L = 1,NBS
       do K = 1,NML
-        FSDBGAT(K,L) = FSDBROL(ILMOS(K),L)
-        FSFBGAT(K,L) = FSFBROL(ILMOS(K),L)
-        FSSBGAT(K,L) = FSSBROL(ILMOS(K),L)
+        FSDBGAT(K,L) = FSDBROL(ILMOS(K),JLMOS(K),L)
+        FSFBGAT(K,L) = FSFBROL(ILMOS(K),JLMOS(K),L)
+        FSSBGAT(K,L) = FSSBROL(ILMOS(K),JLMOS(K),L)
       end do ! K
     end do ! L
     return
