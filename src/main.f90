@@ -130,6 +130,9 @@ contains
     projectedGrid     => c_switch%projectedGrid,        & !< logical: True if you have a projected lon lat grid, false if not. 
                                                           !!          Projected grids can only have regions referenced by the indexes,  
                                                           !!          not coordinates, when running a sub-region 
+    dynamicTilingOn     => c_switch%dynamicTilingOn,        & !< logical:
+    timberHarvest     => c_switch%timberHarvest,        & !< logical:
+
     ! ROW:
     ipeatlandrow     => vrot%ipeatland,                 & !< integer, dimension(:,:) : This is first set in read_from_ctm. 
     daylrow          => vrot%dayl,                      & !< real, dimension(:) : 
@@ -255,6 +258,8 @@ contains
       end if
 
     end if
+
+    if(timberHarvest .and. dynamicTilingOn) call getInput('TIMHAR',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! annual fractional area harvested
 
     !> Read in the meteorological forcing data to a suite of arrays
     if (.not. projectedGrid) then

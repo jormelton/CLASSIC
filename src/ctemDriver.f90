@@ -60,6 +60,7 @@ contains
                    leafns2s, stemns2s, rootns2s, &! In/Out
                    re_alloc_s2l, re_alloc_r2l, re_alloc_sr2l, &! In/Out
                    bnf_nat, bnf_ant, nstress, & ! In/Out
+                   dynamicTilingOn, tileAgegat, timberharvest, timharvareagat, timharvarearow, & ! In/Out
                    npp, nep, hetrores, autores, & ! Out (Primary)
                    soilresp, rm, rg, nbp, & ! Out (Primary)
                    litres, socres, gpp, dstcemls1, & ! Out (Primary)
@@ -108,7 +109,7 @@ contains
                    nhumtrsveg, nmineralveg_litr, & ! Out
                    nmineralveg_humus, netnmineralveg, nimmobilveg_nh4, & ! Out
                    nimmobilveg_no3, nvgbiomas_veg, & ! Out
-                   fNnetlandveg, redcoeff_vcmax) ! Out
+                   fNnetlandveg, redcoeff_vcmax, faregat) ! Out
 
 
     use classicParams,             only : kk, pi, zero, icp1, &
@@ -134,10 +135,13 @@ contains
     use mortality,                 only : mortalty, updatePoolsMortality
     use turnoverMod,               only : turnoverStemRoot, updatePoolsTurnover
     use applyAllometry,            only : allometry
+    
     use tracerModule,              only : prepTracer, doTracerBalance, checkTracerBalance
     use methaneProcesses,          only : soil_ch4uptake, wetland_methane
     use soilCProcesses,            only : turbation
     use allocateCarbon,            only : allocate, updatePoolsAllocateRepro
+    use tiledDisturbance,          only : harvestTile
+    use dynamicTiling,             only : indexTileAge
 
     implicit none
 
@@ -210,6 +214,7 @@ contains
     real, dimension(ilg), intent(in) :: ROFB           !< base flow from bottom of soil column \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(ilg,ignd), intent(in) :: QFC       !< water removed from soil layers by transpiration \f$[kg m^{-2} s^{-1}]\f$
     real, dimension(ilg), intent(in) :: co2conc        !< ATMOS. CO2 CONC. IN PPM
+    real, intent(in) :: faregat(ilg)
 
     !
     !     updates
@@ -309,6 +314,11 @@ contains
     real, intent(inout) :: tracerMossLitrMass(:)   !< Tracer mass in moss litter, \f$kg C/m^2\f$
     real, dimension(ilg,icc), intent(inout) :: slai           !< storage/imaginary lai for phenology purposes
     real, dimension(ilg,icc), intent(inout) :: nppveg         !< NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real, intent(inout), dimension(ilg) :: timharvareagat
+    real, intent(inout), dimension(nlat,nmos) :: timharvarearow
+    real, intent(inout), dimension(ilg) :: tileAgegat            !< the age of the tile since the start of the run in months
+    logical, intent(in) :: timberHarvest
+    logical, intent(in) :: dynamicTilingOn
     !
     !   outputs
     !
@@ -724,6 +734,23 @@ contains
       lucsocinn = 0.
     end if ! lnduseon
 
+    if(dynamicTilingOn) then
+      call indexTileAge(FAREGAT,tileAgegat, il1, il2)
+    end if
+
+    if (timberHarvest) then
+      call harvestTile(Ncycle_on, il1, il2, timharvareagat, timharvarearow, tileAgegat, &
+                    gleafmas, gleafmas_ns, gleafmas_s, &
+                    bleafmas, stemmass, stemmass_ns, stemmass_s, &
+                    rootmass, rootmass_ns, rootmass_s, &
+                    litrmass, soilcmas, vgbiomas, gavgltms, &
+                    gavgscms, fcancmx, ngleafmas, ngleafmas_ns, &
+                    ngleafmas_s, nbleafmas, nstemmass, nstemmass_ns, &
+                    nstemmass_s, nrootmass, nrootmass_ns, nrootmass_s, &
+                    nlitrmass, soilnmas, &
+                    lucemcom, lucltrin, lucsocin, lucemcomn, lucltrinn, lucsocinn, faregat, rmatctem)
+    end if
+    
     !> Store green and brown leaf, stem, and root biomass, and litter and
     !! soil c pool mass in arrays. knowing initial sizes of all pools and
     !! final sizes at the end of this subroutine, we check for conservation of mass.

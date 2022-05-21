@@ -209,9 +209,11 @@ contains
     else if (c_switch%ctem_on .and. trim(descriptor%group) == "ctem") then
       validGroup = .true.
     else if (c_switch%ctem_on) then ! check the CTEM sub-switches
-      if (c_switch%lnduseon .and. trim(descriptor%group) == "land") then
+      if (c_switch%dofire .and. trim(descriptor%group) == "fire") then
         validGroup = .true.
-      else if ((c_switch%lnduseon .or. c_switch%dofire) .and. trim(descriptor%group) == "land_fire") then
+      else if ((c_switch%timberHarvest .or. c_switch%lnduseon) .and. trim(descriptor%group) == "land") then
+        validGroup = .true.
+      else if ((c_switch%timberHarvest .or. c_switch%lnduseon .or. c_switch%dofire) .and. trim(descriptor%group) == "land_fire") then
         validGroup = .true.
       else if (c_switch%PFTCompetition .and. trim(descriptor%group) == "PFTCompetition") then
         validGroup = .true.

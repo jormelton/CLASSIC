@@ -2962,6 +2962,8 @@ contains
                                                                      !!                        the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
                                                                      !!          useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
                                                                      !!          useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+    dynamicTilingOn         => c_switch%dynamicTilingOn,               & !< logical:
+    timberHarvest         => c_switch%timberHarvest,               & !< logical:
 
     FAREROT => class_rot%FAREROT,                                  & !< real, dimension(:,:) : Fractional coverage of mosaic tile on modelled area
 
@@ -3041,7 +3043,6 @@ contains
     ! mterm_mo              =>ctem_mo%mterm_mo,                      & !< real, dimension(:,:,:) :
     burnfrac_mo           =>ctem_mo%burnfrac_mo,                   & !< real, dimension(:,:,:) :
     smfuncveg_mo          =>ctem_mo%smfuncveg_mo,                  & !< real, dimension(:,:,:) :
-
     bnf_tot_mo            =>ctem_mo%bnf_tot_mo,                    & !< real, dimension(:,:,:) :
     bnf_free_mo           =>ctem_mo%bnf_free_mo,                   & !< real, dimension(:,:,:) :
     bnf_ant_mo            =>ctem_mo%bnf_ant_mo,                    & !< real, dimension(:,:,:) :
@@ -3173,6 +3174,7 @@ contains
     ch4soills_mo_t        =>ctem_tile_mo%ch4soills_mo_t,           & !< real, dimension(:,:) :
     wind_mo_t             =>ctem_tile_mo%wind_mo_t,                & !< real, dimension(:,:) :
     fProductDecomp_mo_t   =>ctem_tile_mo%fProductDecomp_mo_t,      & !< real, dimension(:,:) : Respiration of carbon from the LUC product pools (litter and soil C iccp2 position) \f$[kg C m^{-2} s^{-1}]\f$
+    tileAge_mo_t          =>ctem_tile_mo%tileAge_mo_t,             & !< real, dimension(:,:) :
 
     bnf_tot_mo_t          =>ctem_tile_mo%bnf_tot_mo_t,             & !< real, dimension(:,:) :
     bnf_free_mo_t         =>ctem_tile_mo%bnf_free_mo_t,            & !< real, dimension(:,:) :
@@ -3369,7 +3371,8 @@ contains
     nimmobilveg_no3row       => vrot%nimmobilveg_no3,              & !< real, dimension(:,:,:) :
     fNnetlandvegrow          => vrot%fNnetlandveg,                 & !< real, dimension(:,:,:) :
     nvgbiomas_vegrow         => vrot%nvgbiomas_veg,                & !< real, dimension(:,:,:) :
-    nstressrow               => vrot%nstress,                           & !< real, dimension(:,:,:)   :
+    nstressrow               => vrot%nstress,                      & !< real, dimension(:,:,:)   :
+    tileAgerot               => vrot%tileAgerow,                   & !< real, dimension(:,:)   :
 
     laimaxg_mo_g        =>ctem_grd_mo%laimaxg_mo_g,                & !< real, dimension(:) :
     stemmass_mo_g       =>ctem_grd_mo%stemmass_mo_g,               & !< real, dimension(:) :
@@ -3455,6 +3458,7 @@ contains
     cProduct_mo_g       =>ctem_grd_mo%cProduct_mo_g,               & !< real, dimension(:) : Carbon in the LUC product pools (litter and soil C iccp2 position) \f$[kg C m^{-2}]\f$
     nProduct_mo_g       =>ctem_grd_mo%nProduct_mo_g,               & !< real, dimension(:) : Nitrogen in the LUC product pools (litter and soil N iccp2 position) \f$[g N m^{-2}]\f$
     fProductDecomp_mo_g =>ctem_grd_mo%fProductDecomp_mo_g,         & !< real, dimension(:) : Respiration of carbon from the LUC product pools (litter and soil C iccp2 position) \f$[kg C m^{-2} s^{-
+    tileAge_mo_g        =>ctem_grd_mo%tileAge_mo_g,                & !< real, dimension(:)
 
     bnf_tot_mo_g        =>ctem_grd_mo%bnf_tot_mo_g,                & !< real, dimension(:) :
     bnf_free_mo_g       =>ctem_grd_mo%bnf_free_mo_g,               & !< real, dimension(:) :
@@ -3669,6 +3673,7 @@ contains
       luc_emc_mo_t(i,m) = luc_emc_mo_t(i,m) + lucemcomrow(i,m) * oneOverDPM
       lucsocin_mo_t(i,m) = lucsocin_mo_t(i,m) + lucsocinrow(i,m) * oneOverDPM
       lucltrin_mo_t(i,m) = lucltrin_mo_t(i,m) + lucltrinrow(i,m) * oneOverDPM
+      tileAge_mo_t(i,m) = tileAge_mo_t(i,m) + tileAgerot(i,m) * oneOverDPM
       if (Ncycle_on) then
         luc_emcn_mo_t(i,m) = luc_emcn_mo_t(i,m) + lucemcomnrow(i,m) * oneOverDPM
         lucsocinn_mo_t(i,m) = lucsocinn_mo_t(i,m) + lucsocinnrow(i,m) * oneOverDPM
@@ -3681,7 +3686,7 @@ contains
       ch4soills_mo_t(i,m) = ch4soills_mo_t(i,m) + ch4soillsrow(i,m) * oneOverDPM
       ! lterm_mo_t(i,m) = lterm_mo_t(i,m) + ltermrow(i,m) * oneOverDPM
       ! wind_mo_t(i,m) = wind_mo_t(i,m) + (sqrt(uvaccrow_m(i,m)**2.0 + vvaccrow_m(i,m)**2.0))*3.6 !> take mean wind speed and convert to km/h
-
+      
       ! NOTE: LUC product pools are kept in layer 1.
       fProductDecomp_mo_t(i,m) = fProductDecomp_mo_t(i,m) &
                                 + (soilcresvegrow(i,m,iccp2,1) + litresvegrow(i,m,iccp2,1)) * oneOverDPM
@@ -3715,6 +3720,7 @@ contains
             rootmasss_mo(i,m,j) = rootmasssrow(i,m,j)
             rootdpth_mo(i,m,j) = rootdpthrow(i,m,j)
             totcmass_mo(i,m,j) = vgbiomas_vegrow(i,m,j)
+
             do k = 1,ignd
               litrmass_mo(i,m,j,k) = litrmassrow(i,m,j,k)
               soilcmas_mo(i,m,j,k) = soilcmasrow(i,m,j,k)
@@ -4092,7 +4098,7 @@ contains
           burnfrac_mo_g(i) = burnfrac_mo_g(i) + burnfrac_mo_t(i,m) * FAREROT(i,m)
           luc_emc_mo_g(i) = luc_emc_mo_g(i) + luc_emc_mo_t(i,m) * FAREROT(i,m)
           lucsocin_mo_g(i) = lucsocin_mo_g(i) + lucsocin_mo_t(i,m) * FAREROT(i,m)
-          lucltrin_mo_g(i) = lucltrin_mo_g(i) + lucltrin_mo_t(i,m) * FAREROT(i,m)
+          tileAge_mo_g(i) = tileAge_mo_g(i) + tileAge_mo_t(i,m) * FAREROT(i,m)
           luc_emcn_mo_g(i) = luc_emcn_mo_g(i) + luc_emcn_mo_t(i,m) * FAREROT(i,m)
           lucsocinn_mo_g(i) = lucsocinn_mo_g(i) + lucsocinn_mo_t(i,m) * FAREROT(i,m)
           lucltrinn_mo_g(i) = lucltrinn_mo_g(i) + lucltrinn_mo_t(i,m) * FAREROT(i,m)
@@ -4311,7 +4317,10 @@ contains
           call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_nmhc_mo_g' ,timeStamp,'fFireNMHC',[emit_nmhc_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'burnfrac_mo_g' ,timeStamp,'burntFractionAll',[burnfrac_mo_g(i)])
         end if
-        if (lnduseon) then
+
+        if(dynamicTilingOn) call writeOutput1D(lonLocalIndex,latLocalIndex,'tileAge_mo_g' ,timeStamp,'tileAge',[tileAge_mo_g(i)])
+
+        if (lnduseon .or. timberHarvest) then
           call writeOutput1D(lonLocalIndex,latLocalIndex,'luc_emc_mo_g' ,timeStamp,'fDeforestToAtmos',[luc_emc_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'lucltrin_mo_g' ,timeStamp,'fDeforestToLitter',[lucltrin_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'lucsocin_mo_g' ,timeStamp,'fDeforestToSoil',[lucsocin_mo_g(i)])
@@ -4320,6 +4329,9 @@ contains
           call writeOutput1D(lonLocalIndex,latLocalIndex,'fProductDecomp_mo_g' ,timeStamp,'fProductDecomp',[fProductDecomp_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'cProduct_mo_g' ,timeStamp,'cProduct',[cProduct_mo_g(i)])
           if (Ncycle_on) then
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'luc_emcn_mo_g' ,timeStamp,'fDeforestToAtmosN',[luc_emcn_mo_g(i)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'lucltrinn_mo_g' ,timeStamp,'fDeforestToLitterN',[lucltrinn_mo_g(i)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'lucsocinn_mo_g' ,timeStamp,'fDeforestToSoilN',[lucsocinn_mo_g(i)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nProduct_mo_g' ,timeStamp,'nProduct',[nProduct_mo_g(i)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'luc_emcn_mo_g' ,timeStamp,'fDeforestToAtmosN',[luc_emcn_mo_g(i)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'lucltrinn_mo_g' ,timeStamp,'fDeforestToLitterN',[lucltrinn_mo_g(i)])
@@ -4407,7 +4419,7 @@ contains
               call writeOutput1D(lonLocalIndex,latLocalIndex,'appl_fert_mo',timeStamp,'nfer_nh4',[appl_fert_mo(i,m,:)])
             end if ! Ncycle_on
 
-            if (dofire .or. lnduseon) then
+            if (dofire .or. lnduseon .or. timberHarvest) then
               call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_ch4_mo' ,timeStamp,'fFireCH4',[emit_ch4_mo(i,m,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_co2_mo' ,timeStamp,'fFire',[emit_co2_mo(i,m,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'burnfrac_mo' ,timeStamp,'burntFractionAll',[burnfrac_mo(i,m,:)])
@@ -4554,7 +4566,10 @@ contains
               call writeOutput1D(lonLocalIndex,latLocalIndex,'burnfrac_mo_t' ,timeStamp,'burntFractionAll',[burnfrac_mo_t(i,:)])
             end if
 
-            if (lnduseon) then
+            if(dynamicTilingOn) call writeOutput1D(lonLocalIndex,latLocalIndex,'FAREROT_mo_t' ,timeStamp,'FARE',[FAREROT(i,:)]) !the final value of FARE for each month can be written directly (FARE shouldnt change within months and agreegating it across tiles isn't informative)
+            if(dynamicTilingOn) call writeOutput1D(lonLocalIndex,latLocalIndex,'tileAge_mo_t' ,timeStamp,'tileAge',[tileAge_mo_t(i,:)])
+
+            if (lnduseon .or. timberHarvest) then
               call writeOutput1D(lonLocalIndex,latLocalIndex,'luc_emc_mo_t' ,timeStamp,'fDeforestToAtmos',[luc_emc_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'lucltrin_mo_t' ,timeStamp,'fDeforestToLitter',[lucltrin_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'lucsocin_mo_t' ,timeStamp,'fDeforestToSoil',[lucsocin_mo_t(i,:)])
@@ -4644,6 +4659,8 @@ contains
     transientOBSWETF      => c_switch%transientOBSWETF,            & !< logical:
     fixedYearOBSWETF      => c_switch%fixedYearOBSWETF,            & !< integer:
     Ncycle_on             => c_switch%Ncycle_on,                   & !< logical:
+    dynamicTilingOn         => c_switch%dynamicTilingOn,               & !< logical:
+    timberHarvest         => c_switch%timberHarvest,               & !< logical:
 
     FAREROT => class_rot%FAREROT,                                  & !< real, dimension(:,:) : Fractional coverage of mosaic tile on modelled area
 
@@ -4838,6 +4855,7 @@ contains
     lucsocin_yr_t         =>ctem_tile_yr%lucsocin_yr_t,            & !< real, dimension(:,:) :
     ! mterm_yr_t            =>ctem_tile_yr%mterm_yr_t,               & !< real, dimension(:,:) :
     lucltrin_yr_t         =>ctem_tile_yr%lucltrin_yr_t,            & !< real, dimension(:,:) :
+    tileAge_yr_t          =>ctem_tile_yr%tileAge_yr_t,            & !< real, dimension(:,:) :
     luc_emcn_yr_t          =>ctem_tile_yr%luc_emcn_yr_t,             & !< real, dimension(:,:) :
     lucsocinn_yr_t         =>ctem_tile_yr%lucsocinn_yr_t,            & !< real, dimension(:,:) :
     lucltrinn_yr_t         =>ctem_tile_yr%lucltrinn_yr_t,            & !< real, dimension(:,:) :
@@ -4895,6 +4913,7 @@ contains
     nimmobil_nh4_yr_t   =>ctem_tile_yr%nimmobil_nh4_yr_t,          & !< real, dimension(:,:) :
     nimmobil_no3_yr_t   =>ctem_tile_yr%nimmobil_no3_yr_t,          & !< real, dimension(:,:) :
     fNnetland_yr_t      =>ctem_tile_yr%fNnetland_yr_t,             & !< real, dimension(:,:) :
+    timharvarea_yr_t    =>ctem_tile_yr%timharvarea_yr_t,           & !< real, dimension(nlat,nmos)
 
     pftexistrow       => vrot%pftexist,                            & !< logical, dimension(:,:,:) :
     ccrow       => vrot%cc,                            & !< real, dimension(:,:,:) :
@@ -4952,10 +4971,12 @@ contains
     ! mtermrow          => vrot%mterm,                               & !< real, dimension(:,:,:) :
     lucemcomrow       => vrot%lucemcom,                            & !< real, dimension(:,:) :
     lucltrinrow       => vrot%lucltrin,                            & !< real, dimension(:,:) :
+    tileAgerow       => vrot%tileAgerow,                            & !< real, dimension(:,:) :
     lucsocinrow       => vrot%lucsocin,                            & !< real, dimension(:,:) :
     lucemcomnrow       => vrot%lucemcomn,                            & !< real, dimension(:,:) :
     lucltrinnrow       => vrot%lucltrinn,                            & !< real, dimension(:,:) :
     lucsocinnrow       => vrot%lucsocinn,                            & !< real, dimension(:,:) :
+    timharvarearot    => vrot%timharvarearow,                       & !< real, dimension(:,:) :
     ch4WetSpecrow     => vrot%ch4WetSpec,                          & !< real, dimension(:,:) :
     wetfdynrow        => vrot%wetfdyn,                             & !< real, dimension(:,:) :
     ch4WetDynrow      => vrot%ch4WetDyn,                           & !< real, dimension(:,:) :
@@ -4991,6 +5012,7 @@ contains
     veghghtrow        => vrot%veghght,                             & !< real, dimension(:,:,:) :
     peatdeprow        => vrot%peatdep,                             & !< real, dimension(:,:) :
     peatSoilC        => vrot%peatSoilC,                            & !< real, dimension(:,:) :
+    tileAgerot               => vrot%tileAgerow,                   & !< real, dimension(:,:)   :
 
     bnftotrow        => vrot%bnf_tot,                           & !< real, dimension(:,:,:)   :
     bnffreerow       => vrot%bnf_free,                          & !< real, dimension(:,:,:)   :
@@ -5112,6 +5134,7 @@ contains
     smfuncveg_yr_g        =>ctem_grd_yr%smfuncveg_yr_g,            & !< real, dimension(:) :
     luc_emc_yr_g          =>ctem_grd_yr%luc_emc_yr_g,              & !< real, dimension(:) :
     lucltrin_yr_g         =>ctem_grd_yr%lucltrin_yr_g,             & !< real, dimension(:) :
+    tileAge_yr_g         =>ctem_grd_yr%tileAge_yr_g,             & !< real, dimension(:) :
     lucsocin_yr_g         =>ctem_grd_yr%lucsocin_yr_g,             & !< real, dimension(:) :
     luc_emcn_yr_g          =>ctem_grd_yr%luc_emcn_yr_g,              & !< real, dimension(:) :
     lucltrinn_yr_g         =>ctem_grd_yr%lucltrinn_yr_g,             & !< real, dimension(:) :
@@ -5176,6 +5199,7 @@ contains
     nimmobil_no3_yr_g     =>ctem_grd_yr%nimmobil_no3_yr_g,         & !< real, dimension(:) :
     nvgbiomas_yr_g        =>ctem_grd_yr%nvgbiomas_yr_g,            & !< real, dimension(:) :
     fNnetland_yr_g        =>ctem_grd_yr%fNnetland_yr_g             & !< real, dimension(:) :
+
     )
 
     !------------
@@ -5205,6 +5229,7 @@ contains
         ! NOTE: This NBP does not include LUC product pool contributions since they are
         ! not per PFT but rather per tile
         nbp_yr(i,m,j) = nbp_yr(i,m,j) + nbpvegrow(i,m,j) * oneOverDPY
+
         litrfall_yr(i,m,j) = litrfall_yr(i,m,j) + litrfallvegrow(i,m,j) * oneOverDPY
         emit_co2_yr(i,m,j) = emit_co2_yr(i,m,j) + emit_co2row(i,m,j) * oneOverDPY
         emit_co_yr(i,m,j) = emit_co_yr(i,m,j) + emit_corow(i,m,j) * oneOverDPY
@@ -5322,6 +5347,7 @@ contains
 
       peatdep_yr_t(i,m) = peatdeprow(i,m)      ! YW September 04,2015
       peatSoilC_yr_t(i,m) = peatSoilC(i,m)     !s.r.c added peat carbon output
+      timharvarea_yr_t(i,m) = timharvarea_yr_t(i,m) + timharvarearot(i,m)
 
       !> Accumulate the variables at the per tile level
       ! lterm_yr_t(i,m) = lterm_yr_t(i,m) + ltermrow(i,m) * oneOverDPY
@@ -5329,6 +5355,7 @@ contains
       luc_emc_yr_t(i,m) = luc_emc_yr_t(i,m) + lucemcomrow(i,m) * oneOverDPY
       lucsocin_yr_t(i,m) = lucsocin_yr_t(i,m) + lucsocinrow(i,m) * oneOverDPY
       lucltrin_yr_t(i,m) = lucltrin_yr_t(i,m) + lucltrinrow(i,m) * oneOverDPY
+      tileAge_yr_t(i,m) = tileAge_yr_t(i,m) + tileAgerot(i,m) * oneOverDPY
       if (Ncycle_on) then
         luc_emcn_yr_t(i,m) = luc_emcn_yr_t(i,m) + lucemcomnrow(i,m) * oneOverDPY
         lucsocinn_yr_t(i,m) = lucsocinn_yr_t(i,m) + lucsocinnrow(i,m) * oneOverDPY
@@ -5550,6 +5577,7 @@ contains
           smfuncveg_yr_t(i,m) = smfuncveg_yr_t(i,m) + smfuncveg_yr(i,m,j) * fcancmxrow(i,m,j)
           hetrores_yr_t(i,m) = hetrores_yr_t(i,m) + hetrores_yr(i,m,j) * fcancmxrow(i,m,j)
           autores_yr_t(i,m) = autores_yr_t(i,m) + autores_yr(i,m,j) * fcancmxrow(i,m,j)
+
           litrfall_yr_t(i,m) = litrfall_yr_t(i,m) + litrfall_yr(i,m,j) * fcancmxrow(i,m,j)
           burnfrac_yr_t(i,m) = burnfrac_yr_t(i,m) + burnfrac_yr(i,m,j) * fcancmxrow(i,m,j)
           veghght_yr_t(i,m) = veghght_yr_t(i,m) + veghght_yr(i,m,j) * fcancmxrow(i,m,j)
@@ -5675,6 +5703,7 @@ contains
         luc_emc_yr_g(i) = luc_emc_yr_g(i) + luc_emc_yr_t(i,m) * FAREROT(i,m)
         lucsocin_yr_g(i) = lucsocin_yr_g(i) + lucsocin_yr_t(i,m) * FAREROT(i,m)
         lucltrin_yr_g(i) = lucltrin_yr_g(i) + lucltrin_yr_t(i,m) * FAREROT(i,m)
+        tileAge_yr_g(i) = tileAge_yr_g(i) + tileAge_yr_t(i,m) * FAREROT(i,m)
         luc_emcn_yr_g(i) = luc_emcn_yr_g(i) + luc_emcn_yr_t(i,m) * FAREROT(i,m)
         lucsocinn_yr_g(i) = lucsocinn_yr_g(i) + lucsocinn_yr_t(i,m) * FAREROT(i,m)
         lucltrinn_yr_g(i) = lucltrinn_yr_g(i) + lucltrinn_yr_t(i,m) * FAREROT(i,m)
@@ -5937,7 +5966,7 @@ contains
         end do ! m
       end if
 
-      if (dofire .or. lnduseon) then
+      if (dofire .or. lnduseon .or. timberHarvest) then
         call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_ch4_yr_g' ,timeStamp,'fFireCH4',[emit_ch4_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_co2_yr_g' ,timeStamp,'fFire',[emit_co2_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_nox_yr_g' ,timeStamp,'fFireNOX',[emit_nox_yr_g(i)])
@@ -5945,7 +5974,11 @@ contains
         call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_n2o_yr_g' ,timeStamp,'fFireN2O',[emit_n2o_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'burnfrac_yr_g' ,timeStamp,'burntFractionAll',[burnfrac_yr_g(i)])
       end if
-      if (lnduseon) then
+
+      if (dynamicTilingOn) call writeOutput1D(lonLocalIndex,latLocalIndex,'tileAge_yr_g' ,timeStamp,'tileAge',[tileAge_yr_g(i)])
+      if (dynamicTilingOn  .or. timberHarvest) call writeOutput1D(lonLocalIndex,latLocalIndex,'timharvarea_yr_g' ,timeStamp,'timharvarea',[sum(timharvarea_yr_t(i,:))]) !timber harvest area can be written directly
+
+      if (lnduseon .or. timberHarvest) then
         call writeOutput1D(lonLocalIndex,latLocalIndex,'luc_emc_yr_g' ,timeStamp,'fDeforestToAtmos',[luc_emc_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'lucltrin_yr_g' ,timeStamp,'fDeforestToLitter',[lucltrin_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'lucsocin_yr_g' ,timeStamp,'fDeforestToSoil',[lucsocin_yr_g(i)])
@@ -5954,6 +5987,9 @@ contains
         call writeOutput1D(lonLocalIndex,latLocalIndex,'fProductDecomp_yr_g' ,timeStamp,'fProductDecomp',[fProductDecomp_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'cProduct_yr_g' ,timeStamp,'cProduct',[cProduct_yr_g(i)])
         if (Ncycle_on) then
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'luc_emcn_yr_g' ,timeStamp,'fDeforestToAtmosN',[luc_emcn_yr_g(i)])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'lucltrinn_yr_g' ,timeStamp,'fDeforestToLitterN',[lucltrinn_yr_g(i)])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'lucsocinn_yr_g' ,timeStamp,'fDeforestToSoilN',[lucsocinn_yr_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'nProduct_yr_g' ,timeStamp,'nProduct',[nProduct_yr_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'luc_emcn_yr_g' ,timeStamp,'fDeforestToAtmosN',[luc_emcn_yr_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'lucltrinn_yr_g' ,timeStamp,'fDeforestToLitterN',[lucltrinn_yr_g(i)])
@@ -6061,7 +6097,7 @@ contains
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nhumtrs_yr',timeStamp,'nhumtrs', [nhumtrs_yr(i,m,:)])
           end if ! Ncycle
 
-          if (dofire .or. lnduseon) then
+          if (dofire .or. lnduseon .or. timberHarvest) then
             call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_ch4_yr' ,timeStamp,'fFireCH4',[emit_ch4_yr(i,m,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_co2_yr' ,timeStamp,'fFire',[emit_co2_yr(i,m,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'burnfrac_yr' ,timeStamp,'burntFractionAll',[burnfrac_yr(i,m,:)])
@@ -6196,12 +6232,17 @@ contains
           if (transientOBSWETF .or. fixedYearOBSWETF /= - 9999) then
             call writeOutput1D(lonLocalIndex,latLocalIndex,'ch4WetSpec_yr_t' ,timeStamp,'wetlandCH4spec',[ch4WetSpec_yr_t(i,:)])
           end if
-          if (dofire .or. lnduseon) then
+          if (dofire .or. lnduseon .or. timberHarvest) then
             call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_ch4_yr_t' ,timeStamp,'fFireCH4',[emit_ch4_yr_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_co2_yr_t' ,timeStamp,'fFire',[emit_co2_yr_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'burnfrac_yr_t' ,timeStamp,'burntFractionAll',[burnfrac_yr_t(i,:)])
           end if
-          if (lnduseon) then
+
+          if (dynamicTilingOn) call writeOutput1D(lonLocalIndex,latLocalIndex,'tileAge_yr_t' ,timeStamp,'tileAge',[tileAge_yr_t(i,:)])
+          if (dynamicTilingOn) call writeOutput1D(lonLocalIndex,latLocalIndex,'FAREROT_yr_t' ,timeStamp,'FARE',[FAREROT(i,:)]) !the final value of FARE can be written directly (averaging FARE throughout the year or across tiles isn't informative)
+          if (dynamicTilingOn .or. timberHarvest) call writeOutput1D(lonLocalIndex,latLocalIndex,'timharvarea_yr_t' ,timeStamp,'timharvarea',[timharvarea_yr_t(i,:)]) !timber harvest area can be written directly
+
+          if (lnduseon .or. timberHarvest) then
             call writeOutput1D(lonLocalIndex,latLocalIndex,'luc_emc_yr_t' ,timeStamp,'fDeforestToAtmos',[luc_emc_yr_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'lucltrin_yr_t' ,timeStamp,'fDeforestToLitter',[lucltrin_yr_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'lucsocin_yr_t' ,timeStamp,'fDeforestToSoil',[lucsocin_yr_t(i,:)])

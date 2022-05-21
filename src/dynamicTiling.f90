@@ -1,0 +1,1429 @@
+!> \file
+!> Dynamic tiling toolkit
+module dynamicTiling
+
+  ! S.R. Curasi April, 2022
+
+  !The following needs to be done in this code
+  !  1. write the tile clean up functions
+  !  2. write the tile comparison and managment function
+
+  !Later on 
+  ! 1. generalize this to make better use of the control vector
+  ! 2. deal with remainders
+  ! 3. fix actlyr min max issue
+  ! 4. update my notes at the bottom
+
+  use classicParams,  only : nlat, nmos, ilg, ican, ignd, icp1, icc, iccp2, iccp1, dynTilingTolrance, convertg2kg, hcpice, hcpsnd, hcpw, rhoice, rhow, sphice, sphveg, sphw, dynTilingTolranceEnergy, deltat
+
+  implicit none
+
+  ! Subroutines contained in this module:
+    public  :: moveSplitCopyTiles
+    public  :: indexTileAge
+    public  :: initialMassEnergyBalance
+    public  :: FinalMassEnergyBalance
+    public  :: majority3d
+    public  :: majorityarea3d
+    public  :: weightedAvg2d
+    public  :: weightedAvg3d
+    public  :: weightedAvg4d
+    public  :: weightedAvg3dr8
+    
+contains
+
+  ! ------------------------------------------------------------------
+
+  !> \ingroup dynamicTiling_moveSplitCopyTiles
+  !! @{
+  !> Tile moving, splitting and copying subroutine the main feature of this toolkit (see the module-level description for an overview)
+  !> @author S.R. Curasi
+  subroutine moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,setupflag,outputIndex, & !these are the main intputs that control the routine
+                                ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & !these are just other major variables
+                                GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
+                                SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
+                                bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
+                                co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
+                                flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
+                                lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
+                                lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
+                                nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
+                                nstemmasssrow, pandaysrow, peatSoilCrow, rootmass_NSrow, rootmasssrow, rothrlosrow, slopefracrow, &
+                                soilcmasrow, soilnmasrow, stemmass_NSrow, stemmasssrow, stmhrlosrow, tracerBLeafMassrot, tracerGLeafMassrot, &
+                                tracerLitrMassrot, tracerMossCMassrot, tracerMossLitrMassrot, tracerRootMassrot, tracerSoilCMassrot, tracerStemMassrot, &
+                                tymaxlairow, RSMNROT, QA50ROT, VPDAROT, VPDBROT, PSGAROT, PSGBROT, ngleafmasrow, nstemmassrow, &
+                                nrootmassrow, soilpHrow, gleafmasrow, stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
+                                WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
+                                useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow) !these are switches we need
+
+    use, intrinsic :: iso_fortran_env, only: r8=>real64
+
+    implicit none
+
+    !setup the intputs for class state vars
+    real, intent(in), dimension(nlat,nmos,ignd) :: DLZWROT !< Permeable thickness of soil layer [m]
+    real, intent(in), dimension(ignd) :: DELZ    !< Overall thickness of soil layer [m]
+    real, intent(inout), dimension(nlat,nmos) :: ALBSROT !< Snow albedo [ ]
+    real, intent(inout), dimension(nlat,nmos) :: CMAIROT !<
+    real, intent(inout), dimension(nlat,nmos) :: GROROT  !< Vegetation growth index [ ]
+    real, intent(inout), dimension(nlat,nmos) :: QACROT  !<
+    real, intent(inout), dimension(nlat,nmos) :: RCANROT !< Intercepted liquid water stored on canopy \f$[kg m^{-2} ]\f$
+    real, intent(inout), dimension(nlat,nmos) :: RHOSROT !< Density of snow \f$[kg m^{-3}]\f$
+    real, intent(inout), dimension(nlat,nmos) :: SCANROT !< Intercepted frozen water stored on canopy \f$[kg m^{-2} ]\f$
+    real, intent(inout), dimension(nlat,nmos) :: SNOROT  !< Mass of snow pack \f$[kg m^{-2}]\f$
+    real, intent(inout), dimension(nlat,nmos) :: TACROT  !<
+    real, intent(inout), dimension(nlat,nmos) :: TBASROT !<
+    real, intent(inout), dimension(nlat,nmos) :: TCANROT !< Vegetation canopy temperature [K]
+    real, intent(inout), dimension(nlat,nmos) :: TPNDROT !< Temperature of ponded water [K]
+    real, intent(inout), dimension(nlat,nmos) :: TSNOROT !< Snowpack temperature [K]
+    real, intent(inout), dimension(nlat,nmos) :: WSNOROT !< Liquid water content of snow pack \f$[kg m^{-2} ]\f$
+    real, intent(inout), dimension(nlat,nmos) :: ZPNDROT !< Depth of ponded water [m]
+    real, intent(inout), dimension(nlat,nmos) :: DRNROT  !<
+    real, intent(inout), dimension(nlat,nmos) :: FAREROT !< Fractional coverage of mosaic tile on modelled area
+    real, intent(inout), dimension(nlat,nmos) :: ZSNLROT !<
+    real, intent(inout), dimension(nlat,nmos) :: SDEPROT !< Depth to bedrock in the soil profile
+    real, intent(inout), dimension(nlat,nmos) :: SOCIROT !<
+    real(r8), intent(inout), dimension(nlat,nmos,ignd) :: TBARROT !< Temperature of soil layers [K]
+    real, intent(inout), dimension(nlat,nmos,ignd) :: THICROT !< Volumetric frozen water content of soil layers \f$[m^3 m^{-3} ]\f$
+    real, intent(inout), dimension(nlat,nmos,ignd) :: THLQROT !< Volumetric liquid water content of soil layers \f$[m^3 m^{-3} ]\f$
+    real, intent(inout), dimension(nlat,nmos,ignd) :: SANDROT !< Percentage sand content of soil
+    real, intent(inout), dimension(nlat,nmos,ignd) :: CLAYROT !< Percentage clay content of soil
+    real, intent(inout), dimension(nlat,nmos,ignd) :: ORGMROT !< Percentage organic matter content of soil
+    real, intent(inout), dimension(nlat,nmos,ican) :: CMASROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: PAMNROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: PAMXROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: PSGAROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: PSGBROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: QA50ROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: ROOTROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: RSMNROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: VPDAROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: VPDBROT !<
+    real, intent(inout), dimension(nlat,nmos,icp1) :: ALICROT !<
+    real, intent(inout), dimension(nlat,nmos,icp1) :: ALVCROT !<
+    real, intent(inout), dimension(nlat,nmos,icp1) :: FCANROT !<
+    real, intent(inout), dimension(nlat,nmos,icp1) :: LNZ0ROT !<
+    integer, intent(inout), dimension(nlat,nmos,6,50) :: ITCTROT !<
+    real, intent(inout), dimension(nlat,nmos,4)  :: TSFSROT !<
+    real, intent(inout), dimension(nlat,nmos) :: maxAnnualActLyrROT  !< Active layer depth maximum over the e-folding period specified by parameter eftime (m).
+    real, intent(in), dimension(nlat,nmos,ignd) :: THPROT
+    real, dimension(nlat,nmos,ignd) :: HCPSROT
+    real, intent(inout), dimension(nlat,nmos) :: tileAgerow 
+
+    !setup the intputs for ctem state vars
+    real, intent(inout), dimension(nlat,nmos) :: litrmsmossrow
+    real, intent(inout), dimension(nlat,nmos) :: Cmossmasrow
+    real, intent(inout), dimension(nlat,nmos) :: dmossrow
+    real, intent(inout), dimension(nlat,nmos) :: peatSoilCrow         !< peat soil C mass, \f$kg C/m^2\f$
+    real, intent(inout), dimension(nlat,nmos,8)  :: slopefracrow          !< prescribed fraction of wetlands based on slope
+    integer, intent(inout), dimension(nlat,nmos,icc) :: lfstatusrow
+    integer, intent(inout), dimension(nlat,nmos,icc) :: pandaysrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: gleafmassrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: gleafmasrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: gleafmas_NSrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: bleafmasrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: stemmassrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: stemmasssrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: stemmass_NSrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: rootmassrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: rootmasssrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: rootmass_NSrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: fcancmxrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: ngleafmassrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: ngleafmasrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: ngleafmas_NSrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: nbleafmasrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: nstemmassrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: nstemmasssrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: nstemmass_NSrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: nrootmassrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: nrootmasssrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: nrootmass_NSrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: co2i1cgrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: co2i1csrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: co2i2cgrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: co2i2csrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: flhrlossrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: flhrloss_nsrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: flhrloss_srow
+    real, intent(inout), dimension(nlat,nmos,icc) :: grwtheffrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: lystmmasrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: lyrotmasrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: tymaxlairow
+    real, intent(inout), dimension(nlat,nmos,icc) :: stmhrlosrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: rothrlosrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: bnfantrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: bnfnatrow
+    real, intent(inout), dimension(nlat,nmos) :: soilpHrow
+    real, intent(inout), dimension(nlat,nmos) :: cfluxcgrow
+    real, intent(inout), dimension(nlat,nmos) :: cfluxcsrow
+    integer, intent(inout), dimension(nlat,nmos) :: ipeatlandrow
+    integer, intent(inout), dimension(nlat,nmos) :: colddays_leaffallrow
+    integer, intent(inout), dimension(nlat,nmos) :: colddays_harvestrow
+    real, intent(inout), dimension(nlat,nmos,iccp2,ignd) :: litrmassrow
+    real, intent(inout), dimension(nlat,nmos,iccp2,ignd) :: soilcmasrow
+    real, intent(inout), dimension(nlat,nmos,iccp1) :: nh4_massrow
+    real, intent(inout), dimension(nlat,nmos,iccp1) :: no3_massrow
+    real, intent(inout), dimension(nlat,nmos,iccp2) :: nlitrmassrow
+    real, intent(inout), dimension(nlat,nmos,iccp2) :: soilnmasrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: lygleafmasmaxrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: lystemmassmaxrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: lyrootmassmaxrow
+
+    !declare the tracer pools variables
+    real, intent(inout), dimension(nlat,nmos) :: tracerMossCMassrot     !< Tracer mass in moss biomass, \f$kg C/m^2\f$
+    real, intent(inout), dimension(nlat,nmos) :: tracerMossLitrMassrot   !< Tracer mass in moss litter, \f$kg C/m^2\f$
+    real, intent(inout), dimension(nlat,nmos,icc) :: tracerGLeafMassrot      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg C/m^2\f$
+    real, intent(inout), dimension(nlat,nmos,icc) :: tracerBLeafMassrot      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg C/m^2\f$
+    real, intent(inout), dimension(nlat,nmos,icc) :: tracerStemMassrot       !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
+    real, intent(inout), dimension(nlat,nmos,icc) :: tracerRootMassrot       !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
+    real, intent(inout), dimension(nlat,nmos,iccp2,ignd) :: tracerLitrMassrot       !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
+    real, intent(inout), dimension(nlat,nmos,iccp2,ignd) :: tracerSoilCMassrot      !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
+
+    !these are the switched
+    logical, intent(in) :: Ncycle_on
+    integer, intent(in) :: useTracer
+
+    !declare input variables that control the subroutine
+    integer, intent(in) :: controlVector(nlat,nmos) !< the control vector specified in the initializtion file
+    integer, intent(in) :: inputVector(nlat,nmos) !< the input vector (1 = operate on tile, 0 = do not operate on tile) 
+    character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, copy, or skip) 
+    real, intent(in) :: FAREAROUT(nlat) !< a real value greater than zero and less than one which specifies the desired size of the output tile
+    logical, intent(inout) :: setupflag !< a flag that's set if the model needs to be re-initialized
+
+    !declare variables used within the subroutine
+    integer :: i, k, j, l
+    integer :: inputLength(nlat) !< the number of tiles to be opperated on (1s in the input vector)
+    integer :: headTile(nlat) !< the index of the head tile
+    integer, intent(out) :: outputIndex(nlat) !< the index of the tile where the output will be written
+    real :: FAREFINAL(nlat) !< the fractional area that will be written to the output tile at the end of the operation
+    real :: FAREINPUT(nlat,nmos) !< the fractionl area that will be written to the intput tiles at the end of the operation
+    integer, allocatable, dimension(:,:) :: inputIndex !< the index of the input tiles (this is alocatable because the amount of active tiles can vary)
+
+    !declare the variables used to run the mass balance checks 
+    real :: vegCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in vegetation
+    real :: soilCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in soil and litter
+    real :: peatCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in the peatland pools
+    real :: lucMass_initial(nlat) !< temporary storage variable for the total mass of carbon in the LUC pools
+    real :: totalCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in all pools
+    real :: soilWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in the soil
+    real :: csWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in the canopy and on the soil surface  
+    real :: totalWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in all pools
+    real :: vegNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real :: soilNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
+    real :: lucNmass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the land use change pools
+    real :: totalNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real :: TVSTP_initial(nlat) !< internal energy of vegetation
+    real :: TSSTP_initial(nlat) !< internal energy of snow pack
+    real :: TSTP_initial(nlat) !< internal energy of soil 
+    real :: TTOT_initial(nlat) !< total internal energy of all pools
+
+    !>First we run a bunch of checks and do some initial calculations
+    !!these are just pre-calculations and don't make any modifications
+
+    !>check the the controlVector contains a head tile
+    if(any(controlVector(:,1) /= -1) .or. any(controlVector(:,2:nmos) == -1)) then
+        write(6, * ) 'moveSplitCopyTiles: missing or incorectly placed head tile'
+        call errorHandler('moveSplitCopyTiles', -1)
+    else
+        headTile(:) = 1
+    end if 
+
+    !> check that the values in the inputVector are valid
+    if(any(inputVector /= 0 .and. inputVector /= 1)) then
+        write(6, * ) 'moveSplitCopyTiles: incorrect inputs in inputVector'
+        call errorHandler('moveSplitCopyTiles', -2)
+        stop
+    end if
+
+    !> check fareout and find the indicies for the input and output tiles
+    outputIndex(:) = 0
+    do j=1,nlat
+        if (mode(j) /= "skip") then
+            i = 1
+            if (mode(j) == "merge" .and. FAREAROUT(j) == -9999) then
+                do while (outputIndex(j)==0)
+                    if(i > nmos) then
+                        write(6, * ) 'moveSplitCopyTiles: problem determining output index from inputVector'
+                        call errorHandler('moveSplitCopyTiles', -3)
+                    else if(inputVector(j,i) == 1) then
+                        outputIndex(j) = i
+                    end if
+                    i = i + 1
+                end do
+            else if (mode(j) == "split" .and. ((FAREAROUT(j) > 0) .or. (FAREAROUT(j) <= 1))) then
+                do while (outputIndex(j)==0)
+                    if(i > nmos) then
+                        write(6, * ) 'moveSplitCopyTiles: problem determining output index from inputVector'
+                        call errorHandler('moveSplitCopyTiles', -3)
+                    else if(inputVector(j,i) == 0 .and. FAREROT(j,i) == 0 .and. controlVector(j,i) == 1) then
+                        outputIndex(j) = i
+                    end if
+                    i = i + 1
+                end do
+            else if (mode(j) == "move" .and. FAREAROUT(j) == -9999) then
+                do while (outputIndex(j)==0)
+                    if(i > nmos) then
+                        write(6, * ) 'moveSplitCopyTiles: problem determining output index from inputVector'
+                        call errorHandler('moveSplitCopyTiles', -3)
+                    else if(inputVector(j,i) == 0 .and. FAREROT(j,i) == 0 .and. controlVector(j,i) == 1) then
+                        outputIndex(j) = i
+                    end if
+                    i = i + 1
+                end do
+            else
+                write(6, * ) 'moveSplitCopyTiles: invalid mode or FAREOUT given as input'
+                call errorHandler('moveSplitCopyTiles', -3)
+            end if
+        end if
+    end do
+
+    !> find the itterator for the tiles in the input vector and check none of the input tiles are protected
+    do i=1,nlat
+        if (mode(i) /= "skip") then
+            inputLength(i) = sum(inputVector(i,:))
+            if (inputLength(i) < 1 .or. inputLength(i) > nmos) then
+                write(6, * ) 'moveSplitCopyTiles: invalid number of input tiles given'
+                call errorHandler('moveSplitCopyTiles', -4)
+                stop
+            end if 
+            if (mode(i) == "move" .and. inputLength(i) > 1) then
+                write(6, * ) 'moveSplitCopyTiles: you cannot move more than one tile'
+                call errorHandler('moveSplitCopyTiles', -5)
+            end if
+        end if
+    end do
+
+    !> then this information is used to setup the inputindex vector
+    allocate(inputIndex(nlat,maxval(inputLength)))
+    do k=1,nlat
+        if (mode(k) /= "skip") then
+            j = 1
+            do i=1,nmos
+                if(inputVector(k,i) == 1) then
+                    if(controlVector(k,i) == 0) then
+                        write(6, * ) 'moveSplitCopyTiles: protected tile given as input'
+                        call errorHandler('moveSplitCopyTiles', -6)
+                        stop
+                    else if (FAREROT(k,i) == 0) then
+                        write(6, * ) 'moveSplitCopyTiles: inactive tile given as input'
+                        call errorHandler('moveSplitCopyTiles', -7)
+                        stop
+                    end if
+                    inputIndex(k,j) = i
+                    j = j + 1
+                end if  
+            end do
+        end if
+    end do
+
+    !> then we find the fractional area for the output tile and check that it's not larger than the input tile areas
+    do i=1,nlat
+        if (mode(i) /= "skip") then
+            if (mode(i) == "merge" .and. FAREAROUT(i) == -9999) then
+                FAREFINAL = sum(FAREROT(i,inputIndex(i,:)))
+            else if (mode(i) == "move" .and. FAREAROUT(i) == -9999) then
+                FAREFINAL = sum(FAREROT(i,inputIndex(i,:)))
+            else if (mode(i) == "split" .and. (FAREAROUT(i) > 0 .or. FAREAROUT(i) < 1)) then
+                if(FAREAROUT(i) > sum(FAREROT(i,inputIndex(i,:)))) then
+                    write(6, * ) 'moveSplitCopyTiles: not enough fractional area in input tiles'
+                    call errorHandler('moveSplitCopyTiles', -8)
+                else
+                    FAREFINAL(i) = FAREAROUT(i)
+                end if       
+            else
+                write(6, * ) 'moveSplitCopyTiles: incorrect inputs in FAREAROUT'
+                call errorHandler('moveSplitCopyTiles', -9)
+            end if
+        end if
+    end do
+
+    !< then we check that fcancmxrow is the same in all the tiles under consideration
+    do j=1,nlat
+        if (mode(j) /= "skip") then
+            do i=1,inputLength(j)
+                if(any(fcancmxrow(j,headTile(j),:) /= fcancmxrow(j,inputIndex(j,i),:))) then
+                    write(6, * ) 'moveSplitCopyTiles: different fractional covers in input and head tiles'
+                    call errorHandler('moveSplitCopyTiles', -10)
+                end if    
+            end do
+        end if
+    end do
+
+    !check the fractional area of all tiles
+    do i=1,nlat
+        if (mode(i) /= "skip") then
+            if (sum(FAREROT(i,:)) /= 1) then
+                write(6, * ) 'moveSplitCopyTiles: fractional area of the input tiles is not one'
+                call errorHandler('moveSplitCopyTiles', -11)
+            end if
+        end if
+    end do
+
+    FAREINPUT=-9999
+    do j=1,nlat
+        if (mode(j) /= "skip") then
+            !find new fractional areas for the new input tiles
+            if (mode(j) == "merge" .and. FAREAROUT(j) == -9999) then
+                    FAREINPUT(j,inputIndex(j,:)) = 0
+                    FAREINPUT(j,outputIndex(j))=-9999
+            else if (mode(j) == "move" .and. FAREAROUT(j) == -9999) then
+                    FAREINPUT(j,inputIndex(j,:)) = 0
+                    FAREINPUT(j,outputIndex(j))=-9999
+            else if (mode(j) == "split" .and. (FAREAROUT(j) > 0 .or. FAREAROUT(j) <= 1)) then
+                do i=1,inputLength(j)
+                    FAREINPUT(j,inputIndex(j,i)) = (FAREROT(j,inputIndex(j,i))-((FAREFINAL(j)*FAREROT(j,inputIndex(j,i)))/sum(FAREROT(j,inputIndex(j,:)))))
+                end do
+            else
+                write(6, * ) 'moveSplitCopyTiles: incorrect inputs in FAREAROUT'
+                call errorHandler('moveSplitCopyTiles', -12)
+            end if
+        end if
+    end do
+
+    !print everything S.R.C used to debug remove later on
+    !print *,"-----at startup----"
+    !print *,"controlVector = ", controlVector(:,:)
+    !print *,"inputVector = ", inputVector(:,:)
+    !print *,"headTile = ", headTile(:)
+    !print *,"outputIndex = ", outputIndex(:)
+    !print *,"FAREAROUT = ", FAREAROUT(:)
+    !print *,"FAREFINAL = ", FAREFINAL(:)
+    !print *,"FAREINPUT = ", FAREINPUT(:,:)
+    !print *,"inputLength = ", inputLength(:)
+    !print *,"inputIndex = ", inputIndex(:,:)
+
+    !> then we perform the intial mass balance checks so we know the model state before any changes were made
+    call initialMassEnergyBalance(FAREROT, DLZWROT, fcancmxrow, gleafmasrow, bleafmasrow, stemmassrow, rootmassrow, Cmossmasrow, peatSoilCrow, litrmsmossrow, &
+                                soilcmasrow, litrmassrow, nh4_massrow, no3_massrow, nlitrmassrow, soilnmasrow, &
+                                ngleafmasrow, nbleafmasrow ,nstemmassrow, nrootmassrow ,RCANROT ,SCANROT, TCANROT, TSNOROT, SNOROT, WSNOROT, TBARROT, &
+                                TPNDROT, THICROT, THLQROT, ZPNDROT, vegCMass_initial, soilCMass_initial, peatCMass_initial, lucMass_initial, totalCMass_initial, &
+                                soilWaterMass_initial, csWaterMass_initial, totalWaterMass_initial, vegNMass_initial, soilNMass_initial, lucNMass_initial, totalNMass_initial, TVSTP_initial, & 
+                                TSSTP_initial, TSTP_initial, TTOT_initial, Ncycle_on, ipeatlandrow, DELZ, THPROT, HCPSROT, mode)
+
+    !> then we move/copy/average information between tiles
+
+    !> We assigne variables which are not read in from the initilization file and assumed to be spatialy invariate
+    do i=1,nlat
+        if (mode(i) /= "skip") then
+            !! the values from the head tile if they were read in this code might change
+            RSMNROT(i,outputIndex(i),:) = RSMNROT(i,headTile(i),:)
+            QA50ROT(i,outputIndex(i),:) = QA50ROT(i,headTile(i),:)
+            VPDAROT(i,outputIndex(i),:) = VPDAROT(i,headTile(i),:)
+            VPDBROT(i,outputIndex(i),:) = VPDBROT(i,headTile(i),:)
+            PSGAROT(i,outputIndex(i),:) = PSGAROT(i,headTile(i),:)
+            PSGBROT(i,outputIndex(i),:) = PSGBROT(i,headTile(i),:)
+
+            !> Then some variables like DRNROT and SDEPROT that are read in from the init file are assigned values from the head tile
+            DRNROT(i,outputIndex(i)) = DRNROT(i,headTile(i))
+            SDEPROT(i,outputIndex(i)) = SDEPROT(i,headTile(i))
+            SOCIROT(i,outputIndex(i)) = SOCIROT(i,headTile(i))
+            SANDROT(i,outputIndex(i),:) = SANDROT(i,headTile(i),:)
+            CLAYROT(i,outputIndex(i),:) = CLAYROT(i,headTile(i),:)
+            ORGMROT(i,outputIndex(i),:) = ORGMROT(i,headTile(i),:)
+            ipeatlandrow(i,outputIndex(i)) = ipeatlandrow(i,headTile(i))
+            FCANROT(i,outputIndex(i),:) = FCANROT(i,headTile(i),:) !this gets copied over from the head tile but probably gets overwritten soon after
+            slopefracrow(i,outputIndex(i),:) = slopefracrow(i,headTile(i),:)
+        end if
+    end do
+
+    !> other especilly mass based variables like RCANROT and SCANROT used weighted averaged
+    RCANROT = weightedAvg2d(RCANROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)   
+    SCANROT = weightedAvg2d(SCANROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)  
+    SNOROT = weightedAvg2d(SNOROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode) 
+    RHOSROT = weightedAvg2d(RHOSROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)  
+    !in the modelStateDrivers.f90 consistency checks are done so water in soil should be consistent here as well
+    THLQROT = weightedAvg3d(THLQROT,ignd,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    THICROT = weightedAvg3d(THICROT,ignd,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    Cmossmasrow = weightedAvg2d(Cmossmasrow,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    litrmsmossrow = weightedAvg2d(litrmsmossrow,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    peatSoilCrow = weightedAvg2d(peatSoilCrow,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode) 
+    litrmassrow = weightedAvg4d(litrmassrow,iccp2,ignd,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    soilcmasrow = weightedAvg4d(soilcmasrow,iccp2,ignd,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    TBARROT = weightedAvg3dr8(TBARROT,ignd,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    dmossrow = weightedAvg2d(dmossrow,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    lystmmasrow = weightedAvg3d(lystmmasrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    lyrotmasrow = weightedAvg3d(lyrotmasrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    lygleafmasmaxrow = weightedAvg3d(lygleafmasmaxrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    lystemmassmaxrow = weightedAvg3d(lystemmassmaxrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    lyrootmassmaxrow = weightedAvg3d(lyrootmassmaxrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    bleafmasrow = weightedAvg3d(bleafmasrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    rootmasssrow = weightedAvg3d(rootmasssrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    rootmass_NSrow = weightedAvg3d(rootmass_NSrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    stemmasssrow = weightedAvg3d(stemmasssrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    stemmass_NSrow = weightedAvg3d(stemmass_NSrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    gleafmas_NSrow = weightedAvg3d(gleafmas_NSrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    gleafmassrow = weightedAvg3d(gleafmassrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    tileAgerow = weightedAvg2d(tileAgerow,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+
+    !then these values can be easily calculated
+    gleafmasrow = gleafmas_NSrow + gleafmassrow
+    stemmassrow = stemmass_NSrow + stemmasssrow
+    rootmassrow = rootmass_NSrow + rootmasssrow
+    flhrlossrow = flhrloss_nsrow + flhrloss_srow
+
+    !these are partial pressures in Pa they should be very similar to the mass related variables
+    co2i1cgrow = weightedAvg3d(co2i1cgrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    co2i1csrow = weightedAvg3d(co2i1csrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    co2i2cgrow = weightedAvg3d(co2i2cgrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    co2i2csrow = weightedAvg3d(co2i2csrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+
+    !> other no mass based often energy related variables like TCANROT also use weighted averages
+    TCANROT = weightedAvg2d(TCANROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    TSNOROT = weightedAvg2d(TSNOROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    TPNDROT = weightedAvg2d(TPNDROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    ZPNDROT = weightedAvg2d(ZPNDROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)  
+    maxAnnualActLyrROT = weightedAvg2d(maxAnnualActLyrROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    tymaxlairow = weightedAvg3d(tymaxlairow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+
+    !> other like lfstatus uses the areal majority value
+    lfstatusrow = majorityarea3d(lfstatusrow,icc,nlat,nmos,inputLength,outputIndex,inputIndex,FAREROT,mode)
+
+    !these are more complex variables which are again average
+    GROROT = weightedAvg2d(GROROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    grwtheffrow = weightedAvg3d(grwtheffrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    flhrloss_nsrow = weightedAvg3d(flhrloss_nsrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    flhrloss_srow = weightedAvg3d(flhrloss_srow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    colddays_harvestrow = INT(weightedAvg2d(REAL(colddays_harvestrow),nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode))
+    colddays_leaffallrow = INT(weightedAvg2d(REAL(colddays_leaffallrow),nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode))
+    cfluxcgrow = weightedAvg2d(cfluxcgrow,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    cfluxcsrow = weightedAvg2d(cfluxcsrow,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    pandaysrow = INT(weightedAvg3d(REAL(pandaysrow),icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode))
+    rothrlosrow = weightedAvg3d(rothrlosrow ,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    stmhrlosrow = weightedAvg3d(stmhrlosrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+
+    !these should be set on restary but are coppied here as placeholders
+    ALBSROT = weightedAvg2d(ALBSROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    ALICROT = weightedAvg3d(ALICROT,icp1,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    ALVCROT = weightedAvg3d(ALVCROT,icp1,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+
+    ROOTROT = weightedAvg3d(ROOTROT,ican,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    PAMNROT = weightedAvg3d(PAMNROT,ican,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    PAMXROT = weightedAvg3d(PAMXROT,ican,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    LNZ0ROT = weightedAvg3d(LNZ0ROT,icp1,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    CMASROT = weightedAvg3d(CMASROT,ican,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+
+    !these are not in init file but are setup in modelStatedrivers so they are averaged here as well except for one or two which are reset
+    TBASROT = weightedAvg2d(TBASROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    CMAIROT = weightedAvg2d(CMAIROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    WSNOROT = weightedAvg2d(WSNOROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    ZSNLROT = 0.10
+    TSFSROT = weightedAvg3d(TSFSROT,4,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    TACROT = weightedAvg2d(TACROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    QACROT = weightedAvg2d(QACROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    ITCTROT = 0
+
+    !> if tracers are on we also copy all the related variables 
+    if (useTracer > 0) then
+        tracerGLeafMassrot = weightedAvg3d(tracerGLeafMassrot,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+        tracerBLeafMassrot = weightedAvg3d(tracerBLeafMassrot,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+        tracerStemMassrot = weightedAvg3d(tracerStemMassrot,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+        tracerRootMassrot = weightedAvg3d(tracerRootMassrot,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+        tracerLitrMassrot = weightedAvg4d(tracerLitrMassrot,iccp2,ignd,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+        tracerSoilCMassrot = weightedAvg4d(tracerSoilCMassrot,iccp2,ignd,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+        tracerMossCMassrot = weightedAvg2d(tracerSoilCMassrot,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+        tracerMossLitrMassrot = weightedAvg2d(tracerMossLitrMassrot,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+    end if
+
+    !> if N cycling is on we need to also copy all the related variables
+    if (Ncycle_on) then
+        !these are all averaged
+        ngleafmas_NSrow = weightedAvg3d(ngleafmas_NSrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+        ngleafmassrow = weightedAvg3d(ngleafmassrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+        nbleafmasrow = weightedAvg3d(nbleafmasrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+        nstemmass_NSrow = weightedAvg3d(nstemmass_NSrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode) 
+        nstemmasssrow = weightedAvg3d(nstemmasssrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode) 
+        nrootmass_NSrow = weightedAvg3d(nrootmass_NSrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode) 
+        nrootmasssrow = weightedAvg3d(nrootmasssrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode) 
+        bnfnatrow = weightedAvg3d(bnfnatrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode) 
+        bnfantrow = weightedAvg3d(bnfantrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode) 
+        nh4_massrow = weightedAvg3d(nh4_massrow,iccp2,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode) 
+        no3_massrow = weightedAvg3d(no3_massrow,iccp2,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode) 
+        nlitrmassrow = weightedAvg3d(nlitrmassrow,iccp2,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode) 
+        soilnmasrow = weightedAvg3d(soilnmasrow,iccp2,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode) 
+        !ph comes from the head tile
+        do i=1,nlat
+            if (mode(i) /= "skip") then
+                soilpHrow(i,outputIndex(i)) = soilpHrow(i,headTile(i))
+            end if
+        end do
+        ! green leaf mass, stem mass, and root mass can just be calculated now
+        ngleafmasrow = ngleafmas_NSrow + ngleafmassrow
+        nstemmassrow = nstemmass_NSrow + nstemmasssrow
+        nrootmassrow = nrootmass_NSrow + nrootmasssrow
+    end if
+
+
+    !this is some extra code that could be useful later on
+    !if the ability to add competition were added these would need to be copied
+    !they are assigned values from the first tile in modelStateDrivers.f90 anyway
+    !if (PFTCompetition) then
+    !   twarmm(:,outputIndex(:),:) = twarmm(:,headTile(:),:)
+    !   tcoldm(:,outputIndex(:),:) = tcoldm(:,headTile(:),:)
+    !   gdd5(:,outputIndex(:),:) = gdd5(:,headTile(:),:)
+    !   aridity(:,outputIndex(:),:) = aridity(:,headTile(:),:)
+    !   srplsmon(:,outputIndex(:),:) = srplsmon(:,headTile(:),:)
+    !   defctmon(:,outputIndex(:),:) = defctmon(:,headTile(:),:)
+    !   anndefct(:,outputIndex(:),:) = anndefct(:,headTile(:),:)
+    !   annsrpls(:,outputIndex(:),:) = annsrpls(:,headTile(:),:)
+    !   annpcp(:,outputIndex(:),:) = annpcp(:,headTile(:),:)
+    !   dry_season_length(:,outputIndex(:),:) = dry_season_length(:,headTile(:),:)
+    !end if
+    
+    ! If the ability to do fire and competition was added in these would also need to be coppied
+    !if (dofire .and. PFTCompetition) then
+    !   pstemmassrow(:,outputIndex(:),:) = pstemmassrow(:,headTile(:),:)
+    !  	pgleafmassrow(:,outputIndex(:),:) = pgleafmassrow(:,headTile(:),:)
+    !end if
+
+!change the fractional areas of the input and output tiles
+    do j=1,nlat
+        if (mode(j) /= "skip") then
+            FAREROT(j,inputIndex(j,:)) = FAREINPUT(j,inputIndex(j,:))  
+            FAREROT(j,outputIndex(j)) = FAREFINAL(j)
+        end if
+    end do
+
+    do j=1,nlat
+        if (mode(j) /= "skip") then
+            !re-check the fractional area of all tiles
+            if ((sum(FAREROT(j,:))-1 > dynTilingTolrance)) then
+                write(6, * ) 'moveSplitCopyTiles: after copying the fractional area of the input tiles is different'
+                call errorHandler('moveSplitCopyTiles', -12)
+            end if
+        end if
+    end do
+
+    !> then we perform the final mass balance checks which ensure that no carbon was lost or gained
+    call FinalMassEnergyBalance(FAREROT, DLZWROT, fcancmxrow, gleafmasrow, bleafmasrow, stemmassrow, rootmassrow, Cmossmasrow, peatSoilCrow, litrmsmossrow, &
+                                soilcmasrow, litrmassrow, nh4_massrow, no3_massrow, nlitrmassrow, soilnmasrow, &
+                                ngleafmasrow, nbleafmasrow ,nstemmassrow, nrootmassrow ,RCANROT ,SCANROT, TCANROT, TSNOROT, SNOROT, WSNOROT, TBARROT, &
+                                TPNDROT, THICROT, THLQROT, ZPNDROT, vegCMass_initial, soilCMass_initial, peatCMass_initial, lucMass_initial, totalCMass_initial, &
+                                soilWaterMass_initial, csWaterMass_initial, totalWaterMass_initial, vegNMass_initial, soilNMass_initial, lucNMass_initial, totalNMass_initial, TVSTP_initial, & 
+                                TSSTP_initial, TSTP_initial, TTOT_initial, Ncycle_on, ipeatlandrow, DELZ, THPROT, HCPSROT, mode)
+
+    !> then at the end we set the stup flag so the model gets re-initialized correctly
+    setupflag = .True.
+
+  end subroutine moveSplitCopyTiles
+  !! @}
+  ! ---------------------------------------------------------------------------------------------------
+
+  ! ------------------------------------------------------------------
+
+  !> \ingroup dynamicTiling_indexTileAge
+  !! @{
+  !> This subroutine increases the age of the tile at each CTEM timestep
+  !> @author S.R. Curasi
+  subroutine indexTileAge(FAREGAT,tileAgegat, il1, il2)
+
+    integer, intent(in) :: il1   !< il1=1
+    integer, intent(in) :: il2   !< il2=ilg
+    real, intent(in) :: faregat(ilg)
+    real, intent(inout) :: tileAgegat(ilg)
+    integer :: i
+
+    do i = il1,il2
+        if (FAREGAT(i) > 0) then
+          tileAgegat(i) = tileAgegat(i) + (deltat/(365.25/12))
+      end if
+    end do
+
+  end subroutine indexTileAge
+  !! @}
+  ! ---------------------------------------------------------------------------------------------------
+
+  !> \ingroup dynamicTiling_initialMassEnergyBalance
+  !! @{
+  !> This function calulates the intial total mass of carbon, water, ect in a grid cell under consideration
+  !> @author S.R. Curasi
+  subroutine initialMassEnergyBalance(FAREROT, DLZWROT, fcancmxrow, gleafmasrow, bleafmasrow, stemmassrow, rootmassrow, Cmossmasrow, peatSoilCrow, litrmsmossrow, &
+                                soilcmasrow, litrmassrow, nh4_massrow, no3_massrow, nlitrmassrow, soilnmasrow, &
+                                ngleafmasrow, nbleafmasrow ,nstemmassrow, nrootmassrow ,RCANROT ,SCANROT, TCANROT, TSNOROT, SNOROT, WSNOROT, TBARROT, &
+                                TPNDROT, THICROT, THLQROT, ZPNDROT, vegCMass_initial, soilCMass_initial, peatCMass_initial, lucMass_initial, totalCMass_initial, &
+                                soilWaterMass_initial, csWaterMass_initial, totalWaterMass_initial, vegNMass_initial, soilNMass_initial, lucNMass_initial, totalNMass_initial, TVSTP_initial, & 
+                                TSSTP_initial, TSTP_initial, TTOT_initial, Ncycle_on, ipeatlandrow, DELZ, THPROT, HCPSROT, mode)
+
+    use, intrinsic :: iso_fortran_env, only: r8=>real64
+
+    implicit none 
+
+    !these are used or calcualted within the function
+    integer :: i, k, j, l
+    character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy)
+    real :: barefrac(nlat,nmos)
+    real :: massveg (nlat,nmos) !< internal energy of vegetation
+
+    !these are important descriptors of the land surface taken by the function
+    real, intent(in) :: FAREROT(nlat,nmos)
+    real, intent(in) :: DLZWROT(nlat,nmos,ignd)
+    real, intent(in) :: fcancmxrow(nlat,nmos,icc)
+    logical, intent(in) :: Ncycle_on
+    integer, intent(in), dimension(nlat,nmos) :: ipeatlandrow
+    real, intent(in), dimension(ignd) :: DELZ
+    real, intent(in), dimension(nlat,nmos,ignd) :: THPROT
+    real, dimension(nlat,nmos,ignd) :: HCPSROT
+
+    !vegetation biomass related variables taken by mass balance checks
+    real, intent(in), dimension(nlat,nmos,icc) :: gleafmasrow
+    real, intent(in), dimension(nlat,nmos,icc) :: bleafmasrow
+    real, intent(in), dimension(nlat,nmos,icc) :: stemmassrow
+    real, intent(in), dimension(nlat,nmos,icc) :: rootmassrow
+
+    !peatland variables taken by mass balance checks
+    real, intent(in), dimension(nlat,nmos) :: Cmossmasrow
+    real, intent(in), dimension(nlat,nmos) :: peatSoilCrow         !< peat soil C mass, \f$kg C/m^2\f$
+    real, intent(in), dimension(nlat,nmos) :: litrmsmossrow
+
+    !soil and litter variables taken by mass balance checks
+    real, intent(in), dimension(nlat,nmos,iccp2,ignd) :: soilcmasrow
+    real, intent(in), dimension(nlat,nmos,iccp2,ignd) :: litrmassrow
+
+    !water storage related variables taken by mass balance checks
+    real, intent(in) :: THLQROT(nlat,nmos,ignd)
+    real, intent(in) :: THICROT(nlat,nmos,ignd)
+    real, intent(in), dimension(nlat,nmos) :: RCANROT !< Intercepted liquid water stored on canopy \f$[kg m^{-2} ]\f$
+    real, intent(in), dimension(nlat,nmos) :: SCANROT !< Intercepted frozen water stored on canopy \f$[kg m^{-2} ]\f$
+    real, intent(in), dimension(nlat,nmos) :: SNOROT  !< Mass of snow pack \f$[kg m^{-2}]\f$
+
+    !ncycling related variables taken by mass balance checks
+    real, intent(in), dimension(nlat,nmos,iccp1) :: nh4_massrow
+    real, intent(in), dimension(nlat,nmos,iccp1) :: no3_massrow
+    real, intent(in), dimension(nlat,nmos,iccp2) :: nlitrmassrow
+    real, intent(in), dimension(nlat,nmos,iccp2) :: soilnmasrow
+    real, intent(in), dimension(nlat,nmos,icc) :: ngleafmasrow
+    real, intent(in), dimension(nlat,nmos,icc) :: nbleafmasrow
+    real, intent(in), dimension(nlat,nmos,icc) :: nstemmassrow
+    real, intent(in), dimension(nlat,nmos,icc) :: nrootmassrow
+
+    !energy budget related variables taken in by mass balance checks
+    real, intent(in), dimension(nlat,nmos) :: TCANROT !< Vegetation canopy temperature [K]
+    real(r8), intent(in), dimension(nlat,nmos) :: TBARROT !< Vegetation canopy temperature [K]
+    real, intent(in), dimension(nlat,nmos) :: TSNOROT !< Snowpack temperature [K]
+    real, intent(in), dimension(nlat,nmos) :: WSNOROT !< Liquid water content of snow pack \f$[kg m^{-2} ]\f$
+    real, intent(in), dimension(nlat,nmos) :: TPNDROT !< Temperature of ponded water [K]
+    real, intent(in), dimension(nlat,nmos) :: ZPNDROT !< Depth of ponded water [m]
+
+    !aggregated outputs from mass balance checks
+    real, intent(inout) :: vegCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in vegetation
+    real, intent(inout) :: soilCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in soil and litter
+    real, intent(inout) :: peatCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in the peatland pools
+    real, intent(inout) :: lucMass_initial(nlat) !< temporary storage variable for the total mass of carbon in the LUC pools
+    real, intent(inout) :: totalCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in all pools
+
+    real, intent(inout) :: soilWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in the soil
+    real, intent(inout) :: csWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in the canopy and on the soil surface  
+    real, intent(inout) :: totalWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in all pools
+
+    real, intent(inout) :: vegNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real, intent(inout) :: soilNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
+    real, intent(inout) :: lucNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the land use change pools
+    real, intent(inout) :: totalNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the vegetation
+
+    real, intent(inout) :: TVSTP_initial(nlat) !< internal energy of vegetation
+    real, intent(inout) :: TSSTP_initial(nlat) !< internal energy of snow pack
+    real, intent(inout) :: TSTP_initial(nlat) !< internal energy of soil 
+    real, intent(inout) :: TTOT_initial(nlat) !< total internal energy of all pools
+
+    vegCMass_initial = 0
+    soilCMass_initial = 0
+    peatCMass_initial = 0
+    lucMass_initial = 0
+    totalCMass_initial = 0
+
+    soilWaterMass_initial = 0
+    csWaterMass_initial = 0
+    totalWaterMass_initial = 0
+
+    vegNMass_initial = 0
+    soilNMass_initial = 0
+    lucNMass_initial = 0
+    totalNMass_initial = 0
+
+    massveg = 0
+    TVSTP_initial = 0
+    TSSTP_initial = 0
+    TSTP_initial = 0
+    TTOT_initial = 0
+
+    do i=1,nlat
+        if (mode(i) /= "skip") then
+            do j=1,nmos
+                barefrac(i,j) = 1.0 - sum(fcancmxrow(i,j,:))
+                csWaterMass_initial(i) = RCANROT(i,j) + SCANROT(i,j) + SNOROT(i,j) + (ZPNDROT(i,j) * RHOW)
+
+                if (ipeatlandrow(i,j) > 0) then
+                    peatCMass_initial(i) = Cmossmasrow(i,j) + peatSoilCrow(i,j) + litrmsmossrow(i,j)
+                end if 
+
+                do k = 1,icc
+                    massveg(i,j) = ((fcancmxrow(i,j,k) * (bleafmasrow(i,j,k) + gleafmasrow(i,j,k) + stemmassrow(i,j,k))) * 2) ! assuming biomass is 50% C
+                end do
+
+                TVSTP_initial(i) = TVSTP_initial(i) + ((((massveg(i,j) * SPHVEG) + (RCANROT(i,j) * SPHW) + (SCANROT(i,j) * SPHICE)) * TCANROT(i,j)) * FAREROT(i,j))
+                TSSTP_initial(i) = TSSTP_initial(i) + ((TSNOROT(i,j) * (HCPICE * SNOROT(i,j) / RHOICE + HCPW * WSNOROT(i,j) / RHOW)) * FAREROT(i,j))
+
+                do k = 1,icc
+                    vegCMass_initial(i) =  vegCMass_initial(i) + &
+                                            (gleafmasrow(i,j,k) * fcancmxrow(i,j,k) * FAREROT(i,j)) + &
+                                            (bleafmasrow(i,j,k) * fcancmxrow(i,j,k) * FAREROT(i,j)) + &
+                                            (stemmassrow(i,j,k) * fcancmxrow(i,j,k) * FAREROT(i,j)) + &
+                                            (rootmassrow(i,j,k) * fcancmxrow(i,j,k) * FAREROT(i,j))
+                    if (Ncycle_on) then
+                        vegNMass_initial(i) =  vegNMass_initial(i) + &
+                                                (ngleafmasrow(i,j,k) * fcancmxrow(i,j,k) * FAREROT(i,j) * convertg2kg) + &
+                                                (nbleafmasrow(i,j,k) * fcancmxrow(i,j,k) * FAREROT(i,j) * convertg2kg) + &
+                                                (nstemmassrow(i,j,k) * fcancmxrow(i,j,k) * FAREROT(i,j) * convertg2kg) + &
+                                                (nrootmassrow(i,j,k) * fcancmxrow(i,j,k) * FAREROT(i,j) * convertg2kg)
+                    end if
+                end do
+                do k = 1,ignd
+                    soilWaterMass_initial(i) = soilWaterMass_initial(i) + &
+                                            (THLQROT(i,j,k) * FAREROT(i,j) * 1000. * DLZWROT(i,j,k)) + &
+                                            (THICROT(i,j,k) * FAREROT(i,j) * 1000. * DLZWROT(i,j,k))
+                    
+                    if (k == 1) then
+                        TSTP_initial(I) = TSTP_initial(I) + ((((HCPW * THLQROT(i,j,k) + HCPICE * THICROT(i,j,k) + HCPSROT(i,j,k) * (1.0 - THPROT(i,j,k))) * DLZWROT(i,j,k) + HCPSND * (DELZ(k) - DLZWROT(i,j,k))) * TBARROT(i,j) - HCPW * ZPNDROT(i,j) * TPNDROT(i,j)) * FAREROT(i,j))
+                    else
+                        TSTP_initial(I) = TSTP_initial(I) + ((((HCPW * THLQROT(i,j,k) + HCPICE * THICROT(i,j,k) + HCPSROT(i,j,k) * (1.0 - THPROT(i,j,k))) * DLZWROT(i,j,k) + HCPSND * (DELZ(k) - DLZWROT(i,j,k))) * TBARROT(i,j)) * FAREROT(i,j))
+                    end if
+
+                    do l=1,icc
+                        soilCMass_initial(i) = soilCMass_initial(i) + &
+                                            (soilcmasrow(i,j,l,k) * fcancmxrow(i,j,l) * FAREROT(i,j)) + &
+                                            (litrmassrow(i,j,l,k) * fcancmxrow(i,j,l) * FAREROT(i,j))                   
+                    end do
+                    soilCMass_initial(i) = soilCMass_initial(i) + &
+                                            (soilcmasrow(i,j,iccp1,k) * barefrac(i,j) * FAREROT(i,j)) + &
+                                            (litrmassrow(i,j,iccp1,k) * barefrac(i,j) * FAREROT(i,j))  
+                end do
+
+                lucMass_initial(i) = lucMass_initial(i) + &
+                                    (litrmassrow(i,j,iccp2,1) * FAREROT(i,j)) + &
+                                    (soilcmasrow(i,j,iccp2,1) * FAREROT(i,j))  
+
+                if (Ncycle_on) then 
+                    do l=1,icc
+                        soilNMass_initial(i) = soilNMass_initial(i) + &
+                                                (soilnmasrow(i,j,l) * fcancmxrow(i,j,l) * FAREROT(i,j) * convertg2kg) + &
+                                                (nlitrmassrow(i,j,l) * fcancmxrow(i,j,l) * FAREROT(i,j) * convertg2kg) + &
+                                                (nh4_massrow(i,j,l) * fcancmxrow(i,j,l) * FAREROT(i,j) * convertg2kg) + &
+                                                (no3_massrow(i,j,l) * fcancmxrow(i,j,l) * FAREROT(i,j) * convertg2kg)   
+                    end do
+                        soilNMass_initial(i) = soilNMass_initial(i) + &
+                                                (soilnmasrow(i,j,iccp1) * barefrac(i,j) * FAREROT(i,j) * convertg2kg) + &
+                                                (nlitrmassrow(i,j,iccp1) * barefrac(i,j) * FAREROT(i,j) * convertg2kg) + &
+                                                (nh4_massrow(i,j,iccp1) * barefrac(i,j) * FAREROT(i,j) * convertg2kg) + &
+                                                (no3_massrow(i,j,iccp1) * barefrac(i,j) * FAREROT(i,j) * convertg2kg)
+                        lucNMass_initial(i) = lucMass_initial(i) + &
+                                                (soilnmasrow(i,j,iccp2) * FAREROT(i,j) * convertg2kg) + &
+                                                (nlitrmassrow(i,j,iccp2) * FAREROT(i,j) * convertg2kg) 
+                end if
+            end do
+        end if
+    end do
+
+    totalCMass_initial = vegCMass_initial + soilCMass_initial + peatCMass_initial + lucMass_initial
+    totalWaterMass_initial = csWaterMass_initial + soilWaterMass_initial
+    totalNMass_initial = soilNMass_initial + vegNMass_initial + lucNmass_initial
+    TTOT_initial = TVSTP_initial + TSSTP_initial + TSTP_initial
+
+  end subroutine !initialMassEnergyBalance
+    !! @}
+  ! ---------------------------------------------------------------------------------------------------
+
+  !> \ingroup dynamicTiling_finalMassEnergyBalance
+  !! @{
+  !> This function calulates the final total mass of carbon, water, ect in a grid cell under consideration and compares them to the values from initialMassEnergyBalance
+  !> @author S.R. Curasi
+  subroutine finalMassEnergyBalance(FAREROT, DLZWROT, fcancmxrow, gleafmasrow, bleafmasrow, stemmassrow, rootmassrow, Cmossmasrow, peatSoilCrow, litrmsmossrow, &
+                                soilcmasrow, litrmassrow, nh4_massrow, no3_massrow, nlitrmassrow, soilnmasrow, &
+                                ngleafmasrow, nbleafmasrow ,nstemmassrow, nrootmassrow ,RCANROT ,SCANROT, TCANROT, TSNOROT, SNOROT, WSNOROT, TBARROT, &
+                                TPNDROT, THICROT, THLQROT, ZPNDROT, vegCMass_initial, soilCMass_initial, peatCMass_initial, lucMass_initial, totalCMass_initial, &
+                                soilWaterMass_initial, csWaterMass_initial, totalWaterMass_initial, vegNMass_initial, soilNMass_initial, lucNmass_initial, totalNMass_initial, TVSTP_initial, & 
+                                TSSTP_initial, TSTP_initial, TTOT_initial, Ncycle_on, ipeatlandrow, DELZ, THPROT, HCPSROT, mode)
+
+    use, intrinsic :: iso_fortran_env, only: r8=>real64
+    
+    implicit none 
+
+    !these are used or calcualted within the function
+    integer :: i, k, j, l
+    character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy) 
+    real :: barefrac(nlat,nmos)
+    real :: massveg (nlat,nmos) !< internal energy of vegetation
+    logical, intent(in) :: Ncycle_on
+    integer, intent(in), dimension(nlat,nmos) :: ipeatlandrow
+    real, intent(in), dimension(ignd) :: DELZ    !< Overall thickness of soil layer [m]
+    real, intent(in), dimension(nlat,nmos,ignd) :: THPROT
+    real, dimension(nlat,nmos,ignd) :: HCPSROT
+
+    !these are important descriptors of the land surface taken by the function
+    real, intent(in) :: FAREROT(nlat,nmos)
+    real, intent(in) :: DLZWROT(nlat,nmos,ignd)
+    real, intent(in) :: fcancmxrow(nlat,nmos,icc)
+    
+    !vegetation biomass related variables taken by mass balance checks
+    real, intent(in), dimension(nlat,nmos,icc) :: gleafmasrow
+    real, intent(in), dimension(nlat,nmos,icc) :: bleafmasrow
+    real, intent(in), dimension(nlat,nmos,icc) :: stemmassrow
+    real, intent(in), dimension(nlat,nmos,icc) :: rootmassrow
+
+    !peatland variables taken by mass balance checks
+    real, intent(in), dimension(nlat,nmos) :: Cmossmasrow
+    real, intent(in), dimension(nlat,nmos) :: peatSoilCrow         !< peat soil C mass, \f$kg C/m^2\f$
+    real, intent(in), dimension(nlat,nmos) :: litrmsmossrow
+
+    !soil and litter variables taken by mass balance checks
+    real, intent(in), dimension(nlat,nmos,iccp2,ignd) :: soilcmasrow
+    real, intent(in), dimension(nlat,nmos,iccp2,ignd) :: litrmassrow
+
+    !water storage related variables taken by mass balance checks
+    real, intent(in) :: THLQROT(nlat,nmos,ignd)
+    real, intent(in) :: THICROT(nlat,nmos,ignd)
+    real, intent(in), dimension(nlat,nmos) :: RCANROT !< Intercepted liquid water stored on canopy \f$[kg m^{-2} ]\f$
+    real, intent(in), dimension(nlat,nmos) :: SCANROT !< Intercepted frozen water stored on canopy \f$[kg m^{-2} ]\f$
+    real, intent(in), dimension(nlat,nmos) :: SNOROT  !< Mass of snow pack \f$[kg m^{-2}]\f$
+
+    !ncycling related variables taken by mass balance checks
+    real, intent(in), dimension(nlat,nmos,iccp1) :: nh4_massrow
+    real, intent(in), dimension(nlat,nmos,iccp1) :: no3_massrow
+    real, intent(in), dimension(nlat,nmos,iccp2) :: nlitrmassrow
+    real, intent(in), dimension(nlat,nmos,iccp2) :: soilnmasrow
+    real, intent(in), dimension(nlat,nmos,icc) :: ngleafmasrow
+    real, intent(in), dimension(nlat,nmos,icc) :: nbleafmasrow
+    real, intent(in), dimension(nlat,nmos,icc) :: nstemmassrow
+    real, intent(in), dimension(nlat,nmos,icc) :: nrootmassrow
+
+    !energy budget related variables taken in by mass balance checks
+    real, intent(in), dimension(nlat,nmos) :: TCANROT !< Vegetation canopy temperature [K]
+    real(r8), intent(in), dimension(nlat,nmos) :: TBARROT !< Vegetation canopy temperature [K]
+    real, intent(in), dimension(nlat,nmos) :: TSNOROT !< Snowpack temperature [K]
+    real, intent(in), dimension(nlat,nmos) :: WSNOROT !< Liquid water content of snow pack \f$[kg m^{-2} ]\f$
+    real, intent(in), dimension(nlat,nmos) :: TPNDROT !< Temperature of ponded water [K]
+    real, intent(in), dimension(nlat,nmos) :: ZPNDROT !< Depth of ponded water [m]
+
+    !aggregated outputs from initial mass balance checks
+    real, intent(in) :: vegCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in vegetation
+    real, intent(in) :: soilCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in soil and litter
+    real, intent(in) :: peatCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in the peatland pools
+    real, intent(in) :: lucMass_initial(nlat) !< temporary storage variable for the total mass of carbon in the LUC pools
+    real, intent(in) :: totalCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in all pools
+
+    real, intent(in) :: soilWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in the soil
+    real, intent(in) :: csWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in the canopy and on the soil surface  
+    real, intent(in) :: totalWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in all pools
+
+    real, intent(in) :: vegNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real, intent(in) :: soilNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
+    real, intent(in) :: lucNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the land use change pools
+    real, intent(in) :: totalNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the vegetation
+
+    real, intent(in) :: TVSTP_initial(nlat) !< internal energy of vegetation
+    real, intent(in) :: TSSTP_initial(nlat) !< internal energy of snow pack
+    real, intent(in) :: TSTP_initial(nlat) !< internal energy of soil 
+    real, intent(in) :: TTOT_initial(nlat) !< total internal energy of all pools
+
+    !aggregated outputs from initial mass balance checks
+    real :: vegCMass_final(nlat) !< temporary storage variable for the total mass of carbon in vegetation
+    real :: soilCMass_final(nlat) !< temporary storage variable for the total mass of carbon in soil and litter
+    real :: peatCMass_final(nlat) !< temporary storage variable for the total mass of carbon in the peatland pools
+    real :: lucMass_final(nlat) !< temporary storage variable for the total mass of carbon in the LUC pools
+    real :: totalCMass_final(nlat) !< temporary storage variable for the total mass of carbon in all pools
+
+    real :: soilWaterMass_final(nlat) !< temporary storage variable for the total mass of water in the soil
+    real :: csWaterMass_final(nlat) !< temporary storage variable for the total mass of water in the canopy and on the soil surface  
+    real :: totalWaterMass_final(nlat) !< temporary storage variable for the total mass of water in all pools
+
+    real :: vegNMass_final(nlat) !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real :: soilNMass_final(nlat) !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
+    real :: lucNMass_final(nlat) !< temporary storage variable for the total mass of nitrogen in the land use change pools
+    real :: totalNMass_final(nlat) !< temporary storage variable for the total mass of nitrogen in the vegetation
+
+    real :: TVSTP_final(nlat) !< internal energy of vegetation
+    real :: TSSTP_final(nlat) !< internal energy of snow pack
+    real :: TSTP_final(nlat) !< internal energy of soil 
+    real :: TTOT_final(nlat) !< total internal energy of all pools
+
+    vegCMass_final = 0
+    soilCMass_final = 0
+    peatCMass_final = 0
+    lucMass_final = 0
+    totalCMass_final = 0
+
+    soilWaterMass_final = 0
+    csWaterMass_final = 0
+    totalWaterMass_final = 0
+
+    vegNMass_final = 0
+    soilNMass_final = 0
+    lucNMass_final = 0
+    totalNMass_final = 0
+
+    massveg = 0
+    TVSTP_final = 0
+    TSSTP_final = 0
+    TSTP_final = 0
+    TTOT_final = 0
+
+    do i=1,nlat
+        if (mode(i) /= "skip") then
+            do j=1,nmos
+                barefrac(i,j) = 1.0 - sum(fcancmxrow(i,j,:))
+                csWaterMass_final(i) = RCANROT(i,j) + SCANROT(i,j) + SNOROT(i,j) + (ZPNDROT(i,j) * RHOW)
+
+                if (ipeatlandrow(i,j) > 0) then
+                    peatCMass_final(i) = Cmossmasrow(i,j) + peatSoilCrow(i,j) + litrmsmossrow(i,j)
+                end if 
+
+                do k = 1,icc
+                    massveg(i,j) = ((fcancmxrow(i,j,k) * (bleafmasrow(i,j,k) + gleafmasrow(i,j,k) + stemmassrow(i,j,k))) * 2) ! assuming biomass is 50% C
+                end do
+
+                TVSTP_final(i) = TVSTP_final(i) + ((((massveg(i,j) * SPHVEG) + (RCANROT(i,j) * SPHW) + (SCANROT(i,j) * SPHICE)) * TCANROT(i,j)) * FAREROT(i,j)) 
+                TSSTP_final(i) = TSSTP_final(i) + ((TSNOROT(i,j) * (HCPICE * SNOROT(i,j) / RHOICE + HCPW * WSNOROT(i,j) / RHOW)) * FAREROT(i,j))
+
+                do k = 1,icc
+                    vegCMass_final(i) =  vegCMass_final(i) + &
+                                            (gleafmasrow(i,j,k) * fcancmxrow(i,j,k) * FAREROT(i,j)) + &
+                                            (bleafmasrow(i,j,k) * fcancmxrow(i,j,k) * FAREROT(i,j)) + &
+                                            (stemmassrow(i,j,k) * fcancmxrow(i,j,k) * FAREROT(i,j)) + &
+                                            (rootmassrow(i,j,k) * fcancmxrow(i,j,k) * FAREROT(i,j))
+                    if (Ncycle_on) then
+                        vegNMass_final(i) =  vegNMass_final(i) + &
+                                                (ngleafmasrow(i,j,k) * fcancmxrow(i,j,k) * FAREROT(i,j) * convertg2kg) + &
+                                                (nbleafmasrow(i,j,k) * fcancmxrow(i,j,k) * FAREROT(i,j) * convertg2kg) + &
+                                                (nstemmassrow(i,j,k) * fcancmxrow(i,j,k) * FAREROT(i,j) * convertg2kg) + &
+                                                (nrootmassrow(i,j,k) * fcancmxrow(i,j,k) * FAREROT(i,j) * convertg2kg)
+                    end if
+                end do
+                do k = 1,ignd
+                    soilWaterMass_final(i) = soilWaterMass_final(i) + &
+                                            (THLQROT(i,j,k) * FAREROT(i,j) * 1000. * DLZWROT(i,j,k)) + &
+                                            (THICROT(i,j,k) * FAREROT(i,j) * 1000. * DLZWROT(i,j,k))
+                    
+                    if (k == 1) then
+                        TSTP_final(I) = TSTP_final(I) + ((((HCPW * THLQROT(i,j,k) + HCPICE * THICROT(i,j,k) + HCPSROT(i,j,k) * (1.0 - THPROT(i,j,k))) * DLZWROT(i,j,k) + HCPSND * (DELZ(k) - DLZWROT(i,j,k))) * TBARROT(i,j) - HCPW * ZPNDROT(i,j) * TPNDROT(i,j))  * FAREROT(i,j))
+                    else
+                        TSTP_final(I) = TSTP_final(I) + ((((HCPW * THLQROT(i,j,k) + HCPICE * THICROT(i,j,k) + HCPSROT(i,j,k) * (1.0 - THPROT(i,j,k))) * DLZWROT(i,j,k) + HCPSND * (DELZ(k) - DLZWROT(i,j,k))) * TBARROT(i,j)) * FAREROT(i,j))
+                    end if
+
+                    do l=1,icc
+                        soilCMass_final(i) = soilCMass_final(i) + &
+                                            (soilcmasrow(i,j,l,k) * fcancmxrow(i,j,l) * FAREROT(i,j)) + &
+                                            (litrmassrow(i,j,l,k) * fcancmxrow(i,j,l) * FAREROT(i,j))                    
+                    end do
+                    soilCMass_final(i) = soilCMass_final(i) + &
+                                            (soilcmasrow(i,j,iccp1,k) * barefrac(i,j) * FAREROT(i,j)) + &
+                                            (litrmassrow(i,j,iccp1,k) * barefrac(i,j) * FAREROT(i,j))  
+                end do
+
+                lucMass_final(i) = lucMass_final(i) + &
+                                    (litrmassrow(i,j,iccp2,1) * FAREROT(i,j)) + &
+                                    (soilcmasrow(i,j,iccp2,1) * FAREROT(i,j))  
+                                    
+                if (Ncycle_on) then 
+                    do l=1,icc
+                        soilNMass_final(i) = soilNMass_final(i) + &
+                                                (soilnmasrow(i,j,l) * fcancmxrow(i,j,l) * FAREROT(i,j) * convertg2kg) + &
+                                                (nlitrmassrow(i,j,l) * fcancmxrow(i,j,l) * FAREROT(i,j) * convertg2kg) + &
+                                                (nh4_massrow(i,j,l) * fcancmxrow(i,j,l) * FAREROT(i,j) * convertg2kg) + &
+                                                (no3_massrow(i,j,l) * fcancmxrow(i,j,l) * FAREROT(i,j) * convertg2kg)   
+                    end do
+                        soilNMass_final(i) = soilNMass_final(i) + &
+                                                (soilnmasrow(i,j,iccp1) * barefrac(i,j) * FAREROT(i,j) * convertg2kg) + &
+                                                (nlitrmassrow(i,j,iccp1) * barefrac(i,j) * FAREROT(i,j) * convertg2kg) + &
+                                                (nh4_massrow(i,j,iccp1) * barefrac(i,j) * FAREROT(i,j) * convertg2kg) + &
+                                                (no3_massrow(i,j,iccp1) * barefrac(i,j) * FAREROT(i,j) * convertg2kg)
+                        lucNMass_final(i) = lucMass_final(i) + &
+                                                (soilnmasrow(i,j,iccp2) * FAREROT(i,j) * convertg2kg) + &
+                                                (nlitrmassrow(i,j,iccp2) * FAREROT(i,j) * convertg2kg) 
+                end if
+            end do
+        end if
+    end do
+
+    totalCMass_final = vegCMass_final + soilCMass_final + peatCMass_final + lucMass_final
+    totalWaterMass_final = csWaterMass_final + soilWaterMass_final
+    totalNMass_final = soilNMass_final + vegNMass_final
+    TTOT_final = TVSTP_final + TSSTP_final + TSTP_final
+
+    do i=1,nlat
+        if (mode(i) /= "skip") then
+            if ((abs(vegCMass_final(i) - vegCMass_initial(i)) >= dynTilingTolrance) .or. &
+                (abs(soilCMass_final(i) - soilCMass_initial(i)) >= dynTilingTolrance) .or. &
+                (abs(peatCMass_final(i) - peatCMass_initial(i)) >= dynTilingTolrance) .or. &
+                (abs(lucMass_final(i) - lucMass_initial(i)) >= dynTilingTolrance) .or. &
+                (abs(totalCMass_final(i) - totalCMass_initial(i)) >= dynTilingTolrance) .or. &
+                (abs(soilWaterMass_final(i) - soilWaterMass_initial(i)) >= dynTilingTolrance) .or. &
+                (abs(csWaterMass_final(i) - csWaterMass_initial(i)) >= dynTilingTolrance) .or. &
+                (abs(totalWaterMass_final(i) - totalWaterMass_initial(i)) >= dynTilingTolrance) .or. &
+                (abs(vegNMass_final(i) - vegNMass_initial(i)) >= dynTilingTolrance) .or. &
+                (abs(soilNMass_final(i) - soilNMass_initial(i)) >= dynTilingTolrance) .or. &
+                (abs(totalNMass_final(i) - totalNMass_initial(i)) >= dynTilingTolrance) .or. &
+                (abs(TVSTP_final(i) - TVSTP_initial(i)) >= dynTilingTolranceEnergy) .or. &
+                (abs(TSSTP_final(i) - TSSTP_initial(i)) >= dynTilingTolranceEnergy) .or. &
+                (abs(TSTP_final(i) - TSTP_initial(i)) >= dynTilingTolranceEnergy) .or. &
+                (abs(TTOT_final(i) - TTOT_initial(i)) >= dynTilingTolranceEnergy)) then
+
+                print *, "error in finalMassEnergyBalance checks"
+                print *, "---mass balence check results---"
+                print *, "nlat = ",i
+                print *, "---carbon"
+                print *, 'vegCMass_initial = ', vegCMass_initial(i), ' vegCMass_final = ', vegCMass_final(i), 'diff = ', vegCMass_final(i) - vegCMass_initial(i)
+                print *, 'soilCMass_initial = ', soilCMass_initial(i), ' soilCMass_final = ', soilCMass_final(i), 'diff = ', soilCMass_final(i) - soilCMass_initial(i)
+                print *, 'peatCMass_initial = ', peatCMass_initial(i), ' peatCMass_final = ', peatCMass_final(i), 'diff = ', peatCMass_final(i) - peatCMass_initial(i)
+                print *, 'lucMass_initial = ', lucMass_initial(i), ' lucMass_final = ', lucMass_final(i), 'diff = ', lucMass_final(i) - lucMass_initial(i)
+                print *, 'totalCMass_initial = ', totalCMass_initial(i), ' totalCMass_final = ', totalCMass_final(i), 'diff = ', totalCMass_final(i) - totalCMass_initial(i)
+                print *, "---water"
+                print *, 'soilWaterMass_initial = ', soilWaterMass_initial(i), ' soilWaterMass_final = ', soilWaterMass_final(i), 'diff = ', soilWaterMass_final(i) - soilWaterMass_initial(i)
+                print *, 'csWaterMass_initial = ', csWaterMass_initial(i), ' csWaterMass_final = ', csWaterMass_final(i), 'diff = ', csWaterMass_final(i) - csWaterMass_initial(i)
+                print *, 'totalWaterMass_initial = ', totalWaterMass_initial(i), ' totalWaterMass_final = ', totalWaterMass_final(i), 'diff = ', totalWaterMass_final(i) - totalWaterMass_initial(i)
+                if (Ncycle_on) then 
+                    print *, "---nitrogen"
+                    print *, 'vegNMass_initial = ', vegNMass_initial(i), ' vegNMass_final = ', vegNMass_final(i), 'diff = ', vegNMass_final(i) - vegNMass_initial(i)
+                    print *, 'soilNMass_initial = ', soilNMass_initial(i), ' soilNMass_final = ', soilNMass_final(i), 'diff = ', soilNMass_final(i) - soilNMass_initial(i)
+                    print *, 'lucNMass_initial = ', lucNMass_initial(i), ' lucNMass_final = ', lucNMass_final(i), 'diff = ', lucNMass_final(i) - lucNMass_initial(i)
+                    print *, 'totalNMass_initial = ', totalNMass_initial(i), ' totalNMass_final = ', totalNMass_final(i), 'diff = ', totalNMass_final(i) - totalNMass_initial(i)
+                end if
+                print *, "---energy"
+                print *, 'TVSTP_initial = ', TVSTP_initial(i), ' TVSTP_final = ', TVSTP_final(i), 'diff = ', TVSTP_final(i) - TVSTP_initial(i)
+                print *, 'TSSTP_initial = ', TSSTP_initial(i), ' TSSTP_final = ', TSSTP_final(i), 'diff = ', TSSTP_final(i) - TSSTP_initial(i)
+                print *, 'TSTP_initial = ', TSTP_initial(i), ' TSTP_final = ', TSTP_final(i), 'diff = ', TSTP_final(i) - TSTP_initial(i)
+                print *, 'TTOT_initial = ', TTOT_initial(i), ' TTOT_final = ', TTOT_final(i), 'diff = ', TTOT_final(i) - TTOT_initial(i)
+                print *, "--------------------------------"
+                call errorHandler('finalMassEnergyBalance', - 1)
+            end if
+        end if
+    end do
+
+  end subroutine !finalMassEnergyBalance
+  !! @}
+  ! ---------------------------------------------------------------------------------------------------
+
+  !> \ingroup dynamicTiling_majority3d
+  !! @{
+  !> This function is used by the tile copying subroutine to find the most common value within a vector
+  !> @author S.R. Curasi
+  function majority3d(val,dim,nlat,nmos,inputLength,outputIndex,inputIndex,mode)
+
+      implicit none
+
+      integer, intent(in) :: nlat,nmos,inputLength(nlat), outputIndex(nlat), inputIndex(nlat,maxval(inputLength)),dim !< variables from the main subroutine that are required
+      integer, intent(in) :: val(nlat,nmos,dim) !< the values to be operated on from the tiles in question
+      real :: majority3d(nlat,nmos,dim) !< the output into which calculations are done
+      integer :: max_freq = 0, ans = -1, curr_freq
+      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy) 
+      integer :: i, k, j, l
+
+      majority3d = val
+      
+      do i =1,nlat
+        if (mode(i) /= "skip") then
+            do j = 1,dim
+            max_freq = 0
+            ans = -1
+            if(inputLength(i) == 1) then
+                ans = val(i,inputIndex(i,1),j)
+            else if (inputLength(i) > 1) then
+                    ans = val(i,inputIndex(i,1),j)
+                    do k = 1,inputLength(i)
+                        curr_freq = 1
+                        do l=k+1,inputLength(i)
+                            if (val(i,inputIndex(i,k),j) == val(i,inputIndex(i,l),j)) then
+                                curr_freq = curr_freq + 1
+                            end if
+                            if (max_freq < curr_freq) then
+                                max_freq = curr_freq
+                                ans = val(i,inputIndex(i,k),j)
+                            end if
+                        end do
+                    end do
+            else
+                print * ,'majority3d function: invalid inputs to the majority3d function'
+                call errorHandler('majority3d', - 1)
+            end if
+            majority3d(i,outputIndex(i),j) = ans
+            end do
+        end if
+      end do
+  RETURN
+  end function majority3d
+  !! @}
+  ! ---------------------------------------------------------------------------------------------------
+
+  !> \ingroup dynamicTiling_majorityarea3d
+  !! @{
+  !> This function is used by the tile copying subroutine to find the value within a vector which represents the largest area
+  !> @author S.R. Curasi
+  function majorityarea3d(val,dim,nlat,nmos,inputLength,outputIndex,inputIndex,FAREROT,mode)
+
+       implicit none
+
+      integer, intent(in) :: nlat,nmos,inputLength(nlat), outputIndex(nlat), inputIndex(nlat,maxval(inputLength)),dim !< variables from the main subroutine that are required
+      integer, intent(in) :: val(nlat,nmos,dim) !< the values to be operated on from the tiles in question
+      real, intent(in) :: FAREROT(nlat,nmos)
+      real :: majorityarea3d(nlat,nmos,dim) !< the output into which calculations are done
+      integer :: max_freq = 0, ans = -1, curr_freq
+      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy) 
+      integer :: i, k, j, l
+
+      majorityarea3d = val
+      
+      do i =1,nlat
+        if (mode(i) /= "skip") then
+            do j = 1,dim
+            max_freq = 0
+            ans = -1
+            if(inputLength(i) == 1) then
+                ans = val(i,inputIndex(i,1),j)
+            else if (inputLength(i) > 1) then
+                    ans = val(i,inputIndex(i,1),j)
+                    do k = 1,inputLength(i)
+                        curr_freq = FAREROT(i,inputIndex(i,k))
+                        do l=k+1,inputLength(i)
+                            if (val(i,inputIndex(i,k),j) == val(i,inputIndex(i,l),j)) then
+                                curr_freq = curr_freq + FAREROT(i,inputIndex(i,k))
+                            end if
+                            if (max_freq < curr_freq) then
+                                max_freq = curr_freq
+                                ans = val(i,inputIndex(i,k),j)
+                            end if
+                        end do
+                    end do
+            else
+                print * ,'majorityarea3d function: invalid inputs to the majorityarea3d function'
+                call errorHandler('majorityarea3d', - 1)
+            end if
+            majorityarea3d(i,outputIndex(i),j) = ans
+            end do
+        end if
+      end do
+  RETURN
+  end function majorityarea3d
+  !! @}
+  ! ---------------------------------------------------------------------------------------------------
+
+  !> \ingroup dynamicTiling_weightedAvg2d
+  !! @{
+  !> This function calculates the weighted average of a two dimensional variable (it takes the variable [val] as an input)
+  !> @author S.R. Curasi
+  function weightedAvg2d(val,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+      
+      implicit none
+
+      integer, intent(in) :: nlat,nmos, inputLength(nlat), headTile(nlat), outputIndex(nlat), inputIndex(nlat,maxval(inputLength)) !< variables from the main subroutine that are required
+      real, intent(in) :: val(nlat,nmos) !< the input variable to be averaged and returned
+      real, intent(in) :: FAREROT(nlat,nmos)
+      real :: weightedAvg2d(nlat,nmos) !< the variable into which calculations are done
+      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy) 
+      integer :: i, j
+
+      weightedAvg2d = val
+      do i=1,nlat
+        if (mode(i) /= "skip") then
+            weightedAvg2d(i,outputIndex(i)) = 0
+            do j=1,inputLength(i)
+                weightedAvg2d(i,outputIndex(i)) =  weightedAvg2d(i,outputIndex(i)) + (val(i,inputIndex(i,j)) * FAREROT(i,inputIndex(i,j)))
+            end do
+            weightedAvg2d(i,outputIndex(i)) = weightedAvg2d(i,outputIndex(i))/sum(FAREROT(i,inputIndex(i,:)))
+        end if
+      end do
+  RETURN
+  end function weightedAvg2d
+  !! @}
+  ! ---------------------------------------------------------------------------------------------------
+
+  !> \ingroup dynamicTiling_weightedAvg3d
+  !! @{
+  !> This function calculates the weighted average of a three dimensional variable (it takes the variable [val] and one additional dimensions [dim] as inputs)
+  !> @author S.R. Curasi
+  function weightedAvg3d(val,dim,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+      
+      implicit none
+
+      integer, intent(in) :: nlat,nmos,inputLength(nlat), headTile(nlat), outputIndex(nlat), inputIndex(nlat,maxval(inputLength)) !< variables from the main subroutine that are required
+      integer, intent(in) :: dim !< the additional dimension (i.e. not nlat or nmos) for the variable in question
+      real, intent(in) :: FAREROT(nlat,nmos)
+      real, intent(in) :: val(nlat,nmos,dim) !< the input variable to be averaged and returned
+      real :: weightedAvg3d(nlat,nmos,dim) !< the variable into which calculations are done
+      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy) 
+      integer :: i, j
+
+      weightedAvg3d = val
+      do i=1,nlat
+        if (mode(i) /= "skip") then
+            weightedAvg3d(i,outputIndex(i),:) = 0
+            do j=1,inputLength(i)
+                weightedAvg3d(i,outputIndex(i),:) =  weightedAvg3d(i,outputIndex(i),:) + (val(i,inputIndex(i,j),:) * FAREROT(i,inputIndex(i,j)))
+            end do
+            weightedAvg3d(i,outputIndex(i),:) = weightedAvg3d(i,outputIndex(i),:)/sum(FAREROT(i,inputIndex(i,:)))
+        end if
+      end do
+  RETURN
+  end function weightedAvg3d
+  !! @}
+  ! ---------------------------------------------------------------------------------------------------
+
+  !> \ingroup dynamicTiling_weightedAvg4d
+  !! @{
+  !> This function calculates the weighted average of a four dimensional variable (it takes the variable [val] and two additional dimensions [dim1,dim2] as inputs)
+  !> @author S.R. Curasi
+  function weightedAvg4d(val,dim1,dim2,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+      
+      implicit none
+
+      integer, intent(in) :: nlat,nmos,inputLength(nlat), headTile(nlat), outputIndex(nlat), inputIndex(nlat,maxval(inputLength)) !< variables from the main subroutine that are required
+      integer, intent(in) :: dim1, dim2 !< the two additional dimensions (i.e. not nlat or nmos) for the variable in question
+      real, intent(in) :: FAREROT(nlat,nmos)
+      real, intent(in) :: val(nlat,nmos,dim1,dim2) !< the input variable to be averaged and returned
+      real :: weightedAvg4d(nlat,nmos,dim1,dim2) !< the variable into which calculations are done
+      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy) 
+      integer :: i, j
+
+      weightedAvg4d = val
+      do i=1,nlat
+        if (mode(i) /= "skip") then
+            weightedAvg4d(i,outputIndex(i),:,:) = 0
+            do j=1,inputLength(i)
+                weightedAvg4d(i,outputIndex(i),:,:) =  weightedAvg4d(i,outputIndex(i),:,:) + (val(i,inputIndex(i,j),:,:) * FAREROT(i,inputIndex(i,j)))
+            end do
+            weightedAvg4d(i,outputIndex(i),:,:) = weightedAvg4d(i,outputIndex(i),:,:)/sum(FAREROT(i,inputIndex(i,:)))
+        end if
+      end do
+    weightedAvg4d = weightedAvg4d
+  RETURN
+  end function weightedAvg4d
+  !! @}
+  ! ---------------------------------------------------------------------------------------------------
+
+!> \ingroup dynamicTiling_weightedAvg3dr8
+  !! @{
+  !> This function calculates the weighted average of a three dimensional variable with 64 bit precision (it takes the variable [val] and one additional dimensions [dim] as inputs)
+  !> @author S.R. Curasi
+  function weightedAvg3dr8(val,dim,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
+
+      use, intrinsic :: iso_fortran_env, only: r8=>real64
+
+      implicit none
+      
+      integer, intent(in) :: nlat,nmos,inputLength(nlat), headTile(nlat), outputIndex(nlat), inputIndex(nlat,maxval(inputLength)) !< variables from the main subroutine that are required
+      integer, intent(in) :: dim !< the additional dimension (i.e. not nlat or nmos) for the variable in question
+      real, intent(in) :: FAREROT(nlat,nmos)
+      real(r8), intent(in) :: val(nlat,nmos,dim) !< the input variable to be averaged and returned
+      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy) 
+      real(r8) :: weightedAvg3dr8(nlat,nmos,dim) !< the variable into which calculations are done
+      integer :: i, j
+
+      weightedAvg3dr8 = val
+      do i=1,nlat
+        if (mode(i) /= "skip") then
+            weightedAvg3dr8(i,outputIndex(i),:) = 0
+            do j=1,inputLength(i)
+                weightedAvg3dr8(i,outputIndex(i),:) =  weightedAvg3dr8(i,outputIndex(i),:) + (val(i,inputIndex(i,j),:) * FAREROT(i,inputIndex(i,j)))
+            end do
+            weightedAvg3dr8(i,outputIndex(i),:) = weightedAvg3dr8(i,outputIndex(i),:)/sum(FAREROT(i,inputIndex(i,:)))
+        end if
+      end do
+  RETURN
+  end function weightedAvg3dr8
+  !! @}
+  ! ---------------------------------------------------------------------------------------------------
+
+  !> \namespace dynamicTiling
+  !! Dynamic tiling toolkit 
+  !! @author S.R. Curasi
+  !!
+  !! Overview
+  !!
+  !!
+  !!
+  !! How to use this tool kit
+  !!
+  !! The functions in this toolikit can be divided into a few groups. When dynamic tiling is on cleanTiles runs regulalry is used to ensure the model
+  !! runs efficiently and that there is generally enough space avaliable for tiles to be manipulated. moveSplitCopyTiles is the major
+  !! functions within the tool kit that is used in constructing the simulation. In order to use this tool an event needs to be broke down into a 
+  !! series of operations that move, split or copy some group of tiles.
+  !!
+  !! For example if a harvest occurs in a particular time step the dynamic harvest subroutine flags a group of tiles that are going to be
+  !! split to create a new tile and the desired area of the resulting tile. Then once the tile had been created and we're certain mass balance is preserved
+  !! the dynamic harvest subroutine disturbs the actual tile, by removing the vegetation and allocating it to the various disturbance pools. 
+  !!
+  !! In the future it should be possible to use this toolkit to accomplish more complex operations. For example in the operation above after the new tile is distrubed
+  !! it could be converted to farmland by modifying the fractional area of the pfts and then assigned to a new group in the control vector. Ideally these more complex
+  !! changes would occur after the tile has been split in a seperate subroutine. As long valid tile control flags are assigned and the assumptions below are followed
+  !! the over
+  !!
+  !! General rules and assumptions
+  !! 1. Priority should be given to the left most tiles (i.e. closest to index 1) ideally the oldest tiles will be stored as close to index 1 as possible 
+  !! this rule is also used to resolve any conflicts between tiles it is also enshined in the way the output tile location is determine in moveSplitCopyTiles
+  !!
+  !! 2. In order to be merged, or split tiles must have the same pft fractional area
+  !!
+  !! 3. Any event like disturbance which move around mass or alter the fractional area of pfts should occur seperate from tiles being split or merged
+  !! to ensure the functions in this module are universally applicable and to prevent mass balance issues
+  !!
+  !! 4. These subroutines should opperate on the smallest set of variables possible (i.e. variables in the initialization file) and then trigger any normal setup, 
+  !! to occur afterwards
+  !!
+  !! 5. The control vector should be in increasing order and use the following numberical flags
+  !!    a. 0 = protected tile (which these subroutines will ignore)
+  !!    b. 1 = group 1 modifiable tiles (there can be as many modifiable tiles as memory will allow, these tiles can created destoyed or moved)
+  !!    c. -1 = the group 1 head tile (there can only be one head tile, this tile can never be destroyed, and this tile determines the abiotic properties of all subseqent group 1 tiles)
+  !!    d. other numerical flags (i.e. 2, 3, 4) and their coresponding head tile flags (i.e. -2, -3, -4) could be used for future tile groups
+  !!
+  !! Constituent functions and subroutine
+  !!
+  !! 1. orderTiles: This will be a high level subroutine that keeps the tiles neat and in order. This should be run after any complex tile creation event  
+  !! and before the initilization file is written out
+  !!
+  !! 2. cleanTiles: This will be a high level subroutine that runs regularly to merge extra tiles for computational efficiency
+  !!
+  !! 3. calculateSimilarityMatrix: This will be a subroutine used in clean tiles and order tiles to create a matrix that shows how similar tiles are to one another
+  !!
+  !! 4. moveSplitCopyTiles: This will be the most important function in the subroutine which allows tiles to be moved, split or copied
+  !!
+  !! 5. initialMassEnergyBalance: This subroutine calculates the intial total mass of carbon, water, ect in a grid cell under consideration
+  !! it is based heavily upon the per-grid cell output calculations done in prepareOutputs.f90. The calculations are done this way 
+  !! becuase tile copying alters both the mass variables and fractional areas of the tiles and therefore all of this information
+  !! needs to be taken into account to avoid any discrepencies it takes as its inputs various bits of info about the model setup [DLZWROT],
+  !! the fractional area of the tiles [FAREROT], the fractional cover of pfts [fcancmxrow], and all the major mass based variables [ gleafmasrow,THLQROT,THICROT,soilcmas]
+  !! it then returns the results of it's calculations for each variable to it's coresponding "_initial" storage variable [THLQROT_initial,THICROT_initial, gleafmasrow_initial,soilcmasrow_initial]
+  !!
+  !! 6. finalMassEnergyBalance: This subroutine calculates the final total mass of carbon, water, ect in a grid cell under consideration
+  !! and then compares the results to their coresponding "_initial" stored versions outputed by initialMassEnergyBalance
+  !! the inputs, outputs and much of the calculations done in this function are the same as in initialMassEnergyBalance
+  !! the calculations and comparisons use the "_final" variables which are internal to the subroutine
+  !! if mass balance is not conserved it indicates an issue and this subroutine will kill the run for the particular cell
+  !!
+  !! 7. majority3d: This function is used to determine the most common value within a 3d variable. In cases where 
+  !! there are multiple values that occur with the same frequency this function defaults to the leftmost (lowest) index
+  !! this function can be used to copy control flags (i.e. lfstatus)
+  !! its inputs are the variable in question [val] its dimensions [nlat,nmos] a dimension which depends upon the variable
+  !! under consideration [dim], infomration about which tiles to operate on [inputLength,outputIndex,inputIndex]
+  !!
+  !! 8. majorityarea3d: This function is used to determine the value within a 3d variable which represents the largest area
+  !! it is very similar to majority, except it weights the results by the fractional area of the tile in question
+  !! this function also defaults to the leftmost (lowest) index 
+  !! this function can be used to copy control flags (i.e. lfstatus)
+  !! its inputs are the variable in question [val] its dimensions [nlat,nmos] a dimension which depends upon the variable
+  !! under consideration [dim], infomration about which tiles to operate on [inputLength,outputIndex,inputIndex] and tile area [FAREROT]
+  !!
+  !! 9. weightedAvg2d: This function is used to determine the area weighted average of a 2d variable it uses information 
+  !! about which tiles should be operated on [outputIndex,headTile,inputLength,inputIndex] the area of the tiles [FAREROT] 
+  !! the variable itself [val] and its dimensions [nlat,nmos]
+  !!
+  !! 10. weightedAvg3d: This function is used to determine the area weighted average of a 3d variable it uses information 
+  !! about which tiles should be operated on [outputIndex,headTile,inputLength,inputIndex] the area of the tiles [FAREROT] 
+  !! the variable itself [val], its basic dimensions [nlat,nmos] and one dimension which depends upon the variable under consideration [dim]
+  !!
+  !! 11. weightedAvg4d: This function is used to determine the area weighted average of a 4d variable it uses information 
+  !! about which tiles should be operated on [outputIndex,headTile,inputLength,inputIndex] the area of the tiles [FAREROT] 
+  !! the variable itself [val], its basic dimensions [nlat,nmos] and two dimension which depend upon the variable under
+  !! consideration [dim1, dim2]
+  !!
+  !! 12. weightedAvg3dr8: This function is the same as weightedAvg3d except the variable it accepts [val] can have 64bit precision
+  !! currently this function is only used with TBARROT
+  !!
+  !> \file
+end module dynamicTiling

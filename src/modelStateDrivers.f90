@@ -43,6 +43,8 @@ module modelStateDrivers
   real, dimension(:), allocatable :: FERFromFile          !< The array of FER from the FERFile
   integer, dimension(:), allocatable :: DEPTime           !< The time from the DEP file
   real, dimension(:), allocatable :: DEPFromFile          !< The array of DEP from the DEPFile
+  integer, dimension(:), allocatable :: TIMTime         !< The time from the timber harvest file
+  real, dimension(:), allocatable :: TIMFromFile          !< The array of timber harvest from the timber harvest file
   real(r8), dimension(:), allocatable :: OBSWETFTime      !< The time from the observed wetland distribution file
   real, dimension(:), allocatable :: OBSWETFFromFile      !< The array of observed wetland distribution from the OBSWETFFile
 
@@ -94,6 +96,8 @@ module modelStateDrivers
   character(80) :: ferVarName                     !> Name of variable in file
   integer :: depid                                !> netcdf file id for the deposition input file
   character(80) :: depVarName                     !> Name of variable in file
+  integer :: timid                                !> netcdf file id for the timber harvest input file
+  character(80) :: timVarName                     !> Name of variable in file
   integer :: obswetid                             !> netcdf file id for the observed wetland distribution input file
   character(80) :: obswetVarName                  !> Name of variable in file
   integer :: albid                                !> netcdf file id for the 4 band albedo parameter look up table (only if isnoalb = 1)
@@ -154,6 +158,10 @@ contains
     LUCFile                 => c_switch%LUCFile,              & !< character(350): 
     FERFile                 => c_switch%FERFile,              & !< character(350): 
     DEPFile                 => c_switch%DEPFile,              & !< character(350): 
+    timberHarvestFile       => c_switch%timberHarvestFile,    & !< character(350): 
+    tileAgeReset           => c_switch%tileAgeReset,          & !< logical:
+    timberHarvest           => c_switch%timberHarvest,        & !< logical:
+    dynamicTilingOn     => c_switch%dynamicTilingOn,        & !< logical:
     OBSWETFFile             => c_switch%OBSWETFFile,          & !< character(350): 
     ctem_on                 => c_switch%ctem_on,              & !< logical: 
     Ncycle_on               => c_switch%Ncycle_on,            & !< logical: 
@@ -530,7 +538,21 @@ contains
         depVarName = ncGetVarName(depid)
       end if
     end if
-    
+
+    if (dynamicTilingOn .or. timberHarvest) then
+
+        !perform a check and stop the model if CTEM is off, competition is on or agricultural LUC is on
+        if ((.not. (ctem_on)) .or. (lnduseon) .or. (PFTCompetition)) then
+          write(6, * ) 'dynamic tiling and timber harvest not avaliable with competition, agricultural LUC or when ctem is off'
+          print*,'----- Run aborting. -----'
+          stop
+        end if
+
+        timid = ncOpen(timberHarvestFile,nf90_nowrite)
+        call checkTimeUnits(timid,LUCFile)  ! Check that the file has the expected time units      
+        timVarName = ncGetVarName(timid)
+      end if
+
     !> Open the meteorological forcing files and find the variable name in the file
     metFssId    = ncOpen(metFileFss,nf90_nowrite)
     call checkTimeUnits(metFssId,metFileFss)  ! Check that the file has the expected time units      
@@ -628,6 +650,8 @@ contains
                                                           !!          useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
                                                           !!          useTracer = 3 [Not implemented yet means the tracer is 13C and will then call a 13C fractionation scheme. 
     isnoalb           => c_switch%isnoalb,              & !< integer: 
+    dynamicTilingOn     => c_switch%dynamicTilingOn,        & !< logical:
+    tileAgeReset      => c_switch%tileAgeReset,         & !< logical
     fcancmxrow        => vrot%fcancmx,                  & !< real, dimension(:,:,:) :! 
     gleafmasrow       => vrot%gleafmas,                 & !< real, dimension(:,:,:) : Green leaf mass for each of the CTEM pfts, \f$kg c/m^2\f$ 
     gleafmas_NSrow     => vrot%gleafmas_ns,             & !< real, dimension(:,:,:) :! 
@@ -701,6 +725,8 @@ contains
     co2i1csrow        => vrot%co2i1cs,                  & !< real, dimension(:,:,:) :
     co2i2cgrow        => vrot%co2i2cg,                  & !< real, dimension(:,:,:) :
     co2i2csrow        => vrot%co2i2cs,                  & !< real, dimension(:,:,:) :
+    controlVector     => vrot%controlVector,            & !< integer, dimension(nlat,nmos)
+    tileAgerow        => vrot%tileAgerow,               & ! !< real, dimension(nlat,nmos)
 
     tracerGLeafMass   => tracer%gLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
     tracerBLeafMass   => tracer%bLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
@@ -775,6 +801,11 @@ contains
       Z0ORROW(i) = 0.0
       GGEOROW(i) = 0.0
     end do
+
+    if(dynamicTilingOn) controlVector = ncGet2DVar(initid, 'control_vector', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
+
+    if(dynamicTilingOn .and. .not.(tileAgeReset)) tileAgerow = ncGet2DVar(initid, 'tile_age', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
+    if(dynamicTilingOn .and. tileAgeReset) tileAgerow = 0
 
     DRNROT = ncGet2DVar(initid, 'DRN', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
     SDEPROT = ncGet2DVar(initid, 'SDEP', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
@@ -1143,6 +1174,7 @@ contains
     PFTCompetition    => c_switch%PFTCompetition,       & !< logical: 
     lnduseon          => c_switch%lnduseon,             & !< logical: 
     useTracer         => c_switch%useTracer,            & !< integer: 
+    dynamicTilingOn     => c_switch%dynamicTilingOn,        & !< logical:
     ipeatlandrow      => vrot%ipeatland,                & !< integer, dimension(:,:) : Peatland switch: 0 = not a peatland, 1 = bog, 2 = fen 
     fcancmxrow        => vrot%fcancmx,                  & !< real, dimension(:,:,:) :! 
     gleafmasrow       => vrot%gleafmas,                 & !< real, dimension(:,:,:) :! 
@@ -1220,6 +1252,8 @@ contains
     bnf_antrow        => vrot%bnf_ant,                  & !< real, dimension(:,:,:) :
     nlitrmassrow      => vrot%nlitrmass,                & !< real, dimension(:,:,:) : 
     soilnmasrow       => vrot%soilnmas,                 & !< real, dimension(:,:,:) : 
+    controlVector     => vrot%controlVector,            & !< integer, dimension(nlat,nmos)
+    tileAgerow        => vrot%tileAgerow,               & !< real, dimension(nlat,nmos)
     FCANROT           => class_rot%FCANROT,             & !< real, dimension(:,:,:) : 
     FAREROT           => class_rot%FAREROT,             & !< real, dimension(:,:)   : 
     TBARROT           => class_rot%TBARROT,             & !< real(r8), dimension(:,:,:) : 
@@ -1237,6 +1271,7 @@ contains
     GROROT            => class_rot%GROROT,              & !< real, dimension(:,:)   : 
     maxAnnualActLyr   => class_rot%maxAnnualActLyrROT,  & !< real, dimension(:,:)   : Active layer depth maximum over the e-folding period specified by parameter eftime (m). 
     SDEPROT           => class_rot%SDEPROT              & !< real, dimension(:,:)   : 
+
     )
 
     call ncPut2DVar(rsid, 'FARE', FAREROT,start = [lonIndex,latIndex,1], count = [1,1,nmos])
@@ -1368,6 +1403,11 @@ contains
 
       end if ! PFTCompetition
 
+      if(dynamicTilingOn) then
+        call ncPut2DVar(rsid, 'control_vector', real(controlVector), start = [lonIndex,latIndex,1], count = [1,1,nmos])
+        call ncPut2DVar(rsid, 'tile_age', tileAgerow, start = [lonIndex,latIndex,1], count = [1,1,nmos])
+      end if
+
     end if ! ctem_on
 
     end associate
@@ -1449,6 +1489,7 @@ contains
     popdinrow       => vrot%popdin,                     & !< real, dimension(:,:) : 
     nfertilrow      => vrot%nfertil,                    & !< real, dimension(:,:) : 
     ndepositrow     => vrot%ndeposit,                   & !< real, dimension(:,:) : 
+    timharvrow      => vrot%timharvrow,                  & !< real, dimension(:) :
     fcancmxrow      => vrot%fcancmx                     & !< real, dimension(:,:,:) : 
     )
 
@@ -1972,6 +2013,37 @@ contains
 
       end if
 
+    case ('TIMHAR') ! timber harvest with dynamic tiling
+
+      lengthOfFile = ncGetDimLen(timid, 'time')
+      allocate(fileTime(lengthOfFile))
+
+      fileTime = ncGetTime(timid, 'time', start = 1, count = lengthOfFile)
+      fileTime=aint(fileTime/10000)
+
+      if (.not. projectedGrid) then
+        lonloc = closestCell(timid,'lon',longitude)
+        latloc = closestCell(timid,'lat',latitude)
+      else
+        ! For projected grids, we use the index of the cells, not their coordinates.
+        lonloc = projLonInd
+        latloc = projLatInd
+      end if
+
+
+      ! Find the requested years in the file.
+      arrindex = fndloc(fileTime,real(readMetStartYear,kind=r8),1)
+      if (arrindex == 0) stop ('getInput says: The timber harvest file does not contain first requested year')
+      if (metLoop > 1) stop ('getInput says: timber harvest with tiling does not make sense when recycling MET years')
+      arrindex2 = fndloc(fileTime,real(readMetEndYear,kind=r8),1)
+      if (arrindex2 == 0) stop ('getInput says: The timber harvest file does not contain last requested year')
+      ntimes = arrindex2 - arrindex + 1
+      ! Read in and keep only the required elements.
+      allocate(TIMFromFile(ntimes))
+      TIMFromFile = ncGet1DVar(timid,trim(timVarName),start = [lonloc,latloc,arrindex], count = [1,1,ntimes])
+      allocate(TIMTime(ntimes))
+      TIMTime = int(fileTime(arrindex:arrindex2))
+
     case ('FourBandAlbedo') ! Four-band albedo parameters
 
       ! Read in the look up table that is used by the four-band albedo parameterization
@@ -2132,7 +2204,7 @@ contains
     integer, intent(in) :: yearNeeded
     integer, intent(in), optional :: imonth
     integer, intent(in), optional :: iday
-    integer, intent(in), optional :: dom            ! day of month
+    integer, intent(in), optional :: dom            ! day of monthncmxrow
     integer :: arrindex, lengthTime, i, m
     real(r8) :: LGHTTimeNow, OBSWTimeNow, BCdepTimeNow
     character(4) :: seqstring
@@ -2144,6 +2216,7 @@ contains
     popdinrow       => vrot%popdin,                     & !< real, dimension(:,:) : 
     nfertilrow      => vrot%nfertil,                    & !< real, dimension(:,:) : 
     ndepositrow     => vrot%ndeposit,                   & !< real, dimension(:,:) : 
+    timharvrow      => vrot%timharvrow,                 & !< real, timharvrow(:) :
     nfcancmxrow     => vrot%nfcancmx,                   & !< real, dimension(:,:,:) : 
     transientLGHT   => c_switch%transientLGHT,          & !< logical: 
     fixedYearLGHT   => c_switch%fixedYearLGHT,          & !< integer: 
@@ -2226,6 +2299,18 @@ contains
         m = 1 ! FLAG this is set up only for 1 tile at PRESENT ! JM
         if (nmos > 1) stop ('updateInput for LUC only set up for 1 tile at present')
         nfcancmxrow(i,m,:) = LUCFromFile(:,arrindex)
+      end if
+
+    case ('TIMHAR')
+
+      ! Find the requested year in the file.
+      arrindex = fndloc(TIMTime,yearNeeded,1)
+      if (arrindex == 0) then
+        write (seqstring,'(I0)') yearNeeded
+        call abandonCell('updateInput says: The timber harvest file does not contain requested year: '//seqstring)
+      else
+        i = 1 ! offline nlat is always 1 so just set
+        timharvrow(i) = TIMFromFile(arrindex)
       end if
 
     case ('FER') ! Nitrogen Fertilizer
@@ -2779,6 +2864,8 @@ contains
     if (allocated(OBSWETFFromFile)) deallocate(OBSWETFFromFile)
     if (allocated(BCDepTime)) deallocate(BCDepTime)
     if (allocated(BCDepFromFile)) deallocate(BCDepFromFile)
+    if (allocated(TIMFromFile)) deallocate(TIMFromFile)
+    if (allocated(TIMTime)) deallocate(TIMTime)
 
     deallocate(metTime,metFss,metFdl,metPre,metPres,metQa,metTa,metUv)
 

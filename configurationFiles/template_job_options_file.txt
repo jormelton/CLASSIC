@@ -1,7 +1,7 @@
 &joboptions
 
 ! Model grid description
-    projectedGrid = .false. ! True if you have a projected lon lat grid, false if not. Projected grids
+    projectedGrid = .true. ! True if you have a projected lon lat grid, false if not. Projected grids
                             ! can only have regions referenced by the indexes, not coordinates, when 
                             ! running a sub-region
 
@@ -47,7 +47,7 @@
 ! CTEM (biogeochemistry) switches:
  ctem_on = .true. ,     ! set this to true for using ctem simulated dynamic lai and canopy mass, else class simulated specified
                         ! lai and canopy mass are used. with this switch on, all the main ctem subroutines are run.
-    spinfast = 1 ,      ! Set this to a higher number up to 10 to spin up soil carbon pool faster. Set to 1 for final
+    spinfast = 8 ,      ! Set this to a higher number up to 10 to spin up soil carbon pool faster. Set to 1 for final
                         ! round of spin up and transient runs. Setting to 1 also causes the calling of the balcar subroutine.
                         ! Balcar checks for conservation of carbon.
 
@@ -94,7 +94,7 @@
               fixedYearOBSWETF = -9999 ,    ! set the year to use for observed wetland fraction if transientOBSWETF is false.
 
     !Fire switches
-        dofire = .true. ,               ! If true the fire disturbance parameterization is turned on.
+        dofire = .false. ,               ! If true the fire disturbance parameterization is turned on.
 
             transientPOPD = .false. ,    ! Read in time varying population density from POPDFile or if set to false then use only the year of fixedYearPOPD.
             POPDFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/population/global/1deg/popd_trendy_v11_1700_2023_1deg.nc' ,
@@ -123,7 +123,7 @@
         fixedYearLUC = 1850 ,
 
     ! Nitrogen cycle switches:
-        Ncycle_on = .true. ,  !< set this to true to run all the subroutines associated with nitrogen cycle.
+        Ncycle_on = .false. ,  !< set this to true to run all the subroutines associated with nitrogen cycle.
   
        ! Fertilizer:
           fertilizeron = .true. ,
@@ -136,7 +136,17 @@
           transientDEP = .false. ,  ! Read in time varying N deposition from DEPFile or if set to false then use only the year of fixedYearDEP.
           DEPFile = '/space/hall5/sitestore/eccc/crd/ccrn/users/skg001/input_process/TRENDY_N_input_process/process_ndep/ndep_total_final_1deg.nc',
           fixedYearDEP = 1850 ,
+    
+    !Dynamic tiling switches:
+        dynamicTilingOn = .true. !< set this to true to have access to dynamic tiling and tiling enabled disturbance
 
+        !tile age reset
+            tileAgeReset = .true. !< resets the age of the tile to zero at the start of the run
+        
+        !timber harvest switches:
+            timberHarvest = .true. , !< Simulate timber harvest (this can be used with or without dynamic tiling)
+            timberHarvestFile = "/space/hall3/sitestore/eccc/crd/ccrp/rsc001/classic_canada/files/harvest/CA_harvest_yearly_fractions_1985_2015_050622.nc", !< Path to a file detailing the annual gridcell fraction harvested
+        
 ! Physics switches:
 
     IDISP = 0 ,   !  This switch controls the calculation of the vegetation displacement height. In most
@@ -147,10 +157,10 @@
                   !most atmospheric models the bottom is assumed to lie at the local surface roughness length, 
                   ! i.e. where the horizontal wind speed is zero; for such simulations IZREF is set to 2. For 
                   ! all other cases, including sites using field data, it should be set to 1.
-    ZRFH = 40.0,  ! The reference heights at which the energy variables (air temperature and specific humidity) are provided. When 
+    ZRFH = 50.0,  ! The reference heights at which the energy variables (air temperature and specific humidity) are provided. When 
                   ! using field data this is the measurement height. 
     ZRFM = 40.0,  ! The reference heights at which the momentum variables (wind speed) are provided. When using field data this is the measurement height. 
-    ZBLD = 50.0,  ! The atmospheric blending height.  Technically this variable depends on the length scale of the
+    ZBLD = 40.0,  ! The atmospheric blending height.  Technically this variable depends on the length scale of the
                   ! patches of roughness elements on the land surface, but this is difficult to ascertain.  Usually it is assigned a value of 50 m.
     ISLFD = 0 ,   ! This switch indicates which surface layer flux stability
                   ! correction and screen-level diagnostic subroutines are to be
@@ -209,8 +219,8 @@
 
 ! Output options:
 
-    output_directory = 'outputFiles' ,        !< Directory where the output netcdfs will be placed
-    xmlFile = 'configurationFiles/outputVariableDescriptors.xml' ,  !< location of the xml file that outlines the possible netcdf output files
+    output_directory = '/space/hall3/sitestore/eccc/crd/ccrp/rsc001/classic_canada/0.22deg/run_results/placeholder' ,        !< Directory where the output netcdfs will be placed
+    xmlFile = '/home/rsc001/classic_git/git/sc_develop/configurationFiles/outputVariableDescriptors.xml' ,  !< location of the xml file that outlines the possible netcdf output files
 
     doperpftoutput = .false. ,   ! Switch for making extra output files that are at the per PFT level
     dopertileoutput = .false. , ! Switch for making extra output files that are at the per tile level
@@ -236,7 +246,7 @@
     JDENDY = 1903 ,             ! simulation year (iyear) to stop writing the daily output
 
     domonthoutput = .true. ,    ! Switch for making monthly output files 
-    JMOSTY = 1860 ,             ! Year to start writing out the monthly output files. 
+    JMOSTY = 1985 ,             ! Year to start writing out the monthly output files. 
                                 ! **If metLoop > 1, this must equal readMetStartYear**
     
     doAnnualOutput = .true. ,   ! Switch for making annual output files 
