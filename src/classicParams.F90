@@ -649,7 +649,7 @@ module classicParams
 
   !dynamic tiling parameters: -------------------------------------------------
   real, parameter :: dynTilingTolrance = 0.000001 !< the value used for logical tests in the final mass balance checks where the checks should yield values very near zero
-  real, parameter :: dynTilingTolranceEnergy = 1 !< the value used for logical tests in the final energy checks (these values are much larger)
+  real, parameter :: dynTilingTolranceEnergy = 0.0005 !< the value used for logical tests in the final energy checks (this is a percentage becase these values are much larger)
 
   ! nitrogen cycle parameters: -------------------------------------------------
   integer :: fertstd           !< start day of applying fertilizer (or end day if Southern Hemisphere)
@@ -699,6 +699,7 @@ module classicParams
 
   ! tiled disturbance parameters:---------------------------------------------------
   real, dimension(kk) :: harvestable                !< is a pft able to be harvestd
+  real :: heighthreshold                !< is a pft able to be harvestd
 
   ! Passed variables:
 
@@ -1108,7 +1109,8 @@ contains
         const_c2n_humus, &
         initial_c2n   , & 
         ccost_coeff, &
-        harvestable    
+        harvestable, &
+        heighthreshold    
 
 
     ! ----------

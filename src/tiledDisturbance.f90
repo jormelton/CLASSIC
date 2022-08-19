@@ -4,9 +4,7 @@ module tiledDisturbance
 
   ! S.R. Curasi May, 2022
   !Things to add later:
-  ! 1. a call which optimize the model run (i.e. trigger the regular consolidation of tiles)
   ! 2. a call which re-organized the tiles (i.e. re-order the tiles)
-  ! 3. a call which deals which the case of an excessive number of tiles
 
   use classicParams,  only : nlat, nmos, ilg, ican, ignd, icp1, icc, iccp2, iccp1, convertg2kg, dynTilingTolrance, paper, furniture, combust
 
@@ -264,7 +262,9 @@ contains
   !! @{
   !> Subroutine that prepares information for the tiled disturbance subroutines (currently just harvestTile)
   !> @author S.R. Curasi
-  subroutine tiledDisturbancePrep(ctem_on, lnduseon, PFTCompetition, timberHarvest, dynamicTilingOn, runyr, imonth, iday, DOM, IHOUR,IMIN, controlVector, setupflag, timharvrow, timharvarearow, timharvareagat, &
+  subroutine tiledDisturbancePrep(ctem_on, lnduseon, PFTCompetition, timberHarvest, prescribedFire, &
+                            dynamicTilingOn, runyr, imonth, iday, DOM, IHOUR,IMIN, controlVector, setupflag, timharvrow, & 
+                            timharvarearow, timharvareagat, prsfirerow, prsfirearearow, prsfireareagat, &
                             ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                             GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
                             SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
@@ -280,11 +280,11 @@ contains
                             tymaxlairow, RSMNROT, QA50ROT, VPDAROT, VPDBROT, PSGAROT, PSGBROT, ngleafmasrow, nstemmassrow, &
                             nrootmassrow, soilpHrow, gleafmasrow, stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
                             WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
-                            useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, tileAgegat, NDAY, NCOUNT)
+                            useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, tileAgegat, NDAY, NCOUNT,veghghtrow)
     
     use, intrinsic :: iso_fortran_env, only: r8=>real64
     use modelStateDrivers, only : updateInput
-    use dynamicTiling, only : moveSplitCopyTiles
+    use dynamicTiling, only : moveSplitCopyTiles, cleanTiles
     use classicParams, only : DELT
 
     implicit none
@@ -295,6 +295,7 @@ contains
     logical, intent(in) :: PFTCompetition
     logical, intent(in) :: timberHarvest
     logical, intent(in) :: dynamicTilingOn
+    logical, intent(in) :: prescribedFire
     integer, intent(in) :: runyr         !< Year of the model run (counts up starting with readMetStartYear continously, even if metLoop > 1)
     integer, intent(in) :: IMONTH        !< Month of the year simulation is in.
     integer, intent(in) :: DOM           !< Day of month counter
@@ -304,7 +305,9 @@ contains
     integer, intent(in) :: NDAY          !< Number of short (physics) timesteps in one day. e.g., if physics timestep is 15 min this is 48.
     integer, intent(in) :: NCOUNT        !< Counter for daily averaging
 
-
+    real, intent(inout), dimension(nlat) :: prsfirerow
+    real, intent(inout), dimension(nlat,nmos) :: prsfirearearow
+    real, intent(inout), dimension(ilg) :: prsfireareagat
     real, intent(inout), dimension(nlat) :: timharvrow                 !< the annual fractional area where timber was harvested
     real, intent(inout), dimension(nlat,nmos) :: timharvarearow        !< the fractional area of the cell where timber will be harvested (this is the actual area harvested per tile, which is determined from timharvrow by the harvest subroutines)
     real, intent(inout), dimension(ilg) :: timharvareagat
@@ -419,6 +422,7 @@ contains
     real, intent(inout), dimension(nlat,nmos,icc) :: lystemmassmaxrow
     real, intent(inout), dimension(nlat,nmos,icc) :: lyrootmassmaxrow
     real, intent(inout), dimension(nlat,nmos) :: tileAgerow            !< the age of the tile since the start of the run in months
+    real, dimension(nlat,nmos,icc) :: veghghtrow
     integer, dimension(nmos) :: ageSort            !< the tile indicies sorted by age
     real :: areaTemp            !< the age of the tile since the start of the run in months
 
@@ -442,8 +446,9 @@ contains
     integer :: inputVector(nlat,nmos) !< the input vector (1 = operate on tile, 0 = do not operate on tile) 
     character(len=5) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, copy, or skip) 
     real :: FAREAROUT(nlat) !< a real value greater than zero and less than one which specifies the desired size of the output tile
-    CHARACTER(LEN=8) :: title
+    CHARACTER(LEN=24) :: title
     integer :: outputIndex(nlat) !< the index of the tile where the output of movecopy tiles will be written
+    real :: tneeded(nlat) !< the number of tiles needed to continue running the model
 
     integer :: i, j, m
   
@@ -454,23 +459,39 @@ contains
     end if
 
     !if timber harvest is on and this is the first day of the year execute the timber harvest case
-    if ((iday == 1) .and. (ncount == nday) .and. timberHarvest) then
+    if ((iday == 1) .and. (ncount == nday) .and. (timberHarvest .or. prescribedFire)) then
 
       !update our info about the fractional area disturbed 
-      call updateInput('TIMHAR', runyr, imonth = imonth, iday = iday, dom = DOM)
+      if (timberHarvest) then
+        call updateInput('TIMHAR', runyr, imonth = imonth, iday = iday, dom = DOM)
+      else
+        timharvrow = 0
+      end if
+
+      if (prescribedFire) then
+        call updateInput('PRSFIRE', runyr, imonth = imonth, iday = iday, dom = DOM)
+      else
+        prsfirerow = 0
+      end if
 
       !decide if harvest need to occur and select the appropriate case
-      if (any(timharvrow(:) > 0) .and. dynamicTilingOn) then
+      if (any(timharvrow(:) > 0) .and. dynamicTilingOn .and. .not.(prescribedFire)) then
         title = 'timhar'
-      else if (any(timharvrow(:) > 0) .and. .not.(dynamicTilingOn)) then
-        title = 'timhar_notdyn'
-      else if (any(timharvrow(:) < 0)) then
-        write(6, * ) 'tiledDisturbancePrep: timber harvest area is less than zero'
+      else if (any(prsfirerow(:) > 0) .and. dynamicTilingOn .and. .not.(timberHarvest)) then
+        title = 'prefire'
+      else if ((any(timharvrow(:) > 0) .or. any(prsfirerow(:) > 0)) .and. dynamicTilingOn .and. prescribedFire .and. timberHarvest) then
+        title = 'firehar'
+      else if ((any(prsfirerow(:) > 0) .or. any(timharvrow(:) > 0)) .and. .not.(dynamicTilingOn)) then
+        title = 'notdyn'
+      else if (any(timharvrow(:) < 0) .or. any(prsfirerow(:) < 0)) then
+        write(6, * ) 'tiledDisturbancePrep: timber harvest or burned area is less than zero'
         call errorHandler('tiledDisturbancePrep', -2)
+      else if (dynamicTilingOn .and. (timberHarvest .or. prescribedFire)) then
+       title = 'cleandyn'
       else 
         title = 'noaction'
       end if 
-    else if (ncount == nday .and. timberHarvest .and. timberHarvest) then
+    else if (ncount == nday .and. (timberHarvest .or. prescribedFire)) then
        title = 'reset'
     else
       title = 'noaction'
@@ -482,6 +503,33 @@ contains
     !and make easier to create special cases
     case ('timhar')
 
+        tneeded(:) = 0
+        do i=1,nlat 
+          if((timharvrow(i) > 0) .and. (.not. any((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0)))) then
+            tneeded(i) = 1
+          end if
+        end do
+
+        call cleanTiles(controlVector,tneeded,setupflag,outputIndex, & !these are the main intputs that control the routine
+                  ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & !these are just other major variables
+                  GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
+                  SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
+                  bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
+                  co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
+                  flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
+                  lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
+                  lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
+                  nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
+                  nstemmasssrow, pandaysrow, peatSoilCrow, rootmass_NSrow, rootmasssrow, rothrlosrow, slopefracrow, &
+                  soilcmasrow, soilnmasrow, stemmass_NSrow, stemmasssrow, stmhrlosrow, tracerBLeafMassrot, tracerGLeafMassrot, &
+                  tracerLitrMassrot, tracerMossCMassrot, tracerMossLitrMassrot, tracerRootMassrot, tracerSoilCMassrot, tracerStemMassrot, &
+                  tymaxlairow, RSMNROT, QA50ROT, VPDAROT, VPDBROT, PSGAROT, PSGBROT, ngleafmasrow, nstemmassrow, &
+                  nrootmassrow, soilpHrow, gleafmasrow, stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
+                  WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
+                  useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, veghghtrow)
+        
+        tneeded(:) = 0
+
         do i=1,nlat 
           if(timharvrow(i) > 0) then
             !take the area needed from the oldest active tile)
@@ -492,13 +540,252 @@ contains
             m = 1
 
             !keep setting valid tiles as input tiles until there's enough input tile area to cary out a split
-            do while(areaTemp < timharvrow(i))
+            wloop4: do while(areaTemp < timharvrow(i))
+              if(m > nmos) then
+                write(6, * ) 'tiledDisturbancePrep: not enough tile area'
+                call errorHandler('tiledDisturbancePrep', -3)
+                !this exit statement is important or else the code can get stuck here
+                exit wloop4
+              end if
               if(controlVector(i,ageSort(m)) /= 0 .and. FAREROT(i,ageSort(m)) > 0) then 
                 inputVector(i,ageSort(m)) = 1
                 areaTemp = areaTemp + FAREROT(i,ageSort(m))
               end if 
               m = m + 1
-            end do
+            end do wloop4
+
+            FAREAROUT(i) = timharvrow(i)
+            mode(i) = "split"
+          else
+            mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
+          end if
+        end do
+
+        !now we do the actual splits
+        call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,setupflag,outputIndex, &
+                            ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
+                            GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
+                            SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
+                            bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
+                            co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
+                            flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
+                            lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
+                            lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
+                            nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
+                            nstemmasssrow, pandaysrow, peatSoilCrow, rootmass_NSrow, rootmasssrow, rothrlosrow, slopefracrow, &
+                            soilcmasrow, soilnmasrow, stemmass_NSrow, stemmasssrow, stmhrlosrow, tracerBLeafMassrot, tracerGLeafMassrot, &
+                            tracerLitrMassrot, tracerMossCMassrot, tracerMossLitrMassrot, tracerRootMassrot, tracerSoilCMassrot, tracerStemMassrot, &
+                            tymaxlairow, RSMNROT, QA50ROT, VPDAROT, VPDBROT, PSGAROT, PSGBROT, ngleafmasrow, nstemmassrow, &
+                            nrootmassrow, soilpHrow, gleafmasrow, stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
+                            WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
+                            useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow)
+
+        do i=1,nlat 
+          if(timharvrow(i) > 0) then
+            !now we pass forward information about what harvesting will actually occur later on
+            timharvarearow(i,:) = 0
+            timharvarearow(i,outputIndex(i)) = 1
+            prsfirearearow(i,:) = 0
+          else
+            !if these no disturbance we make certain timharvarearow is set to zero 
+            timharvarearow(i,:) = 0
+            prsfirearearow(i,:) = 0
+          end if 
+        end do
+
+    case ('prefire')
+        tneeded(:) = 0
+        do i=1,nlat 
+          if((prsfirerow(i) > 0) .and. (.not. any((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0)))) then
+            tneeded(i) = 1
+          end if
+        end do
+
+        call cleanTiles(controlVector,tneeded,setupflag,outputIndex, & !these are the main intputs that control the routine
+                  ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & !these are just other major variables
+                  GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
+                  SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
+                  bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
+                  co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
+                  flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
+                  lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
+                  lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
+                  nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
+                  nstemmasssrow, pandaysrow, peatSoilCrow, rootmass_NSrow, rootmasssrow, rothrlosrow, slopefracrow, &
+                  soilcmasrow, soilnmasrow, stemmass_NSrow, stemmasssrow, stmhrlosrow, tracerBLeafMassrot, tracerGLeafMassrot, &
+                  tracerLitrMassrot, tracerMossCMassrot, tracerMossLitrMassrot, tracerRootMassrot, tracerSoilCMassrot, tracerStemMassrot, &
+                  tymaxlairow, RSMNROT, QA50ROT, VPDAROT, VPDBROT, PSGAROT, PSGBROT, ngleafmasrow, nstemmassrow, &
+                  nrootmassrow, soilpHrow, gleafmasrow, stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
+                  WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
+                  useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, veghghtrow)
+        
+        tneeded(:) = 0
+
+        do i=1,nlat 
+          if(prsfirerow(i) > 0) then
+            
+            !<burn all tiles equally
+            inputVector(i,:) = 0
+
+            do m=1,nmos
+              if(controlVector(i,m) /= 0 .and. FAREROT(i,m) > 0) then 
+                inputVector(i,m) = 1
+              end if 
+            end do 
+
+            FAREAROUT(i) = prsfirerow(i)
+            mode(i) = "split" 
+
+          else
+            mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
+          end if
+        end do
+
+        !now we do the actual splits
+        call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,setupflag,outputIndex, &
+                            ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
+                            GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
+                            SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
+                            bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
+                            co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
+                            flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
+                            lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
+                            lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
+                            nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
+                            nstemmasssrow, pandaysrow, peatSoilCrow, rootmass_NSrow, rootmasssrow, rothrlosrow, slopefracrow, &
+                            soilcmasrow, soilnmasrow, stemmass_NSrow, stemmasssrow, stmhrlosrow, tracerBLeafMassrot, tracerGLeafMassrot, &
+                            tracerLitrMassrot, tracerMossCMassrot, tracerMossLitrMassrot, tracerRootMassrot, tracerSoilCMassrot, tracerStemMassrot, &
+                            tymaxlairow, RSMNROT, QA50ROT, VPDAROT, VPDBROT, PSGAROT, PSGBROT, ngleafmasrow, nstemmassrow, &
+                            nrootmassrow, soilpHrow, gleafmasrow, stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
+                            WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
+                            useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow)
+
+        do i=1,nlat 
+          if(prsfirerow(i) > 0) then
+            !now we pass forward information about what burning will actually occur later on
+            prsfirearearow(i,:) = 0
+            prsfirearearow(i,outputIndex(i)) = 1
+            timharvarearow(i,:) = 0
+          else
+            !if these no disturbance we make certain prsfirearearow is set to zero 
+            prsfirearearow(i,:) = 0
+            timharvarearow(i,:) = 0
+          end if 
+        end do
+
+    case ('firehar')
+
+        do i=1,nlat 
+          if ((prsfirerow(i) + timharvrow(i)) > 1) then
+              write(6, * ) 'tiledDisturbancePrep: distrubances exceed avaliable tile averaged'
+              call errorHandler('tiledDisturbancePrep', -4)
+          end if
+        end do
+
+        tneeded(:) = 0
+        do i=1,nlat 
+          if((prsfirerow(i) > 0) .and. (timharvrow(i) == 0) .and. (.not. any((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0)))) then
+            tneeded(i) = 1
+          else if ((prsfirerow(i) == 0) .and. (timharvrow(i) > 0) .and. (.not. any((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0)))) then
+            tneeded(i) = 1
+          else if ((prsfirerow(i) > 0) .and. (timharvrow(i) > 0) .and. (.not. any((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0)))) then
+            tneeded(i) = 2
+          end if
+        end do
+
+        call cleanTiles(controlVector,tneeded,setupflag,outputIndex, & !these are the main intputs that control the routine
+                  ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & !these are just other major variables
+                  GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
+                  SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
+                  bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
+                  co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
+                  flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
+                  lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
+                  lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
+                  nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
+                  nstemmasssrow, pandaysrow, peatSoilCrow, rootmass_NSrow, rootmasssrow, rothrlosrow, slopefracrow, &
+                  soilcmasrow, soilnmasrow, stemmass_NSrow, stemmasssrow, stmhrlosrow, tracerBLeafMassrot, tracerGLeafMassrot, &
+                  tracerLitrMassrot, tracerMossCMassrot, tracerMossLitrMassrot, tracerRootMassrot, tracerSoilCMassrot, tracerStemMassrot, &
+                  tymaxlairow, RSMNROT, QA50ROT, VPDAROT, VPDBROT, PSGAROT, PSGBROT, ngleafmasrow, nstemmassrow, &
+                  nrootmassrow, soilpHrow, gleafmasrow, stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
+                  WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
+                  useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, veghghtrow)
+        
+        tneeded(:) = 0
+
+        do i=1,nlat 
+          if(prsfirerow(i) > 0) then
+            
+            !<start by burning all tiles equally
+            inputVector(i,:) = 0
+
+            do m=1,nmos
+              if(controlVector(i,m) /= 0 .and. FAREROT(i,m) > 0) then 
+                inputVector(i,m) = 1
+              end if 
+            end do 
+
+            FAREAROUT(i) = prsfirerow(i)
+            mode(i) = "split" 
+
+          else
+            mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
+          end if
+        end do
+
+        !now we do the actual splits
+        call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,setupflag,outputIndex, &
+                            ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
+                            GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
+                            SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
+                            bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
+                            co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
+                            flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
+                            lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
+                            lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
+                            nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
+                            nstemmasssrow, pandaysrow, peatSoilCrow, rootmass_NSrow, rootmasssrow, rothrlosrow, slopefracrow, &
+                            soilcmasrow, soilnmasrow, stemmass_NSrow, stemmasssrow, stmhrlosrow, tracerBLeafMassrot, tracerGLeafMassrot, &
+                            tracerLitrMassrot, tracerMossCMassrot, tracerMossLitrMassrot, tracerRootMassrot, tracerSoilCMassrot, tracerStemMassrot, &
+                            tymaxlairow, RSMNROT, QA50ROT, VPDAROT, VPDBROT, PSGAROT, PSGBROT, ngleafmasrow, nstemmassrow, &
+                            nrootmassrow, soilpHrow, gleafmasrow, stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
+                            WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
+                            useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow)
+
+        do i=1,nlat 
+          if(prsfirerow(i) > 0) then
+            !now we pass forward information about what burning will actually occur later on
+            prsfirearearow(i,:) = 0
+            prsfirearearow(i,outputIndex(i)) = 1
+          else
+            !if these no disturbance we make certain prsfirearearow is set to zero 
+            prsfirearearow(i,:) = 0
+          end if 
+        end do
+
+        do i=1,nlat 
+          if(timharvrow(i) > 0) then
+            !now we take the area for harvest from the oldest active tile excluding the last output tile
+            inputVector(i,:) = 0
+            ageSort = indexSort(tileAgerow(i,:),nmos)
+
+            areaTemp = 0
+            m = 1
+
+            !keep setting valid tiles as input tiles until there's enough input tile area to cary out a split
+            wloop5: do while(areaTemp < timharvrow(i))
+              if(m > nmos) then
+                write(6, * ) 'tiledDisturbancePrep: not enough tile area'
+                call errorHandler('tiledDisturbancePrep', -5)
+                !this exit statement is important or else the code can get stuck here
+                exit wloop5
+              end if
+              if(controlVector(i,ageSort(m)) /= 0 .and. FAREROT(i,ageSort(m)) > 0 .and. m /= outputIndex(i)) then 
+                inputVector(i,ageSort(m)) = 1
+                areaTemp = areaTemp + FAREROT(i,ageSort(m))
+              end if 
+              m = m + 1
+            end do wloop5
 
             FAREAROUT(i) = timharvrow(i)
             mode(i) = "split"
@@ -536,22 +823,48 @@ contains
             timharvarearow(i,:) = 0
           end if 
         end do
-    case('timhar_notdyn')
+
+    case('notdyn')
         if(nmos > 1) then
-          write(6, * ) 'tiledDisturbancePrep: timber harvest without dynamic tiling is not avaliable when multiple tiles'
-          call errorHandler('tiledDisturbancePrep', -4)
+          write(6, * ) 'tiledDisturbancePrep: timber harvest and fire without dynamic tiling is not avaliable when multiple tiles'
+          call errorHandler('tiledDisturbancePrep', -6)
         end if
         do i=1,nlat 
             timharvarearow(i,1) = timharvrow(i)
+            prsfirearearow(i,1) = prsfirerow(i)
         end do 
+    case ('cleandyn')
+
+        tneeded(:) = 0
+
+        call cleanTiles(controlVector,tneeded,setupflag,outputIndex, & !these are the main intputs that control the routine
+                  ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & !these are just other major variables
+                  GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
+                  SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
+                  bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
+                  co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
+                  flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
+                  lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
+                  lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
+                  nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
+                  nstemmasssrow, pandaysrow, peatSoilCrow, rootmass_NSrow, rootmasssrow, rothrlosrow, slopefracrow, &
+                  soilcmasrow, soilnmasrow, stemmass_NSrow, stemmasssrow, stmhrlosrow, tracerBLeafMassrot, tracerGLeafMassrot, &
+                  tracerLitrMassrot, tracerMossCMassrot, tracerMossLitrMassrot, tracerRootMassrot, tracerSoilCMassrot, tracerStemMassrot, &
+                  tymaxlairow, RSMNROT, QA50ROT, VPDAROT, VPDBROT, PSGAROT, PSGBROT, ngleafmasrow, nstemmassrow, &
+                  nrootmassrow, soilpHrow, gleafmasrow, stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
+                  WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
+                  useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, veghghtrow)
+
     case ('noaction')
       ! nothing needs to happen at this time but make sure that timharvarearow is set to zero
     case ('reset')
         timharvarearow(:,:) = 0
         timharvareagat(:) = 0
+        prsfirearearow(:,:) = 0
+        prsfireareagat(:) = 0
     case default
         write(6, * ) 'tiledDisturbancePrep: something strange happened while selecting the case'
-        call errorHandler('tiledDisturbancePrep', -4)
+        call errorHandler('tiledDisturbancePrep', -7)
     end select
 
   end subroutine tiledDisturbancePrep

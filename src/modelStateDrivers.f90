@@ -45,6 +45,8 @@ module modelStateDrivers
   real, dimension(:), allocatable :: DEPFromFile          !< The array of DEP from the DEPFile
   integer, dimension(:), allocatable :: TIMTime         !< The time from the timber harvest file
   real, dimension(:), allocatable :: TIMFromFile          !< The array of timber harvest from the timber harvest file
+  integer, dimension(:), allocatable :: FireTime         !< The time from the prescribed fire file
+  real, dimension(:), allocatable :: FireFromFile          !< The array of timber harvest from the prescribed fire file
   real(r8), dimension(:), allocatable :: OBSWETFTime      !< The time from the observed wetland distribution file
   real, dimension(:), allocatable :: OBSWETFFromFile      !< The array of observed wetland distribution from the OBSWETFFile
 
@@ -98,6 +100,8 @@ module modelStateDrivers
   character(80) :: depVarName                     !> Name of variable in file
   integer :: timid                                !> netcdf file id for the timber harvest input file
   character(80) :: timVarName                     !> Name of variable in file
+  integer :: fireid                               !> netcdf file id for the prescribed fire input file
+  character(80) :: fireVarName                    !> Name of variable in file
   integer :: obswetid                             !> netcdf file id for the observed wetland distribution input file
   character(80) :: obswetVarName                  !> Name of variable in file
   integer :: albid                                !> netcdf file id for the 4 band albedo parameter look up table (only if isnoalb = 1)
@@ -158,9 +162,11 @@ contains
     LUCFile                 => c_switch%LUCFile,              & !< character(350): 
     FERFile                 => c_switch%FERFile,              & !< character(350): 
     DEPFile                 => c_switch%DEPFile,              & !< character(350): 
-    timberHarvestFile       => c_switch%timberHarvestFile,    & !< character(350): 
     tileAgeReset           => c_switch%tileAgeReset,          & !< logical:
     timberHarvest           => c_switch%timberHarvest,        & !< logical:
+    timberHarvestFile       => c_switch%timberHarvestFile,    & !< character(350): 
+    prescribedFire           => c_switch%prescribedFire,      & !< logical: 
+    prescribedFireFile       => c_switch%prescribedFireFile,  & !< character(350): 
     dynamicTilingOn     => c_switch%dynamicTilingOn,        & !< logical:
     OBSWETFFile             => c_switch%OBSWETFFile,          & !< character(350): 
     ctem_on                 => c_switch%ctem_on,              & !< logical: 
@@ -539,7 +545,7 @@ contains
       end if
     end if
 
-    if (dynamicTilingOn .or. timberHarvest) then
+    if (timberHarvest) then
 
         !perform a check and stop the model if CTEM is off, competition is on or agricultural LUC is on
         if ((.not. (ctem_on)) .or. (lnduseon) .or. (PFTCompetition)) then
@@ -549,9 +555,23 @@ contains
         end if
 
         timid = ncOpen(timberHarvestFile,nf90_nowrite)
-        call checkTimeUnits(timid,LUCFile)  ! Check that the file has the expected time units      
+        call checkTimeUnits(timid,timberHarvestFile)  ! Check that the file has the expected time units      
         timVarName = ncGetVarName(timid)
-      end if
+    end if
+
+    if (prescribedFire) then
+
+        !perform a check and stop the model if CTEM is off, competition is on or agricultural LUC is on
+        if ((.not. (ctem_on)) .or. (lnduseon) .or. (PFTCompetition)) then
+          write(6, * ) 'dynamic tiling and prescribed fire harvest not avaliable with competition, agricultural LUC or when ctem is off'
+          print*,'----- Run aborting. -----'
+          stop
+        end if
+
+        fireid = ncOpen(prescribedFireFile,nf90_nowrite)
+        call checkTimeUnits(fireid,prescribedFireFile)  ! Check that the file has the expected time units      
+        timVarName = ncGetVarName(fireid)
+    end if
 
     !> Open the meteorological forcing files and find the variable name in the file
     metFssId    = ncOpen(metFileFss,nf90_nowrite)
@@ -1490,6 +1510,7 @@ contains
     nfertilrow      => vrot%nfertil,                    & !< real, dimension(:,:) : 
     ndepositrow     => vrot%ndeposit,                   & !< real, dimension(:,:) : 
     timharvrow      => vrot%timharvrow,                  & !< real, dimension(:) :
+    prsfirerow      => vrot%prsfirerow,                 & !< real, prsfirerow(:) :
     fcancmxrow      => vrot%fcancmx                     & !< real, dimension(:,:,:) : 
     )
 
@@ -2044,6 +2065,37 @@ contains
       allocate(TIMTime(ntimes))
       TIMTime = int(fileTime(arrindex:arrindex2))
 
+    case ('PRSFIRE') ! prescribed fire with dynamic tiling
+
+      lengthOfFile = ncGetDimLen(fireid, 'time')
+      allocate(fileTime(lengthOfFile))
+
+      fileTime = ncGetTime(fireid, 'time', start = 1, count = lengthOfFile)
+      fileTime=aint(fileTime/10000)
+
+      if (.not. projectedGrid) then
+        lonloc = closestCell(fireid,'lon',longitude)
+        latloc = closestCell(fireid,'lat',latitude)
+      else
+        ! For projected grids, we use the index of the cells, not their coordinates.
+        lonloc = projLonInd
+        latloc = projLatInd
+      end if
+
+
+      ! Find the requested years in the file.
+      arrindex = fndloc(fileTime,real(readMetStartYear,kind=r8),1)
+      if (arrindex == 0) stop ('getInput says: The prescribed fire file does not contain first requested year')
+      if (metLoop > 1) stop ('getInput says: prescribed fire with tiling does not make sense when recycling MET years')
+      arrindex2 = fndloc(fileTime,real(readMetEndYear,kind=r8),1)
+      if (arrindex2 == 0) stop ('getInput says: The timber harvest file does not contain last requested year')
+      ntimes = arrindex2 - arrindex + 1
+      ! Read in and keep only the required elements.
+      allocate(FireFromFile(ntimes))
+      FireFromFile = ncGet1DVar(fireid,trim(fireVarName),start = [lonloc,latloc,arrindex], count = [1,1,ntimes])
+      allocate(FireTime(ntimes))
+      FireTime = int(fileTime(arrindex:arrindex2))
+
     case ('FourBandAlbedo') ! Four-band albedo parameters
 
       ! Read in the look up table that is used by the four-band albedo parameterization
@@ -2217,6 +2269,7 @@ contains
     nfertilrow      => vrot%nfertil,                    & !< real, dimension(:,:) : 
     ndepositrow     => vrot%ndeposit,                   & !< real, dimension(:,:) : 
     timharvrow      => vrot%timharvrow,                 & !< real, timharvrow(:) :
+    prsfirerow      => vrot%prsfirerow,                 & !< real, prsfirerow(:) :
     nfcancmxrow     => vrot%nfcancmx,                   & !< real, dimension(:,:,:) : 
     transientLGHT   => c_switch%transientLGHT,          & !< logical: 
     fixedYearLGHT   => c_switch%fixedYearLGHT,          & !< integer: 
@@ -2305,12 +2358,26 @@ contains
 
       ! Find the requested year in the file.
       arrindex = fndloc(TIMTime,yearNeeded,1)
+
       if (arrindex == 0) then
         write (seqstring,'(I0)') yearNeeded
         call abandonCell('updateInput says: The timber harvest file does not contain requested year: '//seqstring)
       else
         i = 1 ! offline nlat is always 1 so just set
         timharvrow(i) = TIMFromFile(arrindex)
+      end if
+
+    case ('PRSFIRE')
+
+      ! Find the requested year in the file.
+      arrindex = fndloc(FireTime,yearNeeded,1)
+
+      if (arrindex == 0) then
+        write (seqstring,'(I0)') yearNeeded
+        call abandonCell('updateInput says: The prescribed fire file does not contain requested year: '//seqstring)
+      else
+        i = 1 ! offline nlat is always 1 so just set
+        prsfirerow(i) = FireFromFile(arrindex)
       end if
 
     case ('FER') ! Nitrogen Fertilizer

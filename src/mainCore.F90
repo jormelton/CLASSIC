@@ -771,6 +771,7 @@ contains
     doMethane         => c_switch%doMethane,            & !< logical: 
     inibioclim        => c_switch%inibioclim,           & !< logical: 
     dynamicTilingOn    => c_switch%dynamicTilingOn,     & !< logical:
+    prescribedFire    => c_switch%prescribedFire,     & !< logical:
     timberHarvest     => c_switch%timberHarvest,        & !< logical
 
     ! ROW vars:
@@ -1053,6 +1054,8 @@ contains
     !FAREAROUT         => vrot%FAREAROUT,                & !< integer, dimension(nlat)
     setupflag         => vrot%setupflag,                & !< logical
     timharvarearow    => vrot%timharvarearow,           & !< real(nlat,nmos)
+    prsfirearearow    => vrot%prsfirearearow,           & !< real(nlat,nmos)
+    prsfirerow    => vrot%prsfirerow,           & !< real(nlat,nmos)
     tileAgerow        => vrot%tileAgerow,               & !< real(nlat,nmos)
 
     ! >>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -1391,6 +1394,7 @@ contains
     rmlgmoss         => vgat%rmlgmoss,                  & !< real, dimension(:) : 
     tileAgegat       => vgat%tileAgegat,                & !< real(ilg)
     timharvareagat   => vgat%timharvareagat,            & !< real(ilg)
+    prsfireareagat   => vgat%prsfireareagat,            & !< real(ilg)
 
     tracerMossCMassrot   => tracer%mossCMassrot,        & !< real, dimension(:,:) : Tracer mass in moss biomass, \f$kg C/m^2\f$ 
     tracerMossLitrMassrot => tracer%mossLitrMassrot,    & !< real, dimension(:,:) : Tracer mass in moss litter, \f$kg C/m^2\f$ 
@@ -1424,24 +1428,26 @@ contains
 
     setupflag = .False.
 
-    if (timberHarvest .or. dynamicTilingOn) then
-      call tiledDisturbancePrep(ctem_on, lnduseon, PFTCompetition, timberHarvest, dynamicTilingOn, runyr, imonth, iday, DOM, IHOUR,IMIN, controlVector, setupflag, timharvrow, timharvarearow, timharvareagat, &
-                              ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
-                              GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
-                              SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
-                              bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
-                              co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
-                              flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
-                              lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
-                              lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
-                              nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
-                              nstemmasssrow, pandaysrow, peatSoilCrow, rootmass_NSrow, rootmasssrow, rothrlosrow, slopefracrow, &
-                              soilcmasrow, soilnmasrow, stemmass_NSrow, stemmasssrow, stmhrlosrow, tracerBLeafMassrot, tracerGLeafMassrot, &
-                              tracerLitrMassrot, tracerMossCMassrot, tracerMossLitrMassrot, tracerRootMassrot, tracerSoilCMassrot, tracerStemMassrot, &
-                              tymaxlairow, RSMNROT, QA50ROT, VPDAROT, VPDBROT, PSGAROT, PSGBROT, ngleafmasrow, nstemmassrow, &
-                              nrootmassrow, soilpHrow, gleafmasrow, stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
-                              WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
-                              useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, tileAgegat, NDAY, NCOUNT)
+    if (timberHarvest .or. dynamicTilingOn .or. prescribedFire) then
+      call tiledDisturbancePrep(ctem_on, lnduseon, PFTCompetition, timberHarvest, prescribedFire, &
+                            dynamicTilingOn, runyr, imonth, iday, DOM, IHOUR,IMIN, controlVector, setupflag, timharvrow, & 
+                            timharvarearow, timharvareagat, prsfirerow, prsfirearearow, prsfireareagat, &
+                            ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
+                            GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
+                            SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
+                            bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
+                            co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
+                            flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
+                            lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
+                            lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
+                            nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
+                            nstemmasssrow, pandaysrow, peatSoilCrow, rootmass_NSrow, rootmasssrow, rothrlosrow, slopefracrow, &
+                            soilcmasrow, soilnmasrow, stemmass_NSrow, stemmasssrow, stmhrlosrow, tracerBLeafMassrot, tracerGLeafMassrot, &
+                            tracerLitrMassrot, tracerMossCMassrot, tracerMossLitrMassrot, tracerRootMassrot, tracerSoilCMassrot, tracerStemMassrot, &
+                            tymaxlairow, RSMNROT, QA50ROT, VPDAROT, VPDBROT, PSGAROT, PSGBROT, ngleafmasrow, nstemmassrow, &
+                            nrootmassrow, soilpHrow, gleafmasrow, stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
+                            WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
+                            useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, tileAgegat, NDAY, NCOUNT,veghghtrow)
     end if
 
     if ((N == 0) .or. setupflag) then
@@ -1495,7 +1501,7 @@ contains
                    litrmsmossgat, Cmossmasgat, dmossgat, peatSoilCgat, & ! Out
                    pandaysgat, lfstatusgat, slopefracgat, pstemmassgat, & ! Out
                    pgleafmassgat,litrmassgat, soilcmasgat, grwtheffgat, & ! Out
-                   lygleafmasmaxgat, lystemmassmaxgat, lyrootmassmaxgat, tileAgegat, timharvareagat, & ! Out
+                   lygleafmasmaxgat, lystemmassmaxgat, lyrootmassmaxgat, tileAgegat, timharvareagat, prsfireareagat, & ! Out
                    ilmos, jlmos, nml, &! In
                    gleafmasrow,  gleafmas_NSrow, gleafmassrow, & ! In
                    stemmassrow, stemmass_NSrow, stemmasssrow, & ! In
@@ -1516,7 +1522,7 @@ contains
                    litrmsmossrow, Cmossmasrow, dmossrow, peatSoilCrow, & ! In
                    pandaysrow, lfstatusrow, slopefracrow, pstemmassrow, & ! In
                    pgleafmassrow, litrmassrow, soilcmasrow, grwtheffrow, &
-                   lygleafmasmaxrow, lystemmassmaxrow, lyrootmassmaxrow, tileAgerow, timharvarearow)! In
+                   lygleafmasmaxrow, lystemmassmaxrow, lyrootmassmaxrow, tileAgerow, timharvarearow, prsfirearearow)! In
   
         !> Find mosaic tile (grid) average vegetation biomass, litter mass, and soil c mass.
         !! Set growth efficiency to some large number so that no growth related mortality
@@ -1723,7 +1729,7 @@ contains
                 nmineralveg_humusgat, netnmineralveg_gat, nimmobilveg_nh4gat, &
                 nimmobilveg_no3gat, &
                 fNnetlandveggat, redcoeff_vcmaxgat, &
-                tileAgegat, timharvareagat, &
+                tileAgegat, timharvareagat, prsfireareagat, &
                 ilmos, jlmos, &
                 nml, fcancmxrow, ailcgsrow, fcancsrow, fcancrow, &
                 co2concrow, co2i1cgrow, co2i1csrow, co2i2cgrow, &
@@ -1805,7 +1811,7 @@ contains
                 nimmobilveg_nh4row, &
                 nimmobilveg_no3row, &
                 fNnetlandvegrow, redcoeff_vcmaxrow, &
-                tileAgegat, timharvareagat)
+                tileAgerow, timharvarearow, prsfirearearow)
 
     !-----------------------------------------------------------------------
     !* ALBEDO AND TRANSMISSIVITY CALCULATIONS; GENERAL VEGETATION
@@ -1988,6 +1994,7 @@ contains
                   Ncycle_on, CFLUX_GAacc_t, soilpHgat, & ! In
                   USTARBS_GAacc_t, nfertilgat, ndepositgat, & ! In
                   ROFBacc_t, QFCacc_t, co2concgat, daylgat, dayl_maxgat, & ! In
+                  prsfireareagat, prescribedFire, & ! In
                   stemmassgat, stemmassgat_ns, stemmassgat_s, & ! In/Out
                   rootmassgat, rootmassgat_ns, rootmassgat_s, litrmassgat, & ! In/Out
                   gleafmasgat, gleafmasgat_ns, gleafmasgat_s, & ! In/Out

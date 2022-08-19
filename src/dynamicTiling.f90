@@ -4,22 +4,19 @@ module dynamicTiling
 
   ! S.R. Curasi April, 2022
 
-  !The following needs to be done in this code
-  !  1. write the tile clean up functions
-  !  2. write the tile comparison and managment function
-
   !Later on 
   ! 1. generalize this to make better use of the control vector
   ! 2. deal with remainders
   ! 3. fix actlyr min max issue
   ! 4. update my notes at the bottom
 
-  use classicParams,  only : nlat, nmos, ilg, ican, ignd, icp1, icc, iccp2, iccp1, dynTilingTolrance, convertg2kg, hcpice, hcpsnd, hcpw, rhoice, rhow, sphice, sphveg, sphw, dynTilingTolranceEnergy, deltat
+  use classicParams,  only : nlat, nmos, ilg, ican, ignd, icp1, icc, iccp2, iccp1, dynTilingTolrance, convertg2kg, hcpice, hcpsnd, hcpw, rhoice, rhow, sphice, sphveg, sphw, dynTilingTolranceEnergy, deltat, heighthreshold
 
   implicit none
 
   ! Subroutines contained in this module:
     public  :: moveSplitCopyTiles
+    public  :: cleanTiles
     public  :: indexTileAge
     public  :: initialMassEnergyBalance
     public  :: FinalMassEnergyBalance
@@ -242,35 +239,39 @@ contains
         if (mode(j) /= "skip") then
             i = 1
             if (mode(j) == "merge" .and. FAREAROUT(j) == -9999) then
-                do while (outputIndex(j)==0)
+                wloop1: do while (outputIndex(j)==0)
                     if(i > nmos) then
                         write(6, * ) 'moveSplitCopyTiles: problem determining output index from inputVector'
                         call errorHandler('moveSplitCopyTiles', -3)
+                        !these exit statement are important or else the code can get stuck here
+                        exit wloop1
                     else if(inputVector(j,i) == 1) then
                         outputIndex(j) = i
                     end if
                     i = i + 1
-                end do
+                end do wloop1
             else if (mode(j) == "split" .and. ((FAREAROUT(j) > 0) .or. (FAREAROUT(j) <= 1))) then
-                do while (outputIndex(j)==0)
+                wloop2: do while (outputIndex(j)==0)
                     if(i > nmos) then
                         write(6, * ) 'moveSplitCopyTiles: problem determining output index from inputVector'
                         call errorHandler('moveSplitCopyTiles', -3)
+                        exit wloop2
                     else if(inputVector(j,i) == 0 .and. FAREROT(j,i) == 0 .and. controlVector(j,i) == 1) then
                         outputIndex(j) = i
                     end if
                     i = i + 1
-                end do
+                end do wloop2
             else if (mode(j) == "move" .and. FAREAROUT(j) == -9999) then
-                do while (outputIndex(j)==0)
+                wloop3: do while (outputIndex(j)==0)
                     if(i > nmos) then
                         write(6, * ) 'moveSplitCopyTiles: problem determining output index from inputVector'
                         call errorHandler('moveSplitCopyTiles', -3)
+                        exit wloop3
                     else if(inputVector(j,i) == 0 .and. FAREROT(j,i) == 0 .and. controlVector(j,i) == 1) then
                         outputIndex(j) = i
                     end if
                     i = i + 1
-                end do
+                end do wloop3
             else
                 write(6, * ) 'moveSplitCopyTiles: invalid mode or FAREOUT given as input'
                 call errorHandler('moveSplitCopyTiles', -3)
@@ -353,8 +354,10 @@ contains
     !check the fractional area of all tiles
     do i=1,nlat
         if (mode(i) /= "skip") then
-            if (sum(FAREROT(i,:)) /= 1) then
+            if ((sum(FAREROT(j,:))-1 > dynTilingTolrance)) then
                 write(6, * ) 'moveSplitCopyTiles: fractional area of the input tiles is not one'
+                print *, "sum =", (sum(FAREROT(i,:)))
+                print *, "vals=", (FAREROT(i,:))
                 call errorHandler('moveSplitCopyTiles', -11)
             end if
         end if
@@ -609,6 +612,284 @@ contains
   !! @}
   ! ---------------------------------------------------------------------------------------------------
 
+  !> \ingroup dynamicTiling_cleanTiles
+  !! @{
+  !> Routine which simplified tiles bassed on a vegetation height threshold and when space is needed. This is the second main feature in this toolkit (see the module-level description for an overview)
+  !> @author S.R. Curasi
+
+  subroutine cleanTiles(controlVector,tneeded,setupflag,outputIndex, & !these are the main intputs that control the routine
+                                ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & !these are just other major variables
+                                GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
+                                SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
+                                bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
+                                co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
+                                flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
+                                lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
+                                lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
+                                nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
+                                nstemmasssrow, pandaysrow, peatSoilCrow, rootmass_NSrow, rootmasssrow, rothrlosrow, slopefracrow, &
+                                soilcmasrow, soilnmasrow, stemmass_NSrow, stemmasssrow, stmhrlosrow, tracerBLeafMassrot, tracerGLeafMassrot, &
+                                tracerLitrMassrot, tracerMossCMassrot, tracerMossLitrMassrot, tracerRootMassrot, tracerSoilCMassrot, tracerStemMassrot, &
+                                tymaxlairow, RSMNROT, QA50ROT, VPDAROT, VPDBROT, PSGAROT, PSGBROT, ngleafmasrow, nstemmassrow, &
+                                nrootmassrow, soilpHrow, gleafmasrow, stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
+                                WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
+                                useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, veghghtrow)
+    
+    use, intrinsic :: iso_fortran_env, only: r8=>real64
+
+    implicit none
+
+    !these are the switches
+    logical, intent(in) :: Ncycle_on
+    integer, intent(in) :: useTracer
+
+    !setup the intputs for class state vars
+    real, intent(in), dimension(nlat,nmos,ignd) :: DLZWROT !< Permeable thickness of soil layer [m]
+    real, intent(in), dimension(ignd) :: DELZ !< Overall thickness of soil layer [m]
+    real, intent(inout), dimension(nlat,nmos) :: ALBSROT !< Snow albedo [ ]
+    real, intent(inout), dimension(nlat,nmos) :: CMAIROT !<
+    real, intent(inout), dimension(nlat,nmos) :: GROROT  !< Vegetation growth index [ ]
+    real, intent(inout), dimension(nlat,nmos) :: QACROT  !<
+    real, intent(inout), dimension(nlat,nmos) :: RCANROT !< Intercepted liquid water stored on canopy \f$[kg m^{-2} ]\f$
+    real, intent(inout), dimension(nlat,nmos) :: RHOSROT !< Density of snow \f$[kg m^{-3}]\f$
+    real, intent(inout), dimension(nlat,nmos) :: SCANROT !< Intercepted frozen water stored on canopy \f$[kg m^{-2} ]\f$
+    real, intent(inout), dimension(nlat,nmos) :: SNOROT  !< Mass of snow pack \f$[kg m^{-2}]\f$
+    real, intent(inout), dimension(nlat,nmos) :: TACROT  !<
+    real, intent(inout), dimension(nlat,nmos) :: TBASROT !<
+    real, intent(inout), dimension(nlat,nmos) :: TCANROT !< Vegetation canopy temperature [K]
+    real, intent(inout), dimension(nlat,nmos) :: TPNDROT !< Temperature of ponded water [K]
+    real, intent(inout), dimension(nlat,nmos) :: TSNOROT !< Snowpack temperature [K]
+    real, intent(inout), dimension(nlat,nmos) :: WSNOROT !< Liquid water content of snow pack \f$[kg m^{-2} ]\f$
+    real, intent(inout), dimension(nlat,nmos) :: ZPNDROT !< Depth of ponded water [m]
+    real, intent(inout), dimension(nlat,nmos) :: DRNROT  !<
+    real, intent(inout), dimension(nlat,nmos) :: FAREROT !< Fractional coverage of mosaic tile on modelled area
+    real, intent(inout), dimension(nlat,nmos) :: ZSNLROT !<
+    real, intent(inout), dimension(nlat,nmos) :: SDEPROT !< Depth to bedrock in the soil profile
+    real, intent(inout), dimension(nlat,nmos) :: SOCIROT !<
+    real(r8), intent(inout), dimension(nlat,nmos,ignd) :: TBARROT !< Temperature of soil layers [K]
+    real, intent(inout), dimension(nlat,nmos,ignd) :: THICROT !< Volumetric frozen water content of soil layers \f$[m^3 m^{-3} ]\f$
+    real, intent(inout), dimension(nlat,nmos,ignd) :: THLQROT !< Volumetric liquid water content of soil layers \f$[m^3 m^{-3} ]\f$
+    real, intent(inout), dimension(nlat,nmos,ignd) :: SANDROT !< Percentage sand content of soil
+    real, intent(inout), dimension(nlat,nmos,ignd) :: CLAYROT !< Percentage clay content of soil
+    real, intent(inout), dimension(nlat,nmos,ignd) :: ORGMROT !< Percentage organic matter content of soil
+    real, intent(inout), dimension(nlat,nmos,ican) :: CMASROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: PAMNROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: PAMXROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: PSGAROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: PSGBROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: QA50ROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: ROOTROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: RSMNROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: VPDAROT !<
+    real, intent(inout), dimension(nlat,nmos,ican) :: VPDBROT !<
+    real, intent(inout), dimension(nlat,nmos,icp1) :: ALICROT !<
+    real, intent(inout), dimension(nlat,nmos,icp1) :: ALVCROT !<
+    real, intent(inout), dimension(nlat,nmos,icp1) :: FCANROT !<
+    real, intent(inout), dimension(nlat,nmos,icp1) :: LNZ0ROT !<
+    real, dimension(nlat,nmos,ignd) :: HCPSROT
+    integer, intent(inout), dimension(nlat,nmos,6,50) :: ITCTROT !<
+    real, intent(inout), dimension(nlat,nmos,4)  :: TSFSROT !<
+    real, intent(inout), dimension(nlat,nmos) :: maxAnnualActLyrROT  !< Active layer depth maximum over the e-folding period specified by parameter eftime (m).
+    real, intent(in), dimension(nlat,nmos,ignd) :: THPROT
+    real, intent(inout), dimension(nlat,nmos) :: tileAgerow 
+
+
+    !setup the intputs for ctem state vars
+    real, intent(inout), dimension(nlat,nmos) :: litrmsmossrow
+    real, intent(inout), dimension(nlat,nmos) :: Cmossmasrow
+    real, intent(inout), dimension(nlat,nmos) :: dmossrow
+    real, intent(inout), dimension(nlat,nmos) :: peatSoilCrow !< peat soil C mass, \f$kg C/m^2\f$
+    real, intent(inout), dimension(nlat,nmos,8)  :: slopefracrow  !< prescribed fraction of wetlands based on slope
+    integer, intent(inout), dimension(nlat,nmos,icc) :: lfstatusrow
+    integer, intent(inout), dimension(nlat,nmos,icc) :: pandaysrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: gleafmassrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: gleafmasrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: gleafmas_NSrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: bleafmasrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: stemmassrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: stemmasssrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: stemmass_NSrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: rootmassrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: rootmasssrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: rootmass_NSrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: fcancmxrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: ngleafmassrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: ngleafmasrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: ngleafmas_NSrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: nbleafmasrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: nstemmassrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: nstemmasssrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: nstemmass_NSrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: nrootmassrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: nrootmasssrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: nrootmass_NSrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: co2i1cgrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: co2i1csrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: co2i2cgrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: co2i2csrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: flhrlossrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: flhrloss_nsrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: flhrloss_srow
+    real, intent(inout), dimension(nlat,nmos,icc) :: grwtheffrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: lystmmasrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: lyrotmasrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: tymaxlairow
+    real, intent(inout), dimension(nlat,nmos,icc) :: stmhrlosrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: rothrlosrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: bnfantrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: bnfnatrow
+    real, intent(inout), dimension(nlat,nmos) :: soilpHrow
+    real, intent(inout), dimension(nlat,nmos) :: cfluxcgrow
+    real, intent(inout), dimension(nlat,nmos) :: cfluxcsrow
+    integer, intent(inout), dimension(nlat,nmos) :: ipeatlandrow
+    integer, intent(inout), dimension(nlat,nmos) :: colddays_leaffallrow
+    integer, intent(inout), dimension(nlat,nmos) :: colddays_harvestrow
+    real, intent(inout), dimension(nlat,nmos,iccp2,ignd) :: litrmassrow
+    real, intent(inout), dimension(nlat,nmos,iccp2,ignd) :: soilcmasrow
+    real, intent(inout), dimension(nlat,nmos,iccp1) :: nh4_massrow
+    real, intent(inout), dimension(nlat,nmos,iccp1) :: no3_massrow
+    real, intent(inout), dimension(nlat,nmos,iccp2) :: nlitrmassrow
+    real, intent(inout), dimension(nlat,nmos,iccp2) :: soilnmasrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: lygleafmasmaxrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: lystemmassmaxrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: lyrootmassmaxrow
+
+    !declare the tracer pools variables
+    real, intent(inout), dimension(nlat,nmos) :: tracerMossCMassrot !< Tracer mass in moss biomass, \f$kg C/m^2\f$
+    real, intent(inout), dimension(nlat,nmos) :: tracerMossLitrMassrot   !< Tracer mass in moss litter, \f$kg C/m^2\f$
+    real, intent(inout), dimension(nlat,nmos,icc) :: tracerGLeafMassrot  !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg C/m^2\f$
+    real, intent(inout), dimension(nlat,nmos,icc) :: tracerBLeafMassrot  !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg C/m^2\f$
+    real, intent(inout), dimension(nlat,nmos,icc) :: tracerStemMassrot   !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
+    real, intent(inout), dimension(nlat,nmos,icc) :: tracerRootMassrot   !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
+    real, intent(inout), dimension(nlat,nmos,iccp2,ignd) :: tracerLitrMassrot   !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
+    real, intent(inout), dimension(nlat,nmos,iccp2,ignd) :: tracerSoilCMassrot  !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
+
+    !declare input variables used specifically by the subroutine
+    integer :: outputIndex(nlat) !< the index of the tile where the output will be written
+    real, intent(in), dimension(nlat,nmos,icc) :: veghghtrow      !< vegetation height(meters)
+    real, intent(inout) :: tneeded(nlat) !< the number of tiles needed to continue running the model
+    logical, intent(inout) :: setupflag !< a flag that's set if the model needs to be re-initialized
+    integer, intent(in) :: controlVector(nlat,nmos) !< the control vector specified in the initializtion file
+
+    !variables used within the subroutine
+    real :: FAREAROUT(nlat) !< a real value greater than zero and less than one which specifies the desired size of the output tile
+    real, dimension(nlat,nmos) :: veghght_avg      !< average vegetation height(meters)
+    real, dimension(nlat,nmos,nmos) :: veghght_diff      !< the difference in vegetation height(meters)
+    logical, dimension(nlat,nmos,nmos) :: logical_diff      !< masks out tiles that are not valid for a join
+    real, dimension(nlat) :: cmin !< The minimum difference in vegetation height
+    real :: cjoined(nlat) !< the number of tiles that have been joined
+    character(len=5) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, copy, or skip) 
+    integer :: inputVector(nlat,nmos) !< the input vector (1 = operate on tile, 0 = do not operate on tile) 
+    integer, dimension(2,nlat) :: cindex !< The index of the tiles with the minimum difference in vegetation height
+    integer :: i, k, j, l, k2(nlat), j2(nlat)
+
+    !> first we calculate average vegetation height in each tile
+    veghght_avg(:,:) = 0
+
+    do i =1,nlat
+        if (mode(i) /= "skip") then
+            do j = 1,nmos
+                do k = 1,icc
+                    veghght_avg(i,j) = veghght_avg(i,j) + (veghghtrow(i,j,k)*fcancmxrow(i,j,k))
+                end do 
+            end do 
+        end if
+    end do 
+    
+    veghght_avg(i,j) = veghght_avg(i,j)/sum(fcancmxrow(i,j,:))
+
+    !> then we calculate the difference in average height and mark tiles which can't be joined
+    do i =1,nlat
+	    if (mode(i) /= "skip") then
+		    do j = 1,nmos
+			    do k = 1,nmos
+				    veghght_diff(i,j,k) = ABS(veghght_avg(i,j)-veghght_avg(i,k))
+				    logical_diff(i,j,k) = (.not. (j == k .or. FAREROT(i,j) <= 0 .or. FAREROT(i,k) <= 0 .or. controlVector(i,j) == 0 .or. controlVector(i,k) == 0 .or. (ABS(controlVector(i,k)) /= ABS(controlVector(i,k)))))
+			    end do 
+		    end do 
+	    end if
+    end do
+
+    !> now we find the index for the tile with the minimum difference in vegetation height
+    do i = 1,nlat
+        cindex(:,i) = MINLOC(veghght_diff(i,:,:),logical_diff(i,:,:))
+        j2(i) = cindex(1,i)
+        k2(i) = cindex(2,i)
+        cmin(i) = veghght_diff(i,j2(i),k2(i))
+        cjoined(i) = 0
+    end do
+
+    !> now we enter the main wile loop this joins tiles until there are enough for the model to continue running and all tiles below the height threshold have been joined
+    wloop5: do while(ANY(cmin < heighthreshold) .or. ANY(cjoined < tneeded))  
+
+    do i = 1,nlat
+        if (veghght_diff(i,j2(i),k2(i)) >= heighthreshold .and. cjoined(i) < tneeded(i)) then
+            inputVector(i,:) = 0
+            FAREAROUT(i) = -9999
+            mode(i) = "merge"
+
+            inputVector(i,cindex(:,i)) = 1 
+            logical_diff(i,j2(i),:) = .FALSE.
+            logical_diff(i,:,k2(i)) = .FALSE.
+
+            write(6, * ) '########################################'
+            write(6, * ) 'cleanTiles: warning forced join required'
+            write(6, * ) '########################################'
+
+        else if (veghght_diff(i,j2(i),k2(i)) < heighthreshold) then
+            inputVector(i,:) = 0 
+            FAREAROUT(i) = -9999
+            mode(i) = "merge"
+				
+			do l=1,nmos
+				if(veghght_diff(i,j2(i),l) < heighthreshold) then
+					inputVector(i,l) = 1
+                    logical_diff(i,l,:) = .FALSE.
+			        logical_diff(i,:,l) = .FALSE.
+				end if
+			end do	
+		else if (veghght_diff(i,j2(i),k2(i)) >= heighthreshold .and. cjoined(i) >= tneeded(i) .and. (ANY(cmin < heighthreshold) .or. ANY(cjoined < tneeded))) then
+            mode(i) = "skip"
+		else
+        	write(6, * ) 'cleanTiles: issue selecting input tiles'
+       		call errorHandler('cleanTiles', -1)
+			exit wloop5
+		end if
+    end do
+			
+    call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,setupflag,outputIndex, &
+                            ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
+                            GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
+                            SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
+                            bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
+                            co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
+                            flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
+                            lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
+                            lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
+                            nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
+                            nstemmasssrow, pandaysrow, peatSoilCrow, rootmass_NSrow, rootmasssrow, rothrlosrow, slopefracrow, &
+                            soilcmasrow, soilnmasrow, stemmass_NSrow, stemmasssrow, stmhrlosrow, tracerBLeafMassrot, tracerGLeafMassrot, &
+                            tracerLitrMassrot, tracerMossCMassrot, tracerMossLitrMassrot, tracerRootMassrot, tracerSoilCMassrot, tracerStemMassrot, &
+                            tymaxlairow, RSMNROT, QA50ROT, VPDAROT, VPDBROT, PSGAROT, PSGBROT, ngleafmasrow, nstemmassrow, &
+                            nrootmassrow, soilpHrow, gleafmasrow, stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
+                            WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
+                            useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow)
+    
+    !> now we update the index for the tile with the minimum difference in vegetation height
+    do i = 1,nlat
+        cindex(:,i) = MINLOC(veghght_diff(i,:,:),logical_diff(i,:,:))
+        j2(i) = cindex(1,i)
+        k2(i) = cindex(2,i)
+        cmin(i) = veghght_diff(i,j2(i),k2(i))
+        cjoined(i) = cjoined(i) + 1
+    end do
+
+    end do wloop5
+
+  end subroutine cleanTiles
+  !! @}
+  ! ---------------------------------------------------------------------------------------------------
+
   ! ------------------------------------------------------------------
 
   !> \ingroup dynamicTiling_indexTileAge
@@ -750,10 +1031,10 @@ contains
         if (mode(i) /= "skip") then
             do j=1,nmos
                 barefrac(i,j) = 1.0 - sum(fcancmxrow(i,j,:))
-                csWaterMass_initial(i) = RCANROT(i,j) + SCANROT(i,j) + SNOROT(i,j) + (ZPNDROT(i,j) * RHOW)
+                csWaterMass_initial(i) = csWaterMass_initial(i) + ((RCANROT(i,j) + SCANROT(i,j) + SNOROT(i,j) + (ZPNDROT(i,j) * RHOW)) * FAREROT(i,j))
 
                 if (ipeatlandrow(i,j) > 0) then
-                    peatCMass_initial(i) = Cmossmasrow(i,j) + peatSoilCrow(i,j) + litrmsmossrow(i,j)
+                    peatCMass_initial(i) = peatCMass_initial(i) + ((Cmossmasrow(i,j) + peatSoilCrow(i,j) + litrmsmossrow(i,j)) * FAREROT(i,j))
                 end if 
 
                 do k = 1,icc
@@ -970,10 +1251,10 @@ contains
         if (mode(i) /= "skip") then
             do j=1,nmos
                 barefrac(i,j) = 1.0 - sum(fcancmxrow(i,j,:))
-                csWaterMass_final(i) = RCANROT(i,j) + SCANROT(i,j) + SNOROT(i,j) + (ZPNDROT(i,j) * RHOW)
+                csWaterMass_final(i) = csWaterMass_final(i) + ((RCANROT(i,j) + SCANROT(i,j) + SNOROT(i,j) + (ZPNDROT(i,j) * RHOW)) * FAREROT(i,j))
 
                 if (ipeatlandrow(i,j) > 0) then
-                    peatCMass_final(i) = Cmossmasrow(i,j) + peatSoilCrow(i,j) + litrmsmossrow(i,j)
+                    peatCMass_final(i) = peatCMass_final(i) + ((Cmossmasrow(i,j) + peatSoilCrow(i,j) + litrmsmossrow(i,j)) * FAREROT(i,j))
                 end if 
 
                 do k = 1,icc
@@ -1061,14 +1342,15 @@ contains
                 (abs(vegNMass_final(i) - vegNMass_initial(i)) >= dynTilingTolrance) .or. &
                 (abs(soilNMass_final(i) - soilNMass_initial(i)) >= dynTilingTolrance) .or. &
                 (abs(totalNMass_final(i) - totalNMass_initial(i)) >= dynTilingTolrance) .or. &
-                (abs(TVSTP_final(i) - TVSTP_initial(i)) >= dynTilingTolranceEnergy) .or. &
-                (abs(TSSTP_final(i) - TSSTP_initial(i)) >= dynTilingTolranceEnergy) .or. &
-                (abs(TSTP_final(i) - TSTP_initial(i)) >= dynTilingTolranceEnergy) .or. &
-                (abs(TTOT_final(i) - TTOT_initial(i)) >= dynTilingTolranceEnergy)) then
+                (abs(TVSTP_final(i) - TVSTP_initial(i)) >= (TVSTP_initial(i)*dynTilingTolranceEnergy)) .or. &
+                (abs(TSSTP_final(i) - TSSTP_initial(i)) >= (TSSTP_initial(i) * dynTilingTolranceEnergy)) .or. &
+                (abs(TSTP_final(i) - TSTP_initial(i)) >= (TSTP_initial(i) * dynTilingTolranceEnergy)) .or. &
+                (abs(TTOT_final(i) - TTOT_initial(i)) >= (TTOT_initial(i) * dynTilingTolranceEnergy))) then
 
                 print *, "error in finalMassEnergyBalance checks"
                 print *, "---mass balence check results---"
                 print *, "nlat = ",i
+                print *, "FAREROT = ", FAREROT(i,:)
                 print *, "---carbon"
                 print *, 'vegCMass_initial = ', vegCMass_initial(i), ' vegCMass_final = ', vegCMass_final(i), 'diff = ', vegCMass_final(i) - vegCMass_initial(i)
                 print *, 'soilCMass_initial = ', soilCMass_initial(i), ' soilCMass_final = ', soilCMass_final(i), 'diff = ', soilCMass_final(i) - soilCMass_initial(i)

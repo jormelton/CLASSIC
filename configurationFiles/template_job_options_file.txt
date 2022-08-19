@@ -47,7 +47,7 @@
 ! CTEM (biogeochemistry) switches:
  ctem_on = .true. ,     ! set this to true for using ctem simulated dynamic lai and canopy mass, else class simulated specified
                         ! lai and canopy mass are used. with this switch on, all the main ctem subroutines are run.
-    spinfast = 8 ,      ! Set this to a higher number up to 10 to spin up soil carbon pool faster. Set to 1 for final
+    spinfast = 1 ,      ! Set this to a higher number up to 10 to spin up soil carbon pool faster. Set to 1 for final
                         ! round of spin up and transient runs. Setting to 1 also causes the calling of the balcar subroutine.
                         ! Balcar checks for conservation of carbon.
 
@@ -126,13 +126,13 @@
         Ncycle_on = .false. ,  !< set this to true to run all the subroutines associated with nitrogen cycle.
   
        ! Fertilizer:
-          fertilizeron = .true. ,
+          fertilizeron = .false. ,
           transientFER = .false. ,  ! Read in time varying N fertilizer from FERFile or if set to false then use only the year of fixedYearFER.
           FERFile = '/space/hall5/sitestore/eccc/crd/ccrn/users/skg001/input_process/TRENDY_N_input_process/process_nfer/nfer_total_final_1deg.nc',
           fixedYearFER = 1850 ,
        
        ! Deposition:
-          depositionon = .true. ,
+          depositionon = .false. ,
           transientDEP = .false. ,  ! Read in time varying N deposition from DEPFile or if set to false then use only the year of fixedYearDEP.
           DEPFile = '/space/hall5/sitestore/eccc/crd/ccrn/users/skg001/input_process/TRENDY_N_input_process/process_ndep/ndep_total_final_1deg.nc',
           fixedYearDEP = 1850 ,
@@ -145,7 +145,7 @@
         
         !timber harvest switches:
             timberHarvest = .true. , !< Simulate timber harvest (this can be used with or without dynamic tiling)
-            timberHarvestFile = "/space/hall3/sitestore/eccc/crd/ccrp/rsc001/classic_canada/files/harvest/CA_harvest_yearly_fractions_1985_2015_050622.nc", !< Path to a file detailing the annual gridcell fraction harvested
+            timberHarvestFile = "/space/hall5/sitestore/eccc/crd/ccrp/users/rsc001/sc_site_files/experimental_run_files/timber_harvest_file/CA_fharv_85_15_0506.nc", !< Path to a file detailing the annual gridcell fraction harvested
         
 ! Physics switches:
 
@@ -219,8 +219,8 @@
 
 ! Output options:
 
-    output_directory = '/space/hall3/sitestore/eccc/crd/ccrp/rsc001/classic_canada/0.22deg/run_results/placeholder' ,        !< Directory where the output netcdfs will be placed
-    xmlFile = '/home/rsc001/classic_git/git/sc_develop/configurationFiles/outputVariableDescriptors.xml' ,  !< location of the xml file that outlines the possible netcdf output files
+    output_directory = '/space/hall5/sitestore/eccc/crd/ccrp/users/rsc001/sc_site_files/canada_runs/placeholder' ,        !< Directory where the output netcdfs will be placed
+    xmlFile = '/home/rsc001/sc_file/git/sc_develop/configurationFiles/outputVariableDescriptors.xml' ,  !< location of the xml file that outlines the possible netcdf output files
 
     doperpftoutput = .false. ,   ! Switch for making extra output files that are at the per PFT level
     dopertileoutput = .false. , ! Switch for making extra output files that are at the per tile level
@@ -255,7 +255,7 @@
                                 ! functional changes to the model results. See the CLASSIC documentation and
                                 ! the regression_testing tool.
     
-    Comment = ' test '          ! Comment about the run that will be written to the output netcdfs
+    Comment = ' harvest test '          ! Comment about the run that will be written to the output netcdfs
 
  /
 

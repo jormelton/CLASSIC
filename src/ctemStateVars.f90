@@ -159,6 +159,8 @@ module ctemStateVars
     logical :: tileAgeReset             !< switch that resets tile age to zero at the start of the run
     logical :: timberHarvest            !< switch to simulate timber harvest with dynamic tiling
     character(350) :: timberHarvestFile !< location of the annual gridcell fraction harvested file
+    logical :: prescribedFire            !< switch to simulate prescribed fire with dynamic tiling
+    character(350) :: prescribedFireFile !< location of the annual gridcell fraction burned file
 
     ! Physics switches:
 
@@ -431,6 +433,8 @@ module ctemStateVars
     real, dimension(nlat,nmos) :: ndeposit              !< nitrogen deposition \f$(g N m^{-2} yr^{-1}\f$
     real, dimension(nlat) :: timharvrow                 !< the annual fractional area where timber was harvested
     real, dimension(nlat,nmos) :: timharvarearow        !< the fractional area of the cell where timber will be harvested (this is the actual area harvested per tile, which is determined from timharvrow by the harvest subroutines)
+    real, dimension(nlat) :: prsfirerow                 !< the annual fractional area where fire burned
+    real, dimension(nlat,nmos) :: prsfirearearow        !< the fractional area of the cell where fire burned (this is the actual area burned per tile, which is determined from prsfirerow by the prescribed fire subroutines)
     real, dimension(nlat,nmos) :: tileAgerow            !< the age of the tile since the start of the run in months
     real, dimension(nlat,nmos) :: lterm                 !< lightning term for fire probabilty calc
     real, dimension(nlat,nmos) :: extnprob              !< fire extingusinging probability
@@ -671,6 +675,7 @@ module ctemStateVars
     real, dimension(ilg)   :: ndeposit   !< nitrogen deposition \f$(g N m^{-2} yr^{-1}\f$
     real, dimension(ilg) :: timharvareagat   !< the fractional area of the cell where timber will be harvested (this is the actual area harvested per tile, which is determined from timharvrow by the harvest subroutines)
     real, dimension(ilg) :: tileAgegat       !< the age of the tile since the start of the run in months
+    real, dimension(ilg) :: prsfireareagat   !< the fractional area of the cell where fire burned (this is the actual area burned per tile, determined by the subroutines)
     real, dimension(ilg,icc) :: bterm      !< biomass term for fire probabilty calc
     real, dimension(ilg)   :: lterm      !< lightning term for fire probabilty calc
     real, dimension(ilg,icc) :: mterm      !< moisture term for fire probabilty calc

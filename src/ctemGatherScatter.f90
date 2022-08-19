@@ -43,7 +43,7 @@ contains
                      litrmsmossgat, Cmossmasgat, dmossgat, peatSoilCgat, & ! Out
                      pandaysgat, lfstatusgat, slopefracgat, pstemmassgat, & ! Out
                      pgleafmassgat,litrmassgat, soilcmasgat, grwtheffgat, & ! Out
-                     lygleafmasmaxgat, lystemmassmaxgat, lyrootmassmaxgat, tileAgegat, timharvareagat, & ! Out
+                     lygleafmasmaxgat, lystemmassmaxgat, lyrootmassmaxgat, tileAgegat, timharvareagat, prsfireareagat, & ! Out
                      ilmos, jlmos, nml, &! In
                      gleafmasrow,  gleafmas_NSrow, gleafmassrow, & ! In
                      stemmassrow, stemmass_NSrow, stemmasssrow, & ! In
@@ -64,7 +64,7 @@ contains
                      litrmsmossrow, Cmossmasrow, dmossrow, peatSoilCrow, & ! In
                      pandaysrow, lfstatusrow, slopefracrow, pstemmassrow, & ! In
                      pgleafmassrow, litrmassrow, soilcmasrow, grwtheffrow, & ! In
-                     lygleafmasmaxrow, lystemmassmaxrow, lyrootmassmaxrow, tileAgerow, timharvarearow)! In
+                     lygleafmasmaxrow, lystemmassmaxrow, lyrootmassmaxrow, tileAgerow, timharvarearow, prsfirearearow)! In
 
     use classicParams, only : nlat, nmos, ilg, ignd, ican, icp1, icc, iccp2
 
@@ -138,6 +138,7 @@ contains
     real, intent(out) :: lyrootmassmaxgat(ilg,icc)
     real, intent(out) :: tileAgegat(ilg)
     real, intent(out) :: timharvareagat(ilg)
+    real, intent(out) :: prsfireareagat(ilg)
 
     integer, intent(in) :: ilmos (ilg)
     integer, intent(in) :: jlmos  (ilg)
@@ -210,6 +211,7 @@ contains
     real, intent(in) :: grclarearow(nlat)
     real, intent(in) :: tileAgerow(nlat,nmos)
     real, intent(in) :: timharvarearow(nlat,nmos)
+    real, intent(in) :: prsfirearearow(nlat,nmos)
 
     ! Local
     integer ::  k, l, m, n
@@ -240,6 +242,7 @@ contains
       ipeatlandgat(k) = ipeatlandrow(ilmos(k),jlmos(k))
       tileAgegat(k)  =  tileAgerow(ilmos(k),jlmos(k))
       timharvareagat(k)  = timharvarearow(ilmos(k),jlmos(k))
+      prsfireareagat(k)  = prsfirearearow(ilmos(k),jlmos(k))
       do n = 1,8
         slopefracgat(k,n) = slopefracrow(ilmos(k),jlmos(k),n)
       end do
@@ -1356,7 +1359,7 @@ contains
                      nmineralveg_humusgat, netnmineralveg_gat, nimmobilveg_nh4gat, &
                      nimmobilveg_no3gat, &
                      fNnetlandveggat, redcoeff_vcmaxgat, &
-                     tileAgegat, timharvareagat, &
+                     tileAgegat, timharvareagat, prsfireareagat, &
                      ilmos, jlmos, &
                      nml, fcancmxrow, ailcgsrow, fcancsrow, fcancrow, &
                      co2concrow, co2i1cgrow, co2i1csrow, co2i2cgrow, &
@@ -1438,7 +1441,7 @@ contains
                      nimmobilveg_nh4row, &
                      nimmobilveg_no3row, &
                      fNnetlandvegrow, redcoeff_vcmaxrow, &
-                     tileAgerow, timharvarearow)
+                     tileAgerow, timharvarearow, prsfirearearow)
     !     May 06 2020    Bring in N cycle variables.
     !     A. Asaadi
     !
@@ -1785,8 +1788,12 @@ contains
                          nimmobilveg_no3row(nlat,nmos,iccp1), & 
                          fNnetlandvegrow(nlat,nmos,iccp1), redcoeff_vcmaxrow(nlat,nmos,icc)
     
-    real, intent(in) :: tileAgerow(nlat,nmos), timharvarearow(nlat,nmos)
-    real, intent(out) :: tileAgegat(ilg), timharvareagat(ilg)
+    real, intent(in) :: tileAgerow(nlat,nmos)
+    real, intent(in) :: timharvarearow(nlat,nmos)
+    real, intent(out) :: tileAgegat(ilg)
+    real, intent(out) :: timharvareagat(ilg)
+    real, intent(in) :: prsfirearearow(nlat,nmos)
+    real, intent(out) :: prsfireareagat(ilg)
 
     !----------------------------------------------------------------------
     do k = 1,nml ! loop 100
@@ -1847,6 +1854,7 @@ contains
       colddays_harvestgat(k) = colddays_harvestrow(ilmos(k),jlmos(k))
       tileAgegat(k)  =  tileAgerow(ilmos(k),jlmos(k))
       timharvareagat(k)  = timharvarearow(ilmos(k),jlmos(k))
+      prsfireareagat(k)  = prsfirearearow(ilmos(k),jlmos(k))
     end do ! loop 100
 
     do l = 1,icc ! loop 101

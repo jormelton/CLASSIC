@@ -132,6 +132,7 @@ contains
                                                           !!          not coordinates, when running a sub-region 
     dynamicTilingOn     => c_switch%dynamicTilingOn,        & !< logical:
     timberHarvest     => c_switch%timberHarvest,        & !< logical:
+    prescribedFire      => c_switch%prescribedFire,      & !< logical:
 
     ! ROW:
     ipeatlandrow     => vrot%ipeatland,                 & !< integer, dimension(:,:) : This is first set in read_from_ctm. 
@@ -259,7 +260,8 @@ contains
 
     end if
 
-    if(timberHarvest .and. dynamicTilingOn) call getInput('TIMHAR',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! annual fractional area harvested
+    if(timberHarvest) call getInput('TIMHAR',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! annual fractional area harvested
+    if(prescribedFire) call getInput('PRSFIRE',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! annual fractional area burned
 
     !> Read in the meteorological forcing data to a suite of arrays
     if (.not. projectedGrid) then
@@ -475,8 +477,10 @@ contains
 
         write( * , * )'IYEAR = ',IYEAR,'runyr = ',runyr,'Loop count = ',lopcount,'/',metLoop
 
-        ! Write to the restart file
-        call write_restart(lonIndex,latIndex)
+        ! Write to the restart file if it's the last timesetep (S.R.C. will make this optional later)
+        if (lopcount == metLoop) then
+          call write_restart(lonIndex,latIndex)
+        end if
 
         ! Increment the runyr
         runyr = runyr + 1
