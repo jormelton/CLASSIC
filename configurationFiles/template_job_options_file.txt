@@ -140,13 +140,18 @@
     !Dynamic tiling switches:
         dynamicTilingOn = .true. !< set this to true to have access to dynamic tiling and tiling enabled disturbance
 
-        !tile age reset
-            tileAgeReset = .true. !< resets the age of the tile to zero at the start of the run
+        !tile age switches (this can be used with or without dynamic tiling, but makes more sense when dynamic tiling is on):
+            trackTileAge = .true. !< if true the model will track tile age as it runs
+            tileAgeReset = .false. !< resets the age of the tile to zero at the start of this run
         
-        !timber harvest switches:
-            timberHarvest = .true. , !< Simulate timber harvest (this can be used with or without dynamic tiling)
-            timberHarvestFile = "/space/hall5/sitestore/eccc/crd/ccrp/users/rsc001/sc_site_files/experimental_run_files/timber_harvest_file/CA_fharv_85_15_0506.nc", !< Path to a file detailing the annual gridcell fraction harvested
-        
+        !prescribed timber harvest switches (can be used with or without dynamic tiling):
+            timberHarvest = .true. , !< Simulate timber harvest
+            timberHarvestFile = "/space/hall5/sitestore/eccc/crd/ccrp/users/rsc001/sc_site_files/experimental_run_files/timber_harvest_file/harvest_constant.nc", !< Path to a file detailing the annual gridcell fraction harvested
+            
+        !prescribed fire switches (can be used with or without dynamic tiling):
+            prescribedFire = .true. , !< Simulate prescribed fire
+            prescribedFireFile = "/space/hall5/sitestore/eccc/crd/ccrp/users/rsc001/sc_site_files/experimental_run_files/prescribed_fire_file/fire_constant.nc", !< Path to a file detailing the annual gridcell fraction harvested
+
 ! Physics switches:
 
     IDISP = 0 ,   !  This switch controls the calculation of the vegetation displacement height. In most

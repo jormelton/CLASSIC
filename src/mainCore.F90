@@ -771,8 +771,9 @@ contains
     doMethane         => c_switch%doMethane,            & !< logical: 
     inibioclim        => c_switch%inibioclim,           & !< logical: 
     dynamicTilingOn    => c_switch%dynamicTilingOn,     & !< logical:
-    prescribedFire    => c_switch%prescribedFire,     & !< logical:
+    prescribedFire    => c_switch%prescribedFire,       & !< logical:
     timberHarvest     => c_switch%timberHarvest,        & !< logical
+    trackTileAge      => c_switch%trackTileAge,         & !< logical
 
     ! ROW vars:
 
@@ -2020,7 +2021,7 @@ contains
                   leafns2sgat, stemns2sgat, rootns2sgat, & ! In/Out
                   re_alloc_s2lgat, re_alloc_r2lgat, re_alloc_sr2lgat, & ! In/Out
                   bnfnatgat, bnfantgat, nstressgat, & ! In/Out
-                  dynamicTilingOn, tileAgegat, timberharvest, timharvareagat, timharvarearow, & ! In/Out
+                  trackTileAge, dynamicTilingOn, tileAgegat, timberharvest, timharvareagat, timharvarearow, & ! In/Out
                   nppgat, nepgat, hetroresgat, autoresgat, &! Out (Primary)
                   soilcrespgat, rmgat, rggat, nbpgat, &! Out (Primary)
                   litresgat, socresgat, gppgat, dstcemlsgat, &! Out (Primary)

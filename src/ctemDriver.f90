@@ -61,7 +61,7 @@ contains
                    leafns2s, stemns2s, rootns2s, &! In/Out
                    re_alloc_s2l, re_alloc_r2l, re_alloc_sr2l, &! In/Out
                    bnf_nat, bnf_ant, nstress, & ! In/Out
-                   dynamicTilingOn, tileAgegat, timberharvest, timharvareagat, timharvarearow, & ! In/Out
+                   trackTileAge, dynamicTilingOn, tileAgegat, timberharvest, timharvareagat, timharvarearow, & ! In/Out
                    npp, nep, hetrores, autores, & ! Out (Primary)
                    soilresp, rm, rg, nbp, & ! Out (Primary)
                    litres, socres, gpp, dstcemls1, & ! Out (Primary)
@@ -218,6 +218,7 @@ contains
     real, intent(in) :: faregat(ilg)
     real, intent(in) :: prsfireareagat(ilg)
     logical, intent(in) :: prescribedFire
+    logical, intent(in) :: trackTileAge
 
     !
     !     updates
@@ -737,7 +738,7 @@ contains
       lucsocinn = 0.
     end if ! lnduseon
 
-    if(dynamicTilingOn) then
+    if(dynamicTilingOn .or. trackTileAge) then
       call indexTileAge(FAREGAT,tileAgegat, il1, il2)
     end if
 
@@ -751,7 +752,8 @@ contains
                     ngleafmas_s, nbleafmas, nstemmass, nstemmass_ns, &
                     nstemmass_s, nrootmass, nrootmass_ns, nrootmass_s, &
                     nlitrmass, soilnmas, &
-                    lucemcom, lucltrin, lucsocin, lucemcomn, lucltrinn, lucsocinn, faregat, rmatctem)
+                    lucemcom, lucltrin, lucsocin, lucemcomn, lucltrinn, lucsocinn, faregat, rmatctem, &
+                    trackTileAge, dynamicTilingOn)
     end if
     
     !> Store green and brown leaf, stem, and root biomass, and litter and
@@ -1052,7 +1054,8 @@ contains
                  emit_co, emit_nmhc, emit_h2, emit_nox, & ! Out (Secondary)
                  emit_n2o, emit_nh3, emit_pm25, emit_tpm, emit_tc, & ! Out (Secondary)
                  emit_oc, emit_bc, burnvegf, bterm_veg, & ! Out (Secondary)
-                 mterm_veg, lterm, smfunc_veg) ! Out (Secondary)
+                 mterm_veg, lterm, smfunc_veg, & ! Out (Secondary)
+                 trackTileAge, dynamicTilingOn, tileAgegat) ! In/Out (logical flags and tile age)
 
     !> Calculate NBP (net biome production) for each pft by taking into account
     !! C emission losses. The disturbance routine produces emissions due to fire

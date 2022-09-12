@@ -174,6 +174,7 @@ contains
     logical, pointer :: leap
     logical, pointer :: dynamicTilingOn
     logical, pointer :: tileAgeReset
+    logical, pointer :: trackTileAge 
     logical, pointer :: timberHarvest
     character(:), pointer :: timberHarvestFile
     logical, pointer :: prescribedFire
@@ -234,6 +235,7 @@ contains
         Ncycle_on, &
         dynamicTilingOn, &
         tileAgeReset, &
+        trackTileAge, &
         timberHarvest, &
         timberHarvestFile, &
         prescribedFire, &
@@ -340,6 +342,7 @@ contains
     Ncycle_on       => c_switch%Ncycle_on
     dynamicTilingOn   => c_switch%dynamicTilingOn
     tileAgeReset    => c_switch%tileAgeReset
+    trackTileAge    => c_switch%trackTileAge
     timberHarvest   => c_switch%timberHarvest
     timberHarvestFile => c_switch%timberHarvestFile
     prescribedFire  => c_switch%prescribedFire

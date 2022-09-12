@@ -211,6 +211,12 @@ contains
     else if (c_switch%ctem_on) then ! check the CTEM sub-switches
       if ((c_switch%prescribedFire .or. c_switch%dofire) .and. trim(descriptor%group) == "fire") then
         validGroup = .true.
+      else if ((c_switch%trackTileAge .or. c_switch%dynamicTilingOn) .and. trim(descriptor%group) == "age") then
+        validGroup = .true.
+      else if ((c_switch%dynamicTilingOn) .and. trim(descriptor%group) == "dyn") then
+        validGroup = .true.
+      else if ((c_switch%timberHarvest) .and. trim(descriptor%group) == "timhar") then
+        validGroup = .true.
       else if ((c_switch%timberHarvest .or. c_switch%lnduseon) .and. trim(descriptor%group) == "land") then
         validGroup = .true.
       else if ((c_switch%timberHarvest .or. c_switch%lnduseon .or. c_switch%dofire .or. c_switch%prescribedFire) .and. trim(descriptor%group) == "land_fire") then

@@ -157,6 +157,7 @@ module ctemStateVars
     !< any routines which use this feature should have a switch nested within this one
     logical :: dynamicTilingOn           !< switch to turn on dynamic tiling
     logical :: tileAgeReset             !< switch that resets tile age to zero at the start of the run
+    logical :: trackTileAge             !< switch that tells the model to track tile age durring the run
     logical :: timberHarvest            !< switch to simulate timber harvest with dynamic tiling
     character(350) :: timberHarvestFile !< location of the annual gridcell fraction harvested file
     logical :: prescribedFire            !< switch to simulate prescribed fire with dynamic tiling

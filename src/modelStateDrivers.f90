@@ -162,7 +162,6 @@ contains
     LUCFile                 => c_switch%LUCFile,              & !< character(350): 
     FERFile                 => c_switch%FERFile,              & !< character(350): 
     DEPFile                 => c_switch%DEPFile,              & !< character(350): 
-    tileAgeReset           => c_switch%tileAgeReset,          & !< logical:
     timberHarvest           => c_switch%timberHarvest,        & !< logical:
     timberHarvestFile       => c_switch%timberHarvestFile,    & !< character(350): 
     prescribedFire           => c_switch%prescribedFire,      & !< logical: 
@@ -570,7 +569,7 @@ contains
 
         fireid = ncOpen(prescribedFireFile,nf90_nowrite)
         call checkTimeUnits(fireid,prescribedFireFile)  ! Check that the file has the expected time units      
-        timVarName = ncGetVarName(fireid)
+        fireVarName = ncGetVarName(fireid)
     end if
 
     !> Open the meteorological forcing files and find the variable name in the file
@@ -672,6 +671,7 @@ contains
     isnoalb           => c_switch%isnoalb,              & !< integer: 
     dynamicTilingOn     => c_switch%dynamicTilingOn,        & !< logical:
     tileAgeReset      => c_switch%tileAgeReset,         & !< logical
+    trackTileAge      => c_switch%trackTileAge,    & !< logical:
     fcancmxrow        => vrot%fcancmx,                  & !< real, dimension(:,:,:) :! 
     gleafmasrow       => vrot%gleafmas,                 & !< real, dimension(:,:,:) : Green leaf mass for each of the CTEM pfts, \f$kg c/m^2\f$ 
     gleafmas_NSrow     => vrot%gleafmas_ns,             & !< real, dimension(:,:,:) :! 
@@ -823,9 +823,8 @@ contains
     end do
 
     if(dynamicTilingOn) controlVector = ncGet2DVar(initid, 'control_vector', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
-
-    if(dynamicTilingOn .and. .not.(tileAgeReset)) tileAgerow = ncGet2DVar(initid, 'tile_age', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
-    if(dynamicTilingOn .and. tileAgeReset) tileAgerow = 0
+    if((trackTileAge .or. dynamicTilingOn) .and. .not.(tileAgeReset)) tileAgerow = ncGet2DVar(initid, 'tile_age', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
+    if((trackTileAge .or. dynamicTilingOn) .and. tileAgeReset) tileAgerow = 0
 
     DRNROT = ncGet2DVar(initid, 'DRN', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
     SDEPROT = ncGet2DVar(initid, 'SDEP', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
@@ -1195,6 +1194,7 @@ contains
     lnduseon          => c_switch%lnduseon,             & !< logical: 
     useTracer         => c_switch%useTracer,            & !< integer: 
     dynamicTilingOn     => c_switch%dynamicTilingOn,        & !< logical:
+    trackTileAge      => c_switch%trackTileAge,    & !< logical:
     ipeatlandrow      => vrot%ipeatland,                & !< integer, dimension(:,:) : Peatland switch: 0 = not a peatland, 1 = bog, 2 = fen 
     fcancmxrow        => vrot%fcancmx,                  & !< real, dimension(:,:,:) :! 
     gleafmasrow       => vrot%gleafmas,                 & !< real, dimension(:,:,:) :! 
@@ -1423,10 +1423,8 @@ contains
 
       end if ! PFTCompetition
 
-      if(dynamicTilingOn) then
-        call ncPut2DVar(rsid, 'control_vector', real(controlVector), start = [lonIndex,latIndex,1], count = [1,1,nmos])
-        call ncPut2DVar(rsid, 'tile_age', tileAgerow, start = [lonIndex,latIndex,1], count = [1,1,nmos])
-      end if
+      if(dynamicTilingOn) call ncPut2DVar(rsid, 'control_vector', real(controlVector), start = [lonIndex,latIndex,1], count = [1,1,nmos])
+      if(trackTileAge .or. dynamicTilingOn) call ncPut2DVar(rsid, 'tile_age', tileAgerow, start = [lonIndex,latIndex,1], count = [1,1,nmos])
 
     end if ! ctem_on
 
@@ -2933,6 +2931,8 @@ contains
     if (allocated(BCDepFromFile)) deallocate(BCDepFromFile)
     if (allocated(TIMFromFile)) deallocate(TIMFromFile)
     if (allocated(TIMTime)) deallocate(TIMTime)
+    if (allocated(FireFromFile)) deallocate(FireFromFile)
+    if (allocated(FireTime)) deallocate(FireTime)
 
     deallocate(metTime,metFss,metFdl,metPre,metPres,metQa,metTa,metUv)
 

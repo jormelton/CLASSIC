@@ -2965,6 +2965,7 @@ contains
                                                                      !!          useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
                                                                      !!          useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
     dynamicTilingOn         => c_switch%dynamicTilingOn,               & !< logical:
+    trackTileAge         => c_switch%trackTileAge,               & !< logical:
     timberHarvest         => c_switch%timberHarvest,               & !< logical:
 
     FAREROT => class_rot%FAREROT,                                  & !< real, dimension(:,:) : Fractional coverage of mosaic tile on modelled area
@@ -4320,7 +4321,7 @@ contains
           call writeOutput1D(lonLocalIndex,latLocalIndex,'burnfrac_mo_g' ,timeStamp,'burntFractionAll',[burnfrac_mo_g(i)])
         end if
 
-        if(dynamicTilingOn) call writeOutput1D(lonLocalIndex,latLocalIndex,'tileAge_mo_g' ,timeStamp,'tileAge',[tileAge_mo_g(i)])
+        if(dynamicTilingOn .or. trackTileAge) call writeOutput1D(lonLocalIndex,latLocalIndex,'tileAge_mo_g' ,timeStamp,'tileAge',[tileAge_mo_g(i)])
 
         if (lnduseon .or. timberHarvest) then
           call writeOutput1D(lonLocalIndex,latLocalIndex,'luc_emc_mo_g' ,timeStamp,'fDeforestToAtmos',[luc_emc_mo_g(i)])
@@ -4561,15 +4562,15 @@ contains
               call writeOutput1D(lonLocalIndex,latLocalIndex,'nvgbiomas_mo_t',timeStamp,'nVeg',[nvgbiomas_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'nstress_mo_t',timeStamp,'nstress',[nstress_mo_t(i,:)])
              end if ! Ncycle
-
-            if (dofire .or. prescribedFire .or. lnduseon) then
+             
+            if (dofire .or. prescribedFire .or. timberHarvest .or. lnduseon) then
               call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_ch4_mo_t' ,timeStamp,'fFireCH4',[emit_ch4_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_co2_mo_t' ,timeStamp,'fFire',[emit_co2_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'burnfrac_mo_t' ,timeStamp,'burntFractionAll',[burnfrac_mo_t(i,:)])
             end if
 
             if(dynamicTilingOn) call writeOutput1D(lonLocalIndex,latLocalIndex,'FAREROT_mo_t' ,timeStamp,'FARE',[FAREROT(i,:)]) !the final value of FARE for each month can be written directly (FARE shouldnt change within months and agreegating it across tiles isn't informative)
-            if(dynamicTilingOn) call writeOutput1D(lonLocalIndex,latLocalIndex,'tileAge_mo_t' ,timeStamp,'tileAge',[tileAge_mo_t(i,:)])
+            if(dynamicTilingOn .or. trackTileAge) call writeOutput1D(lonLocalIndex,latLocalIndex,'tileAge_mo_t' ,timeStamp,'tileAge',[tileAge_mo_t(i,:)])
 
             if (lnduseon .or. timberHarvest) then
               call writeOutput1D(lonLocalIndex,latLocalIndex,'luc_emc_mo_t' ,timeStamp,'fDeforestToAtmos',[luc_emc_mo_t(i,:)])
@@ -4663,6 +4664,7 @@ contains
     fixedYearOBSWETF      => c_switch%fixedYearOBSWETF,            & !< integer:
     Ncycle_on             => c_switch%Ncycle_on,                   & !< logical:
     dynamicTilingOn         => c_switch%dynamicTilingOn,               & !< logical:
+    trackTileAge         => c_switch%trackTileAge,               & !< logical:
     timberHarvest         => c_switch%timberHarvest,               & !< logical:
 
     FAREROT => class_rot%FAREROT,                                  & !< real, dimension(:,:) : Fractional coverage of mosaic tile on modelled area
@@ -5978,8 +5980,8 @@ contains
         call writeOutput1D(lonLocalIndex,latLocalIndex,'burnfrac_yr_g' ,timeStamp,'burntFractionAll',[burnfrac_yr_g(i)])
       end if
 
-      if (dynamicTilingOn) call writeOutput1D(lonLocalIndex,latLocalIndex,'tileAge_yr_g' ,timeStamp,'tileAge',[tileAge_yr_g(i)])
-      if (dynamicTilingOn  .or. timberHarvest) call writeOutput1D(lonLocalIndex,latLocalIndex,'timharvarea_yr_g' ,timeStamp,'timharvarea',[sum(timharvarea_yr_t(i,:))]) !timber harvest area can be written directly
+      if (dynamicTilingOn .or. trackTileAge) call writeOutput1D(lonLocalIndex,latLocalIndex,'tileAge_yr_g' ,timeStamp,'tileAge',[tileAge_yr_g(i)])
+      if (timberHarvest) call writeOutput1D(lonLocalIndex,latLocalIndex,'timharvarea_yr_g' ,timeStamp,'timharvarea',[sum(timharvarea_yr_t(i,:))]) !timber harvest area can be written directly
 
       if (lnduseon .or. timberHarvest) then
         call writeOutput1D(lonLocalIndex,latLocalIndex,'luc_emc_yr_g' ,timeStamp,'fDeforestToAtmos',[luc_emc_yr_g(i)])
@@ -6241,9 +6243,9 @@ contains
             call writeOutput1D(lonLocalIndex,latLocalIndex,'burnfrac_yr_t' ,timeStamp,'burntFractionAll',[burnfrac_yr_t(i,:)])
           end if
 
-          if (dynamicTilingOn) call writeOutput1D(lonLocalIndex,latLocalIndex,'tileAge_yr_t' ,timeStamp,'tileAge',[tileAge_yr_t(i,:)])
+          if (dynamicTilingOn .or. trackTileAge) call writeOutput1D(lonLocalIndex,latLocalIndex,'tileAge_yr_t' ,timeStamp,'tileAge',[tileAge_yr_t(i,:)])
           if (dynamicTilingOn) call writeOutput1D(lonLocalIndex,latLocalIndex,'FAREROT_yr_t' ,timeStamp,'FARE',[FAREROT(i,:)]) !the final value of FARE can be written directly (averaging FARE throughout the year or across tiles isn't informative)
-          if (dynamicTilingOn .or. timberHarvest) call writeOutput1D(lonLocalIndex,latLocalIndex,'timharvarea_yr_t' ,timeStamp,'timharvarea',[timharvarea_yr_t(i,:)]) !timber harvest area can be written directly
+          if (timberHarvest) call writeOutput1D(lonLocalIndex,latLocalIndex,'timharvarea_yr_t' ,timeStamp,'timharvarea',[timharvarea_yr_t(i,:)]) !timber harvest area can be written directly
 
           if (lnduseon .or. timberHarvest) then
             call writeOutput1D(lonLocalIndex,latLocalIndex,'luc_emc_yr_t' ,timeStamp,'fDeforestToAtmos',[luc_emc_yr_t(i,:)])

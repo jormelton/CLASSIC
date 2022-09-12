@@ -33,7 +33,8 @@ contains
                   ngleafmas_s, nbleafmas, nstemmass, nstemmass_ns, &
                   nstemmass_s, nrootmass, nrootmass_ns, nrootmass_s, &
                   nlitrmass, soilnmas, &
-                  lucemcom, lucltrin, lucsocin, lucemcomn, lucltrinn, lucsocinn, faregat, rmatctem) 
+                  lucemcom, lucltrin, lucsocin, lucemcomn, lucltrinn, lucsocinn, faregat, rmatctem, &
+                  trackTileAge, dynamicTilingOn) 
 
     use classicParams,    only : icc, ican, iccp1, iccp2, ignd, icp1, ilg, harvestable, deltat, reindexPFTs, classpfts, bmasthrs
 
@@ -43,6 +44,8 @@ contains
     integer, intent(in) :: il2   !< il2=ilg
 
     logical, intent(in) :: Ncycle_on
+    logical, intent(in) :: trackTileAge
+    logical, intent(in) :: dynamicTilingOn
 
     real, intent(in) :: faregat(ilg)
     real, intent(in) :: fcancmx(ilg,icc)    !< max. fractional coverages of ctem's 9 pfts.
@@ -251,7 +254,7 @@ contains
                                 Ncycle_on, faregat)
                                     
         !< alter the tile age based upon the harvest area
-        tileAgegat(:) = tileAgegat(:)*(1-timharvareagat(:))
+        if(trackTileAge .or. dynamicTilingOn) tileAgegat(:) = tileAgegat(:)*(1-timharvareagat(:))
     end if
 
   end subroutine harvestTile
@@ -314,7 +317,7 @@ contains
     real, intent(inout), dimension(ilg) :: tileAgegat            !< the age of the tile since the start of the run in months
 
     !setup the intputs for class state vars
-    real, intent(in), dimension(nlat,nmos,ignd) :: DLZWROT !< Permeable thickness of soil layer [m]
+    real, intent(inout), dimension(nlat,nmos,ignd) :: DLZWROT !< Permeable thickness of soil layer [m]
     real, intent(in), dimension(ignd) :: DELZ    !< Overall thickness of soil layer [m]
     real, intent(inout), dimension(nlat,nmos) :: ALBSROT !< Snow albedo [ ]
     real, intent(inout), dimension(nlat,nmos) :: CMAIROT !<
@@ -359,8 +362,8 @@ contains
     integer, intent(inout), dimension(nlat,nmos,6,50) :: ITCTROT !<
     real, intent(inout), dimension(nlat,nmos,4)  :: TSFSROT !<
     real, intent(inout), dimension(nlat,nmos) :: maxAnnualActLyrROT  !< Active layer depth maximum over the e-folding period specified by parameter eftime (m).
-    real, intent(in), dimension(nlat,nmos,ignd) :: THPROT
-    real, dimension(nlat,nmos,ignd) :: HCPSROT
+    real, intent(inout), dimension(nlat,nmos,ignd) :: THPROT
+    real, intent(inout), dimension(nlat,nmos,ignd) :: HCPSROT
 
     !setup the intputs for ctem state vars
     real, intent(inout), dimension(nlat,nmos) :: litrmsmossrow
@@ -633,7 +636,7 @@ contains
               end if 
             end do 
 
-            FAREAROUT(i) = prsfirerow(i)
+            FAREAROUT(i) = prsfirerow(i) + prsfirerow(i) * (1 - sum(fcancmxrow(i,FINDLOC(inputVector(i,:),1),:)))
             mode(i) = "split" 
 
           else
@@ -725,7 +728,8 @@ contains
               end if 
             end do 
 
-            FAREAROUT(i) = prsfirerow(i)
+            !this just adds a small amount of area to account for the models representation of area burned
+            FAREAROUT(i) = prsfirerow(i) + prsfirerow(i) * (1 - sum(fcancmxrow(i,FINDLOC(inputVector(i,:),1),:)))
             mode(i) = "split" 
 
           else
@@ -787,7 +791,7 @@ contains
               m = m + 1
             end do wloop5
 
-            FAREAROUT(i) = timharvrow(i)
+            FAREAROUT(i) = timharvrow(i) 
             mode(i) = "split"
           else
             mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
@@ -825,13 +829,15 @@ contains
         end do
 
     case('notdyn')
-        if(nmos > 1) then
-          write(6, * ) 'tiledDisturbancePrep: timber harvest and fire without dynamic tiling is not avaliable when multiple tiles'
-          call errorHandler('tiledDisturbancePrep', -6)
-        end if
+        !if(nmos > 1) then
+        !  write(6, * ) 'tiledDisturbancePrep: timber harvest and fire without dynamic tiling is not avaliable when multiple tiles'
+        !  call errorHandler('tiledDisturbancePrep', -6)
+        !end if
         do i=1,nlat 
             timharvarearow(i,1) = timharvrow(i)
-            prsfirearearow(i,1) = prsfirerow(i)
+            !this just adds a small amount of area to account for the models representation of area burned
+            prsfirearearow(i,1) = prsfirerow(i) + prsfirerow(i) * (1 - sum(fcancmxrow(i,1,:)))
+            
         end do 
     case ('cleandyn')
 
