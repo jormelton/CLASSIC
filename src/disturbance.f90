@@ -692,8 +692,10 @@ contains
       
         do j = 1,icc
           do i = il1,il2
-            !> this is done by dividing the burned area equally among all PFTs (this could be changed later on)
-            burnarea_veg(i,j) = prsfireareagat(i) * fcancmx(i,j) * grclarea(i)
+            !> dividing the burned area equally among all PFTs except crops which do not burn (this could be changed later on)
+            if (.not. crop(j)) then
+              burnarea_veg(i,j) = prsfireareagat(i) * fcancmx(i,j) * grclarea(i)
+            end if
           end do
         end do
       end if 

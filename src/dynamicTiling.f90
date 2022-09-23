@@ -6,12 +6,8 @@ module dynamicTiling
 
   !Later on 
   ! 1. generalize this to make better use of the control vector
-  ! 2. deal with remainders
-  ! 3. fix actlyr min max issue
-  ! 4. update my notes at the bottom
-  ! 5. move the height update code to the allometry subroutine
 
-  use classicParams,  only : nlat, nmos, ilg, ican, ignd, icp1, icc, iccp2, iccp1, dynTilingTolrance, convertg2kg, hcpice, hcpsnd, hcpw, rhoice, rhow, sphice, sphveg, sphw, dynTilingTolranceEnergy, deltat, heighthreshold
+  use classicParams,  only : nlat, nmos, ilg, ican, ignd, icp1, icc, iccp2, iccp1, dynTilingTolrance, convertg2kg, hcpice, hcpsnd, hcpw, rhoice, rhow, sphice, sphveg, sphw, dynTilingTolranceEnergy, deltat, heighthreshold, epszero
 
   implicit none
 
@@ -22,6 +18,7 @@ module dynamicTiling
     public  :: initialMassEnergyBalance
     public  :: FinalMassEnergyBalance
     public  :: MixTempsRichmann
+    public  :: updateHeight
     public  :: majority3d
     public  :: majorityarea3d
     public  :: majorityarea1d
@@ -37,7 +34,7 @@ contains
 
   !> \ingroup dynamicTiling_moveSplitCopyTiles
   !! @{
-  !> Tile moving, splitting and copying subroutine the main feature of this toolkit (see the module-level description for an overview)
+  !> Tile moving, splitting, and copying subroutine is the main feature of this toolkit (see the module-level description for an overview)
   !> @author S.R. Curasi
   subroutine moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,setupflag,outputIndex, & !these are the main intputs that control the routine
                                 ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & !these are just other major variables
@@ -247,6 +244,11 @@ contains
                 wloop1: do while (outputIndex(j)==0)
                     if(i > nmos) then
                         write(6, * ) 'moveSplitCopyTiles: problem determining output index from inputVector'
+                        print *, "mode = ",mode(j)
+                        print *, "FAREAROUT = ",FAREAROUT(j)
+                        print *, "inputVector(j,:) = ",inputVector(j,:)
+                        print *, "FAREROT(j,:) = ",FAREROT(j,:)
+                        print *, "controlVector(j,:) = ",controlVector(j,:)
                         call errorHandler('moveSplitCopyTiles', -3)
                         !these exit statement are important or else the code can get stuck here
                         exit wloop1
@@ -259,6 +261,11 @@ contains
                 wloop2: do while (outputIndex(j)==0)
                     if(i > nmos) then
                         write(6, * ) 'moveSplitCopyTiles: problem determining output index from inputVector'
+                        print *, "mode = ",mode(j)
+                        print *, "FAREAROUT = ",FAREAROUT(j)
+                        print *, "inputVector(j,:) = ",inputVector(j,:)
+                        print *, "FAREROT(j,:) = ",FAREROT(j,:)
+                        print *, "controlVector(j,:) = ",controlVector(j,:)
                         call errorHandler('moveSplitCopyTiles', -3)
                         exit wloop2
                     else if(inputVector(j,i) == 0 .and. FAREROT(j,i) == 0 .and. controlVector(j,i) == 1) then
@@ -270,6 +277,11 @@ contains
                 wloop3: do while (outputIndex(j)==0)
                     if(i > nmos) then
                         write(6, * ) 'moveSplitCopyTiles: problem determining output index from inputVector'
+                        print *, "mode = ",mode(j)
+                        print *, "FAREAROUT = ",FAREAROUT(j)
+                        print *, "inputVector(j,:) = ",inputVector(j,:)
+                        print *, "FAREROT(j,:) = ",FAREROT(j,:)
+                        print *, "controlVector(j,:) = ",controlVector(j,:)
                         call errorHandler('moveSplitCopyTiles', -3)
                         exit wloop3
                     else if(inputVector(j,i) == 0 .and. FAREROT(j,i) == 0 .and. controlVector(j,i) == 1) then
@@ -359,7 +371,7 @@ contains
     !check the fractional area of all tiles
     do i=1,nlat
         if (mode(i) /= "skip") then
-            if ((sum(FAREROT(j,:))-1 > dynTilingTolrance)) then
+            if ((sum(FAREROT(j,:))-1 > epszero)) then
                 write(6, * ) 'moveSplitCopyTiles: fractional area of the input tiles is not one'
                 print *, "sum =", (sum(FAREROT(i,:)))
                 print *, "vals=", (FAREROT(i,:))
@@ -600,7 +612,7 @@ contains
     do j=1,nlat
         if (mode(j) /= "skip") then
             !re-check the fractional area of all tiles
-            if ((sum(FAREROT(j,:))-1 > dynTilingTolrance)) then
+            if ((sum(FAREROT(j,:))-1 > epszero)) then
                 write(6, * ) 'moveSplitCopyTiles: after copying the fractional area of the input tiles is different'
                 call errorHandler('moveSplitCopyTiles', -12)
             end if
@@ -624,7 +636,7 @@ contains
 
   !> \ingroup dynamicTiling_cleanTiles
   !! @{
-  !> Routine which simplified tiles bassed on a vegetation height threshold and when space is needed. This is the second main feature in this toolkit (see the module-level description for an overview)
+  !> Routine which simplified tiles based on a vegetation height threshold and when space is needed. This is the second main feature in this toolkit (see the module-level description for an overview)
   !> @author S.R. Curasi
 
   subroutine cleanTiles(controlVector,tneeded,setupflag,outputIndex, & !these are the main intputs that control the routine
@@ -646,7 +658,6 @@ contains
                                 useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, veghghtrow)
     
     use, intrinsic :: iso_fortran_env, only: r8=>real64
-    use classicParams, only : fracbofg, reindexPFTs, classpfts
 
     implicit none
 
@@ -897,40 +908,7 @@ contains
                                 useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow)
 
         !> now we update vegetation height
-        do i =1,nlat
-        do j = 1,nmos
-            do k = 1,ican
-                do l = reindexPFTs(k,1),reindexPFTs(k,2) ! loop 260
-                    select case (classpfts(k))
-                    case ('NdlTr','BdlTr') ! Trees
-                        if (ipeatlandrow(i,j) /= 1 .and. ipeatlandrow(i,j) /= 2) then ! Uplands
-                        veghghtrow(i,j,k) = min(10.0 * stemmasssrow(i,j,k) ** 0.385,45.0)
-                        else ! peatland trees have a different relation than normal. Max height 10 m.
-                        veghghtrow(i,j,k) = min(3.0 * stemmasssrow(i,j,k) ** 0.385,10.0)
-                        end if
-                    case ('BdlSh')
-                        if (ipeatlandrow(i,j) /= 1 .and. ipeatlandrow(i,j) /= 2) then ! Uplands
-                        veghghtrow(i,j,k) = min(4.0,0.25 * (stemmasssrow(i,j,k) ** 0.2)) !Changed to shrubs like peatland, but they can be taller than 1m, shrub edit**
-                        else ! peatland shrubs
-                        veghghtrow(i,j,k) = min(1.0,0.25 * (stemmasssrow(i,j,k) ** 0.2))
-                        end if
-                    case ('Crops') ! <Crops
-                        veghghtrow(i,j,k) = 1.0 * (stemmasssrow(i,j,k) + gleafmassrow(i,j,k)) ** 0.385
-                    case ('Grass') ! <Grass
-                        if (ipeatlandrow(i,j) /= 1 .and. ipeatlandrow(i,j) /= 2) then ! Uplands
-                        veghghtrow(i,j,k) = 3.5 * (gleafmassrow(i,j,k) + fracbofg * bleafmasrow(i,j,k)) ** 0.50
-                        else ! peatland grasses and sedges
-                        veghghtrow(i,j,k) = min(1.0, (gleafmassrow(i,j,k) + fracbofg * bleafmasrow(i,j,k)) ** 0.3)
-                        end if
-                    case default
-                        print * ,'Unknown CLASS PFT in allometry ',classpfts(j)
-                        call errorHandler('dynamic tiling', - 4)
-                        exit wloop5
-                    end select
-                end do
-            end do
-        end do
-        end do
+        call updateHeight(ipeatlandrow, veghghtrow, stemmassrow, gleafmasrow, bleafmasrow)
 
         !> we re-calculate calculate average vegetation height in each tile
         veghght_avg(:,:) = 0
@@ -1007,7 +985,7 @@ contains
 
   !> \ingroup dynamicTiling_initialMassEnergyBalance
   !! @{
-  !> This function calulates the intial total mass of carbon, water, ect in a grid cell under consideration
+  !> This function calculates the initial total mass of carbon, water, etc in a grid cell under consideration
   !> @author S.R. Curasi
   subroutine initialMassEnergyBalance(FAREROT, DLZWROT, fcancmxrow, gleafmasrow, bleafmasrow, stemmassrow, rootmassrow, Cmossmasrow, peatSoilCrow, litrmsmossrow, &
                                 soilcmasrow, litrmassrow, nh4_massrow, no3_massrow, nlitrmassrow, soilnmasrow, &
@@ -1202,7 +1180,7 @@ contains
 
   !> \ingroup dynamicTiling_finalMassEnergyBalance
   !! @{
-  !> This function calulates the final total mass of carbon, water, ect in a grid cell under consideration and compares them to the values from initialMassEnergyBalance
+  !> This function calculates the final total mass of carbon, water, etc in a grid cell under consideration and compares them to the values from initialMassEnergyBalance
   !> @author S.R. Curasi
   subroutine finalMassEnergyBalance(FAREROT, DLZWROT, fcancmxrow, gleafmasrow, bleafmasrow, stemmassrow, rootmassrow, Cmossmasrow, peatSoilCrow, litrmsmossrow, &
                                 soilcmasrow, litrmassrow, nh4_massrow, no3_massrow, nlitrmassrow, soilnmasrow, &
@@ -1217,7 +1195,7 @@ contains
 
     !these are used or calcualted within the function
     integer :: i, k, j, l
-    character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy) 
+    character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
     real :: barefrac(nlat,nmos)
     logical, intent(in) :: Ncycle_on
     integer, intent(in), dimension(nlat,nmos) :: ipeatlandrow
@@ -1471,7 +1449,7 @@ contains
 
   !> \ingroup dynamicTiling_AvgSoilRichmann
   !! @{
-  !> This function calculates the tempeartures for new tiles. It applies Richmann’s law as if the material in the target grid cells is being mixed together.
+  !> This function calculates the temperatures for new tiles. It applies Richmann’s law as if the material in the target grid cells is being mixed.
   !> @author S.R. Curasi
   subroutine MixTempsRichmann(FAREROT, DLZWROT, fcancmxrow, DELZ, THPROT, HCPSROT, & 
                             THLQROT, THICROT, RCANROT, SCANROT, SNOROT, WSNOROT, ZPNDROT, TCANROT, TBARROT, &
@@ -1513,7 +1491,7 @@ contains
     integer, intent(in) :: inputLength(nlat)
     integer, intent(in) :: outputIndex(nlat)
     integer, intent(in) :: inputIndex(nlat,maxval(inputLength)) 
-    character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy) 
+    character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
 
     !< variables used to do calculations internal to the subroutine
     real, dimension(nlat,nmos) :: temp_TSNOROT
@@ -1594,6 +1572,62 @@ contains
   !! @}
   ! ---------------------------------------------------------------------------------------------------
 
+  !> \ingroup dynamicTiling_updateHeight
+  !! @{
+  !> This function updates the vegetation height of all tiles. This is used by cleanTiles to ensure vegetation height is updated between each comparison/merge
+  !> @author S.R. Curasi
+  subroutine updateHeight(ipeatlandrow, veghghtrow, stemmassrow, gleafmasrow, bleafmasrow)
+
+    use classicParams, only : fracbofg, reindexPFTs, classpfts
+
+    implicit none 
+
+    integer, intent(inout), dimension(nlat,nmos) :: ipeatlandrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: veghghtrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: stemmassrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: gleafmasrow
+    real, intent(inout), dimension(nlat,nmos,icc) :: bleafmasrow
+
+    integer :: i, j, k, l
+
+        do i =1,nlat
+        do j = 1,nmos
+            do k = 1,ican
+                do l = reindexPFTs(k,1),reindexPFTs(k,2) ! loop 260
+                    select case (classpfts(k))
+                    case ('NdlTr','BdlTr') ! Trees
+                        if (ipeatlandrow(i,j) /= 1 .and. ipeatlandrow(i,j) /= 2) then ! Uplands
+                        veghghtrow(i,j,k) = min(10.0 * stemmassrow(i,j,k) ** 0.385,45.0)
+                        else ! peatland trees have a different relation than normal. Max height 10 m.
+                        veghghtrow(i,j,k) = min(3.0 * stemmassrow(i,j,k) ** 0.385,10.0)
+                        end if
+                    case ('BdlSh')
+                        if (ipeatlandrow(i,j) /= 1 .and. ipeatlandrow(i,j) /= 2) then ! Uplands
+                        veghghtrow(i,j,k) = min(4.0,0.25 * (stemmassrow(i,j,k) ** 0.2)) !Changed to shrubs like peatland, but they can be taller than 1m, shrub edit**
+                        else ! peatland shrubs
+                        veghghtrow(i,j,k) = min(1.0,0.25 * (stemmassrow(i,j,k) ** 0.2))
+                        end if
+                    case ('Crops') ! <Crops
+                        veghghtrow(i,j,k) = 1.0 * (stemmassrow(i,j,k) + gleafmasrow(i,j,k)) ** 0.385
+                    case ('Grass') ! <Grass
+                        if (ipeatlandrow(i,j) /= 1 .and. ipeatlandrow(i,j) /= 2) then ! Uplands
+                        veghghtrow(i,j,k) = 3.5 * (gleafmasrow(i,j,k) + fracbofg * bleafmasrow(i,j,k)) ** 0.50
+                        else ! peatland grasses and sedges
+                        veghghtrow(i,j,k) = min(1.0, (gleafmasrow(i,j,k) + fracbofg * bleafmasrow(i,j,k)) ** 0.3)
+                        end if
+                    case default
+                        print * ,'Unknown CLASS PFT in allometry ',classpfts(j)
+                        call errorHandler('dynamic tiling', - 4)
+                    end select
+                end do
+            end do
+        end do
+        end do
+
+  end subroutine updateHeight
+  !! @}
+  ! ---------------------------------------------------------------------------------------------------
+
   !> \ingroup dynamicTiling_majority3d
   !! @{
   !> This function is used by the tile copying subroutine to find the most common value within a vector
@@ -1606,7 +1640,7 @@ contains
       integer, intent(in) :: val(nlat,nmos,dim) !< the values to be operated on from the tiles in question
       real :: majority3d(nlat,nmos,dim) !< the output into which calculations are done
       integer :: max_freq = 0, ans = -1, curr_freq
-      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy) 
+      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
       integer :: i, k, j, l
 
       majority3d = val
@@ -1658,7 +1692,7 @@ contains
       real, intent(in) :: FAREROT(nlat,nmos)
       real :: majorityarea3d(nlat,nmos,dim) !< the output into which calculations are done
       integer :: max_freq = 0, ans = -1, curr_freq
-      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy) 
+      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
       integer :: i, k, j, l
 
       majorityarea3d = val
@@ -1712,7 +1746,7 @@ contains
       real :: majorityarea1d(nmos) !< the output into which calculations are done
       integer :: max_freq = 0, curr_freq
       real :: ans = -1
-      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy) 
+      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
       integer :: i, k, j, l
       
       i = lat_in
@@ -1764,7 +1798,7 @@ contains
       real(r8) :: majorityarea2dr8(nmos,dim) !< the output into which calculations are done
       integer :: max_freq = 0, curr_freq
       real(r8) :: ans = -1
-      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy) 
+      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
       integer :: i, k, j, l
 
       i = lat_in
@@ -1803,7 +1837,7 @@ contains
 
   !> \ingroup dynamicTiling_weightedAvg2d
   !! @{
-  !> This function calculates the weighted average of a two dimensional variable (it takes the variable [val] as an input)
+  !> This function calculates the weighted average of a two-dimensional variable (it takes the variable [val] as an input)
   !> @author S.R. Curasi
   function weightedAvg2d(val,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
       
@@ -1813,7 +1847,7 @@ contains
       real, intent(in) :: val(nlat,nmos) !< the input variable to be averaged and returned
       real, intent(in) :: FAREROT(nlat,nmos)
       real :: weightedAvg2d(nlat,nmos) !< the variable into which calculations are done
-      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy) 
+      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
       integer :: i, j
 
       weightedAvg2d = val
@@ -1833,7 +1867,7 @@ contains
 
   !> \ingroup dynamicTiling_weightedAvg3d
   !! @{
-  !> This function calculates the weighted average of a three dimensional variable (it takes the variable [val] and one additional dimensions [dim] as inputs)
+  !> This function calculates the weighted average of a three-dimensional variable (it takes the variable [val] and one additional dimension [dim] as inputs)
   !> @author S.R. Curasi
   function weightedAvg3d(val,dim,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
       
@@ -1844,7 +1878,7 @@ contains
       real, intent(in) :: FAREROT(nlat,nmos)
       real, intent(in) :: val(nlat,nmos,dim) !< the input variable to be averaged and returned
       real :: weightedAvg3d(nlat,nmos,dim) !< the variable into which calculations are done
-      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy) 
+      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
       integer :: i, j
 
       weightedAvg3d = val
@@ -1864,7 +1898,7 @@ contains
 
   !> \ingroup dynamicTiling_weightedAvg4d
   !! @{
-  !> This function calculates the weighted average of a four dimensional variable (it takes the variable [val] and two additional dimensions [dim1,dim2] as inputs)
+  !> This function calculates the weighted average of a four-dimensional variable (it takes the variable [val] and two additional dimensions [dim1,dim2] as inputs)
   !> @author S.R. Curasi
   function weightedAvg4d(val,dim1,dim2,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
       
@@ -1875,7 +1909,7 @@ contains
       real, intent(in) :: FAREROT(nlat,nmos)
       real, intent(in) :: val(nlat,nmos,dim1,dim2) !< the input variable to be averaged and returned
       real :: weightedAvg4d(nlat,nmos,dim1,dim2) !< the variable into which calculations are done
-      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy) 
+      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
       integer :: i, j
 
       weightedAvg4d = val
@@ -1896,7 +1930,7 @@ contains
 
 !> \ingroup dynamicTiling_weightedAvg3dr8
   !! @{
-  !> This function calculates the weighted average of a three dimensional variable with 64 bit precision (it takes the variable [val] and one additional dimensions [dim] as inputs)
+  !> This function calculates the weighted average of a three-dimensional variable with 64-bit precision (it takes the variable [val] and one additional dimension [dim] as inputs)
   !> @author S.R. Curasi
   function weightedAvg3dr8(val,dim,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
 
@@ -1908,7 +1942,7 @@ contains
       integer, intent(in) :: dim !< the additional dimension (i.e. not nlat or nmos) for the variable in question
       real, intent(in) :: FAREROT(nlat,nmos)
       real(r8), intent(in) :: val(nlat,nmos,dim) !< the input variable to be averaged and returned
-      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy) 
+      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
       real(r8) :: weightedAvg3dr8(nlat,nmos,dim) !< the variable into which calculations are done
       integer :: i, j
 
@@ -1926,106 +1960,135 @@ contains
   end function weightedAvg3dr8
   !! @}
   ! ---------------------------------------------------------------------------------------------------
-
   !> \namespace dynamicTiling
   !! Dynamic tiling toolkit 
   !! @author S.R. Curasi
   !!
-  !! Overview
+!! Overview
   !!
+  !! These subroutines are designed to allow for dynamic tiling within CLASSIC. That is operations that create or remove tiles from the simulation while preserving
+  !! mass balance. These subroutines are currently used to simulate harvest and fire within the classic with stand age and the resulting sub-grid scale heterogeneity
+  !! explicitly represented.
   !!
+  !! The functions in this toolkit can be divided into a few groups. When dynamic tiling is on cleanTiles runs regularly to ensure the model
+  !! runs efficiently and there is generally enough space available for tiles to be manipulated. moveSplitCopyTiles is the major
+  !! functions within the tool kit that is used in constructing the simulation. To use this tool an event needs to be broken down into a 
+  !! series of operations that move, split or merge some group of tiles.
   !!
-  !! How to use this tool kit
-  !!
-  !! The functions in this toolikit can be divided into a few groups. When dynamic tiling is on cleanTiles runs regulalry is used to ensure the model
-  !! runs efficiently and that there is generally enough space avaliable for tiles to be manipulated. moveSplitCopyTiles is the major
-  !! functions within the tool kit that is used in constructing the simulation. In order to use this tool an event needs to be broke down into a 
-  !! series of operations that move, split or copy some group of tiles.
-  !!
-  !! For example if a harvest occurs in a particular time step the dynamic harvest subroutine flags a group of tiles that are going to be
+  !! For example, if a harvest occurs in a particular time step the dynamic harvest subroutine flags a group of tiles that are going to be
   !! split to create a new tile and the desired area of the resulting tile. Then once the tile had been created and we're certain mass balance is preserved
-  !! the dynamic harvest subroutine disturbs the actual tile, by removing the vegetation and allocating it to the various disturbance pools. 
+  !! the dynamic harvest subroutine disturbs the newly created tile, by removing the vegetation and allocating it to the various disturbance pools. 
   !!
-  !! In the future it should be possible to use this toolkit to accomplish more complex operations. For example in the operation above after the new tile is distrubed
-  !! it could be converted to farmland by modifying the fractional area of the pfts and then assigned to a new group in the control vector. Ideally these more complex
-  !! changes would occur after the tile has been split in a seperate subroutine. As long valid tile control flags are assigned and the assumptions below are followed
-  !! this toolkit should interact well with more complex future operations. Leaving tile splitting and changes to the original tile sperate helps ensure that mass
-  !! water and energy balance is maintined and can be verified. It also simplifies any tile conversion schemes.
+  !! In the future, it should be possible to use this toolkit to accomplish more complex operations. For example in the operation above after the new tile is disturbed
+  !! it could be converted to farmland by modifying the fractional area of the PFTs and then assigned to a new group in the control vector. Ideally these more complex
+  !! changes would occur after the tile has been split into a separate subroutine. As long valid tile control flags are assigned and the assumptions below are followed
+  !! this toolkit should interact well with more complex future operations. Leaving tile splitting and changes to the original tile separate helps ensure that mass
+  !! water and energy balance is maintained and can be verified.
   !!
   !! General rules and assumptions
-  !! 1. Priority should be given to the left most tiles (i.e. closest to index 1) ideally the oldest tiles will be stored as close to index 1 as possible 
-  !! this rule is also used to resolve any conflicts between tiles it is also enshined in the way the output tile location is determine in moveSplitCopyTiles
+  !! 1. Priority should be given to the left-most tiles (i.e. closest to index 1) ideally but not 100% of the time the oldest tiles will be stored as close to index 1 as possible 
+  !! this rule is also used to resolve any conflicts between tiles it is also enshrined in the way the output tile location is determined in moveSplitCopyTiles
   !!
-  !! 2. In order to be merged, or split tiles must have the same pft fractional area
+  !! 2. To be merged, or split tiles must have the same PFT fractional area
   !!
-  !! 3. Any event like disturbance which move around mass or alter the fractional area of pfts should occur seperate from tiles being split or merged
+  !! 3. Any event like disturbance that moves around mass or alters the fractional area of PFTs should occur separately from tiles being split or merged
   !! to ensure the functions in this module are universally applicable and to prevent mass balance issues
   !!
-  !! 4. These subroutines should opperate on the smallest set of variables possible (i.e. variables in the initialization file) and then trigger any normal setup, 
-  !! to occur afterwards
+  !! 4. These subroutines should operate on the smallest set of variables possible (i.e. variables in the initialization file) and then trigger any normal setup, 
+  !! to occur afterward
   !!
-  !! 5. The control vector should be in increasing order and use the following numberical flags
+  !! 5. The control vector uses the following numerical flags
   !!    a. 0 = protected tile (which these subroutines will ignore)
   !!    b. 1 = group 1 modifiable tiles (there can be as many modifiable tiles as memory will allow, these tiles can created destoyed or moved)
-  !!    c. -1 = the group 1 head tile (there can only be one head tile, this tile can never be destroyed, and this tile determines the abiotic properties of all subseqent group 1 tiles)
-  !!    d. other numerical flags (i.e. 2, 3, 4) and their coresponding head tile flags (i.e. -2, -3, -4) could be used for future tile groups
+  !!    c. -1 = the group 1 head tile (there can only be one head tile, this tile can never be destroyed, and this tile determines the abiotic properties of all subsequent group 1 tiles)
+  !!    d. other numerical flags (i.e. 2, 3, 4) and their corresponding head tile flags (i.e. -2, -3, -4) could be used for future tile groups
   !!
   !! Constituent functions and subroutine
   !!
-  !! 1. orderTiles: This will be a high level subroutine that keeps the tiles neat and in order. This should be run after any complex tile creation event  
-  !! and before the initilization file is written out
+  !! 1. moveSplitCopyTiles: The main function in the dynamic tiling toolkit which allows tiles to be moved, split, or copied. This function can only be called early on in 
+  !! main_core_driver because the model needs to be re-initialized. However, it can be called as many times as needed. It accepts the controlVector and a series of flags as
+  !! inputs and outputs. These include:    
+  !!    - inputVector: a vector of ones and zeros of length nmos which indicates which tiles or tiles should be moved, split, or copied.
+  !!    - FAREAROUT: the desired fractional area of the output tile for a merge or copy operation has to be set to -9999 for a split
+  !!                it should be a value between 0 and 1 which is not greater than the fractional area of the tiles marked in the inputVector
+  !!    - mode: The desired operating mode (i.e. "move", "split", "merge", or "skip"). Move moves a tile to the left-most free location, split 
+  !!            splits one or more tiles into a new tile placed into the left-most free location of a user-defined size, merge joins two tiles together,
+  !!            and skip does nothing ("skip" was primarily implemented to allow the function to run with nlat > 1)    
+  !!   -setup flag: This flag is output to signal the model that it needs to be re-initialized after the subroutine runs
+  !!   -outputIndex: This is the index of the tile where moveSplitCopyTiles has placed its output. moveSplitCopyTiles automatically determines the output tile
+  !!            from the pool of free tiles available this is often used by subsequent operations
+  !! The subroutine carries out these operations by operating on the main state variables present in the initialization file while they are in the ROT structure. This is done
+  !! for the sake of simplicity. It uses the other subroutines in this module to carry out the following steps:
+  !!   -Calculate the initial mass, water, and energy content of the grid cell for later use using initialMassEnergyBalance
+  !!   -Determine how the operation is to be carried out (i.e. what tile to take area from, and where to put the new tile)
+  !!   -Calculate the temperatures for the new tile using MixTempsRichmann. This is modeled as if the materials in the tiles are being
+  !!    blended using Richmann's law and is done first because of its complexity
+  !!   -Copy the rest of the tile variables in most cases (i.e. mass-based variables) using an areally weighted average. 
+  !!   -Calculate the final mass balance and check for losses of matter and energy above that expected for a given numerical precision.
   !!
-  !! 2. cleanTiles: This will be a high level subroutine that runs regularly to merge extra tiles for computational efficiency
+  !! 2. cleanTiles: This will be a high-level subroutine that runs regularly to merge extra tiles for computational efficiency. This is the second major subroutine.
+  !! It takes in the number of free tiles needed in a given year [tneeded]. For example, if two tiles are going to be split this year to accommodate disturbance 
+  !! two free tiles are needed [tneeded = 2]. The subroutine will forcibly merge tiles as needed to ensure two tiles are free. It does this by calculating the difference
+  !! in vegetation height between all tiles and merging the tiles with the smallest difference. If a high threshold greater than zero is set in the parameters file it will
+  !! preemptively merge tiles with a height difference less than that threshold
   !!
-  !! 3. calculateSimilarityMatrix: This will be a subroutine used in clean tiles and order tiles to create a matrix that shows how similar tiles are to one another
-  !!
-  !! 4. moveSplitCopyTiles: This will be the most important function in the subroutine which allows tiles to be moved, split or copied
-  !!
-  !! 5. initialMassEnergyBalance: This subroutine calculates the intial total mass of carbon, water, ect in a grid cell under consideration
+  !! 3. initialMassEnergyBalance: This subroutine calculates the initial total mass of carbon, water, etc in a grid cell under consideration
   !! it is based heavily upon the per-grid cell output calculations done in prepareOutputs.f90. The calculations are done this way 
-  !! becuase tile copying alters both the mass variables and fractional areas of the tiles and therefore all of this information
-  !! needs to be taken into account to avoid any discrepencies it takes as its inputs various bits of info about the model setup [DLZWROT],
-  !! the fractional area of the tiles [FAREROT], the fractional cover of pfts [fcancmxrow], and all the major mass based variables [ gleafmasrow,THLQROT,THICROT,soilcmas]
-  !! it then returns the results of it's calculations for each variable to it's coresponding "_initial" storage variable [THLQROT_initial,THICROT_initial, gleafmasrow_initial,soilcmasrow_initial]
+  !! because tile copying alters both the mass variables and fractional areas of the tiles and therefore all of this information
+  !! needs to be taken into account to avoid any discrepancies. It takes as its inputs info about the model setup [i.e. DLZWROT],
+  !! the fractional area of the tiles [FAREROT], the fractional cover of PFTs [fcancmxrow], and all the major mass-based variables [gleafmasrow, THLQROT, THICROT, soilcmas]
+  !! it then returns the results of its calculations for each variable to its corresponding "_initial" storage variable [THLQROT_initial, THICROT_initial, gleafmasrow_initial, soilcmasrow_initial]
   !!
-  !! 6. finalMassEnergyBalance: This subroutine calculates the final total mass of carbon, water, ect in a grid cell under consideration
-  !! and then compares the results to their coresponding "_initial" stored versions outputed by initialMassEnergyBalance
-  !! the inputs, outputs and much of the calculations done in this function are the same as in initialMassEnergyBalance
+  !! 4. finalMassEnergyBalance: This subroutine calculates the final total mass of carbon, water, etc in a grid cell under consideration
+  !! and then compares the results to their corresponding "_initial" stored versions output by initialMassEnergyBalance
+  !! the inputs, outputs, and much of the calculations done in this function are the same as in initialMassEnergyBalance
   !! the calculations and comparisons use the "_final" variables which are internal to the subroutine
   !! if mass balance is not conserved it indicates an issue and this subroutine will kill the run for the particular cell
   !!
-  !! 7. MixTempsRichmann: This subroutine calculated the temperatures for the new tile. It applies Richmann's law to model
-  !! the different temperature materials in the tiles being mixed together. See energyWaterBalanceCheck.f90 and 
+  !! 5. MixTempsRichmann: This subroutine calculated the temperatures for the new tile. It applies Richmann's law to model
+  !! the different temperature materials in the tiles being mixed. See energyWaterBalanceCheck.f90 and 
   !! finalMassEnergyBalance for more background.
   !!
-  !! 8. majority3d: This function is used to determine the most common value within a 3d variable. In cases where 
-  !! there are multiple values that occur with the same frequency this function defaults to the leftmost (lowest) index
-  !! this function can be used to copy control flags (i.e. lfstatus)
-  !! its inputs are the variable in question [val] its dimensions [nlat,nmos] a dimension which depends upon the variable
-  !! under consideration [dim], infomration about which tiles to operate on [inputLength,outputIndex,inputIndex]
+  !! 6. majority3d (currently unused): This function is used to determine the most common value within a 3d variable. In cases where 
+  !! multiple values occur with the same frequency this function defaults to the leftmost (lowest) index
+  !! this function can be used to copy control flags (i.e. lfstatus) its inputs are the variable in question [val] its dimensions [nlat,nmos] 
+  !! a dimension which depends upon the variable under consideration [dim], information about which tiles to 
+  !! operate on [inputLength,outputIndex,inputIndex]
   !!
-  !! 9. majorityarea3d: This function is used to determine the value within a 3d variable which represents the largest area
-  !! it is very similar to majority, except it weights the results by the fractional area of the tile in question
-  !! this function also defaults to the leftmost (lowest) index 
-  !! this function can be used to copy control flags (i.e. lfstatus)
-  !! its inputs are the variable in question [val] its dimensions [nlat,nmos] a dimension which depends upon the variable
-  !! under consideration [dim], infomration about which tiles to operate on [inputLength,outputIndex,inputIndex] and tile area [FAREROT]
+  !! 7. majorityarea3d (currently unused): This function is used to determine the value within a 3d variable which represents the largest area
+  !! it is very similar to the other majorityarea functions, except it weights the results by the fractional area of the tile in question
+  !! this function also defaults to the leftmost (lowest) index this function can be used to copy control flags (i.e. lfstatus)
+  !! its inputs are the variable in question [val] its dimensions [nlat,nmos] a dimension that depends upon the variable
+  !! under consideration [dim], information about which tiles to operate on [inputLength,outputIndex,inputIndex] and tile area [FAREROT]
   !!
-  !! 10. weightedAvg2d: This function is used to determine the area weighted average of a 2d variable it uses information 
+  !! 8. weightedAvg2d: This function is used to determine the area-weighted average of a 2d variable it uses information 
   !! about which tiles should be operated on [outputIndex,headTile,inputLength,inputIndex] the area of the tiles [FAREROT] 
   !! the variable itself [val] and its dimensions [nlat,nmos]
   !!
-  !! 11. weightedAvg3d: This function is used to determine the area weighted average of a 3d variable it uses information 
+  !! 9. weightedAvg3d: This function is used to determine the area-weighted average of a 3d variable it uses information 
   !! about which tiles should be operated on [outputIndex,headTile,inputLength,inputIndex] the area of the tiles [FAREROT] 
   !! the variable itself [val], its basic dimensions [nlat,nmos] and one dimension which depends upon the variable under consideration [dim]
   !!
-  !! 12. weightedAvg4d: This function is used to determine the area weighted average of a 4d variable it uses information 
+  !! 10. weightedAvg4d: This function is used to determine the area-weighted average of a 4d variable it uses information 
   !! about which tiles should be operated on [outputIndex,headTile,inputLength,inputIndex] the area of the tiles [FAREROT] 
-  !! the variable itself [val], its basic dimensions [nlat,nmos] and two dimension which depend upon the variable under
+  !! the variable itself [val], its basic dimensions [nlat,nmos], and two dimensions that depend upon the variable under
   !! consideration [dim1, dim2]
   !!
-  !! 13. weightedAvg3dr8: This function is the same as weightedAvg3d except the variable it accepts [val] can have 64bit precision
-  !! currently this function is only used with TBARROT
+  !! 11. weightedAvg3dr8: This function is the same as weightedAvg3d except for the variable it accepts [val] can have 64bit precision
+  !! currently, this function is only used with TBARROT
+  !!
+  !! 12. indexTileAge: This function is called to increase the age of the tile/grid cell during each CTEM timestep
+  !!
+  !! 13. majorityarea1d: This function is used by the tile copying subroutine within MixTempsRichmann under certain special cases to find the
+  !! value within a vector that represents the largest area. It is different than the other weightedAvg functions in that it operates over
+  !! latitudes one at a time. It takes [lat_in] which is the index of the latitude currently being considered as an input.
+  !!
+  !! 14. majorityarea2dr8 (currently unused): This function is the same as majorityarea1d except it accepts a 64bit precision input
+  !! it also excepts a second dimension which depends upon the variable under consideration [dim].
+  !!
+  !! 15. This function updates the vegetation height of all tiles. This is used by cleanTiles to ensure vegetation height is updated
+  !! between each comparison/merge. Because the allometric equations are not defined by parameters and applyAllometry cant's be used
+  !! here any updates to applyAllometry need to be copied over
   !!
   !> \file
 end module dynamicTiling

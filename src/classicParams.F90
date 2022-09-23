@@ -649,7 +649,7 @@ module classicParams
 
   !dynamic tiling parameters: -------------------------------------------------
   real, parameter :: dynTilingTolrance = 0.000001 !< the value used for logical tests in the final mass balance checks where the checks should yield values very near zero
-  real, parameter :: dynTilingTolranceEnergy = 0.0001 !< the value used for logical tests in the final energy checks (this is a percentage becase these values are much larger)
+  real, parameter :: dynTilingTolranceEnergy = 0.001 !< the value used for logical tests in the final energy checks (this is a percentage becase these values are much larger)
 
   ! nitrogen cycle parameters: -------------------------------------------------
   integer :: fertstd           !< start day of applying fertilizer (or end day if Southern Hemisphere)

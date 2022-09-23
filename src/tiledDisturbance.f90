@@ -3,8 +3,6 @@
 module tiledDisturbance
 
   ! S.R. Curasi May, 2022
-  !Things to add later:
-  ! 2. a call which re-organized the tiles (i.e. re-order the tiles)
 
   use classicParams,  only : nlat, nmos, ilg, ican, ignd, icp1, icc, iccp2, iccp1, convertg2kg, dynTilingTolrance, paper, furniture, combust
 
@@ -34,7 +32,7 @@ contains
                   nstemmass_s, nrootmass, nrootmass_ns, nrootmass_s, &
                   nlitrmass, soilnmas, &
                   lucemcom, lucltrin, lucsocin, lucemcomn, lucltrinn, lucsocinn, faregat, rmatctem, &
-                  trackTileAge, dynamicTilingOn) 
+                  trackTileAge, dynamicTilingOn, lfstatus) 
 
     use classicParams,    only : icc, ican, iccp1, iccp2, ignd, icp1, ilg, harvestable, deltat, reindexPFTs, classpfts, bmasthrs
 
@@ -80,6 +78,7 @@ contains
     real, intent(inout) :: nlitrmass(ilg,iccp2) !< litter nitrogen mass for individual PFTs + bare (\f$g N/m^2\f$)
     real, intent(inout) :: soilcmas(ilg,iccp2,ignd) !< soil c mass in kg c/m2, for the 9 pfts + bare
     real, intent(inout) :: litrmass(ilg,iccp2,ignd) !< litter mass in kg c/m2, for the 9 pfts + bare
+    integer, intent(inout) :: lfstatus(ilg,icc)  
 
     real, intent(inout) :: gavgltms(ilg)       !< grid averaged litter mass including the LUC product pool, kg c/m2
     real, intent(inout) :: gavgscms(ilg)       !< grid averaged soil c mass including the LUC product pool, kg c/m2
@@ -165,6 +164,9 @@ contains
         do i = il1,il2
           if (timharvareagat(i) > 0) then
             do j = 1,icc
+              
+                !< change the leaf status
+                if(dynamicTilingOn) lfstatus(i,j) = 0
 
                 !< distribute above ground biomass to the appropriate luc pools
                 litrmass(i,iccp2,1) = litrmass(i,iccp2,1) + ((gleafmas_ns(i,j) + gleafmas_s(i,j) + bleafmas(i,j) + stemmass_ns(i,j) + stemmass_s(i,j))*timharvareagat(i)*fcancmx(i,j)*paper(treatind(i,j)))
@@ -181,13 +183,13 @@ contains
                 end do 
 
                 !<finalize the re-distribution of the material
-                gleafmas_ns(i,j) = gleafmas_ns(i,j) * (1-timharvareagat(i))
-                gleafmas_s(i,j) = gleafmas_s(i,j) * (1-timharvareagat(i))
-                bleafmas(i,j) = bleafmas(i,j) * (1-timharvareagat(i))
-                stemmass_ns(i,j) = stemmass_ns(i,j)*(1 - timharvareagat(i))
-                stemmass_s(i,j) = stemmass_s(i,j)*(1 - timharvareagat(i))
-                rootmass_ns(i,j) = rootmass_ns(i,j)*(1 - timharvareagat(i))
-                rootmass_s(i,j) = rootmass_s(i,j)*(1 - timharvareagat(i))
+                gleafmas_ns(i,j) = gleafmas_ns(i,j) * (1.0-timharvareagat(i))
+                gleafmas_s(i,j) = gleafmas_s(i,j) * (1.0-timharvareagat(i))
+                bleafmas(i,j) = bleafmas(i,j) * (1.0-timharvareagat(i))
+                stemmass_ns(i,j) = stemmass_ns(i,j)*(1.0 - timharvareagat(i))
+                stemmass_s(i,j) = stemmass_s(i,j)*(1.0 - timharvareagat(i))
+                rootmass_ns(i,j) = rootmass_ns(i,j)*(1.0 - timharvareagat(i))
+                rootmass_s(i,j) = rootmass_s(i,j)*(1.0 - timharvareagat(i))
 
                 if (Ncycle_on) then
 
@@ -204,13 +206,13 @@ contains
                   nlitrmass(i,j) = nlitrmass(i,j) + ((nrootmass_ns(i,j) + nrootmass_s(i,j))*timharvareagat(i))
    
                   !<finalize the re-distribution of the material
-                  ngleafmas_ns(i,j) = ngleafmas_ns(i,j) * (1-timharvareagat(i))
-                  ngleafmas_s(i,j) = ngleafmas_s(i,j) * (1-timharvareagat(i))
-                  nbleafmas(i,j) = nbleafmas(i,j) * (1-timharvareagat(i))
-                  nrootmass_ns(i,j) = nrootmass_ns(i,j) * (1-timharvareagat(i))
-                  nrootmass_s(i,j) = nrootmass_s(i,j) * (1-timharvareagat(i))
-                  nstemmass_ns(i,j) = nstemmass_ns(i,j)*(1 - timharvareagat(i))
-                  nstemmass_s(i,j) = nstemmass_s(i,j)*(1 - timharvareagat(i))
+                  ngleafmas_ns(i,j) = ngleafmas_ns(i,j) * (1.0-timharvareagat(i))
+                  ngleafmas_s(i,j) = ngleafmas_s(i,j) * (1.0-timharvareagat(i))
+                  nbleafmas(i,j) = nbleafmas(i,j) * (1.0-timharvareagat(i))
+                  nrootmass_ns(i,j) = nrootmass_ns(i,j) * (1.0-timharvareagat(i))
+                  nrootmass_s(i,j) = nrootmass_s(i,j) * (1.0-timharvareagat(i))
+                  nstemmass_ns(i,j) = nstemmass_ns(i,j)*(1.0 - timharvareagat(i))
+                  nstemmass_s(i,j) = nstemmass_s(i,j)*(1.0 - timharvareagat(i))
                 end if
             end do
 
@@ -288,7 +290,7 @@ contains
     use, intrinsic :: iso_fortran_env, only: r8=>real64
     use modelStateDrivers, only : updateInput
     use dynamicTiling, only : moveSplitCopyTiles, cleanTiles
-    use classicParams, only : DELT
+    use classicParams, only : DELT, crop
 
     implicit none
 
@@ -427,6 +429,9 @@ contains
     real, intent(inout), dimension(nlat,nmos) :: tileAgerow            !< the age of the tile since the start of the run in months
     real, dimension(nlat,nmos,icc) :: veghghtrow
     integer, dimension(nmos) :: ageSort            !< the tile indicies sorted by age
+    integer, dimension(nmos) :: btermSort  !< the tile indicies sorted by the bterm value
+    real, dimension(nlat,nmos) :: bterm_veg !< the vegetation biomass fire term used to rank tiles to be burned
+
     real :: areaTemp            !< the age of the tile since the start of the run in months
 
     !declare the tracer pools variables
@@ -452,6 +457,8 @@ contains
     CHARACTER(LEN=24) :: title
     integer :: outputIndex(nlat) !< the index of the tile where the output of movecopy tiles will be written
     real :: tneeded(nlat) !< the number of tiles needed to continue running the model
+    real :: thave(nlat) !< the number of tiles we have to continue running the model
+    real, dimension(nlat) :: fcancmxcrop !< the fractional area of crops for use in calculating area burned
 
     integer :: i, j, m
   
@@ -460,6 +467,8 @@ contains
         write(6, * ) 'tiledDisturbancePrep: tiled Disturbance not avaliable with competition, agricultural LUC or when ctem is off'
         call errorHandler('tiledDisturbancePrep', -1)
     end if
+
+    FAREAROUT = 0
 
     !if timber harvest is on and this is the first day of the year execute the timber harvest case
     if ((iday == 1) .and. (ncount == nday) .and. (timberHarvest .or. prescribedFire)) then
@@ -477,7 +486,7 @@ contains
         prsfirerow = 0
       end if
 
-      !decide if harvest need to occur and select the appropriate case
+      !decide if harvest need to occur and select the appropriate case probably the simplified dyn cases are not needed
       if (any(timharvrow(:) > 0) .and. dynamicTilingOn .and. .not.(prescribedFire)) then
         title = 'timhar'
       else if (any(prsfirerow(:) > 0) .and. dynamicTilingOn .and. .not.(timberHarvest)) then
@@ -557,7 +566,7 @@ contains
               m = m + 1
             end do wloop4
 
-            FAREAROUT(i) = timharvrow(i)
+            FAREAROUT(i) = min(1.0, timharvrow(i))
             mode(i) = "split"
           else
             mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
@@ -627,20 +636,50 @@ contains
         do i=1,nlat 
           if(prsfirerow(i) > 0) then
             
-            !<burn all tiles equally
+            !<select and rank tiles to be burned using the bterm
             inputVector(i,:) = 0
+            areaTemp = 0
 
+            call fireRank(gleafmasrow,bleafmasrow,stemmassrow,litrmassrow,fcancmxrow,bterm_veg) 
+            btermSort = indexSort(bterm_veg(i,:),nmos)
+
+            !< first mark all the tiles will a bterm above the threshold of one
             do m=1,nmos
-              if(controlVector(i,m) /= 0 .and. FAREROT(i,m) > 0) then 
+              if(bterm_veg(i,m) >= 1 .and. controlVector(i,btermSort(m)) /= 0 .and. FAREROT(i,btermSort(m)) > 0) then
                 inputVector(i,m) = 1
-              end if 
-            end do 
+                areaTemp = areaTemp + FAREROT(i,m)
+              end if
+            end do
 
-            FAREAROUT(i) = prsfirerow(i) + prsfirerow(i) * (1 - sum(fcancmxrow(i,FINDLOC(inputVector(i,:),1),:)))
-            mode(i) = "split" 
+            !< second add more tiles ranked using bterm if there's not enough area to burn
+            m = 1
+            wloop6: do while(areaTemp < prsfirerow(i))
+              if(m > nmos) then
+                write(6, * ) 'tiledDisturbancePrep: not enough tile area'
+                call errorHandler('tiledDisturbancePrep', -6)
+                !this exit statement is important or else the code can get stuck here
+                exit wloop6
+              end if
+              if(controlVector(i,btermSort(m)) /= 0 .and. FAREROT(i,btermSort(m)) > 0 .and. inputVector(i,m) /= 1) then 
+                inputVector(i,btermSort(m)) = 1
+                areaTemp = areaTemp + FAREROT(i,btermSort(m))
+              end if 
+              m = m + 1
+            end do wloop6
+
+            !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
+            fcancmxcrop(i) = 0
+            do j = 1,icc
+              if (crop(j)) then
+                fcancmxcrop(i) = fcancmxcrop(i) + fcancmxrow(i,FINDLOC(inputVector(i,:),VALUE = 1, DIM = 1),j)
+              end if
+            end do
+           FAREAROUT(i) = min(1.0, (prsfirerow(i) / (1.0 - (1.0 - sum(fcancmxrow(i,FINDLOC(inputVector(i,:),VALUE = 1, DIM = 1),:))) - fcancmxcrop(i))))
+          mode(i) = "split" 
 
           else
             mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
+            FAREAROUT(i) = 0
           end if
         end do
 
@@ -686,14 +725,19 @@ contains
         end do
 
         tneeded(:) = 0
+        thave(:) = 0
         do i=1,nlat 
-          if((prsfirerow(i) > 0) .and. (timharvrow(i) == 0) .and. (.not. any((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0)))) then
-            tneeded(i) = 1
-          else if ((prsfirerow(i) == 0) .and. (timharvrow(i) > 0) .and. (.not. any((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0)))) then
-            tneeded(i) = 1
-          else if ((prsfirerow(i) > 0) .and. (timharvrow(i) > 0) .and. (.not. any((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0)))) then
-            tneeded(i) = 2
+
+          if((prsfirerow(i) > 0) .and. (count((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0)) < 1)) then
+            tneeded(i) = tneeded(i) + 1
+          else if ((prsfirerow(i) > 0) .and. (count((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0)) >= 1)) then
+            thave(i) = thave(i) + 1
           end if
+
+          if ((timharvrow(i) > 0) .and. ((count((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0)) - thave(i)) < 1)) then
+            tneeded(i) = tneeded(i) + 1
+          end if 
+
         end do
 
         call cleanTiles(controlVector,tneeded,setupflag,outputIndex, & !these are the main intputs that control the routine
@@ -718,22 +762,80 @@ contains
 
         do i=1,nlat 
           if(prsfirerow(i) > 0) then
-            
-            !<start by burning all tiles equally
+
+            !<select and rank tiles to be burned using the bterm
             inputVector(i,:) = 0
+            areaTemp = 0
 
+            call fireRank(gleafmasrow, bleafmasrow,stemmassrow,litrmassrow,fcancmxrow,bterm_veg)
+            btermSort = indexSort(bterm_veg(i,:),nmos)
+
+            !< first mark all the tiles with a bterm above the threshold of one
             do m=1,nmos
-              if(controlVector(i,m) /= 0 .and. FAREROT(i,m) > 0) then 
+              if(bterm_veg(i,m) >= 1 .and. controlVector(i,btermSort(m)) /= 0 .and. FAREROT(i,btermSort(m)) > 0) then
                 inputVector(i,m) = 1
-              end if 
-            end do 
+                areaTemp = areaTemp + FAREROT(i,m)
+              end if
+            end do
 
-            !this just adds a small amount of area to account for the models representation of area burned
-            FAREAROUT(i) = prsfirerow(i) + prsfirerow(i) * (1 - sum(fcancmxrow(i,FINDLOC(inputVector(i,:),1),:)))
-            mode(i) = "split" 
+            !< second add more tiles ranked using bterm if there's not enough area to burn this must skip tiles already marked above
+            m = 1
+            wloop7: do while(areaTemp < prsfirerow(i))
+              if(m > nmos) then
+                write(6, * ) 'tiledDisturbancePrep: not enough tile area'
+                call errorHandler('tiledDisturbancePrep', -6)
+                !this exit statement is important or else the code can get stuck here
+                exit wloop7
+              end if
+              if(controlVector(i,btermSort(m)) /= 0 .and. FAREROT(i,btermSort(m)) > 0 .and. inputVector(i,m) /= 1) then 
+                inputVector(i,btermSort(m)) = 1
+                areaTemp = areaTemp + FAREROT(i,btermSort(m))
+              end if 
+              m = m + 1
+            end do wloop7
+
+            print *, inputVector
+            print *, bterm_veg
+            
+            !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
+            fcancmxcrop(i) = 0
+            do j = 1,icc
+              if (crop(j)) then
+                fcancmxcrop(i) = fcancmxcrop(i) + fcancmxrow(i,FINDLOC(inputVector(i,:),VALUE = 1, DIM = 1),j)
+              end if
+            end do
+           FAREAROUT(i) = min(1.0, (prsfirerow(i) / (1.0 - (1.0 - sum(fcancmxrow(i,FINDLOC(inputVector(i,:),VALUE = 1, DIM = 1),:))) - fcancmxcrop(i))))
+           mode(i) = "split" 
+
+           print *,"icrop= ", crop
+           print *, "crop= ",fcancmxcrop(i)
+           print *, "facn= ",fcancmxrow(i,:,:)
+           print *, "loc= ",FINDLOC(inputVector(i,:),VALUE = 1, DIM = 1)
+           print *, "sum= ", sum(fcancmxrow(i,FINDLOC(inputVector(i,:),VALUE = 1, DIM = 1),:))
+           print *, "out = ", FAREAROUT(i)
+
+          if(FAREAROUT(i) + timharvrow(i) > 1) then
+
+              !If this trips it is likely becuase the burned fraction requested in the input file exceeds 
+              !the not about to be harvested/non-vegetated/non-crop area avaliable in the grid cell
+              !as a result fire is downscaled and priority is given to harvest because it is stand replacing
+
+              write(6, * ) '########################################'
+              write(6, * ) 'warning in tiledDisturbancePrep: disturbance was corrected as to not exceed avaliable land area'
+              write(6, * )  "prior requested total area = ", FAREAROUT(i) + timharvrow(i)
+              write(6, * )  "harvested area = ", timharvrow(i)
+
+              FAREAROUT(i) = (1.0 - timharvrow(i))
+
+              write(6, * )  "burned area used = ", FAREAROUT(i)
+              write(6, * )  "new requested total area = ", FAREAROUT(i) + timharvrow(i)
+              write(6, * ) '########################################'
+
+          end if 
 
           else
             mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
+            FAREAROUT(i) = 0
           end if
         end do
 
@@ -791,10 +893,12 @@ contains
               m = m + 1
             end do wloop5
 
-            FAREAROUT(i) = timharvrow(i) 
+            FAREAROUT(i) = min(1.0, timharvrow(i))
             mode(i) = "split"
+
           else
             mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
+            FAREAROUT(i) = 0
           end if
         end do
 
@@ -829,16 +933,40 @@ contains
         end do
 
     case('notdyn')
-        !if(nmos > 1) then
-        !  write(6, * ) 'tiledDisturbancePrep: timber harvest and fire without dynamic tiling is not avaliable when multiple tiles'
-        !  call errorHandler('tiledDisturbancePrep', -6)
-        !end if
+
         do i=1,nlat 
-            timharvarearow(i,1) = timharvrow(i)
-            !this just adds a small amount of area to account for the models representation of area burned
-            prsfirearearow(i,1) = prsfirerow(i) + prsfirerow(i) * (1 - sum(fcancmxrow(i,1,:)))
-            
+            timharvarearow(i,:) = 0
+            prsfirearearow(i,:) = 0
+            timharvarearow(i,1) = min(1.0, timharvrow(i))
+            !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
+            fcancmxcrop(i) = 0
+            do j = 1,icc
+              if (crop(j)) then
+                fcancmxcrop(i) = fcancmxcrop(i) + fcancmxrow(i,1,j)
+              end if
+            end do
+            prsfirearearow(i,1) = min(1.0, (prsfirerow(i) / (1.0 - (1.0 - sum(fcancmxrow(i,1,:))) - fcancmxcrop(i))))
+
+            if((timharvarearow(i,1) + prsfirearearow(i,1)) > 1) then
+
+              !If this trips it is likely becuase the burned fraction requested in the input file exceeds 
+              !the not about to be harvested/non-vegetated/non-crop area avaliable in the grid cell
+              !as a result fire is downscaled and priority is given to harvest because it is stand replacing
+
+              write(6, * ) '########################################'
+              write(6, * ) 'warning in tiledDisturbancePrep: disturbance was corrected as to not exceed avaliable land area'
+              write(6, * ) "prior requested total area = ", timharvarearow(i,1) + prsfirearearow(i,1)
+              write(6, * ) "harvested area = ", timharvarearow(i,1)
+
+              prsfirearearow(i,1) = (1.0 - timharvarearow(i,1))
+
+              write(6, * )  "burned area used = ", prsfirearearow(i,1)
+              write(6, * )  "new requested total area = ", timharvarearow(i,1) + prsfirearearow(i,1)
+              write(6, * ) '########################################'
+
+            end if
         end do 
+
     case ('cleandyn')
 
         tneeded(:) = 0
@@ -1182,8 +1310,54 @@ contains
 
   ! ---------------------------------------------------------------------------------------------------
 
+  !> \ingroup tiledDisturbance_fireRank
+  !! @{
+  !> This subroutine uses the total biomass term [bterm_veg] for the standard fire model averaged for all the PFTs in the gridcell to rank tiles to be burned
+  !> @author S.R. Curasi
+  subroutine fireRank(gleafmasrow, bleafmasrow,stemmassrow,litrmassrow,fcancmxrow,bterm_veg)
+
+    use classicParams, only : bmasthrs_fire, crop
+
+    implicit none 
+
+    real, intent(in), dimension(nlat,nmos,icc) :: gleafmasrow
+    real, intent(in), dimension(nlat,nmos,icc) :: bleafmasrow
+    real, intent(in), dimension(nlat,nmos,icc) :: stemmassrow
+
+    real, intent(in), dimension(nlat,nmos,icc,ignd) :: litrmassrow
+
+    real, intent(in), dimension(nlat,nmos,icc) :: fcancmxrow
+
+    real, dimension(nlat,nmos,icc) :: biomass = 0
+    real, dimension(nlat,nmos,icc) :: bterm_veg_pp = 0
+    
+    real, intent(out), dimension(nlat,nmos) :: bterm_veg
+
+    integer :: i, j, k
+
+    !> 1. Total biomass term
+
+    bterm_veg = 0
+
+    do i=1,nlat 
+      do j=1,nmos
+        do k=1,icc
+          if (.not. crop(k)) then
+            biomass(i,j,k) = gleafmasrow(i,j,k) + bleafmasrow(i,j,k) + stemmassrow(i,j,k) + sum(litrmassrow(i,j,k,:)) !biomass
+          end if
+          bterm_veg_pp(i,j,k) = min(1.0,max(0.0,(biomass(i,j,k) - bmasthrs_fire(1))/(bmasthrs_fire(2) - bmasthrs_fire(1)))) !actual bterm calculation
+          bterm_veg(i,j) = bterm_veg(i,j) + bterm_veg_pp(i,j,k) * fcancmxrow(i,j,k)
+        end do
+        bterm_veg(i,j) = bterm_veg(i,j)/sum(fcancmxrow(i,j,:))
+      end do
+    end do
+    
+  end subroutine fireRank
+  !! @}
+
   ! ---------------------------------------------------------------------------------------------------
 
+  ! ---------------------------------------------------------------------------------------------------
   !> \ingroup tiledDisturbance_indexSort
   !! @{
   !> This function is used to sort tiles by age
@@ -1210,20 +1384,35 @@ contains
   !! @}
 
   ! ---------------------------------------------------------------------------------------------------
-
   !> \namespace tiledDisturbance
   !! Module paired with dynamic tiling to simulate disturbance
   !! @author S.R. Curasi
   !!
   !! Overview
   !!
-  !! 
+  !! These subroutines are designed to allow for prescribed fire and timber harvest with or without dynamic tiling to represent the resulting subgrid-scale heterogeneity. 
+  !! These operations allow biomass to be harvested or burned basses upon inputs read in from a file. They call the subroutines within dynmaicTiling to construct
+  !! the tiled version of the simulation. The burning of grid cells for prescribed fire is carried out via some minor modifications to the subroutines in disturbance.f90
   !!
   !! Constituent functions and subroutine
   !!
-  !! 1. harvestTile:
+  !! 1. harvestTile: This subroutine harvest biomass from a tile-based upon inputs read in from a file. It is called in ctemDriver.f90. It takes as its input timharvareagat
+  !! which is the fraction area (i.e. 1 - 0) of a given tile that should be subject to harvest. If dynamic tiling is on harvest usually impacts the entire area of the desired tile. However if dynamic
+  !! tiling is off just a portion of the single grid cell is harvested. After the tile is harvested it also alters its age [tileAgegat] as needed. It used the same parameters
+  !! and storage pools as the default land use change module (i.e. Arora and Boer 2010).  
   !!
-  !! 2. tiledDisturbancePrep:
+  !! 2. tiledDisturbancePrep: The subroutine preps the simulation of disturbance. If dynamic tiling is off if just read in information from the disturbance files and 
+  !! prepares that information for later use by subroutines. If dynamic tiling is on it manages the tiles used by the simulation. It reads in the information from the disturbance
+  !! files. Determines how many tiles the simulation needs and then runs cleanTiles and moveSplitCopyTiles as needed. It then sets up the information needed by the subroutines
+  !! that carry out the disturbance simulation and calls for the model to be re-initialized.
+  !!
+  !! 3. initialMassBalance: The subroutine calculated the initial mass balance of the harvested tile for use later on.
+  !!
+  !! 4. finalMassBalance: The subroutine calculates the final mass balance of the harvested tile to ensure that no material has been lost when simulating the harvest.
+  !!
+  !! 5. fireRank: This subroutine uses the total biomass term [bterm_veg] for the standard fire model to rank tiles to be burned
+  !!
+  !! 6. indexSort: The function returns the indices of a vector [vector] of length [dim] sorted from highest to lowest. This is used to sort tiles by age.
   !!
   !> \file
 end module tiledDisturbance

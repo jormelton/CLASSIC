@@ -1567,13 +1567,13 @@ contains
         if (M == 1) altotcntr_yr(i) = altotcntr_yr(i) + 1 ! s.r.c. added if statement to prevent per-tile indexing
       end if
 
-      ! Check if the active layer has become more shallow or deepened.
-      ACTLYR_MAX_YR(I) = max(ACTLYR_MAX_YR(I),ACTLYR_tmp)
-      ACTLYR_MIN_YR(I) = min(ACTLYR_MIN_YR(I),ACTLYR_tmp)
-      FTABLE_MAX_YR(I) = max(FTABLE_MAX_YR(I),FTABLE_tmp)
-      FTABLE_MIN_YR(I) = min(FTABLE_MIN_YR(I),FTABLE_tmp)
-
     end do ! loop 828
+
+    ! Check if the active layer has become more shallow or deepened.
+    ACTLYR_MAX_YR(I) = max(ACTLYR_MAX_YR(I),ACTLYR_tmp)
+    ACTLYR_MIN_YR(I) = min(ACTLYR_MIN_YR(I),ACTLYR_tmp)
+    FTABLE_MAX_YR(I) = max(FTABLE_MAX_YR(I),FTABLE_tmp)
+    FTABLE_MIN_YR(I) = min(FTABLE_MIN_YR(I),FTABLE_tmp)
 
     if (IDAY == lastDOY .and. NCOUNT == NDAY) then
 
