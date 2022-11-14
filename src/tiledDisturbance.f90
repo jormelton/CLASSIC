@@ -13,7 +13,7 @@ module tiledDisturbance
     public  :: tiledDisturbancePrep
     public  :: initialMassBalance
     public  :: finalMassBalance
-    
+
 contains
 
   ! ------------------------------------------------------------------
@@ -34,7 +34,7 @@ contains
                   lucemcom, lucltrin, lucsocin, lucemcomn, lucltrinn, lucsocinn, faregat, rmatctem, &
                   trackTileAge, dynamicTilingOn, lfstatus) 
 
-    use classicParams,    only : icc, ican, iccp1, iccp2, ignd, icp1, ilg, harvestable, deltat, reindexPFTs, classpfts, bmasthrs
+    use classicParams,    only : icc, ican, iccp1, iccp2, ignd, icp1, ilg, deltat, reindexPFTs, classpfts, bmasthrs
 
     implicit none
 
@@ -289,7 +289,7 @@ contains
     
     use, intrinsic :: iso_fortran_env, only: r8=>real64
     use modelStateDrivers, only : updateInput
-    use dynamicTiling, only : moveSplitCopyTiles, cleanTiles
+    use dynamicTiling, only : moveSplitCopyTiles, cleanTiles, indexSort
     use classicParams, only : DELT, crop
 
     implicit none
@@ -486,6 +486,9 @@ contains
         prsfirerow = 0
       end if
 
+      !print *,"timharvrow = ", timharvrow
+      !print *,"prsfirerow = ", prsfirerow
+
       !decide if harvest need to occur and select the appropriate case probably the simplified dyn cases are not needed
       if (any(timharvrow(:) > 0) .and. dynamicTilingOn .and. .not.(prescribedFire)) then
         title = 'timhar'
@@ -566,7 +569,7 @@ contains
               m = m + 1
             end do wloop4
 
-            FAREAROUT(i) = min(1.0, timharvrow(i))
+            FAREAROUT(i) = min(sum(FAREROT(i,:)), timharvrow(i))
             mode(i) = "split"
           else
             mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
@@ -635,6 +638,16 @@ contains
 
         do i=1,nlat 
           if(prsfirerow(i) > 0) then
+
+            !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
+            fcancmxcrop(i) = 0
+            do j = 1,icc
+              if (crop(j)) then
+                fcancmxcrop(i) = fcancmxcrop(i) + fcancmxrow(i,FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1),j)
+              end if
+            end do
+            FAREAROUT(i) = min(sum(FAREROT(i,:)), (prsfirerow(i) / (sum(FAREROT(i,:)) - (sum(FAREROT(i,:)) - sum(fcancmxrow(i,FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1),:))) - fcancmxcrop(i))))
+            mode(i) = "split" 
             
             !<select and rank tiles to be burned using the bterm
             inputVector(i,:) = 0
@@ -645,7 +658,7 @@ contains
 
             !< first mark all the tiles will a bterm above the threshold of one
             do m=1,nmos
-              if(bterm_veg(i,m) >= 1 .and. controlVector(i,btermSort(m)) /= 0 .and. FAREROT(i,btermSort(m)) > 0) then
+              if(bterm_veg(i,m) >= 1 .and. controlVector(i,m) /= 0 .and. FAREROT(i,m) > 0) then
                 inputVector(i,m) = 1
                 areaTemp = areaTemp + FAREROT(i,m)
               end if
@@ -653,29 +666,22 @@ contains
 
             !< second add more tiles ranked using bterm if there's not enough area to burn
             m = 1
-            wloop6: do while(areaTemp < prsfirerow(i))
+
+            wloop6: do while(areaTemp < FAREAROUT(i))
               if(m > nmos) then
                 write(6, * ) 'tiledDisturbancePrep: not enough tile area'
+                write(6, * ) 'FAREAROUT = ', FAREAROUT(i)
+                write(6, * ) 'areaTemp = ', areaTemp
                 call errorHandler('tiledDisturbancePrep', -6)
                 !this exit statement is important or else the code can get stuck here
                 exit wloop6
               end if
-              if(controlVector(i,btermSort(m)) /= 0 .and. FAREROT(i,btermSort(m)) > 0 .and. inputVector(i,m) /= 1) then 
+              if(controlVector(i,btermSort(m)) /= 0 .and. FAREROT(i,btermSort(m)) > 0 .and. inputVector(i,btermSort(m)) /= 1) then 
                 inputVector(i,btermSort(m)) = 1
                 areaTemp = areaTemp + FAREROT(i,btermSort(m))
               end if 
               m = m + 1
             end do wloop6
-
-            !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
-            fcancmxcrop(i) = 0
-            do j = 1,icc
-              if (crop(j)) then
-                fcancmxcrop(i) = fcancmxcrop(i) + fcancmxrow(i,FINDLOC(inputVector(i,:),VALUE = 1, DIM = 1),j)
-              end if
-            end do
-           FAREAROUT(i) = min(1.0, (prsfirerow(i) / (1.0 - (1.0 - sum(fcancmxrow(i,FINDLOC(inputVector(i,:),VALUE = 1, DIM = 1),:))) - fcancmxcrop(i))))
-          mode(i) = "split" 
 
           else
             mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
@@ -763,58 +769,17 @@ contains
         do i=1,nlat 
           if(prsfirerow(i) > 0) then
 
-            !<select and rank tiles to be burned using the bterm
-            inputVector(i,:) = 0
-            areaTemp = 0
-
-            call fireRank(gleafmasrow, bleafmasrow,stemmassrow,litrmassrow,fcancmxrow,bterm_veg)
-            btermSort = indexSort(bterm_veg(i,:),nmos)
-
-            !< first mark all the tiles with a bterm above the threshold of one
-            do m=1,nmos
-              if(bterm_veg(i,m) >= 1 .and. controlVector(i,btermSort(m)) /= 0 .and. FAREROT(i,btermSort(m)) > 0) then
-                inputVector(i,m) = 1
-                areaTemp = areaTemp + FAREROT(i,m)
-              end if
-            end do
-
-            !< second add more tiles ranked using bterm if there's not enough area to burn this must skip tiles already marked above
-            m = 1
-            wloop7: do while(areaTemp < prsfirerow(i))
-              if(m > nmos) then
-                write(6, * ) 'tiledDisturbancePrep: not enough tile area'
-                call errorHandler('tiledDisturbancePrep', -6)
-                !this exit statement is important or else the code can get stuck here
-                exit wloop7
-              end if
-              if(controlVector(i,btermSort(m)) /= 0 .and. FAREROT(i,btermSort(m)) > 0 .and. inputVector(i,m) /= 1) then 
-                inputVector(i,btermSort(m)) = 1
-                areaTemp = areaTemp + FAREROT(i,btermSort(m))
-              end if 
-              m = m + 1
-            end do wloop7
-
-            print *, inputVector
-            print *, bterm_veg
-            
             !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
             fcancmxcrop(i) = 0
             do j = 1,icc
               if (crop(j)) then
-                fcancmxcrop(i) = fcancmxcrop(i) + fcancmxrow(i,FINDLOC(inputVector(i,:),VALUE = 1, DIM = 1),j)
+                fcancmxcrop(i) = fcancmxcrop(i) + fcancmxrow(i,FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1),j)
               end if
             end do
-           FAREAROUT(i) = min(1.0, (prsfirerow(i) / (1.0 - (1.0 - sum(fcancmxrow(i,FINDLOC(inputVector(i,:),VALUE = 1, DIM = 1),:))) - fcancmxcrop(i))))
-           mode(i) = "split" 
+            FAREAROUT(i) = min(sum(FAREROT(i,:)), (prsfirerow(i) / (sum(FAREROT(i,:)) - (sum(FAREROT(i,:)) - sum(fcancmxrow(i,FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1),:))) - fcancmxcrop(i))))
+            mode(i) = "split" 
 
-           print *,"icrop= ", crop
-           print *, "crop= ",fcancmxcrop(i)
-           print *, "facn= ",fcancmxrow(i,:,:)
-           print *, "loc= ",FINDLOC(inputVector(i,:),VALUE = 1, DIM = 1)
-           print *, "sum= ", sum(fcancmxrow(i,FINDLOC(inputVector(i,:),VALUE = 1, DIM = 1),:))
-           print *, "out = ", FAREAROUT(i)
-
-          if(FAREAROUT(i) + timharvrow(i) > 1) then
+            if(FAREAROUT(i) + timharvrow(i) > 1) then
 
               !If this trips it is likely becuase the burned fraction requested in the input file exceeds 
               !the not about to be harvested/non-vegetated/non-crop area avaliable in the grid cell
@@ -825,13 +790,52 @@ contains
               write(6, * )  "prior requested total area = ", FAREAROUT(i) + timharvrow(i)
               write(6, * )  "harvested area = ", timharvrow(i)
 
-              FAREAROUT(i) = (1.0 - timharvrow(i))
+              FAREAROUT(i) = (sum(FAREROT(i,:)) - timharvrow(i))
 
               write(6, * )  "burned area used = ", FAREAROUT(i)
               write(6, * )  "new requested total area = ", FAREAROUT(i) + timharvrow(i)
               write(6, * ) '########################################'
 
-          end if 
+            end if 
+
+            !<select and rank tiles to be burned using the bterm
+            inputVector(i,:) = 0
+            areaTemp = 0
+            call fireRank(gleafmasrow, bleafmasrow,stemmassrow,litrmassrow,fcancmxrow,bterm_veg)
+            btermSort = indexSort(bterm_veg(i,:),nmos)
+
+            !< first mark all the tiles with a bterm above the threshold of one
+            do m=1,nmos
+              if(bterm_veg(i,m) >= 1 .and. controlVector(i,m) /= 0 .and. FAREROT(i,m) > 0) then
+                inputVector(i,m) = 1
+                areaTemp = areaTemp + FAREROT(i,m)
+              end if
+            end do
+
+            !< second add more tiles ranked using bterm if there's not enough area to burn this must skip tiles already marked above
+            m = 1
+            wloop7: do while(areaTemp < FAREAROUT(i))
+              if(m > nmos) then
+                write(6, * ) 'test result = ', areaTemp < FAREAROUT(i)
+                write(6, * ) 'remainder = ', areaTemp-FAREAROUT(i)
+                write(6, * ) 'tiledDisturbancePrep: not enough tile area'
+                write(6, * ) 'FAREAROUT = ', FAREAROUT(i)
+                write(6, * ) 'areaTemp = ', areaTemp
+                write(6, * ) 'tile itteration = ', m
+                write(6, * ) 'nmos = ', nmos
+                !write(6, * ) 'FAREROT = ', FAREROT(i,:)
+                !write(6, * ) 'controlVector = ', controlVector(i,:)
+                !write(6, * ) 'inputVector = ', inputVector(i,:)
+                call errorHandler('tiledDisturbancePrep', -8)
+                !this exit statement is important or else the code can get stuck here
+                exit wloop7
+              end if
+              if(controlVector(i,btermSort(m)) /= 0 .and. FAREROT(i,btermSort(m)) > 0 .and. inputVector(i,btermSort(m)) /= 1) then 
+                inputVector(i,btermSort(m)) = 1
+                areaTemp = areaTemp + FAREROT(i,btermSort(m))
+              end if 
+              m = m + 1
+            end do wloop7
 
           else
             mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
@@ -893,7 +897,7 @@ contains
               m = m + 1
             end do wloop5
 
-            FAREAROUT(i) = min(1.0, timharvrow(i))
+            FAREAROUT(i) = min(sum(FAREROT(i,:)), timharvrow(i))
             mode(i) = "split"
 
           else
@@ -1357,33 +1361,6 @@ contains
 
   ! ---------------------------------------------------------------------------------------------------
 
-  ! ---------------------------------------------------------------------------------------------------
-  !> \ingroup tiledDisturbance_indexSort
-  !! @{
-  !> This function is used to sort tiles by age
-  !> @author S.R. Curasi
-  function indexSort(vector,dim)
-
-  integer, intent(in) :: dim
-	real, intent(in) :: vector(dim)
-	real :: sorted_vector(dim)
-	logical :: mask_arr(dim)
-	integer :: indexSort(dim)
-	integer :: i, temp(1)
-
-  mask_arr = .TRUE.
-
-	DO i = 1,dim
-   	sorted_vector(i) = MAXVAL(vector,mask_arr)
-    temp = MAXLOC(vector,mask_arr)
-		indexSort(i) = temp(1)
-   	mask_arr(indexSort(i)) = .FALSE.
-	END DO
-  	RETURN
-  end function indexSort
-  !! @}
-
-  ! ---------------------------------------------------------------------------------------------------
   !> \namespace tiledDisturbance
   !! Module paired with dynamic tiling to simulate disturbance
   !! @author S.R. Curasi
@@ -1412,7 +1389,6 @@ contains
   !!
   !! 5. fireRank: This subroutine uses the total biomass term [bterm_veg] for the standard fire model to rank tiles to be burned
   !!
-  !! 6. indexSort: The function returns the indices of a vector [vector] of length [dim] sorted from highest to lowest. This is used to sort tiles by age.
   !!
   !> \file
 end module tiledDisturbance

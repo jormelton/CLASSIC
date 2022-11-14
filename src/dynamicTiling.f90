@@ -7,7 +7,7 @@ module dynamicTiling
   !Later on 
   ! 1. generalize this to make better use of the control vector
 
-  use classicParams,  only : nlat, nmos, ilg, ican, ignd, icp1, icc, iccp2, iccp1, dynTilingTolrance, convertg2kg, hcpice, hcpsnd, hcpw, rhoice, rhow, sphice, sphveg, sphw, dynTilingTolranceEnergy, deltat, heighthreshold, epszero
+  use classicParams,  only : nlat, nmos, ilg, ican, ignd, icp1, icc, iccp2, iccp1, dynTilingTolrance, convertg2kg, hcpice, hcpsnd, hcpw, rhoice, rhow, sphice, sphveg, sphw, dynTilingTolranceEnergy, deltat, percentthreshold, nTilepres
 
   implicit none
 
@@ -27,6 +27,7 @@ module dynamicTiling
     public  :: weightedAvg3d
     public  :: weightedAvg4d
     public  :: weightedAvg3dr8
+    public  :: indexSort
     
 contains
 
@@ -217,6 +218,13 @@ contains
     real :: TSPN_initial(nlat) !< internal energy ponded water
     real :: TTOT_initial(nlat) !< total internal energy of all pools
 
+    !print everything S.R.C used to debug remove later on
+    !print *,"-----at startup----"
+    !print *,"controlVector = ", controlVector(:,:)
+    !print *,"inputVector = ", inputVector(:,:)
+    !print *,"FAREINPUT = ", FAREINPUT(:,:)
+    !print *,"FAREROT = ", FAREROT(:,:)
+
     !>First we run a bunch of checks and do some initial calculations
     !!these are just pre-calculations and don't make any modifications
 
@@ -246,9 +254,9 @@ contains
                         write(6, * ) 'moveSplitCopyTiles: problem determining output index from inputVector'
                         print *, "mode = ",mode(j)
                         print *, "FAREAROUT = ",FAREAROUT(j)
-                        print *, "inputVector(j,:) = ",inputVector(j,:)
-                        print *, "FAREROT(j,:) = ",FAREROT(j,:)
-                        print *, "controlVector(j,:) = ",controlVector(j,:)
+                        !print *, "inputVector(j,:) = ",inputVector(j,:)
+                        !print *, "FAREROT(j,:) = ",FAREROT(j,:)
+                        !print *, "controlVector(j,:) = ",controlVector(j,:)
                         call errorHandler('moveSplitCopyTiles', -3)
                         !these exit statement are important or else the code can get stuck here
                         exit wloop1
@@ -263,9 +271,9 @@ contains
                         write(6, * ) 'moveSplitCopyTiles: problem determining output index from inputVector'
                         print *, "mode = ",mode(j)
                         print *, "FAREAROUT = ",FAREAROUT(j)
-                        print *, "inputVector(j,:) = ",inputVector(j,:)
-                        print *, "FAREROT(j,:) = ",FAREROT(j,:)
-                        print *, "controlVector(j,:) = ",controlVector(j,:)
+                        !print *, "inputVector(j,:) = ",inputVector(j,:)
+                        !print *, "FAREROT(j,:) = ",FAREROT(j,:)
+                        !print *, "controlVector(j,:) = ",controlVector(j,:)
                         call errorHandler('moveSplitCopyTiles', -3)
                         exit wloop2
                     else if(inputVector(j,i) == 0 .and. FAREROT(j,i) == 0 .and. controlVector(j,i) == 1) then
@@ -279,9 +287,9 @@ contains
                         write(6, * ) 'moveSplitCopyTiles: problem determining output index from inputVector'
                         print *, "mode = ",mode(j)
                         print *, "FAREAROUT = ",FAREAROUT(j)
-                        print *, "inputVector(j,:) = ",inputVector(j,:)
-                        print *, "FAREROT(j,:) = ",FAREROT(j,:)
-                        print *, "controlVector(j,:) = ",controlVector(j,:)
+                        !print *, "inputVector(j,:) = ",inputVector(j,:)
+                        !print *, "FAREROT(j,:) = ",FAREROT(j,:)
+                        !print *, "controlVector(j,:) = ",controlVector(j,:)
                         call errorHandler('moveSplitCopyTiles', -3)
                         exit wloop3
                     else if(inputVector(j,i) == 0 .and. FAREROT(j,i) == 0 .and. controlVector(j,i) == 1) then
@@ -371,10 +379,12 @@ contains
     !check the fractional area of all tiles
     do i=1,nlat
         if (mode(i) /= "skip") then
-            if ((sum(FAREROT(j,:))-1 > epszero)) then
+            if ((sum(FAREROT(i,:))-1 > dynTilingTolrance) .or. (1-sum(FAREROT(i,:)) > dynTilingTolrance)) then
                 write(6, * ) 'moveSplitCopyTiles: fractional area of the input tiles is not one'
-                print *, "sum =", (sum(FAREROT(i,:)))
-                print *, "vals=", (FAREROT(i,:))
+                write(6, * ) 'mode = ', mode
+                write(6, * ) 'test threshold = ', dynTilingTolrance
+                write(6, * ) 'test value = ', sum(FAREROT(i,:))-1
+                !write(6, * ) 'farerot =', FAREROT(i,:)
                 call errorHandler('moveSplitCopyTiles', -11)
             end if
         end if
@@ -402,14 +412,11 @@ contains
     end do
 
     !print everything S.R.C used to debug remove later on
-    !print *,"-----at startup----"
-    !print *,"controlVector = ", controlVector(:,:)
-    !print *,"inputVector = ", inputVector(:,:)
+    !print *,"-----after startup----"
     !print *,"headTile = ", headTile(:)
     !print *,"outputIndex = ", outputIndex(:)
     !print *,"FAREAROUT = ", FAREAROUT(:)
     !print *,"FAREFINAL = ", FAREFINAL(:)
-    !print *,"FAREINPUT = ", FAREINPUT(:,:)
     !print *,"inputLength = ", inputLength(:)
     !print *,"inputIndex = ", inputIndex(:,:)
 
@@ -612,8 +619,12 @@ contains
     do j=1,nlat
         if (mode(j) /= "skip") then
             !re-check the fractional area of all tiles
-            if ((sum(FAREROT(j,:))-1 > epszero)) then
+            if ((sum(FAREROT(j,:))-1 > dynTilingTolrance) .or. (1-sum(FAREROT(j,:)) > dynTilingTolrance)) then
                 write(6, * ) 'moveSplitCopyTiles: after copying the fractional area of the input tiles is different'
+                write(6, * ) 'mode = ', mode
+                write(6, * ) 'test threshold = ', dynTilingTolrance
+                write(6, * ) 'test value = ', sum(FAREROT(j,:))-1
+                !write(6, * ) 'farerot =', FAREROT(j,:)
                 call errorHandler('moveSplitCopyTiles', -12)
             end if
         end if
@@ -802,8 +813,13 @@ contains
     real :: cjoined(nlat) !< the number of tiles that have been joined
     character(len=5) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, copy, or skip) 
     integer :: inputVector(nlat,nmos) !< the input vector (1 = operate on tile, 0 = do not operate on tile) 
+    integer :: piv1(nlat,nmos) !< one of the two potential input vectors
+    integer :: piv2(nlat,nmos) !< one of the two potential input vectors
     integer, dimension(2,nlat) :: cindex !< The index of the tiles with the minimum difference in vegetation height
+    integer, dimension(1,nlat) :: hmid !< The index of the tiles with the minimum difference in vegetation height
     integer :: i, k, j, l, k2(nlat), j2(nlat)
+    real :: sortedHeights(nlat, nmos)
+    real :: subsetHeights(nlat, nTilepres)
 
     !> first we check there are enough tiles
     do i =1,nlat
@@ -830,10 +846,29 @@ contains
 		    do j = 1,nmos
 			    do k = 1,nmos
 				    veghght_diff(i,j,k) = ABS(veghght_avg(i,j)-veghght_avg(i,k))
-				    logical_diff(i,j,k) = (.not. (j == k .or. FAREROT(i,j) <= 0 .or. FAREROT(i,k) <= 0 .or. controlVector(i,j) == 0 .or. controlVector(i,k) == 0 .or. (ABS(controlVector(i,k)) /= ABS(controlVector(i,k)))))
+                    hmid(:,i) = MAXLOC(veghght_avg(i,:),(.not.(FAREROT(i,:) <= 0 .or. controlVector(i,:) == 0 .or. ABS(controlVector(i,:)) /= ABS(controlVector(i,j)))))
+                    veghght_diff(i,j,k) = (veghght_diff(i,j,k)/veghght_avg(i,hmid(1,i)))
+                    logical_diff(i,j,k) = (.not. (j == k .or. FAREROT(i,j) <= 0 .or. FAREROT(i,k) <= 0 .or. controlVector(i,j) == 0 .or. controlVector(i,k) == 0 .or. (ABS(controlVector(i,k)) /= ABS(controlVector(i,j)))))
                     if (.not. logical_diff(i,j,k)) veghght_diff(i,j,k) = 0
 			    end do 
 		    end do 
+
+        !> if this is set the smallest n tiles will be protected
+        if(nTilepres > 0) then
+            where (.not. (FAREROT(i,:) <= 0 .or. controlVector(i,:) == 0))
+                sortedHeights(i,:) = veghght_avg(i,:)
+            elsewhere
+                sortedHeights(i,:) = 9999
+            end where
+
+            sortedHeights(i,:) = indexSort(sortedHeights(i,:),nmos)
+            sortedHeights(i,:) = sortedHeights(i,size(sortedHeights):1:-1)
+            subsetHeights(i,:) = sortedHeights(i,1:nTilepres)
+
+            logical_diff(i,:,subsetHeights(i,:)) = .FALSE.
+            logical_diff(i,subsetHeights(i,:),:) = .FALSE.
+
+        end if
     end do
 
     !> now we find the index for the tile with the minimum difference in vegetation height
@@ -844,50 +879,82 @@ contains
         cmin(i) = veghght_diff(i,j2(i),k2(i))
         cjoined(i) = 0
     end do
-
+    
     !> now we enter the main wile loop this joins tiles until there are enough for the model to continue running and all tiles below the height threshold have been joined
-    wloop5: do while(ANY(cmin < heighthreshold) .or. ANY(cjoined < tneeded))  
+    !> if there aern't enough active tiles we skip this operation
+    wloop5: do while((ANY(cmin < percentthreshold) .or. ANY(cjoined < tneeded)) .and. ANY(count(FAREROT(:,:)>0,dim=2) > (nTilepres + 1)))  
 
         do i = 1,nlat
 
-            if (ALL(.not. logical_diff(i,:,:))) then
-                write(6, * ) 'cleanTiles: issue selecting input tiles no logical joins'
-                call errorHandler('cleanTiles', -1)
-            end if
-
-            if (veghght_diff(i,j2(i),k2(i)) >= heighthreshold .and. cjoined(i) < tneeded(i)) then
-                inputVector(i,:) = 0
-                FAREAROUT(i) = -9999
-                mode(i) = "merge"
-
-                inputVector(i,cindex(:,i)) = 1
-
-                write(6, * ) '########################################'
-                write(6, * ) 'cleanTiles: warning forced join required'
-                write(6, * ) 'cmin = ', cmin(i)
-                write(6, * ) 'inputVector = ', inputVector(i,:)
-                write(6, * ) '########################################'
-
-            else if (veghght_diff(i,j2(i),k2(i)) < heighthreshold) then
-                inputVector(i,:) = 0 
-                FAREAROUT(i) = -9999
-                mode(i) = "merge"
-                    
-                do l=1,nmos
-                    if(veghght_diff(i,j2(i),l) < heighthreshold) then
-                        inputVector(i,l) = 1
-                    end if
-                end do	
-            else if (veghght_diff(i,j2(i),k2(i)) >= heighthreshold .and. cjoined(i) >= tneeded(i) .and. (ANY(cmin < heighthreshold) .or. ANY(cjoined < tneeded))) then
+            if (ALL(.not. logical_diff(i,:,:)) .and. count(FAREROT(i,:)>0) <= (nTilepres + 1)) then
+                !> in the case where we have multiple latitude bands we might need to skip one
                 mode(i) = "skip"
+
+            else if (ALL(.not. logical_diff(i,:,:)) .and. count(FAREROT(i,:)>0) > (nTilepres + 1)) then
+                write(6, * ) 'cleanTiles: issue selecting input tiles no logical joins'
+                write(6, * ) 'vh = ', veghght_diff(:,:,:)
+                write(6, * ) 'ld = ', logical_diff(:,:,:)
+                write(6, * ) 'FAREA = ', FAREROT(:,:)
+                write(6, * ) 'ct = ', count(FAREROT(:,:)>0)
+                call errorHandler('cleanTiles', -1)
+            
             else
-                write(6, * ) 'cleanTiles: issue selecting input tiles'
-                call errorHandler('cleanTiles', -2)
-                exit wloop5
+                if (veghght_diff(i,j2(i),k2(i)) >= percentthreshold .and. cjoined(i) < tneeded(i)) then
+                    inputVector(i,:) = 0
+                    FAREAROUT(i) = -9999
+                    mode(i) = "merge"
+
+                    inputVector(i,cindex(:,i)) = 1
+
+                    !write(6, * ) '########################################'
+                    !write(6, * ) 'cleanTiles: warning forced join required'
+                    !write(6, * ) 'fcancmxrow = ', fcancmxrow(i,:,:)
+                    !write(6, * ) 'veghghtrow = ', veghghtrow(i,:,:)
+                    !write(6, * ) 'inputVector = ', inputVector(i,:)
+                    write(6, * ) 'fjs'
+                    write(6, * ) 'cmin = ', cmin(i)
+                    write(6, * ) 'veghght_avg = ', veghght_avg(i,:)
+                    write(6, * ) 'tileage_avg = ', tileAgerow(i,:)
+                    write(6, * ) 'fje'
+                    !write(6, * ) '########################################'
+
+                else if (veghght_diff(i,j2(i),k2(i)) < percentthreshold) then
+                    piv1(i,:) = 0 
+                    piv2(i,:) = 0 
+                    inputVector(i,:) = 0 
+                    FAREAROUT(i) = -9999
+                    mode(i) = "merge"
+
+                    do l=1,nmos
+                        !< we traverse the difference matrix in the x and y to determine the maximum number of possible joins
+                        if((veghght_diff(i,j2(i),l) < percentthreshold) .and. (logical_diff(i,j2(i),l))) then
+                            piv1(i,l) = 1
+                            piv1(i,j2(i)) = 1
+                        end if
+                        if((veghght_diff(i,l,k2(i)) < percentthreshold) .and. (logical_diff(i,l,k2(i)))) then
+                            piv2(i,l) = 1
+                            piv2(i,k2(i)) = 1
+                        end if
+                    end do	
+
+                    !< then we setupt the input vector to join the maximum number of possible tiles
+                    if (sum(piv1(i,:)) < sum(piv2(i,:))) then
+                        inputVector(i,:) = piv2(i,:)
+                    else
+                        inputVector(i,:) = piv1(i,:)
+                    end if
+
+                else if (veghght_diff(i,j2(i),k2(i)) >= percentthreshold .and. cjoined(i) >= tneeded(i) .and. (ANY(cmin < percentthreshold) .or. ANY(cjoined < tneeded))) then
+                    mode(i) = "skip"
+                else
+                    write(6, * ) 'cleanTiles: issue selecting input tiles'
+                    call errorHandler('cleanTiles', -2)
+                    exit wloop5
+                end if
             end if
         end do
 
-        !print *,"m= ", mode, " iv= ",inputVector, "far= ",FAREAROUT, "vhd= ",veghght_diff,"ld= ",logical_diff,"vhm= ",cmin,"cim= ",cindex,"hth= ",heighthreshold, "cj= ",cjoined, "tn= ",tneeded
+        !print *,"m= ", mode, " iv= ",inputVector, "far= ",FAREAROUT, "vhd= ",veghght_diff,"ld= ",logical_diff,"vhm= ",cmin,"cim= ",cindex,"hth= ",heighthresholdIn, "cj= ",cjoined, "tn= ",tneeded
                 
         call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,setupflag,outputIndex, &
                                 ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
@@ -927,10 +994,27 @@ contains
                 do j = 1,nmos
                     do k = 1,nmos
                         veghght_diff(i,j,k) = ABS(veghght_avg(i,j)-veghght_avg(i,k))
-                        logical_diff(i,j,k) = (.not. (j == k .or. FAREROT(i,j) <= 0 .or. FAREROT(i,k) <= 0 .or. controlVector(i,j) == 0 .or. controlVector(i,k) == 0 .or. (ABS(controlVector(i,k)) /= ABS(controlVector(i,k)))))
+                        hmid(:,i) = MAXLOC(veghght_avg(i,:),(.not.(FAREROT(i,:) <= 0 .or. controlVector(i,:) == 0 .or. ABS(controlVector(i,:)) /= ABS(controlVector(i,j)))))
+                        veghght_diff(i,j,k) = (veghght_diff(i,j,k)/veghght_avg(i,hmid(1,i)))
+                        logical_diff(i,j,k) = (.not. (j == k .or. FAREROT(i,j) <= 0 .or. FAREROT(i,k) <= 0 .or. controlVector(i,j) == 0 .or. controlVector(i,k) == 0 .or. (ABS(controlVector(i,k)) /= ABS(controlVector(i,j)))))
                         if (.not. logical_diff(i,j,k)) veghght_diff(i,j,k) = 0
                     end do 
                 end do 
+            
+            !> if this is set the smallest n tiles will be protected
+            if(nTilepres > 0) then
+                where (.not. (FAREROT(i,:) <= 0 .or. controlVector(i,:) == 0))
+                    sortedHeights(i,:) = veghght_avg(i,:)
+                elsewhere
+                    sortedHeights(i,:) = 9999
+                end where
+
+                sortedHeights(i,:) = indexSort(sortedHeights(i,:),nmos)
+                sortedHeights(i,:) = sortedHeights(i,size(sortedHeights):1:-1)
+                subsetHeights(i,:) = sortedHeights(i,1:nTilepres)
+                logical_diff(i,:,subsetHeights(i,:)) = .FALSE.
+                logical_diff(i,subsetHeights(i,:),:) = .FALSE.
+            end if
         end do
 
         !> now we find the index for the tile with the minimum difference in vegetation height
@@ -1959,6 +2043,33 @@ contains
   RETURN
   end function weightedAvg3dr8
   !! @}
+
+  ! ---------------------------------------------------------------------------------------------------
+  !> \ingroup tiledDisturbance_indexSort
+  !! @{
+  !> This function is used to sort tiles by age
+  !> @author S.R. Curasi
+  function indexSort(vector,dim)
+
+  integer, intent(in) :: dim
+	real, intent(in) :: vector(dim)
+	real :: sorted_vector(dim)
+	logical :: mask_arr(dim)
+	integer :: indexSort(dim)
+	integer :: i, temp(1)
+
+  mask_arr = .TRUE.
+
+	DO i = 1,dim
+   	sorted_vector(i) = MAXVAL(vector,mask_arr)
+    temp = MAXLOC(vector,mask_arr)
+		indexSort(i) = temp(1)
+   	mask_arr(indexSort(i)) = .FALSE.
+	END DO
+  	RETURN
+  end function indexSort
+  !! @}
+
   ! ---------------------------------------------------------------------------------------------------
   !> \namespace dynamicTiling
   !! Dynamic tiling toolkit 
@@ -2086,9 +2197,11 @@ contains
   !! 14. majorityarea2dr8 (currently unused): This function is the same as majorityarea1d except it accepts a 64bit precision input
   !! it also excepts a second dimension which depends upon the variable under consideration [dim].
   !!
-  !! 15. This function updates the vegetation height of all tiles. This is used by cleanTiles to ensure vegetation height is updated
-  !! between each comparison/merge. Because the allometric equations are not defined by parameters and applyAllometry cant's be used
+  !! 15.updateHeight: This function updates the vegetation height of all tiles. This is used by cleanTiles to ensure vegetation height is updated
+  !! between each comparison/merge. Because the allometric equations are not defined by parameters and applyAllometry can't be used
   !! here any updates to applyAllometry need to be copied over
+  !!
+  !! 16. indexSort: The function returns the indices of a vector [vector] of length [dim] sorted from highest to lowest. This is used to sort tiles by age, height, etc.
   !!
   !> \file
 end module dynamicTiling

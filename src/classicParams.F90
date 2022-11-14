@@ -698,8 +698,8 @@ module classicParams
   real, dimension(kk) :: b_bnf                !< intercept of symbiotic BNF
 
   ! tiled disturbance parameters:---------------------------------------------------
-  real, dimension(kk) :: harvestable                !< is a pft able to be harvestd
-  real :: heighthreshold                !< is a pft able to be harvestd
+  integer :: nTilepres                !< height difference for tiles to be joined
+  real :: percentthreshold              !< height difference for tile to be joined as a percentage of max height
 
   ! Passed variables:
 
@@ -1109,8 +1109,8 @@ contains
         const_c2n_humus, &
         initial_c2n   , & 
         ccost_coeff, &
-        harvestable, &
-        heighthreshold    
+        nTilepres, &
+        percentthreshold    
 
 
     ! ----------
