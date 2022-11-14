@@ -637,7 +637,7 @@ contains
     use classicParams,  only : icc, iccp1, iccp2, nmos, ignd, icp1, nlat, ican, pi, crop, TFREZ, &
                                RSMN, QA50, VPDA, VPDB, PSGA, PSGB, &
                                albdif_lut, albdir_lut, trandif_lut, trandir_lut, &
-                               nsmu, nsalb, nbc, nreff, nswe, nbnd_lut, zero
+                               nsmu, nsalb, nbc, nreff, nswe, nbnd_lut, zero, nTilepres
 
     implicit none
 
@@ -670,6 +670,9 @@ contains
                                                           !!          useTracer = 3 [Not implemented yet means the tracer is 13C and will then call a 13C fractionation scheme. 
     isnoalb           => c_switch%isnoalb,              & !< integer: 
     dynamicTilingOn     => c_switch%dynamicTilingOn,        & !< logical:
+    prescribedFire      => c_switch%prescribedFire,        & !< logical:
+    timberHarvest       => c_switch%timberHarvest,        & !< logical:
+
     tileAgeReset      => c_switch%tileAgeReset,         & !< logical
     trackTileAge      => c_switch%trackTileAge,    & !< logical:
     fcancmxrow        => vrot%fcancmx,                  & !< real, dimension(:,:,:) :! 
@@ -825,6 +828,31 @@ contains
     if(dynamicTilingOn) controlVector = ncGet2DVar(initid, 'control_vector', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
     if((trackTileAge .or. dynamicTilingOn) .and. .not.(tileAgeReset)) tileAgerow = ncGet2DVar(initid, 'tile_age', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
     if((trackTileAge .or. dynamicTilingOn) .and. tileAgeReset) tileAgerow = 0
+
+    !< check the tiling setup
+    if(dynamicTilingOn) then
+      if(.not. (timberHarvest .or. prescribedFire)) then
+        write(6, * ) 'Dynamic tiling is not avaliable'
+              write(6, * ) 'without perscribed fire or harvest'
+              print*,'----- Run aborting. -----'
+                call errorHandler('read_initialstate', - 2)
+          stop
+      else if(timberHarvest .and. prescribedFire) then
+        if((nmos - count(controlVector == 0)) <= (nTilepres + 2)) then
+          write(6, * ) 'Not enough tiles to support this scenario'
+                print*,'----- Run aborting. -----'
+                call errorHandler('read_initialstate', - 2)
+          stop
+        end if
+      else if (timberHarvest .or. prescribedFire) then
+        if((nmos - count(controlVector == 0))<= (nTilepres + 1)) then
+          write(6, * ) 'Not enough tiles to support this scenario'
+                print*,'----- Run aborting. -----'
+                call errorHandler('read_initialstate', - 2)
+          stop
+        end if
+      end if
+    end if
 
     DRNROT = ncGet2DVar(initid, 'DRN', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
     SDEPROT = ncGet2DVar(initid, 'SDEP', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])

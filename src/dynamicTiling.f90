@@ -880,17 +880,17 @@ contains
         cjoined(i) = 0
     end do
     
-    !> now we enter the main wile loop this joins tiles until there are enough for the model to continue running and all tiles below the height threshold have been joined
-    !> if there aern't enough active tiles we skip this operation
-    wloop5: do while((ANY(cmin < percentthreshold) .or. ANY(cjoined < tneeded)) .and. ANY(count(FAREROT(:,:)>0,dim=2) > (nTilepres + 1)))  
+    !> now we enter the main weeee loop this joins tiles until there are enough for the model to continue running and all tiles below the height threshold have been joined
+    !> if there aren’t enough active tiles consumed so far we skip this operation
+    wloop5: do while((ANY(cmin < percentthreshold) .or. ANY(cjoined < tneeded)) .and. ANY(count((FAREROT(:,:) > 0 .and. controlVector(:,:) /= 0),dim=2) > (nTilepres + 1)))  
 
         do i = 1,nlat
 
-            if (ALL(.not. logical_diff(i,:,:)) .and. count(FAREROT(i,:)>0) <= (nTilepres + 1)) then
+            if (ALL(.not. logical_diff(i,:,:)) .and. count((FAREROT(i,:) > 0 .and. controlVector(i,:) /= 0)) <= (nTilepres + 1)) then
                 !> in the case where we have multiple latitude bands we might need to skip one
                 mode(i) = "skip"
 
-            else if (ALL(.not. logical_diff(i,:,:)) .and. count(FAREROT(i,:)>0) > (nTilepres + 1)) then
+            else if (ALL(.not. logical_diff(i,:,:)) .and. count((FAREROT(i,:) > 0 .and. controlVector(i,:) /= 0)) > (nTilepres + 1)) then
                 write(6, * ) 'cleanTiles: issue selecting input tiles no logical joins'
                 write(6, * ) 'vh = ', veghght_diff(:,:,:)
                 write(6, * ) 'ld = ', logical_diff(:,:,:)
