@@ -8,7 +8,7 @@ start: 2004
 end: 2014
 ZRFH: 25
 ZRFM: 25
-PFTs: "NdlEvgTr" # use same PFT naming convention as in run_parameters.txt/model code.
+PFTs: "1.0 NdlEvgTr" # use same PFT naming convention as in run_parameters.txt/model code.
 leap: ".true." #.true. if the meteorology contains leap years
 peatland: "false"
 landscape_state: "harvested"
