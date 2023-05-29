@@ -969,7 +969,7 @@ contains
     lterm = temp
 
     end associate
-  end subroutine disturb
+  end subroutine disturbance
   !> @}
   ! ------------------------------------------------------------------------------------
 
@@ -982,7 +982,7 @@ contains
   !> @author Joe Melton
 
   subroutine burntobare (il1, il2, nilg, sort, pvgbioms, pnvgbioms, pgavltms, & ! In
-                         pgavnltms, pgavscms, pgavsnms, & ! In
+                         pgavnltms, pgavscms, pgavsnms, pgavnh4, pgavno3, & ! In
                          burnvegf, pstemmass, pgleafmass, useTracer, & ! In
                          fcancmx, stemmass, stemmass_ns, stemmass_s, & ! In/Out
                          rootmass, rootmass_ns, rootmass_s, gleafmas, gleafmas_ns, & ! In/Out
@@ -990,10 +990,8 @@ contains
                          tracerLitrMass, tracerSoilCMass, & ! In/Out
                          nstemmass, nstemmass_ns, nstemmass_s, nrootmass, & ! In/Out
                          nrootmass_ns, nrootmass_s, ngleafmas, ngleafmas_ns, & ! In/Out
-                         ngleafmas_s, nbleafmas, nlitrmass, soilnmas, & ! In/Out
+                         ngleafmas_s, nbleafmas, nlitrmass, soilnmas, nh4_mass, no3_mass, & ! In/Out
                          tracerGLeafMass, tracerBLeafMass, tracerStemMass, tracerRootMass) ! In/Out
-
-
 
     use classicParams, only : crop, icc, seed, standreplace, grass, zero, &
                               iccp1, tolrance, numcrops, iccp2, ignd

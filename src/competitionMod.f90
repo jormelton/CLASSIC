@@ -735,17 +735,17 @@ contains
     !> First, let's adjust the fractions if fire is turned on.
     if (dofire) then
 
-      call burntobare(il1, il2, nilg, sort, vgbiomas, nvgbiomas, gavgltms, gavgnltms, & ! In
-                      gavgscms, gavgsnms, gavgnh4ms, gavgno3ms, & ! In
-                      burnvegf, pstemmass, pgleafmass, useTracer, & ! In
-                      fcancmx, stemmass, stemmass_ns, stemmass_s, rootmass, & ! In/Out
-                      rootmass_ns, rootmass_s, gleafmas, gleafmas_ns, gleafmas_s, & ! In/Out
-                      bleafmas, & ! In/Out
-                      litrmass, soilcmas, nppveg, tracerLitrMass, tracerSoilCMass, & ! In/Out
-                      nstemmass, nstemmass_ns, nstemmass_s, nrootmass, nrootmass_ns, & ! In/Out
-                      nrootmass_s, ngleafmas, ngleafmas_ns, ngleafmas_s, nbleafmas, & ! In/Out
-                      nlitrmass, soilnmas, nh4_mass, no3_mass, & ! In/Out
-                      tracerGLeafMass, tracerBLeafMass, tracerStemMass, tracerRootMass) ! In/Out
+      call  subroutine burntobare (il1, il2, nilg, sort, pvgbioms, pnvgbioms, pgavltms, & ! In
+                         pgavnltms, pgavscms, pgavsnms, pgavnh4, pgavno3, & ! In
+                         burnvegf, pstemmass, pgleafmass, useTracer, & ! In
+                         fcancmx, stemmass, stemmass_ns, stemmass_s, & ! In/Out
+                         rootmass, rootmass_ns, rootmass_s, gleafmas, gleafmas_ns, & ! In/Out
+                         gleafmas_s, bleafmas, litrmass, soilcmas, nppveg, & ! In/Out
+                         tracerLitrMass, tracerSoilCMass, & ! In/Out
+                         nstemmass, nstemmass_ns, nstemmass_s, nrootmass, & ! In/Out
+                         nrootmass_ns, nrootmass_s, ngleafmas, ngleafmas_ns, & ! In/Out
+                         ngleafmas_s, nbleafmas, nlitrmass, soilnmas, nh4_mass, no3_mass, & ! In/Out
+                         tracerGLeafMass, tracerBLeafMass, tracerStemMass, tracerRootMass) ! In/Out
 
       !> Since the biomass pools could have changed, update bmasveg.
       do i = il1,il2 ! loop 190
