@@ -994,17 +994,10 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
 
     !> pft-specific emission factors for NH3,g species / (kg DOM) from Bray et al. 2021
     emif_nh3(1:4)     = 3.50, 3.50, 3.50, 3.50,
-    emif_nh3(5:8)     = 0.76, 1.50, 1.50, 1.50,
+    mif_nh3(5:8)      = 0.76, 1.50, 1.50, 1.50,
     emif_nh3(9:12)    = 2.30, 2.30, 0.00, 0.00,
     emif_nh3(13:16)   = 0.49, 0.49, 0.49, 0.00,
     emif_nh3(17:20)   = 0.76, 1.50, 0.00, 0.00,
-
-    !> pft-specific emission factors for NH3,g species / (kg DOM) from Bray et al. 2021
-    emif_nh3(1:4)     = 3.50, 3.50, 3.50, 3.50,
-    emif_nh3(5:8)    = 0.76, 1.50, 1.50, 1.50,
-    emif_nh3(9:12)   =  2.30, 2.30, 0.00, 0.00,
-    emif_nh3(13:16)   = 0.49, 0.49, 0.49, 0.00,
-    emif_nh3(17:20)   = 0.49, 0.49, 0.00, 0.00,
 
     !     emission factors for aerosols
 

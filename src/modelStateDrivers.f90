@@ -173,6 +173,7 @@ contains
     projectedGrid           => c_switch%projectedGrid,        & !< logical: 
     doMethane               => c_switch%doMethane,            & !< logical: 
     dofire                  => c_switch%dofire,               & !< logical: 
+    PFTCompetition          => c_switch%PFTCompetition,       & !< logical: 
     lnduseon                => c_switch%lnduseon,             & !< logical: 
     fertilizeron            => c_switch%fertilizeron,         & !< logical: 
     depositionon            => c_switch%depositionon,         & !< logical: 
@@ -1319,7 +1320,6 @@ contains
     GROROT            => class_rot%GROROT,              & !< real, dimension(:,:)   : 
     maxAnnualActLyr   => class_rot%maxAnnualActLyrROT,  & !< real, dimension(:,:)   : Active layer depth maximum over the e-folding period specified by parameter eftime (m). 
     SDEPROT           => class_rot%SDEPROT              & !< real, dimension(:,:)   : 
-
     )
 
     call ncPut2DVar(rsid, 'FARE', FAREROT,start = [lonIndex,latIndex,1], count = [1,1,nmos])
@@ -1453,7 +1453,6 @@ contains
 
       if(dynamicTilingOn) call ncPut2DVar(rsid, 'control_vector', real(controlVector), start = [lonIndex,latIndex,1], count = [1,1,nmos])
       if(trackTileAge .or. dynamicTilingOn) call ncPut2DVar(rsid, 'tile_age', tileAgerow, start = [lonIndex,latIndex,1], count = [1,1,nmos])
-
     end if ! ctem_on
 
     end associate

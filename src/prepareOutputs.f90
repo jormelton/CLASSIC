@@ -3046,6 +3046,7 @@ contains
     ! mterm_mo              =>ctem_mo%mterm_mo,                      & !< real, dimension(:,:,:) :
     burnfrac_mo           =>ctem_mo%burnfrac_mo,                   & !< real, dimension(:,:,:) :
     smfuncveg_mo          =>ctem_mo%smfuncveg_mo,                  & !< real, dimension(:,:,:) :
+
     bnf_tot_mo            =>ctem_mo%bnf_tot_mo,                    & !< real, dimension(:,:,:) :
     bnf_free_mo           =>ctem_mo%bnf_free_mo,                   & !< real, dimension(:,:,:) :
     bnf_ant_mo            =>ctem_mo%bnf_ant_mo,                    & !< real, dimension(:,:,:) :
@@ -3689,7 +3690,6 @@ contains
       ch4soills_mo_t(i,m) = ch4soills_mo_t(i,m) + ch4soillsrow(i,m) * oneOverDPM
       ! lterm_mo_t(i,m) = lterm_mo_t(i,m) + ltermrow(i,m) * oneOverDPM
       ! wind_mo_t(i,m) = wind_mo_t(i,m) + (sqrt(uvaccrow_m(i,m)**2.0 + vvaccrow_m(i,m)**2.0))*3.6 !> take mean wind speed and convert to km/h
-      
       ! NOTE: LUC product pools are kept in layer 1.
       fProductDecomp_mo_t(i,m) = fProductDecomp_mo_t(i,m) &
                                 + (soilcresvegrow(i,m,iccp2,1) + litresvegrow(i,m,iccp2,1)) * oneOverDPM
@@ -3723,7 +3723,6 @@ contains
             rootmasss_mo(i,m,j) = rootmasssrow(i,m,j)
             rootdpth_mo(i,m,j) = rootdpthrow(i,m,j)
             totcmass_mo(i,m,j) = vgbiomas_vegrow(i,m,j)
-
             do k = 1,ignd
               litrmass_mo(i,m,j,k) = litrmassrow(i,m,j,k)
               soilcmas_mo(i,m,j,k) = soilcmasrow(i,m,j,k)
@@ -4101,6 +4100,7 @@ contains
           burnfrac_mo_g(i) = burnfrac_mo_g(i) + burnfrac_mo_t(i,m) * FAREROT(i,m)
           luc_emc_mo_g(i) = luc_emc_mo_g(i) + luc_emc_mo_t(i,m) * FAREROT(i,m)
           lucsocin_mo_g(i) = lucsocin_mo_g(i) + lucsocin_mo_t(i,m) * FAREROT(i,m)
+          lucltrin_mo_g(i) = lucltrin_mo_g(i) + lucltrin_mo_t(i,m) * FAREROT(i,m)
           tileAge_mo_g(i) = tileAge_mo_g(i) + tileAge_mo_t(i,m) * FAREROT(i,m)
           luc_emcn_mo_g(i) = luc_emcn_mo_g(i) + luc_emcn_mo_t(i,m) * FAREROT(i,m)
           lucsocinn_mo_g(i) = lucsocinn_mo_g(i) + lucsocinn_mo_t(i,m) * FAREROT(i,m)
@@ -4332,9 +4332,6 @@ contains
           call writeOutput1D(lonLocalIndex,latLocalIndex,'fProductDecomp_mo_g' ,timeStamp,'fProductDecomp',[fProductDecomp_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'cProduct_mo_g' ,timeStamp,'cProduct',[cProduct_mo_g(i)])
           if (Ncycle_on) then
-            call writeOutput1D(lonLocalIndex,latLocalIndex,'luc_emcn_mo_g' ,timeStamp,'fDeforestToAtmosN',[luc_emcn_mo_g(i)])
-            call writeOutput1D(lonLocalIndex,latLocalIndex,'lucltrinn_mo_g' ,timeStamp,'fDeforestToLitterN',[lucltrinn_mo_g(i)])
-            call writeOutput1D(lonLocalIndex,latLocalIndex,'lucsocinn_mo_g' ,timeStamp,'fDeforestToSoilN',[lucsocinn_mo_g(i)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nProduct_mo_g' ,timeStamp,'nProduct',[nProduct_mo_g(i)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'luc_emcn_mo_g' ,timeStamp,'fDeforestToAtmosN',[luc_emcn_mo_g(i)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'lucltrinn_mo_g' ,timeStamp,'fDeforestToLitterN',[lucltrinn_mo_g(i)])
@@ -5204,7 +5201,6 @@ contains
     nimmobil_no3_yr_g     =>ctem_grd_yr%nimmobil_no3_yr_g,         & !< real, dimension(:) :
     nvgbiomas_yr_g        =>ctem_grd_yr%nvgbiomas_yr_g,            & !< real, dimension(:) :
     fNnetland_yr_g        =>ctem_grd_yr%fNnetland_yr_g             & !< real, dimension(:) :
-
     )
 
     !------------
@@ -5234,7 +5230,6 @@ contains
         ! NOTE: This NBP does not include LUC product pool contributions since they are
         ! not per PFT but rather per tile
         nbp_yr(i,m,j) = nbp_yr(i,m,j) + nbpvegrow(i,m,j) * oneOverDPY
-
         litrfall_yr(i,m,j) = litrfall_yr(i,m,j) + litrfallvegrow(i,m,j) * oneOverDPY
         emit_co2_yr(i,m,j) = emit_co2_yr(i,m,j) + emit_co2row(i,m,j) * oneOverDPY
         emit_co_yr(i,m,j) = emit_co_yr(i,m,j) + emit_corow(i,m,j) * oneOverDPY
@@ -5582,7 +5577,6 @@ contains
           smfuncveg_yr_t(i,m) = smfuncveg_yr_t(i,m) + smfuncveg_yr(i,m,j) * fcancmxrow(i,m,j)
           hetrores_yr_t(i,m) = hetrores_yr_t(i,m) + hetrores_yr(i,m,j) * fcancmxrow(i,m,j)
           autores_yr_t(i,m) = autores_yr_t(i,m) + autores_yr(i,m,j) * fcancmxrow(i,m,j)
-
           litrfall_yr_t(i,m) = litrfall_yr_t(i,m) + litrfall_yr(i,m,j) * fcancmxrow(i,m,j)
           burnfrac_yr_t(i,m) = burnfrac_yr_t(i,m) + burnfrac_yr(i,m,j) * fcancmxrow(i,m,j)
           veghght_yr_t(i,m) = veghght_yr_t(i,m) + veghght_yr(i,m,j) * fcancmxrow(i,m,j)
@@ -5992,9 +5986,6 @@ contains
         call writeOutput1D(lonLocalIndex,latLocalIndex,'fProductDecomp_yr_g' ,timeStamp,'fProductDecomp',[fProductDecomp_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'cProduct_yr_g' ,timeStamp,'cProduct',[cProduct_yr_g(i)])
         if (Ncycle_on) then
-          call writeOutput1D(lonLocalIndex,latLocalIndex,'luc_emcn_yr_g' ,timeStamp,'fDeforestToAtmosN',[luc_emcn_yr_g(i)])
-          call writeOutput1D(lonLocalIndex,latLocalIndex,'lucltrinn_yr_g' ,timeStamp,'fDeforestToLitterN',[lucltrinn_yr_g(i)])
-          call writeOutput1D(lonLocalIndex,latLocalIndex,'lucsocinn_yr_g' ,timeStamp,'fDeforestToSoilN',[lucsocinn_yr_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'nProduct_yr_g' ,timeStamp,'nProduct',[nProduct_yr_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'luc_emcn_yr_g' ,timeStamp,'fDeforestToAtmosN',[luc_emcn_yr_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'lucltrinn_yr_g' ,timeStamp,'fDeforestToLitterN',[lucltrinn_yr_g(i)])

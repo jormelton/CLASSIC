@@ -477,8 +477,14 @@ contains
 
         write( * , * )'IYEAR = ',IYEAR,'runyr = ',runyr,'Loop count = ',lopcount,'/',metLoop
 
-        ! Write to the restart file if it's the last timesetep (S.R.C. will make this optional later)
-        if (lopcount == metLoop) then
+        if (dynamicTilingOn) then
+          ! If dynamic tiling is on only write to the restart file if it's 
+          ! the last timestep as the file is likely large
+          if (lopcount == metLoop) then
+            call write_restart(lonIndex,latIndex)
+          end if 
+        else
+          !If dynamic tiling is off the restart file is written more frequently
           call write_restart(lonIndex,latIndex)
         end if
 

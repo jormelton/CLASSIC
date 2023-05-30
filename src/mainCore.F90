@@ -44,7 +44,7 @@ contains
   !!     in this driver. We access the variables and parameters
   !!     through use statements for modules:
 
-  subroutine main_core_driver(nltest, NML, runyr, NDAY, ncount, IDAY, lastDOY, leapnow, N)
+  subroutine main_core_driver(nltest, NML, runyr, NDAY, ncount, imonth, IDAY, DOM, lastDOY, leapnow, N)
 
     use classicParams,      only : nlat, nmos, ilg, ican, ignd, icc, l2max, NBS, nol2pfts, DELT, TFREZ
     use ctemStateVars,      only : vrot, vgat, c_switch, ctem_tile, tracer
@@ -67,6 +67,8 @@ contains
     integer, intent(in) :: nltest  !< Number of grid cells being modelled for this run
     integer, intent(in) :: NML     !< Counter representing number of mosaic tiles on modelled domain that are land
     integer, intent(in) :: runyr   !< Year of the model run (counts up starting with readMetStartYear continously, even if metLoop > 1)
+    integer, intent(in) :: IMONTH        !< Month of the year simulation is in.
+    integer, intent(in) :: DOM           !< Day of month counter
     integer, intent(in) :: NDAY    !< Number of short (physics) timesteps in one day. e.g., if physics timestep is 15 min this is 48.
     integer, intent(in) :: NCOUNT  !< Counter for daily averaging
 
@@ -1050,9 +1052,6 @@ contains
 
 
     controlVector     => vrot%controlVector,            & !< integer, dimension(nlat,nmos)
-    !inputVector       => vrot%inputVector,              & !< integer, dimension(nlat,nmos)
-    !mode              => vrot%mode,                     & !< character(len=5), dimension(nlat)
-    !FAREAROUT         => vrot%FAREAROUT,                & !< integer, dimension(nlat)
     setupflag         => vrot%setupflag,                & !< logical
     timharvarearow    => vrot%timharvarearow,           & !< real(nlat,nmos)
     prsfirearearow    => vrot%prsfirearearow,           & !< real(nlat,nmos)
@@ -1393,6 +1392,7 @@ contains
     rmlgsmoss        => vgat%rmlgsmoss,                 & !< real, dimension(:) : 
     rmlcmoss         => vgat%rmlcmoss,                  & !< real, dimension(:) : 
     rmlgmoss         => vgat%rmlgmoss,                  & !< real, dimension(:) : 
+    
     tileAgegat       => vgat%tileAgegat,                & !< real(ilg)
     timharvareagat   => vgat%timharvareagat,            & !< real(ilg)
     prsfireareagat   => vgat%prsfireareagat,            & !< real(ilg)

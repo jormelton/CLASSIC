@@ -208,6 +208,7 @@ contains
     real, intent(in) :: lygleafmasmaxrow(nlat,nmos,icc)
     real, intent(in) :: lystemmassmaxrow(nlat,nmos,icc)
     real, intent(in) :: lyrootmassmaxrow(nlat,nmos,icc)
+    
     real, intent(in) :: grclarearow(nlat)
     real, intent(in) :: tileAgerow(nlat,nmos)
     real, intent(in) :: timharvarearow(nlat,nmos)

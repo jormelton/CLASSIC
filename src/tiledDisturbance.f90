@@ -268,7 +268,7 @@ contains
   !> Subroutine that prepares information for the tiled disturbance subroutines (currently just harvestTile)
   !> @author S.R. Curasi
   subroutine tiledDisturbancePrep(ctem_on, lnduseon, PFTCompetition, timberHarvest, prescribedFire, &
-                            dynamicTilingOn, runyr, imonth, iday, DOM, IHOUR,IMIN, controlVector, setupflag, timharvrow, & 
+                            dynamicTilingOn, runyr, imonth, iday, DOM, controlVector, setupflag, timharvrow, & 
                             timharvarearow, timharvareagat, prsfirerow, prsfirearearow, prsfireareagat, &
                             ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                             GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
@@ -305,8 +305,6 @@ contains
     integer, intent(in) :: IMONTH        !< Month of the year simulation is in.
     integer, intent(in) :: DOM           !< Day of month counter
     integer, intent(in) :: IDAY       !< Julian day of the year (computed in updateMet, which is not done for CanESM, so must be passed in).
-    integer, intent(in) :: IHOUR   !< Hour of day
-    integer, intent(in) :: IMIN    !< Minutes elapsed in current hour
     integer, intent(in) :: NDAY          !< Number of short (physics) timesteps in one day. e.g., if physics timestep is 15 min this is 48.
     integer, intent(in) :: NCOUNT        !< Counter for daily averaging
 

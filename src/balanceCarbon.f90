@@ -144,14 +144,6 @@ contains
           write(6,2000)i,j,abs(diff1 - diff2),tolrance
 2000      format('at (i) = (',i3,'),pft = ',i2,', ',f12.6,' is greater &
   than our tolerance of ',f12.6,' for leaves')
-          print *, gleafmas(i,j)
-          print *, pglfmass(i,j)
-          print *, ntchlveg(i,j) 
-          print *, tltrleaf(i,j) 
-          print *, glcaemls(i,j)
-          print *, blcaemls(i,j)
-          print *, re_alloc_sr2l(i,j)
-          print *, (deltat/963.62)
           call errorHandler('balcar', - 1)
         end if
         if(abs(diff3) > tolrance) then

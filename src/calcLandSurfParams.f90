@@ -1496,7 +1496,7 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
   do J = 1,IG ! loop 650
     do I = IL1,IL2
       if (FCS(I) > 0.0 .or. FC(I) > 0.0) then
-        if (THLIQ(I,J) > (THLMIN(I,J) + 0.01) .and. THPOR(I,J) /= 0) then
+        if (THLIQ(I,J) > (THLMIN(I,J) + 0.01)) then
           PSII = PSISAT(I,J) * (THLIQ(I,J) / THPOR(I,J)) ** ( - BI(I,J))
           PSII = MIN(PSII,PSIWLT(I,J))
           if (FROOT(I,J) > 0.0) PSIGND(I) = MIN(PSIGND(I),PSII)

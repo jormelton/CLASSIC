@@ -136,7 +136,6 @@ contains
     use mortality,                 only : mortalty, updatePoolsMortality
     use turnoverMod,               only : turnoverStemRoot, updatePoolsTurnover
     use applyAllometry,            only : allometry
-    
     use tracerModule,              only : prepTracer, doTracerBalance, checkTracerBalance
     use methaneProcesses,          only : soil_ch4uptake, wetland_methane
     use soilCProcesses,            only : turbation
@@ -925,6 +924,7 @@ contains
                    flhrloss, flhrloss_ns, flhrloss_s, leaflitr, leaflitr_ns, leaflitr_s, & !In/Out
                    tracerLeafLitr) ! Out
 
+
     !> While leaf litter is calculated in the phenology subroutine, stem
     !! and root turnover is calculated in the turnoverStemRoot subroutine.
     call turnoverStemRoot(stemmass, stemmass_ns, stemmass_s, & ! In
@@ -944,7 +944,6 @@ contains
     !!  carbon directly to the litter pool. We only add to non-perennially frozen soil
     !! layers so first check which layers are unfrozen and then do the allotment
     !! appropriately. For defining which layers are frozen, we use the active layer depth.
-
     call updatePoolsTurnover(il1, il2, ilg, reprocost, rmatctem, useTracer, tracerReproCost, & ! In
                              stemmass, stemmass_ns, stemmass_s, & ! In
                              rootmass, rootmass_ns, rootmass_s, & ! In
@@ -1091,7 +1090,6 @@ contains
     !! Also add the bare ground values to the grid-average. If a peatland, we assume no bareground and
     !! add the moss values instead. Note: peatland soil C is not aggregated from plants but updated
     !! by humification and respiration from the previous stored value
-
     call prepBalanceC(il1, il2, ilg, fcancmx, glealtrm, glfltrdt, &  ! In
                       blfltrdt, stemltrm, stemltdt, rootltrm, rootltdt, & ! In
                       ipeatland, pgavscms, humstepmoss, peatSoilC, & ! In
