@@ -1431,7 +1431,7 @@ contains
 
     if (timberHarvest .or. dynamicTilingOn .or. prescribedFire) then
       call tiledDisturbancePrep(ctem_on, lnduseon, PFTCompetition, timberHarvest, prescribedFire, &
-                            dynamicTilingOn, runyr, imonth, iday, DOM, IHOUR,IMIN, controlVector, setupflag, timharvrow, & 
+                            dynamicTilingOn, runyr, imonth, iday, DOM, controlVector, setupflag, timharvrow, & 
                             timharvarearow, timharvareagat, prsfirerow, prsfirearearow, prsfireareagat, &
                             ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                             GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
