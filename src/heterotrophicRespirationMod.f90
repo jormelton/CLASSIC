@@ -110,7 +110,7 @@ contains
       ! formulated. If other systems are considered (such as moss on uplands), this scheme 
       ! will need to be adapted so stop the user now.
       if (ipeatland(i) > 2) then 
-        print*,'Error: heterotrophicRespiration - not yet setup for ipeatland > 2'
+        print*,'Error: heterotrophicRespiration - not yet setup for ipeatland > 2'          ! Rose: to change: >3
         call errorHandler('heterotrophicRespiration', - 1)
       end if 
     end do
@@ -172,7 +172,7 @@ contains
               else ! otherwise assume same environment as soil C (hence impeded)
                 ltrmoscl(i,j) = socmoscl(i,j)
               end if 
-            else ! peatlands ! FLAG Keeping depth same as surface for now. JM
+            else ! peatlands ! FLAG Keeping depth same as surface for now. JM         ! Rose: for upland mosses: same as for not peatland
               ltrmoscl(i,j) = 1.0 - 0.99*((log10(4.0) - log10(psi(i,j))) &
                                        / (log10(4.0) - log10(psisat(i,j))))
             end if 
@@ -378,7 +378,7 @@ contains
     soCResPeatTracer = 0.
 
     do i = il1,il2
-      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then 
+      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then          ! Rose: if (ipeatland(i) == 1 .or. ipeatland(i) == 2 .or. ipeatland == 3) then  ! (if peat accumulation in the uplands) 
 
         !> Calculate soil respiration from peat
 
@@ -465,7 +465,7 @@ contains
         !> Find the heterotrophic respiration rate constant in the oxic and
         !! anoxic (unit in yr-1), based on Fig.2b in Frolking 2001
 
-        if (ipeatland(i) == 1) then ! bogs
+        if (ipeatland(i) == 1) then ! bogs                                ! Rose: else if fens... add else for ipeatland = 3
           if (ewtable(i) < 0.0) then ! flooded
 
             ratescpo(i) = 0.0
@@ -652,7 +652,7 @@ contains
       ! formulated. If other systems are considered (such as moss on uplands), this scheme 
       ! will need to be adapted so stop the user now.
       if (ipeatland(i) > 2) then 
-        print*,'Error: updatePoolsHetResp - not yet setup for ipeatland > 2'
+        print*,'Error: updatePoolsHetResp - not yet setup for ipeatland > 2' ! Rose: > 3 (will be setup for ipeatland = 3)
         call errorHandler('updatePoolsHetResp', - 1)
       end if 
     end do
@@ -716,7 +716,7 @@ contains
 
     ! Adjust for peatland contributions and also calculate moss litterfall.    
     do i = il1,il2
-      if (ipeatland(i) > 0) then
+      if (ipeatland(i) > 0) then                        ! if ipeatland = 1 or 2; see if ipeatland = 3, if peat/litter
     
         ! Both peatland fluxes (moss litter respiration and peat soil carbon respiration)
         ! are not tracked per layer so we just can add the tile values.
