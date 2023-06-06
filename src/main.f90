@@ -345,9 +345,10 @@ contains
           ! with the air temp for the upcoming timestep.
           do i = 1,nlat ! loop 100
             do m = 1,nmos
-              if (TCANROT(i,m) > 373. .or. TCANROT(i,m) < 173.) then
+              if ((TCANROT(i,m) > 373. .or. TCANROT(i,m) < 173.) .and. FAREROT(i,m) > 0.0) then
                 print*,'Bad incoming TCAN value (',TCANROT(i,m),') automatically overwritten'
                 print*,' with TA value:', TAROW(i)
+                print*, 'lonIndex = ',lonIndex,' latIndex = ',latIndex
                 TCANROT(i,m) = TAROW(i)
               end if 
             end do

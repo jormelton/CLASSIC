@@ -155,7 +155,7 @@ module classicParams
 #else
   integer, parameter :: nlat = 131      !< Size of latitude dimension when coupled to CanESM.
 #endif
-  integer, parameter :: nmos = 1           !< Number of mosaic tiles, set in the code
+  integer, parameter :: nmos = 12           !< Number of mosaic tiles, set in the code
   integer, parameter :: ilg = nlat * nmos  !< nlat x nmos
   integer, parameter :: ignd = 20          !< Number of soil layers, set in the code
 

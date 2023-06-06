@@ -50,7 +50,7 @@ contains
     use ctemStateVars,      only : vrot, vgat, c_switch, ctem_tile, tracer
     use classStateVars,     only : class_gat, class_rot, initDiagnosticVars, class_out
     use generalUtils,       only : findDaylength, findLeapYears, findCloudiness
-    use classGatherScatter, only : classGather, classScatter
+    use classGatherScatter, only : classGather, classScatter, classGatherPrep
     use ctemGatherScatter,  only : ctems2, ctemg1, ctemg2
     use ctemUtilities,      only : dayEndCTEMPreparation, accumulateForCTEM, ctemInit
     use ctemDriver,         only : ctem
@@ -65,7 +65,7 @@ contains
 
     ! Arguments
     integer, intent(in) :: nltest  !< Number of grid cells being modelled for this run
-    integer, intent(in) :: NML     !< Counter representing number of mosaic tiles on modelled domain that are land
+    integer, intent(inout) :: NML     !< Counter representing number of mosaic tiles on modelled domain that are land
     integer, intent(in) :: runyr   !< Year of the model run (counts up starting with readMetStartYear continously, even if metLoop > 1)
     integer, intent(in) :: IMONTH        !< Month of the year simulation is in.
     integer, intent(in) :: DOM           !< Day of month counter
@@ -1423,6 +1423,7 @@ contains
     ! allocated with ilg, iccp2, ignd:
     tracerLitrMassgat    => tracer%litrMassgat,         & !< real, dimension(:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
     tracerSoilCMassgat   => tracer%soilCMassgat         & !< real, dimension(:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
+    
     )
 
     !    =================================================================================
@@ -1454,6 +1455,7 @@ contains
     if ((N == 0) .or. setupflag) then
   
       ! This section should only execute the first time through the time loop.
+      ! It also gets executed after dynamic tiling runs
   
       !> Assign soil thermal and hydraulic properties on the basis of the
       !! textural information read in for each of the soil layers.
@@ -1476,7 +1478,12 @@ contains
       !if (ctem_on) then
   
         call ctemInit(nltest, nmtest)
-  
+
+        if (setupflag) then
+          call classGatherPrep(ILMOS, JLMOS, FAREROT, & ! Formerly GATPREP
+                              NML, 1, NMTEST, NMTEST, NLAT, ILG, 1, NLTEST)
+        end if
+
         ! ctemg1 converts variables from the 'row' format (nlat, nmos, ...)
         ! to the 'gat' format (ilg, ...) which is what the model calculations
         ! are performed on. The ctemg1 subroutine is used to transform the

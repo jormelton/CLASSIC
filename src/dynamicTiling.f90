@@ -248,7 +248,7 @@ contains
     do j=1,nlat
         if (mode(j) /= "skip") then
             i = 1
-            if (mode(j) == "merge" .and. FAREAROUT(j) == -9999) then
+            if (mode(j) == "merge" .and. FAREAROUT(j) == -9999.0) then
                 wloop1: do while (outputIndex(j)==0)
                     if(i > nmos) then
                         write(6, * ) 'moveSplitCopyTiles: problem determining output index from inputVector'
@@ -265,7 +265,7 @@ contains
                     end if
                     i = i + 1
                 end do wloop1
-            else if (mode(j) == "split" .and. ((FAREAROUT(j) > 0) .or. (FAREAROUT(j) <= 1))) then
+            else if (mode(j) == "split" .and. ((FAREAROUT(j) > 0.0) .or. (FAREAROUT(j) <= 1.0))) then
                 wloop2: do while (outputIndex(j)==0)
                     if(i > nmos) then
                         write(6, * ) 'moveSplitCopyTiles: problem determining output index from inputVector'
@@ -276,12 +276,12 @@ contains
                         !print *, "controlVector(j,:) = ",controlVector(j,:)
                         call errorHandler('moveSplitCopyTiles', -3)
                         exit wloop2
-                    else if(inputVector(j,i) == 0 .and. FAREROT(j,i) == 0 .and. controlVector(j,i) == 1) then
+                    else if(inputVector(j,i) == 0 .and. FAREROT(j,i) == 0.0 .and. controlVector(j,i) == 1) then
                         outputIndex(j) = i
                     end if
                     i = i + 1
                 end do wloop2
-            else if (mode(j) == "move" .and. FAREAROUT(j) == -9999) then
+            else if (mode(j) == "move" .and. FAREAROUT(j) == -9999.0) then
                 wloop3: do while (outputIndex(j)==0)
                     if(i > nmos) then
                         write(6, * ) 'moveSplitCopyTiles: problem determining output index from inputVector'
@@ -292,7 +292,7 @@ contains
                         !print *, "controlVector(j,:) = ",controlVector(j,:)
                         call errorHandler('moveSplitCopyTiles', -3)
                         exit wloop3
-                    else if(inputVector(j,i) == 0 .and. FAREROT(j,i) == 0 .and. controlVector(j,i) == 1) then
+                    else if(inputVector(j,i) == 0 .and. FAREROT(j,i) == 0.0 .and. controlVector(j,i) == 1) then
                         outputIndex(j) = i
                     end if
                     i = i + 1
@@ -331,7 +331,7 @@ contains
                         write(6, * ) 'moveSplitCopyTiles: protected tile given as input'
                         call errorHandler('moveSplitCopyTiles', -6)
                         stop
-                    else if (FAREROT(k,i) == 0) then
+                    else if (FAREROT(k,i) == 0.0) then
                         write(6, * ) 'moveSplitCopyTiles: inactive tile given as input'
                         call errorHandler('moveSplitCopyTiles', -7)
                         stop
@@ -346,13 +346,15 @@ contains
     !> then we find the fractional area for the output tile and check that it's not larger than the input tile areas
     do i=1,nlat
         if (mode(i) /= "skip") then
-            if (mode(i) == "merge" .and. FAREAROUT(i) == -9999) then
+            if (mode(i) == "merge" .and. FAREAROUT(i) == -9999.0) then
                 FAREFINAL = sum(FAREROT(i,inputIndex(i,:)))
-            else if (mode(i) == "move" .and. FAREAROUT(i) == -9999) then
+            else if (mode(i) == "move" .and. FAREAROUT(i) == -9999.0) then
                 FAREFINAL = sum(FAREROT(i,inputIndex(i,:)))
-            else if (mode(i) == "split" .and. (FAREAROUT(i) > 0 .or. FAREAROUT(i) < 1)) then
-                if(FAREAROUT(i) > sum(FAREROT(i,inputIndex(i,:)))) then
-                    write(6, * ) 'moveSplitCopyTiles: not enough fractional area in input tiles'
+            else if (mode(i) == "split" .and. (FAREAROUT(i) > 0.0 .or. FAREAROUT(i) < 1.0)) then
+                if(FAREAROUT(i) > sum(FAREROT(i,inputIndex(i,:))) .or. FAREAROUT(i) >= 1.0) then
+                    write(6, * ) 'moveSplitCopyTiles: either not enough fractional area in input tiles'
+                    write(6, * ) 'or the split operation calls for an output area of one'
+                    write(6, * ) 'FAREAROUT(i) = ',FAREAROUT(i)
                     call errorHandler('moveSplitCopyTiles', -8)
                 else
                     FAREFINAL(i) = FAREAROUT(i)
@@ -379,7 +381,7 @@ contains
     !check the fractional area of all tiles
     do i=1,nlat
         if (mode(i) /= "skip") then
-            if ((sum(FAREROT(i,:))-1 > dynTilingTolrance) .or. (1-sum(FAREROT(i,:)) > dynTilingTolrance)) then
+            if ((sum(FAREROT(i,:))-1.0 > dynTilingTolrance) .or. (1.0-sum(FAREROT(i,:)) > dynTilingTolrance)) then
                 write(6, * ) 'moveSplitCopyTiles: fractional area of the input tiles is not one'
                 write(6, * ) 'mode = ', mode
                 write(6, * ) 'test threshold = ', dynTilingTolrance
@@ -394,13 +396,13 @@ contains
     do j=1,nlat
         if (mode(j) /= "skip") then
             !find new fractional areas for the new input tiles
-            if (mode(j) == "merge" .and. FAREAROUT(j) == -9999) then
-                    FAREINPUT(j,inputIndex(j,:)) = 0
-                    FAREINPUT(j,outputIndex(j))=-9999
-            else if (mode(j) == "move" .and. FAREAROUT(j) == -9999) then
-                    FAREINPUT(j,inputIndex(j,:)) = 0
-                    FAREINPUT(j,outputIndex(j))=-9999
-            else if (mode(j) == "split" .and. (FAREAROUT(j) > 0 .or. FAREAROUT(j) <= 1)) then
+            if (mode(j) == "merge" .and. FAREAROUT(j) == -9999.0) then
+                    FAREINPUT(j,inputIndex(j,:)) = 0.0
+                    FAREINPUT(j,outputIndex(j))=-9999.0
+            else if (mode(j) == "move" .and. FAREAROUT(j) == -9999.0) then
+                    FAREINPUT(j,inputIndex(j,:)) = 0.0
+                    FAREINPUT(j,outputIndex(j))=-9999.0
+            else if (mode(j) == "split" .and. (FAREAROUT(j) > 0.0 .or. FAREAROUT(j) <= 1.0)) then
                 do i=1,inputLength(j)
                     FAREINPUT(j,inputIndex(j,i)) = (FAREROT(j,inputIndex(j,i))-((FAREFINAL(j)*FAREROT(j,inputIndex(j,i)))/sum(FAREROT(j,inputIndex(j,:)))))
                 end do
@@ -619,7 +621,7 @@ contains
     do j=1,nlat
         if (mode(j) /= "skip") then
             !re-check the fractional area of all tiles
-            if ((sum(FAREROT(j,:))-1 > dynTilingTolrance) .or. (1-sum(FAREROT(j,:)) > dynTilingTolrance)) then
+            if ((sum(FAREROT(j,:))-1.0 > dynTilingTolrance) .or. (1-sum(FAREROT(j,:)) > dynTilingTolrance)) then
                 write(6, * ) 'moveSplitCopyTiles: after copying the fractional area of the input tiles is different'
                 write(6, * ) 'mode = ', mode
                 write(6, * ) 'test threshold = ', dynTilingTolrance
@@ -820,6 +822,8 @@ contains
     integer :: i, k, j, l, k2(nlat), j2(nlat)
     real :: sortedHeights(nlat, nmos)
     real :: subsetHeights(nlat, nTilepres)
+    integer :: actMax(nlat) !< the index of the right most active tile (used to shift tiles left at the end) 
+    integer :: inactMax(nlat) !< the index of the right most inactive tiles surrounded by active tiles (used to shift tiles left at the end)
 
     !> first we check there are enough tiles
     do i =1,nlat
@@ -830,7 +834,7 @@ contains
     end do
 
     !> first we calculate average vegetation height in each tile
-    veghght_avg(:,:) = 0
+    veghght_avg(:,:) = 0.0
 
     do i =1,nlat
             do j = 1,nmos
@@ -846,19 +850,25 @@ contains
 		    do j = 1,nmos
 			    do k = 1,nmos
 				    veghght_diff(i,j,k) = ABS(veghght_avg(i,j)-veghght_avg(i,k))
-                    hmid(:,i) = MAXLOC(veghght_avg(i,:),(.not.(FAREROT(i,:) <= 0 .or. controlVector(i,:) == 0 .or. ABS(controlVector(i,:)) /= ABS(controlVector(i,j)))))
-                    veghght_diff(i,j,k) = (veghght_diff(i,j,k)/veghght_avg(i,hmid(1,i)))
-                    logical_diff(i,j,k) = (.not. (j == k .or. FAREROT(i,j) <= 0 .or. FAREROT(i,k) <= 0 .or. controlVector(i,j) == 0 .or. controlVector(i,k) == 0 .or. (ABS(controlVector(i,k)) /= ABS(controlVector(i,j)))))
-                    if (.not. logical_diff(i,j,k)) veghght_diff(i,j,k) = 0
+                    hmid(:,i) = MAXLOC(veghght_avg(i,:),(.not.(FAREROT(i,:) <= 0.0 .or. controlVector(i,:) == 0 .or. ABS(controlVector(i,:)) /= ABS(controlVector(i,j)))))
+
+                    if(veghght_avg(i,hmid(1,i)) <= 0.0) then
+                        veghght_diff(i,j,k) = 0.0
+                    else
+                        veghght_diff(i,j,k) = (veghght_diff(i,j,k)/veghght_avg(i,hmid(1,i)))
+                    end if
+
+                    logical_diff(i,j,k) = (.not. (j == k .or. FAREROT(i,j) <= 0.0 .or. FAREROT(i,k) <= 0.0 .or. controlVector(i,j) == 0 .or. controlVector(i,k) == 0 .or. (ABS(controlVector(i,k)) /= ABS(controlVector(i,j)))))
+                    if (.not. logical_diff(i,j,k)) veghght_diff(i,j,k) = 0.0
 			    end do 
 		    end do 
 
         !> if this is set the smallest n tiles will be protected
         if(nTilepres > 0) then
-            where (.not. (FAREROT(i,:) <= 0 .or. controlVector(i,:) == 0))
+            where (.not. (FAREROT(i,:) <= 0.0 .or. controlVector(i,:) == 0))
                 sortedHeights(i,:) = veghght_avg(i,:)
             elsewhere
-                sortedHeights(i,:) = 9999
+                sortedHeights(i,:) = 9999.0
             end where
 
             sortedHeights(i,:) = indexSort(sortedHeights(i,:),nmos)
@@ -880,17 +890,17 @@ contains
         cjoined(i) = 0
     end do
     
-    !> now we enter the main weeee loop this joins tiles until there are enough for the model to continue running and all tiles below the height threshold have been joined
+    !> now we enter the main loop this joins tiles until there are enough for the model to continue running and all tiles below the height threshold have been joined
     !> if there aren’t enough active tiles consumed so far we skip this operation
-    wloop5: do while((ANY(cmin < percentthreshold) .or. ANY(cjoined < tneeded)) .and. ANY(count((FAREROT(:,:) > 0 .and. controlVector(:,:) /= 0),dim=2) > (nTilepres + 1)))  
+    wloop5: do while((ANY(cmin < percentthreshold) .or. ANY(cjoined < tneeded)) .and. ANY(count((FAREROT(:,:) > 0.0 .and. controlVector(:,:) /= 0),dim=2) > (nTilepres + 1)))  
 
         do i = 1,nlat
 
-            if (ALL(.not. logical_diff(i,:,:)) .and. count((FAREROT(i,:) > 0 .and. controlVector(i,:) /= 0)) <= (nTilepres + 1)) then
+            if (ALL(.not. logical_diff(i,:,:)) .and. count((FAREROT(i,:) > 0.0 .and. controlVector(i,:) /= 0)) <= (nTilepres + 1)) then
                 !> in the case where we have multiple latitude bands we might need to skip one
                 mode(i) = "skip"
 
-            else if (ALL(.not. logical_diff(i,:,:)) .and. count((FAREROT(i,:) > 0 .and. controlVector(i,:) /= 0)) > (nTilepres + 1)) then
+            else if (ALL(.not. logical_diff(i,:,:)) .and. count((FAREROT(i,:) > 0.0 .and. controlVector(i,:) /= 0)) > (nTilepres + 1)) then
                 write(6, * ) 'cleanTiles: issue selecting input tiles no logical joins'
                 write(6, * ) 'vh = ', veghght_diff(:,:,:)
                 write(6, * ) 'ld = ', logical_diff(:,:,:)
@@ -911,18 +921,16 @@ contains
                     !write(6, * ) 'fcancmxrow = ', fcancmxrow(i,:,:)
                     !write(6, * ) 'veghghtrow = ', veghghtrow(i,:,:)
                     !write(6, * ) 'inputVector = ', inputVector(i,:)
-                    write(6, * ) 'fjs'
-                    write(6, * ) 'cmin = ', cmin(i)
-                    write(6, * ) 'veghght_avg = ', veghght_avg(i,:)
-                    write(6, * ) 'tileage_avg = ', tileAgerow(i,:)
-                    write(6, * ) 'fje'
+                    !write(6, * ) 'cmin = ', cmin(i)
+                    !write(6, * ) 'veghght_avg = ', veghght_avg(i,:)
+                    !write(6, * ) 'tileage_avg = ', tileAgerow(i,:)
                     !write(6, * ) '########################################'
 
                 else if (veghght_diff(i,j2(i),k2(i)) < percentthreshold) then
                     piv1(i,:) = 0 
                     piv2(i,:) = 0 
                     inputVector(i,:) = 0 
-                    FAREAROUT(i) = -9999
+                    FAREAROUT(i) = -9999.0
                     mode(i) = "merge"
 
                     do l=1,nmos
@@ -978,7 +986,7 @@ contains
         call updateHeight(ipeatlandrow, veghghtrow, stemmassrow, gleafmasrow, bleafmasrow)
 
         !> we re-calculate calculate average vegetation height in each tile
-        veghght_avg(:,:) = 0
+        veghght_avg(:,:) = 0.0
 
         do i =1,nlat
                 do j = 1,nmos
@@ -994,19 +1002,19 @@ contains
                 do j = 1,nmos
                     do k = 1,nmos
                         veghght_diff(i,j,k) = ABS(veghght_avg(i,j)-veghght_avg(i,k))
-                        hmid(:,i) = MAXLOC(veghght_avg(i,:),(.not.(FAREROT(i,:) <= 0 .or. controlVector(i,:) == 0 .or. ABS(controlVector(i,:)) /= ABS(controlVector(i,j)))))
+                        hmid(:,i) = MAXLOC(veghght_avg(i,:),(.not.(FAREROT(i,:) <= 0.0 .or. controlVector(i,:) == 0 .or. ABS(controlVector(i,:)) /= ABS(controlVector(i,j)))))
                         veghght_diff(i,j,k) = (veghght_diff(i,j,k)/veghght_avg(i,hmid(1,i)))
-                        logical_diff(i,j,k) = (.not. (j == k .or. FAREROT(i,j) <= 0 .or. FAREROT(i,k) <= 0 .or. controlVector(i,j) == 0 .or. controlVector(i,k) == 0 .or. (ABS(controlVector(i,k)) /= ABS(controlVector(i,j)))))
-                        if (.not. logical_diff(i,j,k)) veghght_diff(i,j,k) = 0
+                        logical_diff(i,j,k) = (.not. (j == k .or. FAREROT(i,j) <= 0.0 .or. FAREROT(i,k) <= 0.0 .or. controlVector(i,j) == 0 .or. controlVector(i,k) == 0 .or. (ABS(controlVector(i,k)) /= ABS(controlVector(i,j)))))
+                        if (.not. logical_diff(i,j,k)) veghght_diff(i,j,k) = 0.0
                     end do 
                 end do 
             
             !> if this is set the smallest n tiles will be protected
             if(nTilepres > 0) then
-                where (.not. (FAREROT(i,:) <= 0 .or. controlVector(i,:) == 0))
+                where (.not. (FAREROT(i,:) <= 0.0 .or. controlVector(i,:) == 0))
                     sortedHeights(i,:) = veghght_avg(i,:)
                 elsewhere
-                    sortedHeights(i,:) = 9999
+                    sortedHeights(i,:) = 9999.0
                 end where
 
                 sortedHeights(i,:) = indexSort(sortedHeights(i,:),nmos)
@@ -1039,6 +1047,58 @@ contains
 
     end do wloop5
 
+    !< Now we shift all the tiles left to clean things up if needed (this rarely runs)
+    do i =1,nlat
+        actMax(i) = FINDLOC(FAREROT(i,:) > 0.0,VALUE = .true.,DIM = 1,BACK = .true.)
+        if(ANY(FAREROT(i,1:actMax(i)) == 0.0)) then
+            inactMax(i) = FINDLOC(FAREROT(i,1:actMax(i)) == 0.0,VALUE = .true.,DIM = 1,BACK = .true.)
+        else
+            inactMax(i) = nmos
+        end if
+    end do
+
+    do while(ANY(inactMax(:) < actMax(:)))
+        print *, "move left requred: inact = ",inactMax(i)," act = ",actMax(i), " vals = ",FAREROT(i,:), " i = ",i 
+        do i =1,nlat
+            inputVector(i,:) = 0
+            FAREAROUT(i) = -9999.0
+            if(ANY(inactMax(:) < actMax(:))) then
+                mode(i) = "move"
+                inputVector(i,actMax(i)) = 1
+            else
+                mode(i) = "skip"
+            end if
+        end do
+        
+        call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,setupflag,outputIndex, &
+                    ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
+                    GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
+                    SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
+                    bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
+                    co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
+                    flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
+                    lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
+                    lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
+                    nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
+                    nstemmasssrow, pandaysrow, peatSoilCrow, rootmass_NSrow, rootmasssrow, rothrlosrow, slopefracrow, &
+                    soilcmasrow, soilnmasrow, stemmass_NSrow, stemmasssrow, stmhrlosrow, tracerBLeafMassrot, tracerGLeafMassrot, &
+                    tracerLitrMassrot, tracerMossCMassrot, tracerMossLitrMassrot, tracerRootMassrot, tracerSoilCMassrot, tracerStemMassrot, &
+                    tymaxlairow, RSMNROT, QA50ROT, VPDAROT, VPDBROT, PSGAROT, PSGBROT, ngleafmasrow, nstemmassrow, &
+                    nrootmassrow, soilpHrow, gleafmasrow, stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
+                    WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
+                    useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow)
+
+        do i =1,nlat
+            actMax(i) = FINDLOC(FAREROT(i,:) > 0.0,VALUE = .true.,DIM = 1,BACK = .true.)
+            if(ANY(FAREROT(i,1:actMax(i)) == 0.0)) then
+                inactMax(i) = FINDLOC(FAREROT(i,1:actMax(i)) == 0.0,VALUE = .true.,DIM = 1,BACK = .true.)
+            else
+                inactMax(i) = nmos
+            end if
+            print *, "move left w update: inact = ",inactMax(i)," act = ",actMax(i), " vals = ",FAREROT(i,:), " i = ",i 
+        end do 
+    end do
+
   end subroutine cleanTiles
   !! @}
   ! ---------------------------------------------------------------------------------------------------
@@ -1058,8 +1118,8 @@ contains
     integer :: i
 
     do i = il1,il2
-        if (FAREGAT(i) > 0) then
-          tileAgegat(i) = tileAgegat(i) + (deltat/(365.25/12))
+        if (FAREGAT(i) > 0.0) then
+          tileAgegat(i) = tileAgegat(i) + (deltat/(365.25/12.0))
       end if
     end do
 
@@ -1160,26 +1220,26 @@ contains
     real, intent(inout) :: TSPN_initial(nlat) !< internal energy ponded water
     real, intent(inout) :: TTOT_initial(nlat) !< total internal energy of all pools
 
-    vegCMass_initial = 0
-    soilCMass_initial = 0
-    peatCMass_initial = 0
-    lucMass_initial = 0
-    totalCMass_initial = 0
+    vegCMass_initial = 0.0
+    soilCMass_initial = 0.0
+    peatCMass_initial = 0.0
+    lucMass_initial = 0.0
+    totalCMass_initial = 0.0
 
-    soilWaterMass_initial = 0
-    csWaterMass_initial = 0
-    totalWaterMass_initial = 0
+    soilWaterMass_initial = 0.0
+    csWaterMass_initial = 0.0
+    totalWaterMass_initial = 0.0
 
-    vegNMass_initial = 0
-    soilNMass_initial = 0
-    lucNMass_initial = 0
-    totalNMass_initial = 0
+    vegNMass_initial = 0.0
+    soilNMass_initial = 0.0
+    lucNMass_initial = 0.0
+    totalNMass_initial = 0.0
 
-    TVSTP_initial = 0
-    TSSTP_initial = 0
-    TSTP_initial = 0
-    TSPN_initial = 0
-    TTOT_initial = 0
+    TVSTP_initial = 0.0
+    TSSTP_initial = 0.0
+    TSTP_initial = 0.0
+    TSPN_initial = 0.0
+    TTOT_initial = 0.0
 
     do i=1,nlat
         if (mode(i) /= "skip") then
@@ -1377,26 +1437,26 @@ contains
     real :: TSPN_final(nlat) !< internal energy ponded water
     real :: TTOT_final(nlat) !< total internal energy of all pools
 
-    vegCMass_final = 0
-    soilCMass_final = 0
-    peatCMass_final = 0
-    lucMass_final = 0
-    totalCMass_final = 0
+    vegCMass_final = 0.0
+    soilCMass_final = 0.0
+    peatCMass_final = 0.0
+    lucMass_final = 0.0
+    totalCMass_final = 0.0
 
-    soilWaterMass_final = 0
-    csWaterMass_final = 0
-    totalWaterMass_final = 0
+    soilWaterMass_final = 0.0
+    csWaterMass_final = 0.0
+    totalWaterMass_final = 0.0
 
-    vegNMass_final = 0
-    soilNMass_final = 0
-    lucNMass_final = 0
-    totalNMass_final = 0
+    vegNMass_final = 0.0
+    soilNMass_final = 0.0
+    lucNMass_final = 0.0
+    totalNMass_final = 0.0
 
-    TVSTP_final = 0
-    TSSTP_final = 0
-    TSTP_final = 0
-    TSPN_final = 0
-    TTOT_final = 0
+    TVSTP_final = 0.0
+    TSSTP_final = 0.0
+    TSTP_final = 0.0
+    TSPN_final = 0.0
+    TTOT_final = 0.0
 
     do i=1,nlat
         if (mode(i) /= "skip") then
@@ -1428,8 +1488,8 @@ contains
                 end do
                 do k = 1,ignd
                     soilWaterMass_final(i) = soilWaterMass_final(i) + &
-                                            (THLQROT(i,j,k) * FAREROT(i,j) * 1000. * DLZWROT(i,j,k)) + &
-                                            (THICROT(i,j,k) * FAREROT(i,j) * 1000. * DLZWROT(i,j,k))
+                                            (THLQROT(i,j,k) * FAREROT(i,j) * 1000.0 * DLZWROT(i,j,k)) + &
+                                            (THICROT(i,j,k) * FAREROT(i,j) * 1000.0 * DLZWROT(i,j,k))
 
                     TSTP_final(I) = TSTP_final(I) + TBARROT(i,j,k) * FAREROT(i,j) * &
                         ((HCPW * THLQROT(i,j,k) + HCPICE * THICROT(i,j,k) + HCPSROT(i,j,k) * (1.0 - THPROT(i,j,k))) * DLZWROT(i,j,k) + &
@@ -1590,15 +1650,15 @@ contains
 
     integer :: i, j, k
     
-    temp_TSNOROT = 0
-    temp_TCANROT = 0
-    temp_TPNDROT = 0
-    temp_TBARROT = 0
+    temp_TSNOROT = 0.0
+    temp_TCANROT = 0.0
+    temp_TPNDROT = 0.0
+    temp_TBARROT = 0.0
 
-    weight_TSNOROT = 0
-    weight_TCANROT = 0
-    weight_TPNDROT = 0
-    weight_TBARROT = 0
+    weight_TSNOROT = 0.0
+    weight_TCANROT = 0.0
+    weight_TPNDROT = 0.0
+    weight_TBARROT = 0.0
 
 
     do i=1,nlat
@@ -1630,19 +1690,19 @@ contains
             end do
 
             ! The resulting values get applied. If the weight is zero for consistency we take the value representing the largest area.
-            if(weight_TSNOROT(i,outputIndex(i)) /= 0) then
+            if(weight_TSNOROT(i,outputIndex(i)) /= 0.0) then
                 TSNOROT(i,outputIndex(i)) = temp_TSNOROT(i,outputIndex(i))/weight_TSNOROT(i,outputIndex(i))
             else
                 TSNOROT(i,:) = majorityarea1d(TSNOROT,i,nmos,inputLength,outputIndex,inputIndex,FAREROT,mode)
             end if 
 
-            if(weight_TCANROT(i,outputIndex(i)) /= 0) then
+            if(weight_TCANROT(i,outputIndex(i)) /= 0.0) then
                 TCANROT(i,outputIndex(i)) = temp_TCANROT(i,outputIndex(i))/weight_TCANROT(i,outputIndex(i))
             else
                 TCANROT(i,:) = majorityarea1d(TCANROT,i,nmos,inputLength,outputIndex,inputIndex,FAREROT,mode) 
-            end if 
+            end if
 
-            if(weight_TPNDROT(i,outputIndex(i)) /= 0) then
+            if(weight_TPNDROT(i,outputIndex(i)) /= 0.0) then
                 TPNDROT(i,outputIndex(i)) = temp_TPNDROT(i,outputIndex(i))/weight_TPNDROT(i,outputIndex(i))
             else
                 TPNDROT(i,:) = majorityarea1d(TPNDROT,i,nmos,inputLength,outputIndex,inputIndex,FAREROT,mode)
@@ -1937,7 +1997,7 @@ contains
       weightedAvg2d = val
       do i=1,nlat
         if (mode(i) /= "skip") then
-            weightedAvg2d(i,outputIndex(i)) = 0
+            weightedAvg2d(i,outputIndex(i)) = 0.0
             do j=1,inputLength(i)
                 weightedAvg2d(i,outputIndex(i)) =  weightedAvg2d(i,outputIndex(i)) + (val(i,inputIndex(i,j)) * FAREROT(i,inputIndex(i,j)))
             end do
@@ -1968,7 +2028,7 @@ contains
       weightedAvg3d = val
       do i=1,nlat
         if (mode(i) /= "skip") then
-            weightedAvg3d(i,outputIndex(i),:) = 0
+            weightedAvg3d(i,outputIndex(i),:) = 0.0
             do j=1,inputLength(i)
                 weightedAvg3d(i,outputIndex(i),:) =  weightedAvg3d(i,outputIndex(i),:) + (val(i,inputIndex(i,j),:) * FAREROT(i,inputIndex(i,j)))
             end do
@@ -1999,7 +2059,7 @@ contains
       weightedAvg4d = val
       do i=1,nlat
         if (mode(i) /= "skip") then
-            weightedAvg4d(i,outputIndex(i),:,:) = 0
+            weightedAvg4d(i,outputIndex(i),:,:) = 0.0
             do j=1,inputLength(i)
                 weightedAvg4d(i,outputIndex(i),:,:) =  weightedAvg4d(i,outputIndex(i),:,:) + (val(i,inputIndex(i,j),:,:) * FAREROT(i,inputIndex(i,j)))
             end do
@@ -2033,7 +2093,7 @@ contains
       weightedAvg3dr8 = val
       do i=1,nlat
         if (mode(i) /= "skip") then
-            weightedAvg3dr8(i,outputIndex(i),:) = 0
+            weightedAvg3dr8(i,outputIndex(i),:) = 0.0
             do j=1,inputLength(i)
                 weightedAvg3dr8(i,outputIndex(i),:) =  weightedAvg3dr8(i,outputIndex(i),:) + (val(i,inputIndex(i,j),:) * FAREROT(i,inputIndex(i,j)))
             end do
@@ -2100,7 +2160,7 @@ contains
   !! 1. Priority should be given to the left-most tiles (i.e. closest to index 1) ideally but not 100% of the time the oldest tiles will be stored as close to index 1 as possible 
   !! this rule is also used to resolve any conflicts between tiles it is also enshrined in the way the output tile location is determined in moveSplitCopyTiles
   !!
-  !! 2. To be merged, or split tiles must have the same PFT fractional area
+  !! 2. To be merged, or split tiles must have the same PFT fractional area as of right now
   !!
   !! 3. Any event like disturbance that moves around mass or alters the fractional area of PFTs should occur separately from tiles being split or merged
   !! to ensure the functions in this module are universally applicable and to prevent mass balance issues

@@ -108,7 +108,7 @@ contains
 
     real :: barefrac(ilg) = 1 !< initialized to 1.0
 
-    if (any(timharvareagat > 0)) then
+    if (any(timharvareagat > 0.0)) then
         call initialMassBalance(fcancmx, gleafmas, bleafmas, stemmass, rootmass, &
                                 soilcmas, litrmass, nlitrmass, soilnmas, &
                                 ngleafmas, nbleafmas ,nstemmass, nrootmass, & 
@@ -116,7 +116,7 @@ contains
                                 vegNMass_initial, soilNMass_initial, lucNMass_initial, totalNMass_initial, &
                                 Ncycle_on, faregat)
 
-        abvgmass(:,:) = 0                        
+        abvgmass(:,:) = 0.0                        
 
         do i = il1,il2
           do j = 1,icc
@@ -154,19 +154,19 @@ contains
           end do
         end do
 
-        lucemcom(:) = 0
-        lucltrin(:) = 0
-        lucsocin(:) = 0
-        lucemcomn(:) = 0
-        lucltrinn(:) = 0
-        lucsocinn(:) = 0
+        lucemcom(:) = 0.0
+        lucltrin(:) = 0.0
+        lucsocin(:) = 0.0
+        lucemcomn(:) = 0.0
+        lucltrinn(:) = 0.0
+        lucsocinn(:) = 0.0
 
         do i = il1,il2
-          if (timharvareagat(i) > 0) then
+          if (timharvareagat(i) > 0.0) then
             do j = 1,icc
               
                 !< change the leaf status
-                if(dynamicTilingOn) lfstatus(i,j) = 0
+                if(dynamicTilingOn) lfstatus(i,j) = 0.0
 
                 !< distribute above ground biomass to the appropriate luc pools
                 litrmass(i,iccp2,1) = litrmass(i,iccp2,1) + ((gleafmas_ns(i,j) + gleafmas_s(i,j) + bleafmas(i,j) + stemmass_ns(i,j) + stemmass_s(i,j))*timharvareagat(i)*fcancmx(i,j)*paper(treatind(i,j)))
@@ -466,7 +466,7 @@ contains
         call errorHandler('tiledDisturbancePrep', -1)
     end if
 
-    FAREAROUT = 0
+    FAREAROUT = 0.0
 
     !if timber harvest is on and this is the first day of the year execute the timber harvest case
     if ((iday == 1) .and. (ncount == nday) .and. (timberHarvest .or. prescribedFire)) then
@@ -475,28 +475,28 @@ contains
       if (timberHarvest) then
         call updateInput('TIMHAR', runyr, imonth = imonth, iday = iday, dom = DOM)
       else
-        timharvrow = 0
+        timharvrow = 0.0
       end if
 
       if (prescribedFire) then
         call updateInput('PRSFIRE', runyr, imonth = imonth, iday = iday, dom = DOM)
       else
-        prsfirerow = 0
+        prsfirerow = 0.0
       end if
 
       !print *,"timharvrow = ", timharvrow
       !print *,"prsfirerow = ", prsfirerow
 
       !decide if harvest need to occur and select the appropriate case probably the simplified dyn cases are not needed
-      if (any(timharvrow(:) > 0) .and. dynamicTilingOn .and. .not.(prescribedFire)) then
+      if (any(timharvrow(:) > 0.0) .and. dynamicTilingOn .and. .not.(prescribedFire)) then
         title = 'timhar'
-      else if (any(prsfirerow(:) > 0) .and. dynamicTilingOn .and. .not.(timberHarvest)) then
+      else if (any(prsfirerow(:) > 0.0) .and. dynamicTilingOn .and. .not.(timberHarvest)) then
         title = 'prefire'
-      else if ((any(timharvrow(:) > 0) .or. any(prsfirerow(:) > 0)) .and. dynamicTilingOn .and. prescribedFire .and. timberHarvest) then
+      else if ((any(timharvrow(:) > 0.0) .or. any(prsfirerow(:) > 0.0)) .and. dynamicTilingOn .and. prescribedFire .and. timberHarvest) then
         title = 'firehar'
-      else if ((any(prsfirerow(:) > 0) .or. any(timharvrow(:) > 0)) .and. .not.(dynamicTilingOn)) then
+      else if ((any(prsfirerow(:) > 0.0) .or. any(timharvrow(:) > 0.0)) .and. .not.(dynamicTilingOn)) then
         title = 'notdyn'
-      else if (any(timharvrow(:) < 0) .or. any(prsfirerow(:) < 0)) then
+      else if (any(timharvrow(:) < 0.0) .or. any(prsfirerow(:) < 0.0)) then
         write(6, * ) 'tiledDisturbancePrep: timber harvest or burned area is less than zero'
         call errorHandler('tiledDisturbancePrep', -2)
       else if (dynamicTilingOn .and. (timberHarvest .or. prescribedFire)) then
@@ -516,9 +516,9 @@ contains
     !and make easier to create special cases
     case ('timhar')
 
-        tneeded(:) = 0
+        tneeded(:) = 0.0
         do i=1,nlat 
-          if((timharvrow(i) > 0) .and. (.not. any((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0)))) then
+          if((timharvrow(i) > 0.0) .and. (.not. any((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0.0)))) then
             tneeded(i) = 1
           end if
         end do
@@ -544,12 +544,12 @@ contains
         tneeded(:) = 0
 
         do i=1,nlat 
-          if(timharvrow(i) > 0) then
+          if(timharvrow(i) > 0.0) then
             !take the area needed from the oldest active tile)
             inputVector(i,:) = 0
             ageSort = indexSort(tileAgerow(i,:),nmos)
 
-            areaTemp = 0
+            areaTemp = 0.0
             m = 1
 
             !keep setting valid tiles as input tiles until there's enough input tile area to cary out a split
@@ -594,22 +594,22 @@ contains
                             useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow)
 
         do i=1,nlat 
-          if(timharvrow(i) > 0) then
+          if(timharvrow(i) > 0.0) then
             !now we pass forward information about what harvesting will actually occur later on
-            timharvarearow(i,:) = 0
-            timharvarearow(i,outputIndex(i)) = 1
-            prsfirearearow(i,:) = 0
+            timharvarearow(i,:) = 0.0
+            timharvarearow(i,outputIndex(i)) = 1.0
+            prsfirearearow(i,:) = 0.0
           else
             !if these no disturbance we make certain timharvarearow is set to zero 
-            timharvarearow(i,:) = 0
-            prsfirearearow(i,:) = 0
+            timharvarearow(i,:) = 0.0
+            prsfirearearow(i,:) = 0.0
           end if 
         end do
 
     case ('prefire')
         tneeded(:) = 0
         do i=1,nlat 
-          if((prsfirerow(i) > 0) .and. (.not. any((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0)))) then
+          if((prsfirerow(i) > 0.0) .and. (.not. any((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0.0)))) then
             tneeded(i) = 1
           end if
         end do
@@ -635,10 +635,10 @@ contains
         tneeded(:) = 0
 
         do i=1,nlat 
-          if(prsfirerow(i) > 0) then
+          if(prsfirerow(i) > 0.0) then
 
             !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
-            fcancmxcrop(i) = 0
+            fcancmxcrop(i) = 0.0
             do j = 1,icc
               if (crop(j)) then
                 fcancmxcrop(i) = fcancmxcrop(i) + fcancmxrow(i,FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1),j)
@@ -649,14 +649,14 @@ contains
             
             !<select and rank tiles to be burned using the bterm
             inputVector(i,:) = 0
-            areaTemp = 0
+            areaTemp = 0.0
 
             call fireRank(gleafmasrow,bleafmasrow,stemmassrow,litrmassrow,fcancmxrow,bterm_veg) 
             btermSort = indexSort(bterm_veg(i,:),nmos)
 
             !< first mark all the tiles will a bterm above the threshold of one
             do m=1,nmos
-              if(bterm_veg(i,m) >= 1 .and. controlVector(i,m) /= 0 .and. FAREROT(i,m) > 0) then
+              if(bterm_veg(i,m) >= 1.0 .and. controlVector(i,m) /= 0 .and. FAREROT(i,m) > 0.0) then
                 inputVector(i,m) = 1
                 areaTemp = areaTemp + FAREROT(i,m)
               end if
@@ -674,7 +674,7 @@ contains
                 !this exit statement is important or else the code can get stuck here
                 exit wloop6
               end if
-              if(controlVector(i,btermSort(m)) /= 0 .and. FAREROT(i,btermSort(m)) > 0 .and. inputVector(i,btermSort(m)) /= 1) then 
+              if(controlVector(i,btermSort(m)) /= 0 .and. FAREROT(i,btermSort(m)) > 0.0 .and. inputVector(i,btermSort(m)) /= 1) then 
                 inputVector(i,btermSort(m)) = 1
                 areaTemp = areaTemp + FAREROT(i,btermSort(m))
               end if 
@@ -683,7 +683,7 @@ contains
 
           else
             mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
-            FAREAROUT(i) = 0
+            FAREAROUT(i) = 0.0
           end if
         end do
 
@@ -707,15 +707,15 @@ contains
                             useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow)
 
         do i=1,nlat 
-          if(prsfirerow(i) > 0) then
+          if(prsfirerow(i) > 0.0) then
             !now we pass forward information about what burning will actually occur later on
-            prsfirearearow(i,:) = 0
-            prsfirearearow(i,outputIndex(i)) = 1
-            timharvarearow(i,:) = 0
+            prsfirearearow(i,:) = 0.0
+            prsfirearearow(i,outputIndex(i)) = 1.0
+            timharvarearow(i,:) = 0.0
           else
             !if these no disturbance we make certain prsfirearearow is set to zero 
-            prsfirearearow(i,:) = 0
-            timharvarearow(i,:) = 0
+            prsfirearearow(i,:) = 0.0
+            timharvarearow(i,:) = 0.0
           end if 
         end do
 
@@ -732,13 +732,13 @@ contains
         thave(:) = 0
         do i=1,nlat 
 
-          if((prsfirerow(i) > 0) .and. (count((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0)) < 1)) then
+          if((prsfirerow(i) > 0.0) .and. (count((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0.0)) < 1)) then
             tneeded(i) = tneeded(i) + 1
-          else if ((prsfirerow(i) > 0) .and. (count((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0)) >= 1)) then
+          else if ((prsfirerow(i) > 0) .and. (count((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0.0)) >= 1)) then
             thave(i) = thave(i) + 1
           end if
 
-          if ((timharvrow(i) > 0) .and. ((count((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0)) - thave(i)) < 1)) then
+          if ((timharvrow(i) > 0.0) .and. ((count((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0.0)) - thave(i)) < 1)) then
             tneeded(i) = tneeded(i) + 1
           end if 
 
@@ -765,10 +765,10 @@ contains
         tneeded(:) = 0
 
         do i=1,nlat 
-          if(prsfirerow(i) > 0) then
+          if(prsfirerow(i) > 0.0) then
 
             !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
-            fcancmxcrop(i) = 0
+            fcancmxcrop(i) = 0.0
             do j = 1,icc
               if (crop(j)) then
                 fcancmxcrop(i) = fcancmxcrop(i) + fcancmxrow(i,FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1),j)
@@ -798,13 +798,13 @@ contains
 
             !<select and rank tiles to be burned using the bterm
             inputVector(i,:) = 0
-            areaTemp = 0
+            areaTemp = 0.0
             call fireRank(gleafmasrow, bleafmasrow,stemmassrow,litrmassrow,fcancmxrow,bterm_veg)
             btermSort = indexSort(bterm_veg(i,:),nmos)
 
             !< first mark all the tiles with a bterm above the threshold of one
             do m=1,nmos
-              if(bterm_veg(i,m) >= 1 .and. controlVector(i,m) /= 0 .and. FAREROT(i,m) > 0) then
+              if(bterm_veg(i,m) >= 1.0 .and. controlVector(i,m) /= 0 .and. FAREROT(i,m) > 0.0) then
                 inputVector(i,m) = 1
                 areaTemp = areaTemp + FAREROT(i,m)
               end if
@@ -828,7 +828,7 @@ contains
                 !this exit statement is important or else the code can get stuck here
                 exit wloop7
               end if
-              if(controlVector(i,btermSort(m)) /= 0 .and. FAREROT(i,btermSort(m)) > 0 .and. inputVector(i,btermSort(m)) /= 1) then 
+              if(controlVector(i,btermSort(m)) /= 0 .and. FAREROT(i,btermSort(m)) > 0.0 .and. inputVector(i,btermSort(m)) /= 1) then 
                 inputVector(i,btermSort(m)) = 1
                 areaTemp = areaTemp + FAREROT(i,btermSort(m))
               end if 
@@ -837,7 +837,7 @@ contains
 
           else
             mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
-            FAREAROUT(i) = 0
+            FAREAROUT(i) = 0.0
           end if
         end do
 
@@ -861,23 +861,23 @@ contains
                             useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow)
 
         do i=1,nlat 
-          if(prsfirerow(i) > 0) then
+          if(prsfirerow(i) > 0.0) then
             !now we pass forward information about what burning will actually occur later on
-            prsfirearearow(i,:) = 0
-            prsfirearearow(i,outputIndex(i)) = 1
+            prsfirearearow(i,:) = 0.0
+            prsfirearearow(i,outputIndex(i)) = 1.0
           else
             !if these no disturbance we make certain prsfirearearow is set to zero 
-            prsfirearearow(i,:) = 0
+            prsfirearearow(i,:) = 0.0
           end if 
         end do
 
         do i=1,nlat 
-          if(timharvrow(i) > 0) then
+          if(timharvrow(i) > 0.0) then
             !now we take the area for harvest from the oldest active tile excluding the last output tile
             inputVector(i,:) = 0
             ageSort = indexSort(tileAgerow(i,:),nmos)
 
-            areaTemp = 0
+            areaTemp = 0.0
             m = 1
 
             !keep setting valid tiles as input tiles until there's enough input tile area to cary out a split
@@ -888,7 +888,7 @@ contains
                 !this exit statement is important or else the code can get stuck here
                 exit wloop5
               end if
-              if(controlVector(i,ageSort(m)) /= 0 .and. FAREROT(i,ageSort(m)) > 0 .and. m /= outputIndex(i)) then 
+              if(controlVector(i,ageSort(m)) /= 0 .and. FAREROT(i,ageSort(m)) > 0.0 .and. m /= outputIndex(i)) then 
                 inputVector(i,ageSort(m)) = 1
                 areaTemp = areaTemp + FAREROT(i,ageSort(m))
               end if 
@@ -924,24 +924,24 @@ contains
                             useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow)
 
         do i=1,nlat 
-          if(timharvrow(i) > 0) then
+          if(timharvrow(i) > 0.0) then
             !now we pass forward information about what harvesting will actually occur later on
-            timharvarearow(i,:) = 0
-            timharvarearow(i,outputIndex(i)) = 1
+            timharvarearow(i,:) = 0.0
+            timharvarearow(i,outputIndex(i)) = 1.0
           else
             !if these no disturbance we make certain timharvarearow is set to zero 
-            timharvarearow(i,:) = 0
+            timharvarearow(i,:) = 0.0
           end if 
         end do
 
     case('notdyn')
 
         do i=1,nlat 
-            timharvarearow(i,:) = 0
-            prsfirearearow(i,:) = 0
+            timharvarearow(i,:) = 0.0
+            prsfirearearow(i,:) = 0.0
             timharvarearow(i,1) = min(1.0, timharvrow(i))
             !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
-            fcancmxcrop(i) = 0
+            fcancmxcrop(i) = 0.0
             do j = 1,icc
               if (crop(j)) then
                 fcancmxcrop(i) = fcancmxcrop(i) + fcancmxrow(i,1,j)
@@ -949,7 +949,7 @@ contains
             end do
             prsfirearearow(i,1) = min(1.0, (prsfirerow(i) / (1.0 - (1.0 - sum(fcancmxrow(i,1,:))) - fcancmxcrop(i))))
 
-            if((timharvarearow(i,1) + prsfirearearow(i,1)) > 1) then
+            if((timharvarearow(i,1) + prsfirearearow(i,1)) > 1.0) then
 
               !If this trips it is likely becuase the burned fraction requested in the input file exceeds 
               !the not about to be harvested/non-vegetated/non-crop area avaliable in the grid cell
@@ -994,10 +994,10 @@ contains
     case ('noaction')
       ! nothing needs to happen at this time but make sure that timharvarearow is set to zero
     case ('reset')
-        timharvarearow(:,:) = 0
-        timharvareagat(:) = 0
-        prsfirearearow(:,:) = 0
-        prsfireareagat(:) = 0
+        timharvarearow(:,:) = 0.0
+        timharvareagat(:) = 0.0
+        prsfirearearow(:,:) = 0.0
+        prsfireareagat(:) = 0.0
     case default
         write(6, * ) 'tiledDisturbancePrep: something strange happened while selecting the case'
         call errorHandler('tiledDisturbancePrep', -7)
@@ -1060,18 +1060,18 @@ contains
     real, intent(inout) :: lucNMass_initial(ilg) !< temporary storage variable for the total mass of nitrogen in the land use change pools
     real, intent(inout) :: totalNMass_initial(ilg) !< temporary storage variable for the total mass of nitrogen in the vegetation
 
-    vegCMass_initial = 0
-    soilCMass_initial = 0
-    lucMass_initial = 0
-    totalCMass_initial = 0
+    vegCMass_initial = 0.0
+    soilCMass_initial = 0.0
+    lucMass_initial = 0.0
+    totalCMass_initial = 0.0
 
-    vegNMass_initial = 0
-    soilNMass_initial = 0
-    lucNMass_initial = 0
-    totalNMass_initial = 0
+    vegNMass_initial = 0.0
+    soilNMass_initial = 0.0
+    lucNMass_initial = 0.0
+    totalNMass_initial = 0.0
 
     do i=1,ilg
-      if (faregat(i) > 0) then
+      if (faregat(i) > 0.0) then
         barefrac(i) = 1.0 - sum(fcancmx(i,:))
         
         do k = 1,icc
@@ -1204,21 +1204,21 @@ contains
     real :: lucFireFlux(ilg)
     real :: lucNFireFlux(ilg)
 
-    vegCMass_final = 0
-    soilCMass_final = 0
-    lucMass_final = 0
-    totalCMass_final = 0
+    vegCMass_final = 0.0
+    soilCMass_final = 0.0
+    lucMass_final = 0.0
+    totalCMass_final = 0.0
 
-    vegNMass_final = 0
-    soilNMass_final = 0
-    lucNMass_final = 0
-    totalNMass_final = 0
+    vegNMass_final = 0.0
+    soilNMass_final = 0.0
+    lucNMass_final = 0.0
+    totalNMass_final = 0.0
 
-    lucFireFlux = 0
-    lucNFireFlux = 0
+    lucFireFlux = 0.0
+    lucNFireFlux = 0.0
 
     do i=1,ilg
-      if(faregat(i) > 0) then
+      if(faregat(i) > 0.0) then
         barefrac(i) = 1.0 - sum(fcancmx(i,:))
         
         do k = 1,icc
@@ -1280,7 +1280,7 @@ contains
     totalNMass_final = soilNMass_final + vegNMass_final + lucNmass_final
 
     do i=1,ilg
-      if(faregat(i) > 0) then
+      if(faregat(i) > 0.0) then
         if ((abs((totalCMass_final(i) + lucFireFlux(i)) - totalCMass_initial(i)) >= dynTilingTolrance) .or. &
             (abs((totalNMass_final(i) + lucNFireFlux(i)) - totalNMass_initial(i)) >= dynTilingTolrance)) then
 
@@ -1330,8 +1330,8 @@ contains
 
     real, intent(in), dimension(nlat,nmos,icc) :: fcancmxrow
 
-    real, dimension(nlat,nmos,icc) :: biomass = 0
-    real, dimension(nlat,nmos,icc) :: bterm_veg_pp = 0
+    real, dimension(nlat,nmos,icc) :: biomass = 0.0
+    real, dimension(nlat,nmos,icc) :: bterm_veg_pp = 0.0
     
     real, intent(out), dimension(nlat,nmos) :: bterm_veg
 
@@ -1339,7 +1339,7 @@ contains
 
     !> 1. Total biomass term
 
-    bterm_veg = 0
+    bterm_veg = 0.0
 
     do i=1,nlat 
       do j=1,nmos

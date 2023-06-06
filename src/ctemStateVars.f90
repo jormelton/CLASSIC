@@ -163,6 +163,8 @@ module ctemStateVars
     logical :: prescribedFire            !< switch to simulate prescribed fire with dynamic tiling
     character(350) :: prescribedFireFile !< location of the annual gridcell fraction burned file
 
+    logical :: doPeat                    !< logical switch that tells the model if any tiles contain peatlands
+
     ! Physics switches:
 
     integer :: idisp    !< if idisp=0, vegetation displacement heights are ignored,
