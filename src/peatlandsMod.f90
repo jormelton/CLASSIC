@@ -296,7 +296,7 @@ contains
           !! first root of solution is net photosynthesis An= min(Wj,Wc) - Rd
           !! gross photosynthesis GPP = min(Wc,Wj) = An + Rd
 
-          if (psna(i) > 0.0) then
+          if (psna(i) > 0.0) then                                                 ! Rose: feather mosses: diff val of psn param (above)
             mI(i) = rmlmoss(i) - (psnb(i) * g_moss(i)/pres(i)/psne(i)) &
                     - (co2a(i) * g_moss(i)/pres(i)) - (psna(i)/psne(i))
 
@@ -366,8 +366,8 @@ end subroutine updateMossC
         pddgat(i) = pddgat(i) + taaccgat_t(i) - tfrez
       end if
 
-      !> Update peatland bottom layer depth for fens and bogs 
-      if (ipeatlandgat(i) == 1 .or. ipeatlandgat(i) == 2) then
+      !> Update peatland bottom layer depth for fens and bogs       ! Rose: why ipeatlandgat and not ipeatland??
+      if (ipeatlandgat(i) == 1 .or. ipeatlandgat(i) == 2) then      ! Rose: uplands: ipeatlandgat == 3.
         botlyr = 1
         do k = 1,ignd
           if (peatdepgat(i) < zbot(k)) exit
@@ -410,7 +410,7 @@ end subroutine updateMossC
     !NOTE peatSoilC is, itself, based on peat depth (see peatStorage below), so this is just 
     ! used to update the peat depth as the peat soil C pool changes
 
-    peatDepth = ( -72067.0 + sqrt((72067.0 **2) - (4.0 * 4056.6 &
+    peatDepth = ( -72067.0 + sqrt((72067.0 **2) - (4.0 * 4056.6 &       ! Rose: quad equation param, diff for feather mosses?
                 * ( -peatSoilC * 1000 / 0.487)))) / (2. * 4056.6)
   end function peatDepth
   !! @}
@@ -433,9 +433,9 @@ end subroutine updateMossC
 
     real, intent(in) :: depth  !< Peat compartment depth (m). Either total column or oxic/anoxic.
 
-    peatStorage = (4056.6 * depth**2 + 72067.0 * depth) * 0.487 / 1000.0
+    peatStorage = (4056.6 * depth**2 + 72067.0 * depth) * 0.487 / 1000.0      ! Rose: conversion/carbon in peat: valid for feather mosses?
 
-  end function peatStorage
+  end function peatStorage                                                    ! Rose (verify what the eq param refer to)
   !! @}
   ! ---------------------------------------------------------------------------------------------------
 
