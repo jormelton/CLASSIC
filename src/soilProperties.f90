@@ -1,6 +1,6 @@
 
-!> \file
-!! Assigns thermal and hydraulic properties to soil layers based on sand/clay content, or soil type.
+!> \file                                                                                                  ! Rose: changes to be
+!! Assigns thermal and hydraulic properties to soil layers based on sand/clay content, or soil type.      ! Rose: implemented
 !! Also calculates permeable thickness of soil layers, and wet and dry surface albedo for mineral soils.
 !! @author D. Verseghy, M. Lazare, V. Fortin, Y. Wu, J. Melton
 !!
@@ -221,7 +221,7 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
     do M = 1,IM
       do I = IL1,IL2
         
-        ! Quick warning. Check to make sure only fens and bogs are considered as presently 
+        ! Quick warning. Check to make sure only fens and bogs are considered as presently                  ! Rose: see comment
         ! formulated for ipeatland. If other systems are considered (such as moss on uplands), this scheme 
         ! will need to be adapted so stop the user now.
         if (ipeatland(i,m) > 2) then 
@@ -260,7 +260,7 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
           ! peat, we could include the soil depth here. At the moment we assume all  
           ! peatlands are peat on top of bedrock.
           if (ipeatland(i,m) > 0) then ! Peatland flag, 1 = bog, 2 = fen            
-            if (j == 1) then ! First layer is moss
+            if (j == 1) then ! First layer is moss                            ! Rose: layers may be different for upland mosses
               thpor(i,m,j)  = thpmoss
               thlret(i,m,j) = thrmoss
               thlmin(i,m,j) = thmmoss

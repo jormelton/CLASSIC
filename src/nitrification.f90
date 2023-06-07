@@ -1,4 +1,4 @@
-!> \file
+!> \file                                                 ! Rose: flag for modifications to be made
 !! Calculates nitrification.
 !> @author A. Asaadi
 !!
@@ -108,8 +108,8 @@ subroutine nitrific(il1, il2, zbotw, tbar, thliq, thice, thpor, & ! In
            scmotrm (i,k) = 0.2
            psi (i,k) = 10000.0 ! arbitrary large number
         else
-           if (ipeatland(i) > 0) then
-             if (thliq(i,k) + thice(i,k) + 0.01 < thpor(i,k) .and. tbar(i,k) < 273.16) then
+           if (ipeatland(i) > 0) then                                                        ! Rose: soil matric potential diff for peatland?
+             if (thliq(i,k) + thice(i,k) + 0.01 < thpor(i,k) .and. tbar(i,k) < 273.16) then  ! Rose: how would that be different for feather mosses??
                 psi(i,k) = 0.001
              else if ( thice(i,k) > thpor(i,k) ) then
                 psi(i,k) = 0.001

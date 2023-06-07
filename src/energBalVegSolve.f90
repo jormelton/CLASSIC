@@ -1,4 +1,4 @@
-!> \file
+!> \file                                                                                ! Rose: changes to be implemented
 !> Solves surface energy balance for vegetated subareas.
 !! @author D. Verseghy, M. Lazare, A. Wu, P. Bartlett, Y. Delage, V. Arora, E. Chan, J. Melton, Y. Wu
 !
@@ -373,7 +373,7 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
   do I = 1,ILG
     QSWNVC(I) = 0.0
     !    initialize QSWNVG to be used in mossPht.f90 ---
-    if (ipeatland(i) > 0) then !FLAG, why is this needed only for peatlands? JM
+    if (ipeatland(i) > 0) then !FLAG, why is this needed only for peatlands? JM   ! Rose: (would be initialized for uplands too?)
       qswnvg(i) = 0.0
     end if
   end do
@@ -698,14 +698,14 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
         EVBETA(I) = 1.0
         QZERO(I) = Q0SAT(I)
       else
-        !    evaporation coefficient is moss-controlled for peatland--
-        if (ipeatland(i) == 0) then
+        !    evaporation coefficient is moss-controlled for peatland--      ! Rose: also moss controlled for upland mosses??
+        if (ipeatland(i) == 0) then                                         ! Rose: otherwise, upland like non peatlands??
           ! modify EVBETA to use CEVAP calculated for DSL (G. Meyer, Sept2020)
           EVBETA(I) = MIN(1 / (MAX(CFLUX(I),0.) * RSOILC(I) + 1), CEVAPC(I))
         else
           ievap(i) = ievapmoss(i)
           evbeta(i) = cevapmoss(i)
-          if (ipeatland(i) > 2) print*,'Warning: energBalVegSolve - check if correctly setup for ipeatland > 2'
+          if (ipeatland(i) > 2) print*,'Warning: energBalVegSolve - check if correctly setup for ipeatland > 2' ! Rose: verify
         end if
         QZERO(I) = EVBETA(I) * Q0SAT(I) + (1.0 - EVBETA(I)) * QAC(I)
         if (QZERO(I) > QAC(I) .and. IEVAP(I) == 0) then
