@@ -1,4 +1,4 @@
-!> \file
+!> \file                                                                                ! Rose: changes to be made
 !> Peatland specific parameterizations (photosynthesis and heterotrophic respiration)
 module peatlandsMod
 
@@ -131,10 +131,10 @@ contains
         !>    phenology water factor on mosses, grow when temperature > mossMinTemp
         !!    and snowpack < mossMaxSnow
         
-        if (zsnow(i) <= mossMaxSnow .or. tsurf (i) >= mossMinTemp) then
+        if (zsnow(i) <= mossMaxSnow .or. tsurf (i) >= mossMinTemp) then   ! Rose: .and. ??? we want temp high enough but also not too much snow
 
-          !> Find the light level (parm) at the ground surface for moss photosynthesis,
-          !! and a scaling factor degree of saturation of the moss layer phenology
+          !> Find the light level (parm) at the ground surface for moss photosynthesis,   ! Rose: are those param the same for
+          !! and a scaling factor degree of saturation of the moss layer phenology        ! feather mosses?
           !! parm is in umol/m2/s and converted from qswnv in W/m2
           parm(i) = qswnv(i) * 4.6
           o2(i)  = 20.9/100.0 * pres(i)
@@ -143,9 +143,9 @@ contains
           !> Water content used for the living moss (depth dmoss)
           !! dmoss is an input and site specific. Preferably make dmoss a function
           !! of Cmoss and ipeatland (different species in fens and bogs)
-          !! observed range of wmoss: 5 to 40 in Robrek (2007, 2009), 5 to 25
+          !! observed range of wmoss: 5 to 40 in Robrek (2007, 2009), 5 to 25           ! Rose: for sphagnum? find for feathermoss
           !! (Flanagen and Williams 1998)
-          !! dmoss is between 2.5 to 5cm based on the species (Lamberty et al. 2006)
+          !! dmoss is between 2.5 to 5cm based on the species (Lamberty et al. 2006)    ! Rose: again, sphagnum?
 
           ! Convert from moss C to moss dry biomass using a standard conversion of 0.46 kg C 
           ! per kg dry biomass
@@ -155,7 +155,7 @@ contains
           ! the depth of the living moss. It is constrained to be within the minumum and 
           ! maximum water holding capacity of the moss.
           wmoss(i) = thliq(i,1) * rhow/(mmoss(i)/dmoss(i))
-          wmosmax(i) = min(45.0,thpmoss * dmoss(i) * rhow/mmoss(i)) 
+          wmosmax(i) = min(45.0,thpmoss * dmoss(i) * rhow/mmoss(i))     ! Rose: min and max are different for feather mosses
           wmosmin(i) = max(5.0,thmmoss * dmoss(i) * rhow/mmoss(i))
           wmoss(i) = min(wmosmax(i),max(wmosmin(i),wmoss(i)))
           
@@ -167,7 +167,7 @@ contains
           !! the mosswat_fd in MWM. Empirical equation is only valid up to
           !! fwmoss=13, above 13 apply a linear extension to the equation.
 
-          if (fwmoss(i) <= 13.0) then
+          if (fwmoss(i) <= 13.0) then                                             ! Rose: sphagnum vs feather: different ranges
             g_moss(i) = - 0.195 + 0.134 * fwmoss(i) - 0.0256 * (fwmoss(i)) &
                         ** 2 + 0.00228 * (fwmoss(i)) ** 3 - 0.0000984 * &
                         (fwmoss(i)) ** 4 + 0.00000168 * (fwmoss(i)) ** 5
@@ -183,7 +183,7 @@ contains
           !! apply a similar equation of soil surface cevap in energyBudgetPrep
           !! CEVAP = 0.25*[1 – cos(THLIQ*pi/THFC)]^2
 
-          ! Fist get degree of moss saturation
+          ! Fist get degree of moss saturation                        ! Rose: saturation will be different for feather vs sphagnum
           dsmoss(i) = (wmoss(i) - wmosmin(i))/(wmosmax(i) - wmosmin(i))
           
           ! then dsmoss is used to set cevap to 0, 1, or somewhere in between.
@@ -201,7 +201,7 @@ contains
 
           !> Calculate the moss water content effect on dark respiration
           !! in MWM and PDM an optimal wmoss is at 5.8 gw/gdw(fig. 2e, Frolking et al., 1996)
-          !! Recent studies show weak but significant increases of sphagnum dark respiration
+          !! Recent studies show weak but significant increases of sphagnum dark respiration     ! Rose: diff param for feather
           !! with moss water content above 5.8 gw/gdw (Adkinson and Humphreys, 2011 and ref.)
           !! this change has improved the ER simulation greatly
           if (wmoss(i) < 0.4) then
@@ -213,7 +213,7 @@ contains
           end if
 
           !> Moss dark respiration
-          !! observed range of rmlmoss 0.60 to 1.60 umol/m2/s (e.g. Adkinson 2006)
+          !! observed range of rmlmoss 0.60 to 1.60 umol/m2/s (e.g. Adkinson 2006)        ! Rose: range for feather mosses??
 
           q10rmlmos(i) = (3.22 - (0.046 * tmoss(i))) ** ((tmoss(i) - 25.0)/10.0)
           rmlmoss(i) = rmlmoss25 * mwce(i) * q10rmlmos(i)
@@ -221,7 +221,7 @@ contains
           !> Moss photosynthesis
           !! calculate bc (coefficient used for Wc, limited by Rubisco)
 
-          tau(i) = tau25m * exp((tmossk(i) - tref) * ektau/(tref * gasc * tmossk(i)))
+          tau(i) = tau25m * exp((tmossk(i) - tref) * ektau/(tref * gasc * tmossk(i)))     ! Rose: diff param
           gamma(i) = 0.5 * o2(i)/ tau(i)
           kc(i) = kc25 * exp((tmossk(i) - tref) * ec/(tref * gasc * tmossk(i)))
           ko(i) = ko25 * exp((tmossk(i) - tref) * eo/(tref * gasc * tmossk(i)))
@@ -238,7 +238,7 @@ contains
           !         end if
 
           !!     use a function that is also valid for the southern hemisphere
-          if (daylength(i) > 14.0 .and. pdd(i) > 200. .and. pdd(i) < 2000. ) then
+          if (daylength(i) > 14.0 .and. pdd(i) > 200. .and. pdd(i) < 2000. ) then       ! vcmax25: different for feather mosses
             vcmax25(i) = 14.0
           else
             vcmax25(i) = 6.5
@@ -255,7 +255,7 @@ contains
 
 
           !> Calculate the maximum electron transport rate Jmax (umol/m2/s)
-          !! 1.67 = vcmax25m/jmax25m ratio
+          !! 1.67 = vcmax25m/jmax25m ratio                                      ! Rose: ratio valid for feather mosses?
 
           jmax25(i) = 1.67 * vcmax25(i)
           term1(i) = exp(((tmossk(i)/tref) - 1.) * ej/(gasc * tmossk(i)))
@@ -282,7 +282,7 @@ contains
           !! W = (a Ci - ad) / (e Ci + b)
           !! Then set psna, psnb, psnd and psne for the quadratic solution for net photosynthesis.
 
-          if (wj(i) < wc(i)) then
+          if (wj(i) < wc(i)) then             ! quadratic solution is the same for feather mosses??
             psnb(i) = 8. * gamma(i)
             psna(i) = photon(i)
             psne(i) = 4.0
