@@ -1028,7 +1028,7 @@ contains
                                       tracerLitrMass, tracerSoilCMass) ! In/Out
 
     !> If there is a peat tile, update the moss carbon pool for npp and litterfall.
-    if (any((ipeatland) > 0)) call updateMossC(Cmossmas,nppmosstep,litrfallmoss)
+    if (any((ipeatland) > 0)) call updateMossC(Cmossmas,nppmosstep,litrfallmoss)      ! Rose: valid for feather mosses? moss litter from these too
 
     !> Prepare for the carbon balance check. Calculate total litter fall from each
     !! component (leaves, stem, and root) from all causes (normal turnover, drought
@@ -1101,7 +1101,7 @@ contains
 
     !> At the end of the day, find the depth of the peat (can be dynamic or static), 
     do i = il1,il2
-      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then
+      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then      ! Rose: modify depending on whether upland mosses accumulate peat??
         if (.not. useStaticPeatDep) then
           ! Dynamically determine the peat depth based upon the amount of peat soil C
           peatdep(i) = peatDepth(peatSoilC(i)) ! only bogs and fen
@@ -1410,7 +1410,7 @@ contains
     !>    for grid cells which have peatlands/moss
     !
     do i = il1,il2
-      if (ipeatland(i) > 0) then
+      if (ipeatland(i) > 0) then          ! Rose: moss respiration should happen with upland mosses too; ipeatland = 3 ok
         rgmoss(i) = anmoss(i) * grescoefmoss
         rml(i) = rml(i) + rmlmoss(i)
         rm(i) = rm(i)  + rmlmoss(i)
