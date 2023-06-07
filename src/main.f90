@@ -159,7 +159,11 @@ contains
     ILMOS             => class_gat%ILMOS,               & !< integer, dimension(:) : Index of gridcell corresponding to current element of gathered vector of land surface variables [ ] 
     JLMOS             => class_gat%JLMOS,               & !< integer, dimension(:) : Index of mosaic tile corresponding to current element of gathered vector of land surface variables [ ] 
     grclarea          => vgat%grclarea,                 & !< real, dimension(:) : 
-    wetfrac_presgat   => vgat%wetfrac_pres              & !< real, dimension(:) : 
+    wetfrac_presgat   => vgat%wetfrac_pres,             & !< real, dimension(:) : 
+
+    !Disturbance forcing variables
+    timharvrow        => vrot%timharvrow,               & !< real, dimension(:) :
+    prsfirerow        => vrot%prsfirerow                & !< real(nlat,nmos)
     )
 
     !    =================================================================================
@@ -375,6 +379,19 @@ contains
   
             ! Reset the peatland degree days counter (JM:FLAG is this ok for S. Hemi to be Jan 1?)
             pddrow = 0
+
+            !read in fire and harvest forcing if needed
+            if (timberHarvest) then
+              call updateInput('TIMHAR', runyr, imonth = imonth, iday = iday, dom = DOM)
+            else
+              timharvrow = 0.0
+            end if
+
+            if (prescribedFire) then
+              call updateInput('PRSFIRE', runyr, imonth = imonth, iday = iday, dom = DOM)
+            else
+              prsfirerow = 0.0
+            end if
   
           end if
         end if ! first day
@@ -399,7 +416,7 @@ contains
 
       !> The call to main_core_driver is the same in both CLASSIC and CanAM.
       !> Changes to it and all common routines must be applicable to both models.
-      call main_core_driver(nltest, NML, runyr, NDAY, ncount, imonth, IDAY, DOM, lastDOY, leapnow, N)
+      call main_core_driver(nltest, NML, runyr, NDAY, ncount, IDAY, lastDOY, leapnow, N)
 
       if (ncount == nday) then
 

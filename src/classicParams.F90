@@ -155,14 +155,14 @@ module classicParams
 #else
   integer, parameter :: nlat = 131      !< Size of latitude dimension when coupled to CanESM.
 #endif
-  integer, parameter :: nmos = 12           !< Number of mosaic tiles, set in the code
+  integer, parameter :: nmos = 1           !< Number of mosaic tiles, set in the code
   integer, parameter :: ilg = nlat * nmos  !< nlat x nmos
   integer, parameter :: ignd = 20          !< Number of soil layers, set in the code
 
   ! Originally read in from the run parameters file now made static
-  integer, parameter :: ican = 5             !< Number of CLASS (physics) pfts, set in the code
-  integer, parameter :: icc = 15              !< Number of CTEM (biogeochemical) pfts, set in the code
-  integer, parameter :: l2max = 4            !< Maximum number of level 2 CTEM PFTs, set in the code
+  integer, parameter :: ican = 4             !< Number of CLASS (physics) pfts, set in the code
+  integer, parameter :: icc = 9              !< Number of CTEM (biogeochemical) pfts, set in the code
+  integer, parameter :: l2max = 3            !< Maximum number of level 2 CTEM PFTs, set in the code
 
   ! These are used for the model checks for these parameters
   integer :: testnmos        !< Used to test the number of mosaic tiles, read in from the initialization file

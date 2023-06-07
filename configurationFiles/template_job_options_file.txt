@@ -144,12 +144,12 @@
             trackTileAge = .false. !< if true the model will track tile age as it runs
             tileAgeReset = .false. !< resets the age of the tile to zero at the start of this run
         
-        !prescribed timber harvest switches (can be used with or without dynamic tiling):
+        !timber harvest forcing switches (can be used with or without dynamic tiling):
             timberHarvest = .false. , !< Simulate timber harvest
             timberHarvestFile = "/space/hall5/sitestore/eccc/crd/ccrp/users/rsc001/sc_site_files/experimental_run_files/timber_harvest_file/harvest_constant.nc", !< Path to a file detailing the annual gridcell fraction harvested
             
-        !prescribed fire switches (can be used with or without dynamic tiling):
-            prescribedFire = .false. , !< Simulate prescribed fire
+        !fire forcing switches (can be used with or without dynamic tiling):
+            prescribedFire = .false. , !< Simulate fire with a forcing
             prescribedFireFile = "/space/hall5/sitestore/eccc/crd/ccrp/users/rsc001/sc_site_files/experimental_run_files/prescribed_fire_file/fire_constant.nc", !< Path to a file detailing the annual gridcell fraction harvested
 
 ! Physics switches:

@@ -752,7 +752,7 @@ contains
                     nstemmass_s, nrootmass, nrootmass_ns, nrootmass_s, &
                     nlitrmass, soilnmas, &
                     lucemcom, lucltrin, lucsocin, lucemcomn, lucltrinn, lucsocinn, faregat, rmatctem, &
-                    trackTileAge, dynamicTilingOn, lfstatus)
+                    trackTileAge, dynamicTilingOn, lfstatus, pandays, flhrloss, flhrloss_ns, flhrloss_s) 
     end if
     
     !> Store green and brown leaf, stem, and root biomass, and litter and

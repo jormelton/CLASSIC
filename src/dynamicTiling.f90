@@ -353,7 +353,7 @@ contains
             else if (mode(i) == "split" .and. (FAREAROUT(i) > 0.0 .or. FAREAROUT(i) < 1.0)) then
                 if(FAREAROUT(i) > sum(FAREROT(i,inputIndex(i,:))) .or. FAREAROUT(i) >= 1.0) then
                     write(6, * ) 'moveSplitCopyTiles: either not enough fractional area in input tiles'
-                    write(6, * ) 'or the split operation calls for an output area of one'
+                    write(6, * ) 'or the split operation should be a merge because it calls for an output area of 1.0'
                     write(6, * ) 'FAREAROUT(i) = ',FAREAROUT(i)
                     call errorHandler('moveSplitCopyTiles', -8)
                 else
@@ -462,6 +462,9 @@ contains
             DLZWROT(i,outputIndex(i),:) = DLZWROT(i,headTile(i),:) 
             HCPSROT(i,outputIndex(i),:) = HCPSROT(i,headTile(i),:) 
             THPROT(i,outputIndex(i),:) = THPROT(i,headTile(i),:) 
+
+            !> set lfstatus to zero so it's value is re-set by phenology.f90
+            ! lfstatusrow(i,outputIndex(i),:) = 0
         end if
     end do
 
@@ -510,7 +513,7 @@ contains
     maxAnnualActLyrROT = weightedAvg2d(maxAnnualActLyrROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
     tymaxlairow = weightedAvg3d(tymaxlairow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
 
-    !> other like lfstatus uses the areal majority value
+    !leaf status is set to zero rather than using the majority value
     lfstatusrow = majorityarea3d(lfstatusrow,icc,nlat,nmos,inputLength,outputIndex,inputIndex,FAREROT,mode)
 
     !these are more complex variables which are again average
@@ -824,6 +827,7 @@ contains
     real :: subsetHeights(nlat, nTilepres)
     integer :: actMax(nlat) !< the index of the right most active tile (used to shift tiles left at the end) 
     integer :: inactMax(nlat) !< the index of the right most inactive tiles surrounded by active tiles (used to shift tiles left at the end)
+    integer :: mv_cnt(nlat) !< counter used to track the number of tile that get moved
 
     !> first we check there are enough tiles
     do i =1,nlat
@@ -1057,14 +1061,18 @@ contains
         end if
     end do
 
+    mv_cnt(:) = 0
+
     do while(ANY(inactMax(:) < actMax(:)))
-        print *, "move left requred: inact = ",inactMax(i)," act = ",actMax(i), " vals = ",FAREROT(i,:), " i = ",i 
         do i =1,nlat
+            !use to verify these left shifts
+            !print *, "move left requred: inact = ",inactMax(i)," act = ",actMax(i), " vals = ",FAREROT(i,:), " i = ",i,"mv count = ",mv_cnt(i)  
             inputVector(i,:) = 0
             FAREAROUT(i) = -9999.0
             if(ANY(inactMax(:) < actMax(:))) then
                 mode(i) = "move"
                 inputVector(i,actMax(i)) = 1
+                mv_cnt(i) = mv_cnt(i) + 1
             else
                 mode(i) = "skip"
             end if
@@ -1095,7 +1103,7 @@ contains
             else
                 inactMax(i) = nmos
             end if
-            print *, "move left w update: inact = ",inactMax(i)," act = ",actMax(i), " vals = ",FAREROT(i,:), " i = ",i 
+            !print *, "move left w update: inact = ",inactMax(i)," act = ",actMax(i), " vals = ",FAREROT(i,:), " i = ",i,"mv count = ",mv_cnt(i) 
         end do 
     end do
 
@@ -2158,7 +2166,8 @@ contains
   !!
   !! General rules and assumptions
   !! 1. Priority should be given to the left-most tiles (i.e. closest to index 1) ideally but not 100% of the time the oldest tiles will be stored as close to index 1 as possible 
-  !! this rule is also used to resolve any conflicts between tiles it is also enshrined in the way the output tile location is determined in moveSplitCopyTiles
+  !! this rule is also used to resolve any conflicts and unclear situations involving tiles. It is enshrined in the way the output tile location is determined in moveSplitCopyTiles
+  !! and maintined by shifting all active tiles to the left after cleanTiles runs
   !!
   !! 2. To be merged, or split tiles must have the same PFT fractional area as of right now
   !!

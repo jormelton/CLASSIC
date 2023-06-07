@@ -32,7 +32,7 @@ contains
                   nstemmass_s, nrootmass, nrootmass_ns, nrootmass_s, &
                   nlitrmass, soilnmas, &
                   lucemcom, lucltrin, lucsocin, lucemcomn, lucltrinn, lucsocinn, faregat, rmatctem, &
-                  trackTileAge, dynamicTilingOn, lfstatus) 
+                  trackTileAge, dynamicTilingOn, lfstatus, pandays, flhrloss, flhrloss_ns, flhrloss_s) 
 
     use classicParams,    only : icc, ican, iccp1, iccp2, ignd, icp1, ilg, deltat, reindexPFTs, classpfts, bmasthrs
 
@@ -79,6 +79,10 @@ contains
     real, intent(inout) :: soilcmas(ilg,iccp2,ignd) !< soil c mass in kg c/m2, for the 9 pfts + bare
     real, intent(inout) :: litrmass(ilg,iccp2,ignd) !< litter mass in kg c/m2, for the 9 pfts + bare
     integer, intent(inout) :: lfstatus(ilg,icc)  
+    integer, intent(inout) :: pandays(ilg,icc)    !< counter for positive net photosynthesis (an) days for initiating leaf onset
+    real, intent(inout) :: flhrloss(ilg,icc)      !< fall & harvest loss for bdl dcd plants and crops, respectively, \f$kg c/m^2\f$.
+    real, intent(inout) :: flhrloss_ns(ilg,icc)   !< non-structural fall & harvest loss for bdl dcd plants and crops, respectively, \f$kg c/m^2\f$.
+    real, intent(inout) :: flhrloss_s(ilg,icc)    !< structural fall & harvest loss for bdl dcd plants and crops, respectively, \f$kg c/m^2\f$.
 
     real, intent(inout) :: gavgltms(ilg)       !< grid averaged litter mass including the LUC product pool, kg c/m2
     real, intent(inout) :: gavgscms(ilg)       !< grid averaged soil c mass including the LUC product pool, kg c/m2
@@ -165,8 +169,15 @@ contains
           if (timharvareagat(i) > 0.0) then
             do j = 1,icc
               
-                !< change the leaf status
-                if(dynamicTilingOn) lfstatus(i,j) = 0.0
+                !< change the leaf status and reset phenological variables 
+                !< in line with the vegetation having no leaves
+                if(dynamicTilingOn) then
+                  lfstatus(i,j) = 0
+                  pandays(i,j) = 0
+                  flhrloss(i,j) = 0.0
+                  flhrloss_ns(i,j) = 0.0
+                  flhrloss_s(i,j)  = 0.0
+                end if
 
                 !< distribute above ground biomass to the appropriate luc pools
                 litrmass(i,iccp2,1) = litrmass(i,iccp2,1) + ((gleafmas_ns(i,j) + gleafmas_s(i,j) + bleafmas(i,j) + stemmass_ns(i,j) + stemmass_s(i,j))*timharvareagat(i)*fcancmx(i,j)*paper(treatind(i,j)))
@@ -268,7 +279,7 @@ contains
   !> Subroutine that prepares information for the tiled disturbance subroutines (currently just harvestTile)
   !> @author S.R. Curasi
   subroutine tiledDisturbancePrep(ctem_on, lnduseon, PFTCompetition, timberHarvest, prescribedFire, &
-                            dynamicTilingOn, runyr, imonth, iday, DOM, controlVector, setupflag, timharvrow, & 
+                            dynamicTilingOn, runyr, iday, controlVector, setupflag, timharvrow, & 
                             timharvarearow, timharvareagat, prsfirerow, prsfirearearow, prsfireareagat, &
                             ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                             GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
@@ -302,8 +313,6 @@ contains
     logical, intent(in) :: dynamicTilingOn
     logical, intent(in) :: prescribedFire
     integer, intent(in) :: runyr         !< Year of the model run (counts up starting with readMetStartYear continously, even if metLoop > 1)
-    integer, intent(in) :: IMONTH        !< Month of the year simulation is in.
-    integer, intent(in) :: DOM           !< Day of month counter
     integer, intent(in) :: IDAY       !< Julian day of the year (computed in updateMet, which is not done for CanESM, so must be passed in).
     integer, intent(in) :: NDAY          !< Number of short (physics) timesteps in one day. e.g., if physics timestep is 15 min this is 48.
     integer, intent(in) :: NCOUNT        !< Counter for daily averaging
@@ -470,19 +479,6 @@ contains
 
     !if timber harvest is on and this is the first day of the year execute the timber harvest case
     if ((iday == 1) .and. (ncount == nday) .and. (timberHarvest .or. prescribedFire)) then
-
-      !update our info about the fractional area disturbed 
-      if (timberHarvest) then
-        call updateInput('TIMHAR', runyr, imonth = imonth, iday = iday, dom = DOM)
-      else
-        timharvrow = 0.0
-      end if
-
-      if (prescribedFire) then
-        call updateInput('PRSFIRE', runyr, imonth = imonth, iday = iday, dom = DOM)
-      else
-        prsfirerow = 0.0
-      end if
 
       !print *,"timharvrow = ", timharvrow
       !print *,"prsfirerow = ", prsfirerow

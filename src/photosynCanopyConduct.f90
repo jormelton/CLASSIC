@@ -626,12 +626,7 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
 
         if (TOT_RMAT(I,M) < 0.9) then
           write(6, * )'PFT = ',M,' I = ',I
-          write(6, * )'fcanc = ', FCANC(:,M)
-          write(6, * )'fcancmx = ', FCANCMX(:,M)
           write(6, * )'RMAT ADD = ',TOT_RMAT(I,M)
-          write(6, * )'RMAT ',RMAT(I,M,:)
-          write(6, * )'GLEAF = ',GLEAFMAS(I,M)
-          write(6, * )'GLEAFALL = ',GLEAFMAS(:,M)
           call errorHandler('PHTSYN', - 99)
         end if
 
