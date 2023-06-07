@@ -157,8 +157,8 @@ contains
       !     Capitulum biomass = 0.22 kg/m2 in hummock, 0.1 kg/m2 in lawn
       !     stem biomass = 1.65 kg/m2 in hummock, 0.77 kg/m2 in lawn (Bragazza et al.2004)
       !     the ratio between stem and capitulum = 7.5 and 7.7
-      if (ipeatlandgat(i) > 0) then
-        anmossac_t(i) = anmossac_t(i)/real(nday)
+      if (ipeatlandgat(i) > 0) then                               ! Rose: moss C fluxes will be different for feather mosses
+        anmossac_t(i) = anmossac_t(i)/real(nday)                  ! Rose: (where are the numbers mentioned above used??)
         rmlmossac_t(i) = rmlmossac_t(i)/real(nday)
         gppmossac_t(i) = gppmossac_t(i)/real(nday)
       end if
@@ -286,7 +286,7 @@ contains
         rmlcgvga_t(i,j) = rmlcgvga_t(i,j) + (1. - fsnogat(i)) * rmlcgveggat(i,j) + fsnogat(i) * rmlcsveggat(i,j)
       end do ! loop 713
 
-      !   Accumulate moss C fluxes to tile level then daily
+      !   Accumulate moss C fluxes to tile level then daily           ! Rose: feather mosses: params?? moss fluxes applies
       if (ipeatlandgat(i) > 0) then
         anmossgat(i) = fcs(i) * ancsmoss(i) + fgs(i) * angsmoss(i) + fc(i) * ancmoss(i) + fg(i) * angmoss(i)
         rmlmossgat(i) = fcs(i) * rmlcsmoss(i) + fgs(i) * rmlgsmoss(i) + fc(i) * rmlcmoss(i) + fg(i) * rmlgmoss(i)
@@ -435,8 +435,8 @@ contains
                   &         soilcmasrow(i,m,j,k)
             end do ! ignd
                       
-          else ! bareground or consider peatland pools 
-            if (ipeatlandrow(i,m) == 0) then ! NON-peatland tile
+          else ! bareground or consider peatland pools                      ! Rose: if feather mosses: moss litter mass 
+            if (ipeatlandrow(i,m) == 0) then ! NON-peatland tile            ! Rose: (not bareground)
               ! Only add the litter and soil C since this is bareground.
               do k = 1,ignd
                 gavgltmsrow(i,m)=gavgltmsrow(i,m)+ (1.0-sum(fcanrot(i,m,:)))*litrmassrow(i,m,j,k)
