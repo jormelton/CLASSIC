@@ -1,4 +1,4 @@
-!> \file
+!> \file                                                              ! Rose: changes to be made
 !> Checks carbon pools for conservation
 module balanceCarbon
 
@@ -243,7 +243,7 @@ contains
     ! Litter over the bare fraction
     !
     do i = il1,il2 ! loop 280
-      if (ipeatland(i) == 0) then ! Over the non-peatland areas.
+      if (ipeatland(i) == 0) then ! Over the non-peatland areas.        ! Rose: also valid for ipeatland /= 3 because feather mosses so not bare ground
         littempor = 0.
         litrestemp = 0.
         humtrstemp = 0.
@@ -287,7 +287,7 @@ contains
     !
     do j = 1,icc ! loop 300
       do i = il1,il2 ! loop 310
-        if (ipeatland(i) == 0) then ! Over the non-peatland regions
+        if (ipeatland(i) == 0) then ! Over the non-peatland regions       ! Rose: also valid for uplands? see how feather mosses impact respiration
           soiltempor = 0.
           scresveg_temp = 0.
           humtrstemp = 0.
@@ -340,7 +340,7 @@ contains
     ! Moss C balance
     !
     do i = il1,il2 ! loop 400
-      if (ipeatland(i) > 0) then ! Peatlands only
+      if (ipeatland(i) > 0) then ! Peatlands only             ! Rose: if related to mosses: also on upland with feather mosses
         diff1 = Cmossmas(i) - pCmossmas(i)
         diff2 = nppmosstep(i) - litrfallmoss(i)
         if ((abs(diff1 - diff2)) > tolrance) then
@@ -569,8 +569,8 @@ contains
     do i = il1,il2 ! loop 1020
       if (ipeatland(i) == 0) then
         ! Mineral soil bare ground litter and soil masses are added. Peatlands 
-        ! don't have bare ground so they are treated separately for their tiles.
-        do k  = 1,ignd
+        ! don't have bare ground so they are treated separately for their tiles.      ! Rose: so feather mosses same as sphagnum since no bare ground
+        do k  = 1,ignd                                                                ! Rose: but is it possible to have only fraction covered??
           ! Add the bare fraction dead C
           gavgltms(i)=gavgltms(i)+ fg(i) * litrmass(i,iccp1,k)
           gavgscms(i)=gavgscms(i)+ fg(i) * soilcmas(i,iccp1,k)
