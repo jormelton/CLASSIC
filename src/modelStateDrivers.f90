@@ -1,4 +1,4 @@
-!> \file
+!> \file                                                                                ! Rose: changes to be made feather mosses
 !> Central driver to read in, and write out all model state variables (replacing INI and CTM files)
 !! as well as the model inputs such as MET, population density, land use change, CO2 etc.
 !> @author J. Melton, A. Asaadi
@@ -1261,7 +1261,7 @@ contains
 
     ! If the peatland module is on for bogs or fens, the SDEP reflects the peat depth so can change throughout a run. 
     ! as a result, the SDEP needs to be written back to the restart file. If this is the case, for simplicity,
-    ! write the SDEP for all tiles in the grid cell. 
+    ! write the SDEP for all tiles in the grid cell.                                                            ! Rose: ipeatland = 3? (see if peat accum.)
     if (any(ipeatlandrow == 1 .or. ipeatlandrow == 2)) call ncPut2DVar(rsid, 'SDEP', SDEPROT,start = [lonIndex,latIndex,1], count = [1,1,nmos])
     
     if (ctem_on) then

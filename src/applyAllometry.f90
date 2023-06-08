@@ -1,4 +1,4 @@
-!> \file
+!> \file                                                                        ! Rose: changes to be made (?)
 !> Applies allometric relationships to converts biomass to
 !! structural attributes
 !!
@@ -263,8 +263,8 @@ contains
     do j = 1,ican ! loop 250
       do m = reindexPFTs(j,1),reindexPFTs(j,2) ! loop 260
         do i = il1,il2 ! loop 270
-          select case (classpfts(j))
-          case ('NdlTr','BdlTr') ! Trees
+          select case (classpfts(j))                                        ! Rose: feather mosses: also limit vascular plant growth?
+          case ('NdlTr','BdlTr') ! Trees                                    ! Rose: and if they do: significantly? (enough that necessary to modify code?)
             if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
               veghght(i,m) = min(10.0 * stemmass(i,m) ** 0.385,45.0)
             else ! peatland trees have a different relation than normal. Max height 10 m.
@@ -485,7 +485,7 @@ contains
     do j = 1,icc ! loop 500
       do i = il1,il2 ! loop 510
         if (fcancmx(i,j) > 0.0) then
-          if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! uplands
+          if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! uplands                 ! Rose: feather mosses = uplands, but changes to storage LAI??
             slai(i,j) = ((stemmass_s(i,j) + rootmass_s(i,j)) &
                       / eta(sort(j))) ** (1. / kappa(sort(j)))
           else !peatland

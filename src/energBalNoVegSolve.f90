@@ -471,9 +471,9 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
           ! modify EVBETA to use CEVAP calculated for DSL (G. Meyer)
           EVBETA(I) = MIN(1 / (MAX(CFLUX(I),0.) * RSOIL(I) + 1), CEVAP(I))
         else
-          ! Evaporation coefficient, evbeta, is controlled by moss in peatlands
+          ! Evaporation coefficient, evbeta, is controlled by moss in peatlands         ! Rose: feather mosses: coeff will be different
           evbeta(i) = cevapmoss(i)
-          ievap(i) = ievapmoss(i)
+          ievap(i) = ievapmoss(i)                                                   ! Rose: change error message accordingly
           if (ipeatland(i) > 2) print*,'Warning: energBalNoVegSolve - check if correctly setup for ipeatland > 2'
         end if
 
