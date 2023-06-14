@@ -224,8 +224,8 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
         ! Quick warning. Check to make sure only fens and bogs are considered as presently                  ! Rose: see comment
         ! formulated for ipeatland. If other systems are considered (such as moss on uplands), this scheme 
         ! will need to be adapted so stop the user now.
-        if (ipeatland(i,m) > 2) then 
-          print*,'Error: soilProperties - not yet setup for ipeatland > 2'
+        if (ipeatland(i,m) > 3) then                                          ! so that ipeatland = 3 doesn't cause an error
+          print*,'Error: soilProperties - not yet setup for ipeatland > 3'
           call errorHandler('soilProperties', - 2)
         end if 
 
