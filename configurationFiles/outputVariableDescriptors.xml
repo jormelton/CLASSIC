@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<variableSet type="CLASS" version="1.2" created="2023/6/1">
+<variableSet type="CLASS" version="1.2" created="2023/6/16">
     <group type="class">
         <variable id="0" includeBareGround="false" dormant="false">
             <standardName>Net Shortwave Surface Radiation</standardName>
@@ -2044,39 +2044,93 @@
             </variant>
         </variable>
         <variable id="78" includeBareGround="true" dormant="false">
-            <standardName>Carbon Mass in Litter Pool</standardName>
-            <longName>Carbon Mass in Litter Pool</longName>
-            <shortName>cLitter</shortName>
-            <defaultUnits>kg/m$^2$</defaultUnits>
+            <standardName>Net Carbon Mass Flux out of Atmosphere due to Net Ecosystem Productivity on Land</standardName>
+            <longName>Natural flux of CO2 (expressed as a mass flux of carbon) from the atmosphere to the land calculated as the difference between uptake associated will photosynthesis and the release of CO2 from the sum of plant and soil respiration and fire. Positive flux is into the land.</longName>
+            <shortName>nep</shortName>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>litrmass_yr_g</nameInCode>
-                <units>kg/m$^2$</units>
+                <nameInCode>nep_yr_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>pft</outputForm>
-                <nameInCode>litrmass_yr</nameInCode>
-                <units>kg/m$^2$</units>
+                <nameInCode>nep_yr</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>tile</outputForm>
-                <nameInCode>litrmass_mo_t</nameInCode>
-                <units>kg/m$^2$</units>
+                <nameInCode>nep_yr_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>litrmass_mo_g</nameInCode>
-                <units>kg/m$^2$</units>
+                <nameInCode>nep_mo_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>pft</outputForm>
-                <nameInCode>litrmass_mo</nameInCode>
-                <units>kg/m$^2$</units>
+                <nameInCode>nep_mo</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>nep_mo_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>nep_d_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>nep_yr_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nep_yr</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>nep_yr_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>nep_mo_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nep_mo</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>nep_mo_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>nep_d_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="73" includeBareGround="true" dormant="false">
@@ -2297,9 +2351,51 @@
         </variable>
         <variable id="78" includeBareGround="true" dormant="false">
             <standardName>Net Carbon Mass Flux out of Atmosphere due to Net Ecosystem Productivity on Land</standardName>
-            <longName>Natural flux of CO2 (expressed as a mass flux of carbon) from the atmosphere to the land calculated as the difference between    uptake associated will photosynthesis and the release of CO2 from    the    sum of plant and soil respiration and fire. Positive flux is into the land. emissions from natural fires and human ignition fires as calculated by the fire module of the dynamic vegetation model, but excluding any CO2 flux from fire included in fLuc (CO2 Flux to  Atmosphere from Land Use Change).</longName>
+            <longName>Natural flux of CO2 (expressed as a mass flux of carbon) from the atmosphere to the land calculated as the difference between uptake associated will photosynthesis and the release of CO2 from the sum of plant and soil respiration and fire. Positive flux is into the land.</longName>
             <shortName>nep</shortName>
             <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>nep_yr_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nep_yr</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>nep_yr_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>nep_mo_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nep_mo</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>nep_mo_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>nep_d_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
@@ -2787,6 +2883,18 @@
                 <units>m</units>
             </variant>
         </variable>
+        <variable id="188" includeBareGround="true" dormant="true">
+            <standardName>nepCMIP</standardName>
+            <longName>CMIP standard Natural flux of CO2 (expressed as a mass flux of carbon) from the atmosphere to the land calculated as the difference between uptake associated will photosynthesis and the release of CO2 from the sum of plant and soil respiration and fire. Positive flux is into the land. emissions from natural fires and human ignition fires as calculated by the fire module of the dynamic vegetation model, but excluding any CO2 flux from fire included in fLuc (CO2 Flux to  Atmosphere from Land Use Change).</longName>
+            <shortName>nepCMIP</shortName>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}</defaultUnits>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>nepCMIP_d_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}</units>
+            </variant>
+        </variable>
     </group>
     <group type="land_fire">
         <variable id="94" includeBareGround="false" dormant="false">
@@ -3022,60 +3130,12 @@
                 <nameInCode>luc_emc_mo_t</nameInCode>
                 <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>luc_emc_yr_g</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>luc_emc_yr_t</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>luc_emc_mo_g</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>luc_emc_mo_t</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
         </variable>
         <variable id="103" includeBareGround="false" dormant="false">
             <standardName>Deforested biomass that goes into litter as a result of anthropogenic land use change</standardName>
             <longName>When land use change results in deforestation of natural vegetation (trees or grasslands) then natural biomass is removed and    some transferred to litter.</longName>
             <shortName>fDeforestToLitter</shortName>
             <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>lucltrin_yr_g</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>lucltrin_yr_t</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>lucltrin_mo_g</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>lucltrin_mo_t</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
@@ -3150,60 +3210,12 @@
                 <nameInCode>luc_emc_mo_t</nameInCode>
                 <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>luc_emc_yr_g</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>luc_emc_yr_t</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>luc_emc_mo_g</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>luc_emc_mo_t</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
         </variable>
         <variable id="106" includeBareGround="false" dormant="false">
             <standardName>Deforested biomass that goes into litter as a result of anthropogenic land use change</standardName>
             <longName>When land use change results in deforestation of natural vegetation (trees or grasslands) then natural biomass is removed and    some transferred to litter.</longName>
             <shortName>fDeforestToLitter</shortName>
             <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>lucltrin_yr_g</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>lucltrin_yr_t</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>lucltrin_mo_g</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>lucltrin_mo_t</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
@@ -6212,18 +6224,6 @@
                 <nameInCode>peatdep_yr_t</nameInCode>
                 <units>m</units>
             </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>peatdep_yr_g</nameInCode>
-                <units>m</units>
-            </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>peatdep_yr_t</nameInCode>
-                <units>m</units>
-            </variant>
         </variable>
         <variable id="183" includeBareGround="true" dormant="false">
             <standardName>peat soil carbon</standardName>
@@ -6242,50 +6242,14 @@
                 <nameInCode>peatSoilC_yr_g</nameInCode>
                 <units>kg/m$^2$</units>
             </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>peatSoilC_yr_g</nameInCode>
-                <units>kg/m$^2$</units>
-            </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>peatSoilC_yr_g</nameInCode>
-                <units>kg/m$^2$</units>
-            </variant>
         </variable>
     </group>
     <group type="dynt">
         <variable id="184" includeBareGround="false" dormant="false">
             <standardName>tileAge</standardName>
-            <longName> (the age of the vegetation in months since the beginning of the run)</longName>
+            <longName>(the age of the vegetation in months since the beginning of the run)</longName>
             <shortName>tileAge</shortName>
             <defaultUnits>months</defaultUnits>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>tileAge_yr_g</nameInCode>
-                <units>months</units>
-            </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>tileAge_yr_t</nameInCode>
-                <units>months</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>tileAge_mo_g</nameInCode>
-                <units>months</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>tileAge_mo_t</nameInCode>
-                <units>months</units>
-            </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
@@ -6328,18 +6292,6 @@
                 <nameInCode>FAREROT_mo_t</nameInCode>
                 <units>-</units>
             </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>FAREROT_yr_t</nameInCode>
-                <units>-</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>FAREROT_mo_t</nameInCode>
-                <units>-</units>
-            </variant>
         </variable>
     </group>
     <group type="timhar">
@@ -6348,18 +6300,6 @@
             <longName>The fractional area of gridcell harvested for timber</longName>
             <shortName>timharvarea</shortName>
             <defaultUnits>-</defaultUnits>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>timharvarea_yr_g</nameInCode>
-                <units>-</units>
-            </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>timharvarea_yr_t</nameInCode>
-                <units>-</units>
-            </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>

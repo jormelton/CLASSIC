@@ -926,6 +926,7 @@ contains
 
     npprow            => vrot%npp,                      & !< real, dimension(:,:) : 
     neprow            => vrot%nep,                      & !< real, dimension(:,:) : 
+    nepCMIProw        => vrot%nepCMIP,                      & !< real, dimension(:,:) :
     nbprow            => vrot%nbp,                      & !< real, dimension(:,:) : 
     gpprow            => vrot%gpp,                      & !< real, dimension(:,:) : 
     hetroresrow       => vrot%hetrores,                 & !< real, dimension(:,:) : 
@@ -1216,6 +1217,7 @@ contains
 
     nppgat            => vgat%npp,                      & !< real, dimension(:) : 
     nepgat            => vgat%nep,                      & !< real, dimension(:) : 
+    nepCMIPgat        => vgat%nepCMIP,                  & !< real, dimension(:) :
     nbpgat            => vgat%nbp,                      & !< real, dimension(:) : 
     gppgat            => vgat%gpp,                      & !< real, dimension(:) : 
     hetroresgat       => vgat%hetrores,                 & !< real, dimension(:) : 
@@ -1672,7 +1674,7 @@ contains
                 tymaxlaigat, vgbiomasgat, &
                 gavgltmsgat, stmhrlosgat, colddays_leaffallgat, colddays_harvestgat, &
                 rothrlosgat, gavglaigat, nppgat, &
-                nepgat, hetroresgat, autoresgat, soilcrespgat, &
+                nepgat, nepCMIPgat, hetroresgat, autoresgat, soilcrespgat, &
                 rmgat, rggat, nbpgat, litresgat, &
                 socresgat, gppgat, dstcemlsgat, litrfallgat, &
                 litrfallveggat, humiftrsgat, rmlgat, &
@@ -1754,7 +1756,7 @@ contains
                 tymaxlairow, vgbiomasrow, &
                 gavgltmsrow, stmhrlosrow, colddays_leaffallrow, colddays_harvestrow, &
                 rothrlosrow, gavglairow, npprow, &
-                neprow, hetroresrow, autoresrow, soilcresprow, &
+                neprow, nepCMIProw, hetroresrow, autoresrow, soilcresprow, &
                 rmrow, rgrow, nbprow, litresrow, &
                 socresrow, gpprow, dstcemlsrow, litrfallrow, &
                 litrfallvegrow, humiftrsrow, rmlrow, &
@@ -2089,7 +2091,7 @@ contains
                   nmineralveg_humusgat, netnmineralveg_gat, nimmobilveg_nh4gat, &! Out
                   nimmobilveg_no3gat, &! Out
                   nvgbiomas_veggat, &! Out
-                  fNnetlandveggat, redcoeff_vcmaxgat, faregat) ! Out
+                  fNnetlandveggat, redcoeff_vcmaxgat, faregat, nepCMIPgat) ! Out
 
         ! Reset mosaic accumulator arrays. These are scattered in ctems2 so we need
         ! to reset here,prior to ctems2.
@@ -2246,7 +2248,7 @@ contains
                 gavgltmsrow, stmhrlosrow, bmasvegrow, &
                 colddays_leaffallrow, colddays_harvestrow, rothrlosrow, &
                 alvsctmrow, alirctmrow, gavglairow, npprow, &
-                neprow, hetroresrow, autoresrow, soilcresprow, &
+                neprow, nepCMIProw, hetroresrow, autoresrow, soilcresprow, &
                 rmrow, rgrow, nbprow, litresrow, &
                 socresrow, gpprow, dstcemlsrow, litrfallrow, &
                 humiftrsrow, veghghtrow, rootdpthrow, rmlrow, &
@@ -2344,7 +2346,7 @@ contains
                 gavgltmsgat, stmhrlosgat, bmasveggat, &
                 colddays_leaffallgat, colddays_harvestgat, rothrlosgat, &
                 alvsctmgat, alirctmgat, gavglaigat, nppgat, &
-                nepgat, hetroresgat, autoresgat, soilcrespgat, &
+                nepgat, nepCMIPgat, hetroresgat, autoresgat, soilcrespgat, &
                 rmgat, rggat, nbpgat, litresgat, &
                 socresgat, gppgat, dstcemlsgat, litrfallgat, &
                 humiftrsgat, veghghtgat, rootdpthgat, rmlgat, &

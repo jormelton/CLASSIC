@@ -1680,6 +1680,7 @@ contains
     humiftrsvegrow    => vrot%humiftrsveg,              & !< real, dimension(:,:,:,:) : Transfer of humidified litter from litter to soil C pool 
     npprow            => vrot%npp,                      & !< real, dimension(:,:) :
     neprow            => vrot%nep,                      & !< real, dimension(:,:) :
+    nepCMIProw        => vrot%nepCMIP,                  & !< real, dimension(:,:) :
     nbprow            => vrot%nbp,                      & !< real, dimension(:,:) :
     gpprow            => vrot%gpp,                      & !< real, dimension(:,:) :
     lucemcomrow       => vrot%lucemcom,                 & !< real, dimension(:,:) :
@@ -1753,6 +1754,7 @@ contains
         npprow(i,m)     = npprow(i,m) * convertkgC
         gpprow(i,m)     = gpprow(i,m) * convertkgC
         neprow(i,m)     = neprow(i,m) * convertkgC
+        nepCMIProw(i,m)     = nepCMIProw(i,m) * convertkgC
         nbprow(i,m)     = nbprow(i,m) * convertkgC
         lucemcomrow(i,m) = lucemcomrow(i,m) * convertkgC
         lucltrinrow(i,m) = lucltrinrow(i,m) * convertkgC
@@ -1824,6 +1826,7 @@ contains
     real, dimension(nltest) :: tltrstem_g !<
     real, dimension(nltest) :: tltrroot_g !<
     real, dimension(nltest) :: nep_g      !<
+    real, dimension(nltest) :: nepCMIP_g      !<
     real, dimension(nltest) :: hetrores_g !<
     real, dimension(nltest) :: dstcemls_g !<
     real, dimension(nltest) :: humiftrs_g !<
@@ -2151,6 +2154,7 @@ contains
 
     npprow            => vrot%npp,                            & !< real, dimension(:,:) :
     neprow            => vrot%nep,                            & !< real, dimension(:,:) :
+    nepCMIProw        => vrot%nepCMIP,                        & !< real, dimension(:,:) :
     nbprow            => vrot%nbp,                            & !< real, dimension(:,:) :
     gpprow            => vrot%gpp,                            & !< real, dimension(:,:) :
     hetroresrow       => vrot%hetrores,                       & !< real, dimension(:,:) :
@@ -2241,7 +2245,7 @@ contains
     )
     
     ! First set the local variables to 0.
-    gpp_g(:) = 0.0 ; npp_g(:) = 0.0 ; nep_g(:) = 0.0 ; nbp_g(:) = 0.0 ; autores_g(:) = 0.0
+    gpp_g(:) = 0.0 ; npp_g(:) = 0.0 ; nep_g(:) = 0.0 ; nepCMIP_g(:) = 0.0 ; nbp_g(:) = 0.0 ; autores_g(:) = 0.0
     hetrores_g(:) = 0.0 ; litres_g(:) = 0.0 ; socres_g(:) = 0.0 ; dstcemls_g(:) = 0.0
     dstcemls3_g(:) = 0.0 ; litrfall_g(:) = 0.0 ; humiftrs_g(:) = 0.0 ; rml_g(:) = 0.0
     rms_g(:) = 0.0 ; rmr_g(:) = 0.0 ; rg_g(:) = 0.0 ; vgbiomas_g(:) = 0.0 ; totcmass_g(:) = 0.0
@@ -2479,6 +2483,7 @@ contains
         gpp_g(i) = gpp_g(i) + gpprow(i,m) * FAREROT(i,m)
         npp_g(i) = npp_g(i) + npprow(i,m) * FAREROT(i,m)
         nep_g(i) = nep_g(i) + neprow(i,m) * FAREROT(i,m)
+        nepCMIP_g(i) = nepCMIP_g(i) + nepCMIProw(i,m) * FAREROT(i,m)
         ! NOTE: This NBP will include LUC product pool contributions
         ! since it is the nbprow varialbe. nbpveg variable does not
         ! include LUC contributions since they exist at the tile level
@@ -2647,6 +2652,7 @@ contains
     call writeOutput1D(lonLocalIndex,latLocalIndex,'re_alloc_sr2l_d_g' ,timeStamp,'realloc_sr2l', [re_alloc_sr2l_g(i)])
     call writeOutput1D(lonLocalIndex,latLocalIndex,'npp_d_g' ,timeStamp,'npp', [npp_g(i)])
     call writeOutput1D(lonLocalIndex,latLocalIndex,'nep_d_g' ,timeStamp,'nep', [nep_g(i)])
+    call writeOutput1D(lonLocalIndex,latLocalIndex,'nepCMIP_d_g' ,timeStamp,'nepCMIP', [nepCMIP_g(i)])
     call writeOutput1D(lonLocalIndex,latLocalIndex,'nbp_d_g' ,timeStamp,'nbp', [nbp_g(i)])
     call writeOutput1D(lonLocalIndex,latLocalIndex,'autores_d_g' ,timeStamp,'ra', [autores_g(i)])
     call writeOutput1D(lonLocalIndex,latLocalIndex,'hetrores_d_g' ,timeStamp,'rh', [hetrores_g(i)])

@@ -110,7 +110,7 @@ contains
                    nhumtrsveg, nmineralveg_litr, & ! Out
                    nmineralveg_humus, netnmineralveg, nimmobilveg_nh4, & ! Out
                    nimmobilveg_no3, nvgbiomas_veg, & ! Out
-                   fNnetlandveg, redcoeff_vcmax, faregat) ! Out
+                   fNnetlandveg, redcoeff_vcmax, faregat, nepCMIP) ! Out
 
 
     use classicParams,             only : kk, pi, zero, icp1, &
@@ -500,7 +500,7 @@ contains
     real,intent(out), dimension(ilg,iccp1) :: nimmobilveg_no3   !< nitrogen immobilization from NO3- to soil, \f$g N m^{-2} day^{-1}\f$
     real,intent(out), dimension(ilg,iccp1) :: fNnetlandveg   !< net terrestrial nitrogen flux, \f$g N m^{-2} day^{-1}\f$
     real,intent(out), dimension(ilg,icc) :: redcoeff_vcmax   !< reduction coefficient of V_c,max passed to the photosynthesis subroutine
-
+    real, intent(out) :: nepCMIP(ilg)
     ! ---------------------------------------------
     ! Local variables:
 
@@ -1066,7 +1066,7 @@ contains
     call calcNBP(il1, il2, ilg, nepveg, fcancmx, & ! In
                  lucemcom, ltresveg, scresveg, nep, & ! In
                  glcaemls, blcaemls, stcaemls, rtcaemls, ltrcemls, & ! In/Out
-                 nbpveg, dstcemls1, dstcemls3, nbp) ! Out
+                 nbpveg, dstcemls1, dstcemls3, nbp, nepCMIP) ! Out
 
     !> Allow cryoturbation and bioturbation to move the soil C between
     !! layers. Since this is neither consuming nor adding C, this does not
@@ -1540,7 +1540,7 @@ contains
   subroutine calcNBP (il1, il2, ilg, nepveg, fcancmx, & ! In
                       lucemcom, ltresveg, scresveg, nep, & ! In
                       glcaemls, blcaemls, stcaemls, rtcaemls, ltrcemls, & ! In/Out
-                      nbpveg, dstcemls1, dstcemls3, nbp) ! Out
+                      nbpveg, dstcemls1, dstcemls3, nbp, nepCMIP) ! Out
 
     use classicParams, only : icc, iccp1, iccp2, deltat
 
@@ -1569,6 +1569,7 @@ contains
     real, intent(out) :: dstcemls1(ilg)    !< grid ave. carbon emission losses due to disturbance, vegetation,  \f$\mu mol CO_2 m^{-2} s^{-1}\f$
     real, intent(out) :: dstcemls3(ilg)    !< grid ave. carbon emission losses due to disturbance, litter,  \f$\mu mol CO_2 m^{-2} s^{-1}\f$
     real, intent(out) :: nbp(ilg)          !< Net biome productivity, tile average, \f$\mu mol CO_2 m^{-2} s^{-1}\f$
+    real, intent(out) :: nepCMIP(ilg)
 
     ! Local vars
     integer :: i, j
@@ -1620,6 +1621,7 @@ contains
     dstcemls3 = 0.0
     do i = il1,il2
       nbp(i) = nep(i) - dstcemls2(i) - (ltresveg(i,iccp2,1) + scresveg(i,iccp2,1)) - lucemcom(i)
+      nepCMIP(i) = nep(i) - dstcemls2(i)
       dstcemls3(i) = dstcemls2(i) - dstcemls1(i)  ! litter is total - vegetation.
     end do ! loop 105
 

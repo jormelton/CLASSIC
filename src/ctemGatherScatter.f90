@@ -369,7 +369,7 @@ contains
                      gavgltmsrow, stmhrlosrow, bmasvegrow, &
                      colddays_leaffallrow, colddays_harvestrow, rothrlosrow, &
                      alvsctmrow, alirctmrow, gavglairow, npprow, &
-                     neprow, hetroresrow, autoresrow, soilresprow, &
+                     neprow, nepCMIProw, hetroresrow, autoresrow, soilresprow, &
                      rmrow, rgrow, nbprow, litresrow, &
                      socresrow, gpprow, dstcemlsrow, litrfallrow, &
                      humiftrsrow, veghghtrow, rootdpthrow, rmlrow, &
@@ -466,7 +466,7 @@ contains
                      gavgltmsgat, stmhrlosgat, bmasveggat, &
                      colddays_leaffallgat, colddays_harvestgat, rothrlosgat, &
                      alvsctmgat, alirctmgat, gavglaigat, nppgat, &
-                     nepgat, hetroresgat, autoresgat, soilrespgat, &
+                     nepgat, nepCMIPgat, hetroresgat, autoresgat, soilrespgat, &
                      rmgat, rggat, nbpgat, litresgat, &
                      socresgat, gppgat, dstcemlsgat, litrfallgat, &
                      humiftrsgat, veghghtgat, rootdpthgat, rmlgat, &
@@ -604,7 +604,7 @@ contains
                          alvsctmrow(nlat,nmos,ican), alirctmrow(nlat,nmos,ican), &
                          gavglairow(nlat,nmos)
     !
-    real, intent(out) :: npprow(nlat,nmos), neprow(nlat,nmos), &
+    real, intent(out) :: npprow(nlat,nmos), neprow(nlat,nmos), nepCMIProw(nlat,nmos), &
                          hetroresrow(nlat,nmos), autoresrow(nlat,nmos), &
                          soilresprow(nlat,nmos), rmrow(nlat,nmos), rgrow(nlat,nmos), &
                          nbprow(nlat,nmos), litresrow(nlat,nmos), &
@@ -710,7 +710,7 @@ contains
                         rothrlosgat(ilg,icc), alvsctmgat(ilg,ican), &
                         alirctmgat(ilg,ican), gavglaigat(ilg)
     !
-    real, intent(in) :: nppgat(ilg), nepgat(ilg), &
+    real, intent(in) :: nppgat(ilg), nepgat(ilg), nepCMIPgat(ilg), &
                         hetroresgat(ilg), autoresgat(ilg), &
                         soilrespgat(ilg), rmgat(ilg), rggat(ilg), &
                         nbpgat(ilg), litresgat(ilg), &
@@ -945,6 +945,7 @@ contains
       gavglairow(ilmos(k),jlmos(k))     = gavglaigat(k)
       npprow(ilmos(k),jlmos(k))         = nppgat(k)
       neprow(ilmos(k),jlmos(k))         = nepgat(k)
+      nepCMIProw(ilmos(k),jlmos(k))     = nepCMIPgat(k)
       hetroresrow(ilmos(k),jlmos(k))    = hetroresgat(k)
       autoresrow(ilmos(k),jlmos(k))     = autoresgat(k)
       soilresprow(ilmos(k),jlmos(k))    = soilrespgat(k)
@@ -1297,7 +1298,7 @@ contains
                      tymaxlaigat, vgbiomasgat, &
                      gavgltmsgat, stmhrlosgat, colddays_leaffallgat, colddays_harvestgat,  &
                      rothrlosgat,gavglaigat, nppgat, &
-                     nepgat, hetroresgat, autoresgat, soilrespgat, &
+                     nepgat, nepCMIPgat, hetroresgat, autoresgat, soilrespgat, &
                      rmgat, rggat, nbpgat, litresgat, &
                      socresgat, gppgat, dstcemlsgat, litrfallgat, &
                      litrfallveggat, humiftrsgat, rmlgat, &
@@ -1379,7 +1380,7 @@ contains
                      tymaxlairow, vgbiomasrow, &
                      gavgltmsrow, stmhrlosrow, colddays_leaffallrow, colddays_harvestrow, &
                      rothrlosrow, gavglairow, npprow, &
-                     neprow, hetroresrow, autoresrow, soilresprow, &
+                     neprow, nepCMIProw, hetroresrow, autoresrow, soilresprow, &
                      rmrow, rgrow, nbprow, litresrow, &
                      socresrow, gpprow, dstcemlsrow, litrfallrow, &
                      litrfallvegrow, humiftrsrow, rmlrow, &
@@ -1518,7 +1519,7 @@ contains
                          rothrlosgat(ilg,icc), &
                          gavglaigat(ilg)
     !
-    real, intent(out) :: nppgat(ilg), nepgat(ilg), &
+    real, intent(out) :: nppgat(ilg), nepgat(ilg), nepCMIPgat(ilg), &
                          hetroresgat(ilg), autoresgat(ilg), &
                          soilrespgat(ilg), rmgat(ilg), rggat(ilg), &
                          nbpgat(ilg), litresgat(ilg), &
@@ -1619,7 +1620,7 @@ contains
                         rothrlosrow(nlat,nmos,icc), &
                         gavglairow(nlat,nmos)
     !
-    real, intent(in) :: npprow(nlat,nmos), neprow(nlat,nmos), &
+    real, intent(in) :: npprow(nlat,nmos), neprow(nlat,nmos), nepCMIProw(nlat,nmos), &
                         hetroresrow(nlat,nmos), autoresrow(nlat,nmos), &
                         soilresprow(nlat,nmos), rmrow(nlat,nmos), &
                         rgrow(nlat,nmos), &
@@ -1814,6 +1815,7 @@ contains
       gavglaigat(k)   = gavglairow(ilmos(k),jlmos(k))
       nppgat(k)       = npprow(ilmos(k),jlmos(k))
       nepgat(k)       = neprow(ilmos(k),jlmos(k))
+      nepCMIPgat(k)   = nepCMIProw(ilmos(k),jlmos(k))
       hetroresgat(k)  = hetroresrow(ilmos(k),jlmos(k))
       autoresgat(k)   = autoresrow(ilmos(k),jlmos(k))
       soilrespgat(k)  = soilresprow(ilmos(k),jlmos(k))

@@ -458,6 +458,7 @@ module ctemStateVars
     real, dimension(nlat,nmos) :: lucsocinn   !< luc related inputs to soil N pool of N (g N m^-2 day^-1)
     real, dimension(nlat,nmos) :: npp                   !< net primary productivity
     real, dimension(nlat,nmos) :: nep                   !< net ecosystem productivity
+    real, dimension(nlat,nmos) :: nepCMIP               !< net ecosystem productivity 
     real, dimension(nlat,nmos) :: nbp                   !< net biome productivity
     real, dimension(nlat,nmos) :: gpp                   !< gross primary productivity
     real, dimension(nlat,nmos) :: hetrores              !< heterotrophic respiration
@@ -740,6 +741,7 @@ module ctemStateVars
 
     real, dimension(ilg)   :: npp        !< net primary productivity
     real, dimension(ilg)   :: nep        !< net ecosystem productivity
+    real, dimension(ilg)   :: nepCMIP        !< net ecosystem productivity
     real, dimension(ilg)   :: nbp        !< net biome productivity
     real, dimension(ilg)   :: gpp        !< gross primary productivity
     real, dimension(ilg)   :: hetrores   !< heterotrophic respiration
@@ -1037,6 +1039,7 @@ module ctemStateVars
     real, dimension(nlat,nmos,icc) :: soilres_mo    !<
     real, dimension(nlat,nmos,iccp1) :: totcmass_mo   !<
     real, dimension(nlat,nmos,iccp1) :: nep_mo        !<
+    real, dimension(nlat,nmos,iccp1) :: nepCMIP_mo        !<
     real, dimension(nlat,nmos,iccp1) :: hetrores_mo   !<
     real, dimension(nlat,nmos,iccp1) :: nbp_mo        !<
     real, dimension(nlat,nmos,icc) :: emit_co2_mo  !<
@@ -1181,6 +1184,7 @@ module ctemStateVars
     real, dimension(nlat) :: gpp_mo_g      !<
     real, dimension(nlat) :: vcmax0_mo_g   !<
     real, dimension(nlat) :: nep_mo_g      !<
+    real, dimension(nlat) :: nepCMIP_mo_g      !<
     real, dimension(nlat) :: nbp_mo_g      !<
     real, dimension(nlat) :: hetrores_mo_g !<
     real, dimension(nlat) :: autores_mo_g  !<
@@ -1333,6 +1337,7 @@ module ctemStateVars
     real, dimension(nlat,nmos) :: soilnmas_mo_t    !<
     real, dimension(nlat,nmos) :: nvgbiomas_mo_t   !<
     real, dimension(nlat,nmos) :: nep_mo_t      !<
+    real, dimension(nlat,nmos) :: nepCMIP_mo_t      !<
     real, dimension(nlat,nmos) :: hetrores_mo_t !<
     real, dimension(nlat,nmos) :: nbp_mo_t      !<
     real, dimension(nlat,nmos) :: emit_co2_mo_t !<
@@ -1488,6 +1493,7 @@ module ctemStateVars
     real, dimension(nlat,nmos,iccp2) :: soilnmas_yr     !<
     real, dimension(nlat,nmos,icc) :: nvgbiomas_yr    !<
     real, dimension(nlat,nmos,iccp1) :: nep_yr     !<
+    real, dimension(nlat,nmos,iccp1) :: nepCMIP_yr     !<
     real, dimension(nlat,nmos,icc) :: litrfall_yr    !<
     real, dimension(nlat,nmos,iccp1) :: hetrores_yr !<
     real, dimension(nlat,nmos,iccp1) :: nbp_yr     !<
@@ -1618,6 +1624,7 @@ module ctemStateVars
     real, dimension(nlat) :: re_alloc_r2l_yr_g  !<
     real, dimension(nlat) :: re_alloc_sr2l_yr_g !<
     real, dimension(nlat) :: nep_yr_g      !<
+    real, dimension(nlat) :: nepCMIP_yr_g      !<
     real, dimension(nlat) :: nbp_yr_g      !<
     real, dimension(nlat) :: hetrores_yr_g !<
     real, dimension(nlat) :: autores_yr_g  !<
@@ -1771,6 +1778,7 @@ module ctemStateVars
     real, dimension(nlat,nmos) :: soilnmas_yr_t    !<
     real, dimension(nlat,nmos) :: nvgbiomas_yr_t   !<
     real, dimension(nlat,nmos) :: nep_yr_t      !<
+    real, dimension(nlat,nmos) :: nepCMIP_yr_t      !<
     real, dimension(nlat,nmos) :: litrfall_yr_t   !<
     real, dimension(nlat,nmos) :: hetrores_yr_t !<
     real, dimension(nlat,nmos) :: nbp_yr_t      !<
@@ -1885,6 +1893,7 @@ contains
     vrot%co2conc = 0.0
     vrot%npp = 0.0
     vrot%nep = 0.0
+    vrot%nepCMIP = 0.0
     vrot%hetrores = 0.0
     vrot%autores = 0.0
     vrot%soilcresp = 0.0
@@ -2260,6 +2269,7 @@ contains
       ctem_grd_mo%re_alloc_r2l_mo_g(i) = 0.0
       ctem_grd_mo%re_alloc_sr2l_mo_g(i)= 0.0
       ctem_grd_mo%nep_mo_g(i) = 0.0
+      ctem_grd_mo%nepCMIP_mo_g(i) = 0.0
       ctem_grd_mo%nbp_mo_g(i) = 0.0
       ctem_grd_mo%hetrores_mo_g(i) = 0.0
       ctem_grd_mo%autores_mo_g(i) = 0.0
@@ -2367,6 +2377,7 @@ contains
         ctem_tile_mo%re_alloc_r2l_mo_t(i,m) = 0.0
         ctem_tile_mo%re_alloc_sr2l_mo_t(i,m) = 0.0
         ctem_tile_mo%nep_mo_t(i,m) = 0.0
+        ctem_tile_mo%nepCMIP_mo_t(i,m) = 0.0
         ctem_tile_mo%nbp_mo_t(i,m) = 0.0
         ctem_tile_mo%hetrores_mo_t(i,m) = 0.0
         ctem_tile_mo%autores_mo_t(i,m) = 0.0
@@ -2477,6 +2488,7 @@ contains
           ctem_mo%re_alloc_r2l_mo(i,m,j) = 0.0
           ctem_mo%re_alloc_sr2l_mo(i,m,j) = 0.0
           ctem_mo%nep_mo(i,m,j) = 0.0
+          ctem_mo%nepCMIP_mo(i,m,j) = 0.0
           ctem_mo%nbp_mo(i,m,j) = 0.0
           ctem_mo%hetrores_mo(i,m,j) = 0.0
           ctem_mo%autores_mo(i,m,j) = 0.0
@@ -2556,6 +2568,7 @@ contains
         end do
 
         ctem_mo%nep_mo(i,m,iccp1) = 0.0
+        ctem_mo%nepCMIP_mo(i,m,iccp1) = 0.0
         ctem_mo%nbp_mo(i,m,iccp1) = 0.0
         ctem_mo%hetrores_mo(i,m,iccp1) = 0.0
         ctem_mo%humiftrsveg_mo(i,m,iccp1) = 0.0
@@ -2668,6 +2681,7 @@ contains
       ctem_grd_yr%re_alloc_r2l_yr_g(i) = 0.0
       ctem_grd_yr%re_alloc_sr2l_yr_g(i)= 0.0
       ctem_grd_yr%nep_yr_g(i) = 0.0
+      ctem_grd_yr%nepCMIP_yr_g(i) = 0.0
       ctem_grd_yr%nbp_yr_g(i) = 0.0
       ctem_grd_yr%hetrores_yr_g(i) = 0.0
       ctem_grd_yr%autores_yr_g(i) = 0.0
@@ -2805,6 +2819,7 @@ contains
         ctem_tile_yr%re_alloc_r2l_yr_t(i,m) = 0.0
         ctem_tile_yr%re_alloc_sr2l_yr_t(i,m) = 0.0
         ctem_tile_yr%nep_yr_t(i,m) = 0.0
+        ctem_tile_yr%nepCMIP_yr_t(i,m) = 0.0
         ctem_tile_yr%nbp_yr_t(i,m) = 0.0
         ctem_tile_yr%hetrores_yr_t(i,m) = 0.0
         ctem_tile_yr%autores_yr_t(i,m) = 0.0
@@ -2944,6 +2959,7 @@ contains
           ctem_yr%re_alloc_r2l_yr(i,m,j) = 0.0
           ctem_yr%re_alloc_sr2l_yr(i,m,j) = 0.0
           ctem_yr%nep_yr(i,m,j) = 0.0
+          ctem_yr%nepCMIP_yr(i,m,j) = 0.0
           ctem_yr%nbp_yr(i,m,j) = 0.0
           ctem_yr%hetrores_yr(i,m,j) = 0.0
           ctem_yr%autores_yr(i,m,j) = 0.0
@@ -3014,6 +3030,7 @@ contains
 
         ctem_yr%hetrores_yr(i,m,iccp1) = 0.0
         ctem_yr%nep_yr(i,m,iccp1) = 0.0
+        ctem_yr%nepCMIP_yr(i,m,iccp1) = 0.0
         ctem_yr%nbp_yr(i,m,iccp1) = 0.0
         ctem_yr%totcmass_yr(i,m,iccp1) = 0.0
 
