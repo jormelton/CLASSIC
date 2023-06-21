@@ -474,7 +474,7 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
           ! Evaporation coefficient, evbeta, is controlled by moss in peatlands         ! Rose: feather mosses: coeff will be different
           evbeta(i) = cevapmoss(i)
           ievap(i) = ievapmoss(i)                                                   ! Rose: change error message accordingly
-          if (ipeatland(i) > 2) print*,'Warning: energBalNoVegSolve - check if correctly setup for ipeatland > 2'
+          !if (ipeatland(i) > 2) print*,'Warning: energBalNoVegSolve - check if correctly setup for ipeatland > 2'
         end if
 
         QZERO(I) = EVBETA(I) * Q0SAT(I) + (1.0 - EVBETA(I)) * QA(I)

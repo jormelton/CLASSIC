@@ -243,7 +243,7 @@ contains
     ! Litter over the bare fraction
     !
     do i = il1,il2 ! loop 280
-      if (ipeatland(i) == 0) then ! Over the non-peatland areas.        ! Rose: also valid for ipeatland /= 3 because feather mosses so not bare ground
+      if (ipeatland(i) == 0) then ! Over the non-peatland areas.        ! Rose: just ==0 ok since when ==3, it's covered in feather mosses and not bare ground
         littempor = 0.
         litrestemp = 0.
         humtrstemp = 0.
@@ -287,7 +287,7 @@ contains
     !
     do j = 1,icc ! loop 300
       do i = il1,il2 ! loop 310
-        if (ipeatland(i) == 0) then ! Over the non-peatland regions       ! Rose: also valid for uplands? see how feather mosses impact respiration
+        if (ipeatland(i) == 0) then ! Over the non-peatland regions       ! Rose: no respiration bc bareground. so again, not for ipeatland == 3
           soiltempor = 0.
           scresveg_temp = 0.
           humtrstemp = 0.

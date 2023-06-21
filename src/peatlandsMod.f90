@@ -122,7 +122,7 @@ contains
 
     do i =  il1,il2 ! loop 200
 
-      if (ipeatland(i) > 0) then ! only do for regions with moss.
+      if (ipeatland(i) == 1 .or. ipeatland(i) ==2) then ! only do for regions with moss.  ! Rose: changed from > 0 to 1 or 2 for now. will need to be changed for feather moss photosynthesis
         
         tsurf(i) = tsurfk(i) - tfrez
         tmossk(i) = tsurfk(i)
@@ -174,6 +174,17 @@ contains
           else
             g_moss (i) = - 0.000447 * fwmoss(i) + 0.0489
           end if
+
+          ! Rose: same structure as above for sphagnum, but with feather moss equation. also from Williams & Flanagan, 1998.
+          ! make if/else statement with if ipeatland == 1 or 2 then sphagnum, else feather? (currently in an "if 1 or 2" statement)
+          
+          ! if (fwmoss(i) <= 12.0) then     ! Rose: 12.0? sphagnum: W&F98 say 17 but here it's 13, and linear instead of cst after...
+            !g_moss = - 0.0194 + 0.021 * fwmoss(i) - 0.00446 * (fwmoss(i)) &
+                      !** 2 + 0.000455 * (fwmoss(i)) ** 3 - 0.0000248 * &
+                      !(fwmoss(i)) ** 4 + 0.000000592 * (fwmoss(i)) ** 5
+          !else
+            ! g_moss (i) = (linear equation?)
+          !end if
 
           g_moss (i) = g_moss(i) * 1000000.0
           g_moss(i) = max(0.0,g_moss(i))

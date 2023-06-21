@@ -109,8 +109,8 @@ contains
       ! Quick warning check to make sure only fens and bogs are considered as presently 
       ! formulated. If other systems are considered (such as moss on uplands), this scheme 
       ! will need to be adapted so stop the user now.
-      if (ipeatland(i) > 2) then 
-        print*,'Error: heterotrophicRespiration - not yet setup for ipeatland > 2'          ! Rose: to change: >3
+      if (ipeatland(i) > 3) then 
+        print*,'Error: heterotrophicRespiration - not yet setup for ipeatland > 3'          ! Rose: to change: >3
         call errorHandler('heterotrophicRespiration', - 1)
       end if 
     end do
@@ -465,7 +465,7 @@ contains
         !> Find the heterotrophic respiration rate constant in the oxic and
         !! anoxic (unit in yr-1), based on Fig.2b in Frolking 2001
 
-        if (ipeatland(i) == 1) then ! bogs                                ! Rose: else if fens... add else for ipeatland = 3
+        if (ipeatland(i) == 1) then ! bogs                                ! Rose: else if fens... add else for ipeatland = 3 (?)
           if (ewtable(i) < 0.0) then ! flooded
 
             ratescpo(i) = 0.0
@@ -651,8 +651,8 @@ contains
       ! Quick warning check to make sure only fens and bogs are considered as presently 
       ! formulated. If other systems are considered (such as moss on uplands), this scheme 
       ! will need to be adapted so stop the user now.
-      if (ipeatland(i) > 2) then 
-        print*,'Error: updatePoolsHetResp - not yet setup for ipeatland > 2' ! Rose: > 3 (will be setup for ipeatland = 3)
+      if (ipeatland(i) > 3) then 
+        print*,'Error: updatePoolsHetResp - not yet setup for ipeatland > 3' ! Rose: > 3 (will be setup for ipeatland = 3)
         call errorHandler('updatePoolsHetResp', - 1)
       end if 
     end do

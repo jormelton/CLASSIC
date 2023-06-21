@@ -373,8 +373,8 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
   do I = 1,ILG
     QSWNVC(I) = 0.0
     !    initialize QSWNVG to be used in mossPht.f90 ---
-    if (ipeatland(i) > 0) then !FLAG, why is this needed only for peatlands? JM   ! Rose: (would be initialized for uplands too?)
-      qswnvg(i) = 0.0
+    if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then !FLAG, why is this needed only for peatlands? JM   ! Rose: (would be initialized for uplands too?)
+      qswnvg(i) = 0.0                                                       ! Rose: for now, changed  >0 for ==1 or 2.
     end if
   end do
 
@@ -705,7 +705,7 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
         else
           ievap(i) = ievapmoss(i)
           evbeta(i) = cevapmoss(i)
-          if (ipeatland(i) > 2) print*,'Warning: energBalVegSolve - check if correctly setup for ipeatland > 2' ! Rose: verify
+          !if (ipeatland(i) > 2) print*,'Warning: energBalVegSolve - check if correctly setup for ipeatland > 2' ! Rose: verify
         end if
         QZERO(I) = EVBETA(I) * Q0SAT(I) + (1.0 - EVBETA(I)) * QAC(I)
         if (QZERO(I) > QAC(I) .and. IEVAP(I) == 0) then
