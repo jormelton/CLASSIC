@@ -276,7 +276,7 @@ contains
                         !print *, "controlVector(j,:) = ",controlVector(j,:)
                         call errorHandler('moveSplitCopyTiles', -3)
                         exit wloop2
-                    else if(inputVector(j,i) == 0 .and. FAREROT(j,i) == 0.0 .and. controlVector(j,i) == 1) then
+                    else if(inputVector(j,i) == 0 .and. FAREROT(j,i) == 0.0 .and. abs(controlVector(j,i)) == 1) then
                         outputIndex(j) = i
                     end if
                     i = i + 1
@@ -292,7 +292,7 @@ contains
                         !print *, "controlVector(j,:) = ",controlVector(j,:)
                         call errorHandler('moveSplitCopyTiles', -3)
                         exit wloop3
-                    else if(inputVector(j,i) == 0 .and. FAREROT(j,i) == 0.0 .and. controlVector(j,i) == 1) then
+                    else if(inputVector(j,i) == 0 .and. FAREROT(j,i) == 0.0 .and. abs(controlVector(j,i)) == 1) then
                         outputIndex(j) = i
                     end if
                     i = i + 1
@@ -1055,7 +1055,7 @@ contains
     do i =1,nlat
         actMax(i) = FINDLOC(FAREROT(i,:) > 0.0,VALUE = .true.,DIM = 1,BACK = .true.)
         if(ANY(FAREROT(i,1:actMax(i)) == 0.0)) then
-            inactMax(i) = FINDLOC(FAREROT(i,1:actMax(i)) == 0.0,VALUE = .true.,DIM = 1,BACK = .true.)
+            inactMax(i) = FINDLOC(FAREROT(i,1:actMax(i)) == 0.0,VALUE = .true.,DIM = 1,BACK = .false.)
         else
             inactMax(i) = nmos
         end if
@@ -1063,8 +1063,16 @@ contains
 
     mv_cnt(:) = 0
 
-    do while(ANY(inactMax(:) < actMax(:)))
+    wloop6: do while(ANY(inactMax(:) < actMax(:)))
         do i =1,nlat
+
+            if(mv_cnt(i) > nmos) then
+                write(6, * ) 'too many attempts to left shift'
+                !print *, "move left error: inact = ",inactMax(i)," act = ",actMax(i), " vals = ",FAREROT(i,:), " i = ",i,"mv count = ",mv_cnt(i), "controlVector(i,:) = ", controlVector(i,:)
+                call errorHandler('cleanTiles', -7)
+                exit wloop6
+            end if
+
             !use to verify these left shifts
             !print *, "move left requred: inact = ",inactMax(i)," act = ",actMax(i), " vals = ",FAREROT(i,:), " i = ",i,"mv count = ",mv_cnt(i)  
             inputVector(i,:) = 0
@@ -1076,7 +1084,7 @@ contains
             else
                 mode(i) = "skip"
             end if
-        end do
+       end do
         
         call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,setupflag,outputIndex, &
                     ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
@@ -1105,7 +1113,7 @@ contains
             end if
             !print *, "move left w update: inact = ",inactMax(i)," act = ",actMax(i), " vals = ",FAREROT(i,:), " i = ",i,"mv count = ",mv_cnt(i) 
         end do 
-    end do
+    end do wloop6
 
   end subroutine cleanTiles
   !! @}

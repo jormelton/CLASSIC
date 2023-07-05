@@ -484,9 +484,9 @@ contains
       !print *,"prsfirerow = ", prsfirerow
 
       !decide if harvest need to occur and select the appropriate case probably the simplified dyn cases are not needed
-      if (any(timharvrow(:) > 0.0) .and. dynamicTilingOn .and. .not.(prescribedFire)) then
+      if (any(timharvrow(:) > 0.0) .and. dynamicTilingOn .and. timberHarvest .and. .not.(prescribedFire)) then
         title = 'timhar'
-      else if (any(prsfirerow(:) > 0.0) .and. dynamicTilingOn .and. .not.(timberHarvest)) then
+      else if (any(prsfirerow(:) > 0.0) .and. dynamicTilingOn .and. prescribedFire .and. .not.(timberHarvest) ) then
         title = 'prefire'
       else if ((any(timharvrow(:) > 0.0) .or. any(prsfirerow(:) > 0.0)) .and. dynamicTilingOn .and. prescribedFire .and. timberHarvest) then
         title = 'firehar'
