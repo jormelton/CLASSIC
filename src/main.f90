@@ -498,16 +498,17 @@ contains
 
         write( * , * )'IYEAR = ',IYEAR,'runyr = ',runyr,'Loop count = ',lopcount,'/',metLoop
 
-        !if (dynamicTilingOn) then
-          ! If dynamic tiling is on only write to the restart file if it's 
-          ! the last timestep as the file is likely large
+        if (dynamicTilingOn .or. (nmos > 3)) then
+          ! If dynamic tiling is on or more than 3 tiles are used 
+          ! only write to the restart file if it's the last timestep 
+          ! as the file is large and computationally expensive to write
           if (lopcount == metLoop) then
             call write_restart(lonIndex,latIndex)
           end if 
-        !else
+        else
         !  !If dynamic tiling is off the restart file is written more frequently
-        !  call write_restart(lonIndex,latIndex)
-        !end if
+          call write_restart(lonIndex,latIndex)
+        end if
 
         ! Increment the runyr
         runyr = runyr + 1
