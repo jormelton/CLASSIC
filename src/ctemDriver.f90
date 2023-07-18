@@ -864,7 +864,6 @@ contains
     call calcNEP(il1, il2, ilg, nppveg, hetrsveg, fg, npp, hetrores, & ! In
                  nep, nepveg) ! Out
 
-
     if (doMethane) then 
       
       !> Find CH4 wetland area (if not prescribed) and emissions:
@@ -903,7 +902,6 @@ contains
                                   reprocost, ntchlveg, ntchsveg, ntchrveg, & ! Out
                                   repro_cost_g, tracerReproCost) ! Out
 
-
     !! The phenology subroutine determines leaf status for each pft and calculates leaf litter.
     !! the phenology subroutine uses soil temperature (tbar) and root temperature. however,
     !! since CTEM doesn't make the distinction between canopy over ground, and canopy over
@@ -923,7 +921,6 @@ contains
                    gl2bl_grass_cflux, bl2ltr_grass_cflux, & !Out
                    flhrloss, flhrloss_ns, flhrloss_s, leaflitr, leaflitr_ns, leaflitr_s, & !In/Out
                    tracerLeafLitr) ! Out
-
 
     !> While leaf litter is calculated in the phenology subroutine, stem
     !! and root turnover is calculated in the turnoverStemRoot subroutine.

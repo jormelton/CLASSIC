@@ -463,7 +463,7 @@ contains
             HCPSROT(i,outputIndex(i),:) = HCPSROT(i,headTile(i),:) 
             THPROT(i,outputIndex(i),:) = THPROT(i,headTile(i),:) 
 
-            !> set lfstatus to zero so it's value is re-set by phenology.f90
+            !> lfstatus could be set to zero so it's value is re-set by phenology.f90
             ! lfstatusrow(i,outputIndex(i),:) = 0
         end if
     end do
@@ -496,12 +496,6 @@ contains
     gleafmassrow = weightedAvg3d(gleafmassrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
     tileAgerow = weightedAvg2d(tileAgerow,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
 
-    !then these values can be easily calculated
-    gleafmasrow = gleafmas_NSrow + gleafmassrow
-    stemmassrow = stemmass_NSrow + stemmasssrow
-    rootmassrow = rootmass_NSrow + rootmasssrow
-    flhrlossrow = flhrloss_nsrow + flhrloss_srow
-
     !these are partial pressures in Pa they should be very similar to the mass related variables
     co2i1cgrow = weightedAvg3d(co2i1cgrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
     co2i1csrow = weightedAvg3d(co2i1csrow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
@@ -513,7 +507,7 @@ contains
     maxAnnualActLyrROT = weightedAvg2d(maxAnnualActLyrROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
     tymaxlairow = weightedAvg3d(tymaxlairow,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
 
-    !leaf status is set to zero rather than using the majority value
+    !leaf status is set to the majority value
     lfstatusrow = majorityarea3d(lfstatusrow,icc,nlat,nmos,inputLength,outputIndex,inputIndex,FAREROT,mode)
 
     !these are more complex variables which are again average
@@ -549,6 +543,12 @@ contains
     TACROT = weightedAvg2d(TACROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
     QACROT = weightedAvg2d(QACROT,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
     ITCTROT = 0
+
+    !then these values can be easily calculated
+    gleafmasrow = gleafmas_NSrow + gleafmassrow
+    stemmassrow = stemmass_NSrow + stemmasssrow
+    rootmassrow = rootmass_NSrow + rootmasssrow
+    flhrlossrow = flhrloss_nsrow + flhrloss_srow
 
     !> if tracers are on we also copy all the related variables 
     if (useTracer > 0) then

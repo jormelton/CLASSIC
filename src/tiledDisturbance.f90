@@ -764,16 +764,17 @@ contains
           if(prsfirerow(i) > 0.0) then
 
             !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
+            !it also prevents the model from requesting burned areas that are too high
             fcancmxcrop(i) = 0.0
             do j = 1,icc
               if (crop(j)) then
                 fcancmxcrop(i) = fcancmxcrop(i) + fcancmxrow(i,FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1),j)
               end if
             end do
-            FAREAROUT(i) = min(sum(FAREROT(i,:)), (prsfirerow(i) / (sum(FAREROT(i,:)) - (sum(FAREROT(i,:)) - sum(fcancmxrow(i,FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1),:))) - fcancmxcrop(i))))
+            FAREAROUT(i) = min(0.99999, sum(FAREROT(i,:)), (prsfirerow(i) / (sum(FAREROT(i,:)) - (sum(FAREROT(i,:)) - sum(fcancmxrow(i,FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1),:))) - fcancmxcrop(i))))
             mode(i) = "split" 
 
-            if(FAREAROUT(i) + timharvrow(i) > 1) then
+            if(FAREAROUT(i) + timharvrow(i) >= 1.0) then
 
               !If this trips it is likely becuase the burned fraction requested in the input file exceeds 
               !the not about to be harvested/non-vegetated/non-crop area avaliable in the grid cell
@@ -784,7 +785,19 @@ contains
               write(6, * )  "prior requested total area = ", FAREAROUT(i) + timharvrow(i)
               write(6, * )  "harvested area = ", timharvrow(i)
 
+              if (timharvrow(i) < 0.0) then
+                timharvrow(i) = 0.0
+              else if (timharvrow(i) >= 1.0) then
+                timharvrow(i) = 0.99999
+              end if
+
               FAREAROUT(i) = (sum(FAREROT(i,:)) - timharvrow(i))
+
+              if (FAREAROUT(i) < 0.0) then
+                FAREAROUT(i) = 0.0
+              else if (FAREAROUT(i) >= 1.0) then
+                FAREAROUT(i) = 0.99999
+              end if
 
               write(6, * )  "burned area used = ", FAREAROUT(i)
               write(6, * )  "new requested total area = ", FAREAROUT(i) + timharvrow(i)
@@ -943,9 +956,9 @@ contains
                 fcancmxcrop(i) = fcancmxcrop(i) + fcancmxrow(i,1,j)
               end if
             end do
-            prsfirearearow(i,1) = min(1.0, (prsfirerow(i) / (1.0 - (1.0 - sum(fcancmxrow(i,1,:))) - fcancmxcrop(i))))
+            prsfirearearow(i,1) = min(0.99999, FAREROT(i,1), (prsfirerow(i) / (FAREROT(i,1) - (FAREROT(i,1) - sum(fcancmxrow(i,1,:))) - fcancmxcrop(i))))
 
-            if((timharvarearow(i,1) + prsfirearearow(i,1)) > 1.0) then
+            if((timharvarearow(i,1) + prsfirearearow(i,1)) >= 1.0) then
 
               !If this trips it is likely becuase the burned fraction requested in the input file exceeds 
               !the not about to be harvested/non-vegetated/non-crop area avaliable in the grid cell
@@ -956,7 +969,19 @@ contains
               write(6, * ) "prior requested total area = ", timharvarearow(i,1) + prsfirearearow(i,1)
               write(6, * ) "harvested area = ", timharvarearow(i,1)
 
-              prsfirearearow(i,1) = (1.0 - timharvarearow(i,1))
+              if (timharvrow(i) < 0.0) then
+                timharvrow(i) = 0.0
+              else if (timharvrow(i) >= 1.0) then
+                timharvrow(i) = 0.99999
+              end if
+
+              prsfirearearow(i,1) = (FAREROT(i,1) - timharvarearow(i,1))
+
+              if (prsfirearearow(i,1) < 0.0) then
+                prsfirearearow(i,1) = 0.0
+              else if (prsfirearearow(i,1) >= 1.0) then
+                prsfirearearow(i,1) = 0.99999
+              end if
 
               write(6, * )  "burned area used = ", prsfirearearow(i,1)
               write(6, * )  "new requested total area = ", timharvarearow(i,1) + prsfirearearow(i,1)
