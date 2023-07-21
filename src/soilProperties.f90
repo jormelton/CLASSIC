@@ -262,7 +262,7 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
           if (ipeatland(i,m) > 0) then ! Peatland flag, 1 = bog, 2 = fen            
             if (j == 1) then ! First layer is moss                            ! Rose: layers may be different for upland mosses
               thpor(i,m,j)  = thpmoss(1)
-              thlret(i,m,j) = thrmoss
+              thlret(i,m,j) = thrmoss(1)
               thlmin(i,m,j) = thmmoss
               bi(i,m,j)     = bmoss
               psisat(i,m,j) = psismoss
