@@ -510,7 +510,7 @@ module classicParams
   ! peatland parameters used in other subroutines:
 
   real :: zolnmoss                    !< natual logarithm of roughness length of moss surface.
-  real :: thpmoss                     !< pore volume of moss (\f$m^3/m^3\f$)
+  real, dimension(2) :: thpmoss                     !< pore volume of moss (\f$m^3/m^3\f$)
   real :: thrmoss                     !< Liquid water retention capacity of moss (\f$m^3/m^3\f$)
   real :: thmmoss                     !< residual liquid water content after freezing or evaporation of moss (\f$m^3/m^3\f$)
   real :: bmoss                       !< Clapp and Hornberger empirical "b" parameter of moss

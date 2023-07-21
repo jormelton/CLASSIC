@@ -1257,7 +1257,7 @@ kn(13:15) = 0.50, 0.50, 0.00,
         zolnmoss = -6.57,           !! Based upon: roughness length as 0.0014 for momentum (Oke 1997, Raddatz et al, 2009)
 
         !< pore volume of moss ($m^3/m^3$)
-        thpmoss = 0.98,             !! Based upon: 0.89 Price and Whittington 2010, 98.2 (Sphagnum) and 98.9 (feather) in
+        thpmoss(1:2) = 0.98, 0.99,            !! Based upon: 0.89 Price and Whittington 2010, 98.2 (Sphagnum) and 98.9 (feather) in
                                     !! O'Donnell et al. 2009; 0.90 in Berlinger et al.2001
 
         !< Liquid water retention capacity of moss ($m^3/m^3$)

@@ -261,7 +261,7 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
           ! peatlands are peat on top of bedrock.
           if (ipeatland(i,m) > 0) then ! Peatland flag, 1 = bog, 2 = fen            
             if (j == 1) then ! First layer is moss                            ! Rose: layers may be different for upland mosses
-              thpor(i,m,j)  = thpmoss
+              thpor(i,m,j)  = thpmoss(1)
               thlret(i,m,j) = thrmoss
               thlmin(i,m,j) = thmmoss
               bi(i,m,j)     = bmoss
