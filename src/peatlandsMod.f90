@@ -227,7 +227,7 @@ contains
           !! observed range of rmlmoss 0.60 to 1.60 umol/m2/s (e.g. Adkinson 2006)        ! Rose: range for feather mosses??
 
           q10rmlmos(i) = (3.22 - (0.046 * tmoss(i))) ** ((tmoss(i) - 25.0)/10.0)
-          rmlmoss(i) = rmlmoss25 * mwce(i) * q10rmlmos(i)
+          rmlmoss(i) = rmlmoss25(1) * mwce(i) * q10rmlmos(i)
 
           !> Moss photosynthesis
           !! calculate bc (coefficient used for Wc, limited by Rubisco)
