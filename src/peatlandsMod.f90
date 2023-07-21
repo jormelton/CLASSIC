@@ -276,7 +276,7 @@ contains
            
           ! find the  electron trasport rate in mosses
           if (jmax(i) > 0.0) then
-            photon(i) = alpha_moss * parm(i)/sqrt(1.0 + (alpha_moss ** 2 * parm(i) ** 2/(jmax(i) ** 2)))
+            photon(i) = alpha_moss(1) * parm(i)/sqrt(1.0 + (alpha_moss(1) ** 2 * parm(i) ** 2/(jmax(i) ** 2)))
           else
             photon(i) = 0.0    
           end if

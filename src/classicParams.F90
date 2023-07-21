@@ -499,7 +499,7 @@ module classicParams
   real :: evc                         !< Activation energy for carboxylation (\f$J mol^{-1}\f$) at 25C
   real :: sj                          !< Constant affecting J at low temperature (\f$J mol^{-1}\f$) at 25C
   real :: hj                          !< Constant affecting J at high temperature (\f$J mol^{-1}\f$) at 25C
-  real :: alpha_moss                  !< Efficiency of conversion of incident photons into electrons(mol electron/mol photon),
+  real, dimension(2) :: alpha_moss                  !< Efficiency of conversion of incident photons into electrons(mol electron/mol photon),
 
   ! decp subroutine parameters:
 

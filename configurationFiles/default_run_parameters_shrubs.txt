@@ -1236,7 +1236,7 @@ kn(13:15) = 0.50, 0.50, 0.00,
         hj=220300.0,      !! Based upon: 220300 Macadamia integrifolia and Litchi chinesis Lloyd et al. (1995) 206083 Pinus radiata (Wilson et al. 2000)
 
         !< Efficiency of conversion of incident photons into electrons(mol electron/mol photon)
-        alpha_moss=0.21,    !! not sensitive, alpha = 0.21 Flanagan's value for sphagnum and pleurozium alpha = 0.3 (Seel et al.,1992) for
+        alpha_moss(1:2)=0.21, 0.3,    !! not sensitive, alpha = 0.21 Flanagan's value for sphagnum and pleurozium alpha = 0.3 (Seel et al.,1992) for
                             !! T. ruraliformis and d. palustris
 
     ! decp subroutine parameters:
