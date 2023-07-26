@@ -536,7 +536,7 @@ module classicParams
 
   real ::   grescoefmoss               !< Moss growth respiration coefficient
   real ::   rmortmoss                  !< Moss mortality rate constant (year-1)
-  real ::   humicfacmoss               !< Humification ratio of moss litter
+  real, dimension(2) ::   humicfacmoss               !< Humification ratio of moss litter
 
   ! phenology.f90 parameters: ----------
 

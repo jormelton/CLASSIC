@@ -825,7 +825,7 @@ contains
       end do 
       ! For peatlands, we additionally add moss values to the grid (litter respiration and moss root respiration). 
       if (ipeatland(i) > 0) then 
-        humstepmoss(i) = humicfacmoss * ltrestepmoss(i)    ! kgC/m2/dt
+        humstepmoss(i) = humicfacmoss(1) * ltrestepmoss(i)    ! kgC/m2/dt
         humiftrs(i)  = humiftrs(i) + humstepmoss(i) * (963.62 / deltat)! umol/m2/s    
         
         !> Update the moss litter and peat soil C pools based on their respiration rates
