@@ -1274,7 +1274,7 @@ kn(13:15) = 0.50, 0.50, 0.00,
         psismoss =0.0103,           !! Based upon: moss and peat using same values in Berlinger et al. 2001
 
         !< Saturated hydrualic conductivity of moss (m)
-        grksmoss = 1.83E-3,         !! The saturated hydrualic conductivity is much higher in living moss than lower
+        grksmoss(1:2) = 1.83E-3, 1.83E-3,        !! The saturated hydrualic conductivity is much higher in living moss than lower
                                     !! layer (Price et al. 2008). 1.83E-3 for 5cm moss, their value of 10cm moss is
                                     !! 2.45E-4, similar to fibric here
 

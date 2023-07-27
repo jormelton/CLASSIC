@@ -266,7 +266,7 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
               thlmin(i,m,j) = thmmoss
               bi(i,m,j)     = bmoss
               psisat(i,m,j) = psismoss
-              grksat(i,m,j) = grksmoss
+              grksat(i,m,j) = grksmoss(1)
               hcps(i,m,j) = hcpmoss
               tcs(i,m,j) = tcom
             else if (j == 2) then ! Next treated as fibric peat

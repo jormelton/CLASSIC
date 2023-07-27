@@ -515,7 +515,7 @@ module classicParams
   real :: thmmoss                     !< residual liquid water content after freezing or evaporation of moss (\f$m^3/m^3\f$)
   real :: bmoss                       !< Clapp and Hornberger empirical "b" parameter of moss
   real :: psismoss                    !< Soil moisure suction at saturation of moss (m)
-  real :: grksmoss                    !< Saturated hydrualic conductivity of moss (m)
+  real, dimension(2) :: grksmoss                    !< Saturated hydrualic conductivity of moss (m)
   real :: hcpmoss                     !< Volumetric heat capacity of moss (\f$J m^{-3} K^{-1}\f$)
 
   ! real :: sphms = 2.70E3      !< Specific heat of moss layer (\f$J m^{-2} K^{-1}\f$) ! FLAG NOT USED also check units - written as J/kg/K. JM Sep 26 2016
