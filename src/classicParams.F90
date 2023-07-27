@@ -486,7 +486,7 @@ module classicParams
   ! mossPht subroutine parameters
   
   real, dimension(2) :: mossMaxSnow                 !< Maximum snow depth under which moss photosynthesis is allowed to occur (m)
-  real :: mossMinTemp                 !< Minimum ground surface temperature under which moss photosynthesis is allowed to occur (deg C)
+  real, dimension(2) :: mossMinTemp                 !< Minimum ground surface temperature under which moss photosynthesis is allowed to occur (deg C)
   real, dimension(2) :: rmlmoss25                   !< Base dark respiration rate of moss umol CO2/m2/s
   real :: tau25m                      !< tau coefficient (rate at 25 Celcius) iscomputed on the basis of the specificity
                                       !! factor (102.33) times Kco2/Kh2o (28.38) to convert for value in solution to that based in air.

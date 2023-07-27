@@ -1193,7 +1193,7 @@ kn(13:15) = 0.50, 0.50, 0.00,
         mossMaxSnow(1:2) = 0.05, 0.05,
 
         !< Minimum ground surface temperature under which moss photosynthesis is allowed to occur (deg C)
-        mossMinTemp = 0.5,
+        mossMinTemp(1:2) = 0.5, 0.5,
 
         !< Base dark respiration rate of moss umol CO2/m2/s
         rmlmoss25(1:2) = 1.1, 0.5, ! (best estimate is from fig. 6b in Williams and Flanagan (1998) seasonal variation not considered
