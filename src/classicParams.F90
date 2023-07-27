@@ -535,7 +535,7 @@ module classicParams
   !! 13.5~47.3 m2/kg (Lamberty et al. 2007)
 
   real ::   grescoefmoss               !< Moss growth respiration coefficient
-  real ::   rmortmoss                  !< Moss mortality rate constant (year-1)
+  real, dimension(2) ::   rmortmoss                  !< Moss mortality rate constant (year-1)
   real, dimension(2) ::   humicfacmoss               !< Humification ratio of moss litter
 
   ! phenology.f90 parameters: ----------

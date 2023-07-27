@@ -729,10 +729,10 @@ contains
         ! Calculate moss timestep C fluxes, '/365*deltat' converts per year
         ! to per timestep, 'deltat/963.62' converts umol CO2/m2/s to kgC/m2/deltat.
         if (leapnow) then
-          litrfallmoss(i) = Cmossmas(i) * rmortmoss / 366. * deltat ! kgC/m2/day(dt)
+          litrfallmoss(i) = Cmossmas(i) * rmortmoss(1) / 366. * deltat ! kgC/m2/day(dt)
           ! if (useTracer > 0) FLAG,not connected up !
         else
-          litrfallmoss(i) = Cmossmas(i) * rmortmoss / 365. * deltat ! kgC/m2/day(dt)
+          litrfallmoss(i) = Cmossmas(i) * rmortmoss(1) / 365. * deltat ! kgC/m2/day(dt)
           ! if (useTracer > 0) FLAG,not connected up !
         end if
 
