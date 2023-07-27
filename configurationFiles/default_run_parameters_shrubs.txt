@@ -1237,7 +1237,8 @@ kn(13:15) = 0.50, 0.50, 0.00,
         hj=220300.0,      !! Based upon: 220300 Macadamia integrifolia and Litchi chinesis Lloyd et al. (1995) 206083 Pinus radiata (Wilson et al. 2000)
 
         !< Efficiency of conversion of incident photons into electrons(mol electron/mol photon)
-        alpha_moss(1:2)=0.21, 0.3,    !! not sensitive, alpha = 0.21 Flanagan's value for sphagnum and pleurozium alpha = 0.3 (Seel et al.,1992) for
+        alpha_moss(1:2)=0.21, 0.21,
+        !alpha_moss(1:2)=0.21, 0.3,    !! not sensitive, alpha = 0.21 Flanagan's value for sphagnum and pleurozium alpha = 0.3 (Seel et al.,1992) for
                             !! T. ruraliformis and d. palustris
 
     ! decp subroutine parameters:
@@ -1258,11 +1259,13 @@ kn(13:15) = 0.50, 0.50, 0.00,
         zolnmoss = -6.57,           !! Based upon: roughness length as 0.0014 for momentum (Oke 1997, Raddatz et al, 2009)
 
         !< pore volume of moss ($m^3/m^3$)
-        thpmoss(1:2) = 0.98, 0.99,            !! Based upon: 0.89 Price and Whittington 2010, 98.2 (Sphagnum) and 98.9 (feather) in
+        thpmoss(1:2) = 0.98, 0.98,
+        !thpmoss(1:2) = 0.98, 0.99,            !! Based upon: 0.89 Price and Whittington 2010, 98.2 (Sphagnum) and 98.9 (feather) in
                                     !! O'Donnell et al. 2009; 0.90 in Berlinger et al.2001
 
         !< Liquid water retention capacity of moss ($m^3/m^3$)
-        thrmoss(1:2) = 0.20, 0.30,             !! Based upon: Price and Whittington 2010 for upper 5cm moss 0.275/0.6 comparing to 0.39/0.62 in
+        thrmoss(1:2) = 0.20, 0.20,
+        !thrmoss(1:2) = 0.20, 0.30,             !! Based upon: Price and Whittington 2010 for upper 5cm moss 0.275/0.6 comparing to 0.39/0.62 in
                                     !! fibric for the feather moss.For spahgnum moss(O'Donnell et al.2009)
 
         !< residual liquid water content after freezing or evaporation of moss ($m^3/m^3$)
@@ -1289,7 +1292,8 @@ kn(13:15) = 0.50, 0.50, 0.00,
         rmortmoss(1:2) = 0.7, 0.7,            !assumed based on literature (eg. 54g litter/75g biomass in Moore et al,2002)
 
         !< Humification ratio of moss litter
-        humicfacmoss(1:2) = 2.0, 1.2,           !higher in mosses than vascular pfts because the decomposibility of moss litter is
+        humicfacmoss(1:2) = 2.0, 2.0,
+        !humicfacmoss(1:2) = 2.0, 1.2,           !higher in mosses than vascular pfts because the decomposibility of moss litter is
                                     !!  lower.It's calibrated over the training sites.
 
 ! phenology.f parameters: ----------
