@@ -263,11 +263,11 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
             if (j == 1) then ! First layer is moss                            ! Rose: layers may be different for upland mosses
               thpor(i,m,j)  = thpmoss(1)
               thlret(i,m,j) = thrmoss(1)
-              thlmin(i,m,j) = thmmoss
-              bi(i,m,j)     = bmoss
-              psisat(i,m,j) = psismoss
+              thlmin(i,m,j) = thmmoss(1)
+              bi(i,m,j)     = bmoss(1)
+              psisat(i,m,j) = psismoss(1)
               grksat(i,m,j) = grksmoss(1)
-              hcps(i,m,j) = hcpmoss
+              hcps(i,m,j) = hcpmoss(1)
               tcs(i,m,j) = tcom
             else if (j == 2) then ! Next treated as fibric peat
               thpor(i,m,j)  = thporg(1)

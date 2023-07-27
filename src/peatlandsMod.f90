@@ -156,7 +156,7 @@ contains
           ! maximum water holding capacity of the moss.
           wmoss(i) = thliq(i,1) * rhow/(mmoss(i)/dmoss(i))
           wmosmax(i) = min(45.0,thpmoss(1) * dmoss(i) * rhow/mmoss(i))     ! Rose: min and max are different for feather mosses
-          wmosmin(i) = max(5.0,thmmoss * dmoss(i) * rhow/mmoss(i))
+          wmosmin(i) = max(5.0,thmmoss(1) * dmoss(i) * rhow/mmoss(i))
           wmoss(i) = min(wmosmax(i),max(wmosmin(i),wmoss(i)))
           
           ! Lastly convert to the relative water content.

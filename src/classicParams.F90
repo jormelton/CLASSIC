@@ -509,14 +509,14 @@ module classicParams
 
   ! peatland parameters used in other subroutines:
 
-  real :: zolnmoss                    !< natual logarithm of roughness length of moss surface.
+  real, dimension(2) :: zolnmoss                    !< natual logarithm of roughness length of moss surface.
   real, dimension(2) :: thpmoss                     !< pore volume of moss (\f$m^3/m^3\f$)
   real, dimension(2) :: thrmoss                     !< Liquid water retention capacity of moss (\f$m^3/m^3\f$)
-  real :: thmmoss                     !< residual liquid water content after freezing or evaporation of moss (\f$m^3/m^3\f$)
-  real :: bmoss                       !< Clapp and Hornberger empirical "b" parameter of moss
-  real :: psismoss                    !< Soil moisure suction at saturation of moss (m)
+  real, dimension(2) :: thmmoss                     !< residual liquid water content after freezing or evaporation of moss (\f$m^3/m^3\f$)
+  real, dimension(2) :: bmoss                       !< Clapp and Hornberger empirical "b" parameter of moss
+  real, dimension(2) :: psismoss                    !< Soil moisure suction at saturation of moss (m)
   real, dimension(2) :: grksmoss                    !< Saturated hydrualic conductivity of moss (m)
-  real :: hcpmoss                     !< Volumetric heat capacity of moss (\f$J m^{-3} K^{-1}\f$)
+  real, dimension(2) :: hcpmoss                     !< Volumetric heat capacity of moss (\f$J m^{-3} K^{-1}\f$)
 
   ! real :: sphms = 2.70E3      !< Specific heat of moss layer (\f$J m^{-2} K^{-1}\f$) ! FLAG NOT USED also check units - written as J/kg/K. JM Sep 26 2016
   !! same as that specific heat for vegetation
@@ -534,7 +534,7 @@ module classicParams
   !! S vensson 1995 sphangum value ranges from
   !! 13.5~47.3 m2/kg (Lamberty et al. 2007)
 
-  real ::   grescoefmoss               !< Moss growth respiration coefficient
+  real, dimension(2) ::   grescoefmoss               !< Moss growth respiration coefficient
   real, dimension(2) ::   rmortmoss                  !< Moss mortality rate constant (year-1)
   real, dimension(2) ::   humicfacmoss               !< Humification ratio of moss litter
 

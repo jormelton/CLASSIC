@@ -1411,7 +1411,7 @@ contains
     !
     do i = il1,il2
       if (ipeatland(i) > 0) then          ! Rose: moss respiration should happen with upland mosses too; ipeatland = 3 ok
-        rgmoss(i) = anmoss(i) * grescoefmoss
+        rgmoss(i) = anmoss(i) * grescoefmoss(1)
         rml(i) = rml(i) + rmlmoss(i)
         rm(i) = rm(i)  + rmlmoss(i)
         rg(i) = rg(i)  + rgmoss (i)

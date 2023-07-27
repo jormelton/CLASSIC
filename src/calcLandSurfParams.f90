@@ -1178,7 +1178,7 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
                     / FG(I)
         if (ipeatland(i) > 0) then ! roughness length of moss surface in peatlands.
           ZOMLNG(I) = ((FG(I) - FCANMX(I,ICP1) * (1.0 - FSNOW(I))) &
-                      * zolnmoss + FCANMX(I,ICP1) * (1.0 - FSNOW(I)) * &
+                      * zolnmoss(1) + FCANMX(I,ICP1) * (1.0 - FSNOW(I)) * &
                       ZOLN(I,ICP1)) / FG(I)
         end if
       else
