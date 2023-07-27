@@ -1190,7 +1190,7 @@ kn(13:15) = 0.50, 0.50, 0.00,
     ! mosspht subroutine parameters
 
         !< Maximum snow depth under which moss photosynthesis is allowed to occur (m)
-        mossMaxSnow = 0.05,
+        mossMaxSnow(1:2) = 0.05, 0.05,
 
         !< Minimum ground surface temperature under which moss photosynthesis is allowed to occur (deg C)
         mossMinTemp = 0.5,

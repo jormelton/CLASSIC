@@ -131,7 +131,7 @@ contains
         !>    phenology water factor on mosses, grow when temperature > mossMinTemp
         !!    and snowpack < mossMaxSnow
         
-        if (zsnow(i) <= mossMaxSnow .or. tsurf (i) >= mossMinTemp) then   ! Rose: .and. ??? we want temp high enough but also not too much snow
+        if (zsnow(i) <= mossMaxSnow(1) .or. tsurf (i) >= mossMinTemp) then   ! Rose: .and. ??? we want temp high enough but also not too much snow
 
           !> Find the light level (parm) at the ground surface for moss photosynthesis,   ! Rose: are those param the same for
           !! and a scaling factor degree of saturation of the moss layer phenology        ! feather mosses?
