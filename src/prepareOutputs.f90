@@ -5981,7 +5981,8 @@ contains
       end if
 
       if (dynamicTilingOn .or. trackTileAge) call writeOutput1D(lonLocalIndex,latLocalIndex,'tileAge_yr_g' ,timeStamp,'tileAge',[tileAge_yr_g(i)])
-      if (timberHarvest) call writeOutput1D(lonLocalIndex,latLocalIndex,'timharvarea_yr_g' ,timeStamp,'timharvarea',[sum(timharvarea_yr_t(i,:))]) !timber harvest area can be written directly
+      if (dynamicTilingOn) call writeOutput1D(lonLocalIndex,latLocalIndex,'FAREROT_yr' ,timeStamp,'FARE',[sum(FAREROT(i,:))]) !useful diagnostic
+      if (timberHarvest) call writeOutput1D(lonLocalIndex,latLocalIndex,'timharvarea_yr_g' ,timeStamp,'timharvarea',[sum(timharvarea_yr_t(i,:)*FAREROT(i,:))]) !timber harvest area can be written directly
 
       if (lnduseon .or. timberHarvest) then
         call writeOutput1D(lonLocalIndex,latLocalIndex,'luc_emc_yr_g' ,timeStamp,'fDeforestToAtmos',[luc_emc_yr_g(i)])

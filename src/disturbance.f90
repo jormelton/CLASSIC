@@ -692,19 +692,6 @@ contains
   end do ! loop 500
 end if !end if doFire (supresses these calculations if prescribed fire is on)
 
-    !> if prescribedFire is on we set burned area to the value read in from the file
-    if (prescribedFire) then
-      burnarea_veg = 0
-      do j = 1,icc
-        do i = il1,il2
-          !> dividing the burned area equally among all PFTs except crops which do not burn
-          if (.not. crop(j)) then
-            burnarea_veg(i,j) = prsfireareagat(i) * fcancmx(i,j) * grclarea(i)
-          end if
-        end do
-      end do
-    end if 
-
     !> Calculate gridcell area burned and fraction
 
     do j = 1,icc
@@ -716,6 +703,26 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
     do i = il1,il2
       burnfrac(i) = burnarea(i)/grclarea(i)
     end do ! loop 512
+
+    !> if prescribedFire is on we set burned area to the value read in from the file
+    if (prescribedFire) then 
+      burnarea_veg = 0.0
+      burnarea = 0.0
+      burnfrac = 0.0
+
+      do i = il1,il2
+        do j = 1,icc
+          !> dividing the burned area equally among all PFTs except crops which do not burn
+          if (.not. crop(j)) then
+            burnarea_veg(i,j) = prsfireareagat(i) * fcancmx(i,j) * grclarea(i)
+            burnarea(i) = burnarea(i) + burnarea_veg(i,j)
+          else
+            burnarea_veg(i,j) = 0.0
+          end if
+        end do
+          burnfrac(i) = burnarea(i)/grclarea(i)
+      end do
+    end if
 
     !> Finally estimate amount of litter generated from each pft, and
     !> each vegetation component (leaves, stem, and root) based on their
@@ -731,7 +738,11 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
           pstemmass(i,j) = stemmass(i,j)
           pgleafmass(i,j) = gleafmas(i,j)
 
-          fractionPFTburned = burnarea_veg(i,j) / pftareab(i,j)
+          if (prescribedFire) then
+            fractionPFTburned = prsfireareagat(i)
+          else
+            fractionPFTburned = burnarea_veg(i,j) / pftareab(i,j)
+          end if
 
           glfltrdt(i,j) = frltrglf(n) * gleafmas(i,j) * fractionPFTburned
           glfltrdt_ns(i,j) = frltrglf(n) * gleafmas_ns(i,j) * fractionPFTburned
@@ -897,7 +908,12 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
           !> if a PFT has 50% gridcell cover and 50% of that burns it will have a burnvegf of 0.5 (which
           !> then translates into a gridcell fraction of 0.25). This units is for consistency
           !! outside of this subroutine.
-          burnvegf(i,j) = burnarea_veg(i,j) /  pftareab(i,j)
+
+          if (prescribedFire) then
+            burnvegf(i,j) = fractionPFTburned
+          else
+            burnvegf(i,j) = burnarea_veg(i,j) /  pftareab(i,j)
+          end if
 
         end if
       end do ! loop 530

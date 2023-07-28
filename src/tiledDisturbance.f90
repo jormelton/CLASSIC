@@ -301,7 +301,7 @@ contains
     use, intrinsic :: iso_fortran_env, only: r8=>real64
     use modelStateDrivers, only : updateInput
     use dynamicTiling, only : moveSplitCopyTiles, cleanTiles, indexSort
-    use classicParams, only : DELT, crop
+    use classicParams, only : DELT, crop, dynTilingMaxDisturb
 
     implicit none
 
@@ -563,7 +563,7 @@ contains
               m = m + 1
             end do wloop4
 
-            FAREAROUT(i) = min(sum(FAREROT(i,:)), timharvrow(i))
+            FAREAROUT(i) = min(dynTilingMaxDisturb, timharvrow(i))
             mode(i) = "split"
           else
             mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
@@ -640,7 +640,7 @@ contains
                 fcancmxcrop(i) = fcancmxcrop(i) + fcancmxrow(i,FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1),j)
               end if
             end do
-            FAREAROUT(i) = min(sum(FAREROT(i,:)), (prsfirerow(i) / (sum(FAREROT(i,:)) - (sum(FAREROT(i,:)) - sum(fcancmxrow(i,FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1),:))) - fcancmxcrop(i))))
+            FAREAROUT(i) = min(dynTilingMaxDisturb, (prsfirerow(i) / (-fcancmxcrop(i) + sum(fcancmxrow(i,FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1),:))))) 
             mode(i) = "split" 
             
             !<select and rank tiles to be burned using the bterm
@@ -718,8 +718,8 @@ contains
     case ('firehar')
 
         do i=1,nlat 
-          if ((prsfirerow(i) + timharvrow(i)) > 1) then
-              write(6, * ) 'tiledDisturbancePrep: distrubances exceed avaliable tile averaged'
+          if ((prsfirerow(i) + timharvrow(i)) > 1.0) then
+              write(6, * ) 'tiledDisturbancePrep: distrubances exceed avaliable tile area'
               call errorHandler('tiledDisturbancePrep', -4)
           end if
         end do
@@ -764,17 +764,16 @@ contains
           if(prsfirerow(i) > 0.0) then
 
             !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
-            !it also prevents the model from requesting burned areas that are too high
             fcancmxcrop(i) = 0.0
             do j = 1,icc
               if (crop(j)) then
                 fcancmxcrop(i) = fcancmxcrop(i) + fcancmxrow(i,FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1),j)
               end if
             end do
-            FAREAROUT(i) = min(0.99999, sum(FAREROT(i,:)), (prsfirerow(i) / (sum(FAREROT(i,:)) - (sum(FAREROT(i,:)) - sum(fcancmxrow(i,FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1),:))) - fcancmxcrop(i))))
+            FAREAROUT(i) = min(dynTilingMaxDisturb, (prsfirerow(i) / (-fcancmxcrop(i) + sum(fcancmxrow(i,FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1),:)))))
             mode(i) = "split" 
 
-            if(FAREAROUT(i) + timharvrow(i) >= 1.0) then
+            if(FAREAROUT(i) + timharvrow(i) > dynTilingMaxDisturb) then
 
               !If this trips it is likely becuase the burned fraction requested in the input file exceeds 
               !the not about to be harvested/non-vegetated/non-crop area avaliable in the grid cell
@@ -782,26 +781,33 @@ contains
 
               write(6, * ) '########################################'
               write(6, * ) 'warning in tiledDisturbancePrep: disturbance was corrected as to not exceed avaliable land area'
-              write(6, * )  "prior requested total area = ", FAREAROUT(i) + timharvrow(i)
+              write(6, * )  "prior requested total area = ", timharvrow(i) + FAREAROUT(i) 
               write(6, * )  "harvested area = ", timharvrow(i)
+              write(6, * )  "burned area = ", FAREAROUT(i) 
 
               if (timharvrow(i) < 0.0) then
                 timharvrow(i) = 0.0
-              else if (timharvrow(i) >= 1.0) then
-                timharvrow(i) = 0.99999
+              else if (timharvrow(i) > dynTilingMaxDisturb) then
+                timharvrow(i) = dynTilingMaxDisturb
               end if
 
-              FAREAROUT(i) = (sum(FAREROT(i,:)) - timharvrow(i))
+              FAREAROUT(i) = (dynTilingMaxDisturb - timharvrow(i))
 
               if (FAREAROUT(i) < 0.0) then
                 FAREAROUT(i) = 0.0
-              else if (FAREAROUT(i) >= 1.0) then
-                FAREAROUT(i) = 0.99999
+              else if (FAREAROUT(i) > dynTilingMaxDisturb) then
+                FAREAROUT(i) = dynTilingMaxDisturb
               end if
 
               write(6, * )  "burned area used = ", FAREAROUT(i)
+              write(6, * )  "harvested area used = ", timharvrow(i)
               write(6, * )  "new requested total area = ", FAREAROUT(i) + timharvrow(i)
               write(6, * ) '########################################'
+
+              if ((FAREAROUT(i) + timharvrow(i)) > dynTilingMaxDisturb) then
+                  write(6, * ) 'tiledDisturbancePrep: distrubance rescaling failed'
+                  call errorHandler('tiledDisturbancePrep', -5)
+              end if
 
             end if 
 
@@ -904,7 +910,7 @@ contains
               m = m + 1
             end do wloop5
 
-            FAREAROUT(i) = min(sum(FAREROT(i,:)), timharvrow(i))
+            FAREAROUT(i) = min(dynTilingMaxDisturb, timharvrow(i))
             mode(i) = "split"
 
           else
@@ -946,9 +952,16 @@ contains
     case('notdyn')
 
         do i=1,nlat 
+          if ((prsfirerow(i) + timharvrow(i)) > 1.0) then
+            write(6, * ) 'tiledDisturbancePrep: distrubances exceed avaliable tile area'
+            call errorHandler('tiledDisturbancePrep', -4)
+          end if
+        end do
+
+        do i=1,nlat 
             timharvarearow(i,:) = 0.0
             prsfirearearow(i,:) = 0.0
-            timharvarearow(i,1) = min(1.0, timharvrow(i))
+            timharvarearow(i,1) = min(dynTilingMaxDisturb, timharvrow(i))
             !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
             fcancmxcrop(i) = 0.0
             do j = 1,icc
@@ -956,9 +969,9 @@ contains
                 fcancmxcrop(i) = fcancmxcrop(i) + fcancmxrow(i,1,j)
               end if
             end do
-            prsfirearearow(i,1) = min(0.99999, FAREROT(i,1), (prsfirerow(i) / (FAREROT(i,1) - (FAREROT(i,1) - sum(fcancmxrow(i,1,:))) - fcancmxcrop(i))))
+            prsfirearearow(i,1) = min(dynTilingMaxDisturb, (prsfirerow(i) / (-fcancmxcrop(i) + sum(fcancmxrow(i,1,:)))))
 
-            if((timharvarearow(i,1) + prsfirearearow(i,1)) >= 1.0) then
+            if((prsfirearearow(i,1) + timharvarearow(i,1)) > dynTilingMaxDisturb) then
 
               !If this trips it is likely becuase the burned fraction requested in the input file exceeds 
               !the not about to be harvested/non-vegetated/non-crop area avaliable in the grid cell
@@ -968,25 +981,31 @@ contains
               write(6, * ) 'warning in tiledDisturbancePrep: disturbance was corrected as to not exceed avaliable land area'
               write(6, * ) "prior requested total area = ", timharvarearow(i,1) + prsfirearearow(i,1)
               write(6, * ) "harvested area = ", timharvarearow(i,1)
-
-              if (timharvrow(i) < 0.0) then
-                timharvrow(i) = 0.0
-              else if (timharvrow(i) >= 1.0) then
-                timharvrow(i) = 0.99999
+              write(6, * )  "burned area = ", prsfirearearow(i,1)
+              
+              if (timharvarearow(i,1) < 0.0) then
+                timharvarearow(i,1) = 0.0
+              else if (timharvarearow(i,1) > dynTilingMaxDisturb) then
+                timharvarearow(i,1) = dynTilingMaxDisturb
               end if
 
-              prsfirearearow(i,1) = (FAREROT(i,1) - timharvarearow(i,1))
+              prsfirearearow(i,1) = (dynTilingMaxDisturb - timharvarearow(i,1))
 
               if (prsfirearearow(i,1) < 0.0) then
                 prsfirearearow(i,1) = 0.0
-              else if (prsfirearearow(i,1) >= 1.0) then
-                prsfirearearow(i,1) = 0.99999
+              else if (prsfirearearow(i,1) > dynTilingMaxDisturb) then
+                prsfirearearow(i,1) = dynTilingMaxDisturb
               end if
 
               write(6, * )  "burned area used = ", prsfirearearow(i,1)
+              write(6, * )  "harvested area used = ", timharvarearow(i,1)
               write(6, * )  "new requested total area = ", timharvarearow(i,1) + prsfirearearow(i,1)
               write(6, * ) '########################################'
 
+              if ((prsfirearearow(i,1) + timharvarearow(i,1)) > dynTilingMaxDisturb) then
+                write(6, * ) 'tiledDisturbancePrep: distrubance rescaling failed'
+                call errorHandler('tiledDisturbancePrep', -5)
+              end if
             end if
         end do 
 
