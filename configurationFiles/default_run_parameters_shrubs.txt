@@ -1273,6 +1273,7 @@ kn(13:15) = 0.50, 0.50, 0.00,
 
         !< Clapp and Hornberger empirical "b" parameter of moss
         bmoss(1:2) = 2.3, 2.3,                !! Based upon: Berlinger et al.2001(they set 4.0 for peat)
+        !bmoss(1:2) = 2.3, 1.0,
 
         !< Soil moisure suction at saturation of moss (m)
         psismoss(1:2) =0.0103, 0.0103,           !! Based upon: moss and peat using same values in Berlinger et al. 2001
