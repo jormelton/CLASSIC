@@ -1292,6 +1292,9 @@ contains
     real :: tracerRG(ilg,icc)    !< Tracer growth respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real :: tracerRM             !<  Tracer total maintenance respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
 
+    ! temporary variables for different parameter values, sphagnum vs feather mosses 
+    real :: grescoefmossTemp
+
     !--------
 
     ! NOTE: This next bit is a little tricky. Remember ancgveg is the net photosynthesis
@@ -1410,8 +1413,17 @@ contains
     !>    for grid cells which have peatlands/moss
     !
     do i = il1,il2
+
+      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! if bog or fen; shagnum moss
+        grescoefmossTemp = grescoefmoss(1)
+
+      else if (ipeatland(i) == 3) then ! feather moss
+        grescoefmossTemp = grescoefmoss(2)
+      
+      end if
+
       if (ipeatland(i) > 0) then          ! Rose: moss respiration should happen with upland mosses too; ipeatland = 3 ok
-        rgmoss(i) = anmoss(i) * grescoefmoss(1)
+        rgmoss(i) = anmoss(i) * grescoefmossTemp
         rml(i) = rml(i) + rmlmoss(i)
         rm(i) = rm(i)  + rmlmoss(i)
         rg(i) = rg(i)  + rgmoss (i)

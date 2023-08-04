@@ -631,6 +631,10 @@ contains
     real :: tracerhutrstep !<
     real :: soilrsvg(ilg,iccp2) !<
 
+    ! Temporary variables for different parameters, sphagnum vs feather mosses
+    real :: rmortmossTemp
+    real :: humicfacmossTemp
+
     ! -----------
     ! initialize all outputs to zero:
     hetrsveg = 0.0 
@@ -716,6 +720,16 @@ contains
 
     ! Adjust for peatland contributions and also calculate moss litterfall.    
     do i = il1,il2
+
+      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! if bog or fen (sphagnum) then
+        rmortmossTemp = rmortmoss(1)
+
+      else if (ipeatland(i) == 3) then ! if feather mosses
+        rmortmossTemp = rmortmoss(2)
+      
+      end if
+
+
       if (ipeatland(i) > 0) then                        ! if ipeatland = 1 or 2; see if ipeatland = 3, if peat/litter
     
         ! Both peatland fluxes (moss litter respiration and peat soil carbon respiration)
@@ -729,10 +743,10 @@ contains
         ! Calculate moss timestep C fluxes, '/365*deltat' converts per year
         ! to per timestep, 'deltat/963.62' converts umol CO2/m2/s to kgC/m2/deltat.
         if (leapnow) then
-          litrfallmoss(i) = Cmossmas(i) * rmortmoss(1) / 366. * deltat ! kgC/m2/day(dt)
+          litrfallmoss(i) = Cmossmas(i) * rmortmossTemp / 366. * deltat ! kgC/m2/day(dt)
           ! if (useTracer > 0) FLAG,not connected up !
         else
-          litrfallmoss(i) = Cmossmas(i) * rmortmoss(1) / 365. * deltat ! kgC/m2/day(dt)
+          litrfallmoss(i) = Cmossmas(i) * rmortmossTemp / 365. * deltat ! kgC/m2/day(dt)
           ! if (useTracer > 0) FLAG,not connected up !
         end if
 
@@ -812,6 +826,15 @@ contains
     !! the moss and peat soil C poools based on their humification and respiration 
     !! rates.    
     do i = il1,il2 ! loop 470
+
+      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! if bog of fen (sphagnum moss)
+        humicfacmossTemp = humicfacmoss(1)
+
+      else if (ipeatland(i) == 3) then
+        humicfacmossTemp = humicfacmoss(2)
+
+      end if
+
       do j = 1,iccp1  
         if (j < iccp1) then ! vegetated areas
           do k = 1,ignd
@@ -825,7 +848,7 @@ contains
       end do 
       ! For peatlands, we additionally add moss values to the grid (litter respiration and moss root respiration). 
       if (ipeatland(i) > 0) then 
-        humstepmoss(i) = humicfacmoss(1) * ltrestepmoss(i)    ! kgC/m2/dt
+        humstepmoss(i) = humicfacmossTemp * ltrestepmoss(i)    ! kgC/m2/dt
         humiftrs(i)  = humiftrs(i) + humstepmoss(i) * (963.62 / deltat)! umol/m2/s    
         
         !> Update the moss litter and peat soil C pools based on their respiration rates

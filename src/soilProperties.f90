@@ -62,6 +62,14 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
   !
   real :: VSAND, VORG, VFINE, VTOT, AEXP, ABC, THSAND, THFINE, THORG
   !
+  ! temporary variables depending on moss type
+  real :: thpmossTemp
+  real :: thrmossTemp
+  real :: thmmossTemp
+  real :: bmossTemp
+  real :: psismossTemp
+  real :: grksmossTemp
+  real :: hcpmossTemp
   !---------------------------------------------------------------------
   !
   !>
@@ -229,6 +237,27 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
           call errorHandler('soilProperties', - 2)
         end if 
 
+        ! Rose: after ipeatland > 3 error message so that it doesn't go through the loop below if ipeatland value >3
+        if (ipeatland(i,m) == 1 .or. ipeatland(i,m) == 2) then ! if bog or fen then 
+          thpmossTemp = thpmoss(1)
+          thrmossTemp = thrmoss(1)
+          thmmossTemp = thmmoss(1)
+          bmossTemp = bmoss(1)
+          psismossTemp = psismoss(1)
+          grksmossTemp = grksmoss(1)
+          hcpmossTemp = hcpmoss(1)
+
+        else if (ipeatland(i,m) == 3) then ! else if feather mosses then
+          thpmossTemp = thpmoss(2)
+          thrmossTemp = thrmoss(2)
+          thmmossTemp = thmmoss(2)
+          bmossTemp = bmoss(2)
+          psismossTemp = psismoss(2)
+          grksmossTemp = grksmoss(2)
+          hcpmossTemp = hcpmoss(2)
+
+        end if
+
         if (ISAND(I,M,J) == - 4) then ! Glaciers
           TCS(I,M,J) = TCICE
           HCPS(I,M,J) = HCPICE
@@ -261,13 +290,13 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
           ! peatlands are peat on top of bedrock.
           if (ipeatland(i,m) > 0) then ! Peatland flag, 1 = bog, 2 = fen            
             if (j == 1) then ! First layer is moss                            ! Rose: layers may be different for upland mosses
-              thpor(i,m,j)  = thpmoss(1)
-              thlret(i,m,j) = thrmoss(1)
-              thlmin(i,m,j) = thmmoss(1)
-              bi(i,m,j)     = bmoss(1)
-              psisat(i,m,j) = psismoss(1)
-              grksat(i,m,j) = grksmoss(1)
-              hcps(i,m,j) = hcpmoss(1)
+              thpor(i,m,j)  = thpmossTemp
+              thlret(i,m,j) = thrmossTemp
+              thlmin(i,m,j) = thmmossTemp
+              bi(i,m,j)     = bmossTemp
+              psisat(i,m,j) = psismossTemp
+              grksat(i,m,j) = grksmossTemp
+              hcps(i,m,j) = hcpmossTemp
               tcs(i,m,j) = tcom
             else if (j == 2) then ! Next treated as fibric peat
               thpor(i,m,j)  = thporg(1)

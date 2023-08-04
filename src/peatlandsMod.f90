@@ -53,6 +53,12 @@ contains
     real, dimension(ilg), intent(out) :: rmlmoss    !< moss autotrophic respiration (umol CO2/m2/s)
     real, dimension(ilg), intent(out) :: cevapmoss  !< evaporation coefficent for moss surface
 
+    ! temporary variables depending on moss type
+    real :: rmlmoss25Temp
+    real :: alpha_mossTemp
+    real :: thpmossTemp
+    real :: thmmossTemp
+
     ! Local variables
 
     integer :: i               !>
@@ -122,7 +128,23 @@ contains
 
     do i =  il1,il2 ! loop 200
 
-      if (ipeatland(i) == 1 .or. ipeatland(i) ==2) then ! only do for regions with moss.  ! Rose: changed from > 0 to 1 or 2 for now. will need to be changed for feather moss photosynthesis
+      ! Depending on the moss type, we pick different parameters
+
+      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! bog or fen (sphagnum)
+        rmlmoss25Temp = rmlmoss25(1)
+        alpha_mossTemp = alpha_moss(1)
+        thpmossTemp = thpmoss(1)
+        thmmossTemp = thmmoss(1)
+
+      else if (ipeatland(i) == 3) then ! feather mosses
+        rmlmoss25Temp = rmlmoss25(2)
+        alpha_mossTemp = alpha_moss(2)
+        thpmossTemp = thpmoss(2)
+        thmmossTemp = thmmoss(2)
+
+      end if
+
+      if (ipeatland(i) > 0) then ! only do for regions with moss.  ! Rose: changed from > 0 to 1 or 2 for now. will need to be changed for feather moss photosynthesis
         
         tsurf(i) = tsurfk(i) - tfrez
         tmossk(i) = tsurfk(i)
@@ -155,8 +177,8 @@ contains
           ! the depth of the living moss. It is constrained to be within the minumum and 
           ! maximum water holding capacity of the moss.
           wmoss(i) = thliq(i,1) * rhow/(mmoss(i)/dmoss(i))
-          wmosmax(i) = min(45.0,thpmoss(1) * dmoss(i) * rhow/mmoss(i))     ! Rose: min and max are different for feather mosses
-          wmosmin(i) = max(5.0,thmmoss(1) * dmoss(i) * rhow/mmoss(i))
+          wmosmax(i) = min(45.0,thpmossTemp * dmoss(i) * rhow/mmoss(i))     ! Rose: min and max are different for feather mosses
+          wmosmin(i) = max(5.0,thmmossTemp * dmoss(i) * rhow/mmoss(i))
           wmoss(i) = min(wmosmax(i),max(wmosmin(i),wmoss(i)))
           
           ! Lastly convert to the relative water content.
@@ -227,7 +249,7 @@ contains
           !! observed range of rmlmoss 0.60 to 1.60 umol/m2/s (e.g. Adkinson 2006)        ! Rose: range for feather mosses??
 
           q10rmlmos(i) = (3.22 - (0.046 * tmoss(i))) ** ((tmoss(i) - 25.0)/10.0)
-          rmlmoss(i) = rmlmoss25(1) * mwce(i) * q10rmlmos(i)
+          rmlmoss(i) = rmlmoss25Temp * mwce(i) * q10rmlmos(i)
 
           !> Moss photosynthesis
           !! calculate bc (coefficient used for Wc, limited by Rubisco)
@@ -276,7 +298,7 @@ contains
            
           ! find the  electron trasport rate in mosses
           if (jmax(i) > 0.0) then
-            photon(i) = alpha_moss(1) * parm(i)/sqrt(1.0 + (alpha_moss(1) ** 2 * parm(i) ** 2/(jmax(i) ** 2)))
+            photon(i) = alpha_mossTemp * parm(i)/sqrt(1.0 + (alpha_mossTemp ** 2 * parm(i) ** 2/(jmax(i) ** 2)))
           else
             photon(i) = 0.0    
           end if
