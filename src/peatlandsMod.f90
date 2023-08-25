@@ -59,6 +59,9 @@ contains
     real :: thpmossTemp
     real :: thmmossTemp
 
+    ! for cases; temporary, variable not in the initialization file for now
+    character :: strMossType
+
     ! Local variables
 
     integer :: i               !>
@@ -131,18 +134,37 @@ contains
       ! Depending on the moss type, we pick different parameters
 
       if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! bog or fen (sphagnum)
+        strMossType = 'sphMoss'
+        !rmlmoss25Temp = rmlmoss25(1)
+        !alpha_mossTemp = alpha_moss(1)
+        !thpmossTemp = thpmoss(1)
+        !thmmossTemp = thmmoss(1)
+
+      else if (ipeatland(i) == 3) then ! feather mosses
+        strMossType = 'ftrMoss'
+        !rmlmoss25Temp = rmlmoss25(2)
+        !alpha_mossTemp = alpha_moss(2)
+        !thpmossTemp = thpmoss(2)
+        !thmmossTemp = thmmoss(2)
+
+      end if
+
+      select case (strMossType)
+      case ('sphMoss')
         rmlmoss25Temp = rmlmoss25(1)
         alpha_mossTemp = alpha_moss(1)
         thpmossTemp = thpmoss(1)
         thmmossTemp = thmmoss(1)
 
-      else if (ipeatland(i) == 3) then ! feather mosses
+      case ('ftrMoss')
         rmlmoss25Temp = rmlmoss25(2)
         alpha_mossTemp = alpha_moss(2)
         thpmossTemp = thpmoss(2)
         thmmossTemp = thmmoss(2)
 
-      end if
+      case default
+         !in this case, there is no moss; no need to assign parameter values to the variables
+      end select
 
       if (ipeatland(i) > 0) then ! only do for regions with moss.  ! Rose: changed from > 0 to 1 or 2 for now. will need to be changed for feather moss photosynthesis
         
