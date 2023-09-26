@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<variableSet type="CLASS" version="1.2" created="2022/5/16">
+<variableSet type="CLASS" version="1.2" created="2023/7/27">
     <group type="class">
         <variable id="0" includeBareGround="false" dormant="false">
             <standardName>Net Shortwave Surface Radiation</standardName>
@@ -1175,6 +1175,30 @@
                 <outputForm>layer</outputForm>
                 <nameInCode>psi_hh</nameInCode>
                 <units>m</units>
+            </variant>
+        </variable>
+        <variable id="199" includeBareGround="false" dormant="false">
+            <standardName>surface snow area fraction</standardName>
+            <longName>fractional snow cover on the land portion of the grid cell</longName>
+            <shortName>snc</shortName>
+            <defaultUnits>fraction</defaultUnits>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>fsnoacc_mo</nameInCode>
+                <units>fraction</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>fsnoacc_d</nameInCode>
+                <units>fraction</units>
+            </variant>
+            <variant>
+                <timeFrequency>halfhourly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>fsno_hh</nameInCode>
+                <units>fraction</units>
             </variant>
         </variable>
     </group>
@@ -2994,33 +3018,111 @@
             </variant>
         </variable>
         <variable id="120" includeBareGround="false" dormant="false">
-            <standardName>NH3 Flux into Atmosphere due to Fire</standardName>
-            <longName>NH3 emissions (expressed as a NH3 mass flux per unit area) from natural fires and human ignition fires as calculated by the fire module of the dynamic vegetation model (includes LUC fires)</longName>
-            <shortName>fFireNH3</shortName>
-            <defaultUnits>kg NH3 m$^{-2}$ s$^{-1}$</defaultUnits>
+            <standardName>Deforested biomass that goes into atmosphere as a result of anthropogenic land use change</standardName>
+            <longName>When land use change results in deforestation of natural vegetation (trees or grasslands) then natural biomass is removed.</longName>
+            <shortName>fDeforestToAtmos</shortName>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>emit_nh3_yr_g</nameInCode>
-                <units>kg NH3 m$^{-2}$ s$^{-1}$</units>
+                <nameInCode>luc_emc_yr_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>luc_emc_yr_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>emit_nh3_mo_g</nameInCode>
-                <units>kg NH3 m$^{-2}$ s$^{-1}$</units>
+                <nameInCode>luc_emc_mo_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>luc_emc_mo_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>luc_emc_yr_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>luc_emc_yr_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>luc_emc_mo_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>luc_emc_mo_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="121" includeBareGround="false" dormant="false">
-            <standardName>NMHC Flux into Atmosphere due to Fire</standardName>
-            <longName>Non-methane hydrocarbon emissions (expressed as a NMHC mass flux per unit area) from natural fires and human ignition fires as calculated by the fire module of the dynamic vegetation model (includes LUC fires)</longName>
-            <shortName>fFireNMHC</shortName>
-            <defaultUnits>kg NMHC m$^{-2}$ s$^{-1}$</defaultUnits>
+            <standardName>Deforested biomass that goes into litter as a result of anthropogenic land use change</standardName>
+            <longName>When land use change results in deforestation of natural vegetation (trees or grasslands) then natural biomass is removed and    some transferred to litter.</longName>
+            <shortName>fDeforestToLitter</shortName>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrin_yr_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrin_yr_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>emit_nmhc_mo_g</nameInCode>
-                <units>kg NMHC m$^{-2}$ s$^{-1}$</units>
+                <nameInCode>lucltrin_mo_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrin_mo_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrin_yr_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrin_yr_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrin_mo_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrin_mo_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
     </group>
@@ -3072,12 +3174,60 @@
                 <nameInCode>luc_emc_mo_t</nameInCode>
                 <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>luc_emc_yr_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>luc_emc_yr_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>luc_emc_mo_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>luc_emc_mo_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
         </variable>
         <variable id="121" includeBareGround="false" dormant="false">
             <standardName>Deforested biomass that goes into litter as a result of anthropogenic land use change</standardName>
             <longName>When land use change results in deforestation of natural vegetation (trees or grasslands) then natural biomass is removed and    some transferred to litter.</longName>
             <shortName>fDeforestToLitter</shortName>
             <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrin_yr_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrin_yr_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrin_mo_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrin_mo_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
@@ -3183,124 +3333,3364 @@
                 <units>T/F</units>
             </variant>
         </variable>
-        <variable id="125" includeBareGround="false" dormant="false">
-            <standardName>temperature of the warmest month</standardName>
-            <longName>temperature of the warmest month</longName>
-            <shortName>twarmm</shortName>
-            <defaultUnits>C</defaultUnits>
+        <variable id="125" includeBareGround="false" dormant="true">
+            <standardName>Tracer of leaf carbon</standardName>
+            <longName>Tracer of leaf carbon (can be simple tracer, 13C or 14C)</longName>
+            <shortName>cLeafTracer</shortName>
+            <defaultUnits>Depends on tracer</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>twarmm_yr_g</nameInCode>
-                <units>C</units>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="125" includeBareGround="false" dormant="false">
-            <standardName>temperature of the coldest month</standardName>
-            <longName>temperature of the coldest month</longName>
-            <shortName>tcoldm</shortName>
-            <defaultUnits>C</defaultUnits>
+        <variable id="125" includeBareGround="false" dormant="true">
+            <standardName>Tracer of leaf carbon</standardName>
+            <longName>Tracer of leaf carbon (can be simple tracer, 13C or 14C)</longName>
+            <shortName>cLeafTracer</shortName>
+            <defaultUnits>Depends on tracer</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>tcoldm_yr_g</nameInCode>
-                <units>C</units>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="125" includeBareGround="false" dormant="false">
-            <standardName>growing degree days above 5 C</standardName>
-            <longName>growing degree days above 5 C</longName>
-            <shortName>gdd5</shortName>
-            <defaultUnits>C</defaultUnits>
+        <variable id="125" includeBareGround="false" dormant="true">
+            <standardName>Tracer of leaf carbon</standardName>
+            <longName>Tracer of leaf carbon (can be simple tracer, 13C or 14C)</longName>
+            <shortName>cLeafTracer</shortName>
+            <defaultUnits>Depends on tracer</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>gdd5_yr_g</nameInCode>
-                <units>C</units>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="125" includeBareGround="false" dormant="false">
-            <standardName>aridity index, ratio of potential evaporation to precipitation</standardName>
-            <longName>aridity index, ratio of potential evaporation to precipitation</longName>
-            <shortName>aridity</shortName>
-            <defaultUnits>ratio</defaultUnits>
+        <variable id="125" includeBareGround="false" dormant="true">
+            <standardName>Tracer of leaf carbon</standardName>
+            <longName>Tracer of leaf carbon (can be simple tracer, 13C or 14C)</longName>
+            <shortName>cLeafTracer</shortName>
+            <defaultUnits>Depends on tracer</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>aridity_yr_g</nameInCode>
-                <units>C</units>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="125" includeBareGround="false" dormant="false">
-            <standardName>number of months in a year with surplus water</standardName>
-            <longName>number of months in a year with surplus water</longName>
-            <shortName>srplsmon</shortName>
-            <defaultUnits>month</defaultUnits>
+        <variable id="125" includeBareGround="false" dormant="true">
+            <standardName>Tracer of leaf carbon</standardName>
+            <longName>Tracer of leaf carbon (can be simple tracer, 13C or 14C)</longName>
+            <shortName>cLeafTracer</shortName>
+            <defaultUnits>Depends on tracer</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>srplsmon_yr_g</nameInCode>
-                <units>C</units>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="125" includeBareGround="false" dormant="false">
-            <standardName>number of months in a year with water deficit</standardName>
-            <longName>number of months in a year with water deficit</longName>
-            <shortName>defctmon</shortName>
-            <defaultUnits>month</defaultUnits>
+        <variable id="125" includeBareGround="false" dormant="true">
+            <standardName>Tracer of leaf carbon</standardName>
+            <longName>Tracer of leaf carbon (can be simple tracer, 13C or 14C)</longName>
+            <shortName>cLeafTracer</shortName>
+            <defaultUnits>Depends on tracer</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>defctmon_yr_g</nameInCode>
-                <units>C</units>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="125" includeBareGround="false" dormant="false">
-            <standardName>annual water deficit (mm)</standardName>
-            <longName>annual water deficit (mm)</longName>
-            <shortName>anndefct</shortName>
-            <defaultUnits>mm</defaultUnits>
+        <variable id="125" includeBareGround="false" dormant="true">
+            <standardName>Tracer of leaf carbon</standardName>
+            <longName>Tracer of leaf carbon (can be simple tracer, 13C or 14C)</longName>
+            <shortName>cLeafTracer</shortName>
+            <defaultUnits>Depends on tracer</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>anndefct_yr_g</nameInCode>
-                <units>C</units>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="125" includeBareGround="false" dormant="false">
-            <standardName>annual water surplus (mm)</standardName>
-            <longName>annual water surplus (mm)</longName>
-            <shortName>annsrpls</shortName>
-            <defaultUnits>mm</defaultUnits>
+        <variable id="125" includeBareGround="false" dormant="true">
+            <standardName>Tracer of leaf carbon</standardName>
+            <longName>Tracer of leaf carbon (can be simple tracer, 13C or 14C)</longName>
+            <shortName>cLeafTracer</shortName>
+            <defaultUnits>Depends on tracer</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>annsrpls_yr_g</nameInCode>
-                <units>C</units>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="125" includeBareGround="false" dormant="false">
-            <standardName>annual precipitation (mm)</standardName>
-            <longName>annual precipitation (mm)</longName>
-            <shortName>annpcp</shortName>
-            <defaultUnits>mm</defaultUnits>
+        <variable id="125" includeBareGround="false" dormant="true">
+            <standardName>Tracer of leaf carbon</standardName>
+            <longName>Tracer of leaf carbon (can be simple tracer, 13C or 14C)</longName>
+            <shortName>cLeafTracer</shortName>
+            <defaultUnits>Depends on tracer</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>annpcp_yr_g</nameInCode>
-                <units>C</units>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="125" includeBareGround="false" dormant="false">
-            <standardName>annual maximum dry month length (months)</standardName>
-            <longName>annual maximum dry month length (months)</longName>
-            <shortName>dry_season_length</shortName>
-            <defaultUnits>month</defaultUnits>
+        <variable id="125" includeBareGround="false" dormant="true">
+            <standardName>Tracer of leaf carbon</standardName>
+            <longName>Tracer of leaf carbon (can be simple tracer, 13C or 14C)</longName>
+            <shortName>cLeafTracer</shortName>
+            <defaultUnits>Depends on tracer</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>dry_season_length_yr_g</nameInCode>
-                <units>C</units>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
     </group>
@@ -3370,42 +6760,282 @@
                 <nameInCode>lucltrinn_mo_t</nameInCode>
                 <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
         </variable>
         <variable id="126" includeBareGround="true" dormant="true">
             <standardName>Tracer of soil C</standardName>
             <longName>Tracer of soil carbon (can be simple tracer, 14C or 13C)</longName>
             <shortName>cSoilTracer</shortName>
             <defaultUnits>Depends on tracer</defaultUnits>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>lucsocinn_yr_g</nameInCode>
-                <units>kg N m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>lucsocinn_yr_t</nameInCode>
-                <units>kg N m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>lucsocinn_mo_g</nameInCode>
-                <units>kg N m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>lucsocinn_mo_t</nameInCode>
-                <units>kg N m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>layer</outputForm>
-                <nameInCode>tracerSoilCMass</nameInCode>
-                <units>Depends on tracer</units>
-            </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>

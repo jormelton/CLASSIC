@@ -542,7 +542,6 @@ module classStateVars
     real, dimension(nlat,nmos) :: WSNOROT !< Liquid water content of snow pack \f$[kg m^{-2} ]\f$
     real, dimension(nlat,nmos) :: ZPNDROT !< Depth of ponded water [m]
     real, dimension(nlat,nmos) :: REFROT  !<
-    real, dimension(nlat,nmos) :: BCSNROT !< Black carbon mixing ratio \f$[kg m^{-3}]\f$
     real, dimension(nlat,nmos) :: AGIDROT !<
     real, dimension(nlat,nmos) :: AGVDROT !<
     real, dimension(nlat,nmos) :: ALGDROT !<
@@ -1153,7 +1152,6 @@ contains
     class_rot%QGROW = 0.
     class_rot%ALVSROW = 0.
     class_rot%ALIRROW = 0.
-    class_rot%BCSNROW = 0.
     class_rot%SFCTROW = 0.
     class_rot%SFCUROW = 0.
     class_rot%SFCVROW = 0.
@@ -1468,7 +1466,6 @@ contains
     print *, 'TCANROT ', class_rot%TCANROT
     print *, 'TSNOROT ', class_rot%TSNOROT
     print *, 'ZPNDROT ', class_rot%ZPNDROT
-    print *, 'BCSNROT ', class_rot%BCSNROT
     print *, 'AGVDROT ', class_rot%AGVDROT
     print *, 'ALGWROT ', class_rot%ALGWROT
     print *, 'ASVDROT ', class_rot%ASVDROT

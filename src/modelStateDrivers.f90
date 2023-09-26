@@ -2604,6 +2604,7 @@ contains
     if (.not. allocated(metSnow)) then ! No snow given so just operate on the total P.
       PREROW(i)   = metPre(metTimeIndex)
     else ! We have the snow so find the rain from the total.
+      PREROW(i)   = metPre(metTimeIndex)
       SPREROW(i) = metSnow(metTimeIndex)
       RPREROW(i) = max(0., min(metPre(metTimeIndex), metPre(metTimeIndex) - SPREROW(i)))
     end if 

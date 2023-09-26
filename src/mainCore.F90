@@ -125,7 +125,7 @@ contains
     WSNOGAT=> class_gat%WSNOGAT,                        & !< real, dimension(:) : Liquid water content of snow pack \f$[kg m^{-2} ]\f$ 
     ZPNDGAT=> class_gat%ZPNDGAT,                        & !< real, dimension(:) : Depth of ponded water on surface [m] 
     REFGAT=> class_gat%REFGAT,                          & !< real, dimension(:) : Snow grain size (for ISNOALB=1 option)  [m] 
-    BCSNGAT => class_gat%BCSNGAT,                       & !< real, dimension(:) : 
+    BCSNGAT => class_gat%BCSNGAT,                       & !< real, dimension(:) : Black carbon mixing ratio in snow \f$[kg m^{-3} ]\f$ 
     AGIDGAT => class_gat%AGIDGAT,                       & !< real, dimension(:) : Optional user-specified value of ground near-infrared albedo to override CLASS-calculated value [ ] 
     AGVDGAT => class_gat%AGVDGAT,                       & !< real, dimension(:) : Optional user-specified value of ground visible albedo to override CLASS-calculated value [ ] 
     ALGDGAT => class_gat%ALGDGAT,                       & !< real, dimension(:) : Reference albedo for dry soil [ ] 
@@ -494,7 +494,7 @@ contains
     FLGROL => class_rot%FLGROL,                         & !< real, dimension(:) : 
     GUSTROL => class_rot%GUSTROL,                       & !< real, dimension(:) : 
     DEPBROW => class_rot%DEPBROW,                       & !< real, dimension(:) : Black carbon deposition flux \f$[kg m^{-2} s^{-1} ]\f$
-
+    BCSNROW => class_rot%BCSNROW,                       & !< real, dimension(:) : Black carbon mixing ratio in snow \f$[kg m^{-3} ]\f$ 
     ! These are allocated the dimension: 'nlat,nmos'
 
     IGDRROT => class_rot%IGDRROT,                       & !< integer, dimension(:,:) : 
@@ -514,7 +514,6 @@ contains
     WSNOROT => class_rot%WSNOROT,                       & !< real, dimension(:,:) : 
     ZPNDROT => class_rot%ZPNDROT,                       & !< real, dimension(:,:) : 
     REFROT => class_rot%REFROT,                         & !< real, dimension(:,:) : Snow grain size (for ISNOALB=1 option)  [m] 
-    BCSNROT => class_rot%BCSNROT,                       & !< real, dimension(:,:) : 
     AGIDROT => class_rot%AGIDROT,                       & !< real, dimension(:,:) : 
     AGVDROT => class_rot%AGVDROT,                       & !< real, dimension(:,:) : 
     ALGDROT => class_rot%ALGDROT,                       & !< real, dimension(:,:) : 
@@ -1567,7 +1566,7 @@ contains
                      TAROW, QAROW, PRESROW, PREROW, PADRROW, &
                      VPDROW, TADPROW, RHOAROW, RPCPROW, TRPCROW, &
                      SPCPROW, TSPCROW, RHSIROW, FCLOROW, DLONROW, &
-                     GGEOROW, GUSTROL, REFROT, BCSNROT, DEPBROW, &
+                     GGEOROW, GUSTROL, REFROT, BCSNROW, DEPBROW, &
                      DLATROW, maxAnnualActLyrROT)
 
     ! Calculate snow fall flux in kg/m2/s. This is used by the CanESM snow processes subroutines.
@@ -2065,7 +2064,7 @@ contains
                       ZPNDROT, TBASROT, ALBSROT, TSNOROT, RHOSROT, &
                       SNOROT, GTROT, TCANROT, RCANROT, SCANROT, &
                       GROROT, CMAIROT, TACROT, QACROT, WSNOROT, &
-                      REFROT, BCSNROT, EMISROT, SALBROT, CSALROT, &
+                      REFROT, BCSNROW, EMISROT, SALBROT, CSALROT, &
                       groundHeatFluxROT, &
                       ILMOS, JLMOS, NML, NLAT, NTLD, NMOS, &
                       ILG, IGND, ICAN, ICAN + 1, NBS, &
