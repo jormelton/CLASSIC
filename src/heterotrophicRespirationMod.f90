@@ -721,10 +721,10 @@ contains
     ! Adjust for peatland contributions and also calculate moss litterfall.    
     do i = il1,il2
 
-      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! if bog or fen (sphagnum) then
+      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! if bog (sphagnum) or fen (sphagnum) then
         rmortmossTemp = rmortmoss(1)
 
-      else if (ipeatland(i) == 3) then ! if feather mosses
+      else if (ipeatland(i) == 3) then ! else if feathermoss
         rmortmossTemp = rmortmoss(2)
       
       end if
@@ -827,10 +827,10 @@ contains
     !! rates.    
     do i = il1,il2 ! loop 470
 
-      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! if bog of fen (sphagnum moss)
+      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! if bog (sphagnum) of fen (sphagnum) then
         humicfacmossTemp = humicfacmoss(1)
 
-      else if (ipeatland(i) == 3) then
+      else if (ipeatland(i) == 3) then ! else if feathermoss then
         humicfacmossTemp = humicfacmoss(2)
 
       end if

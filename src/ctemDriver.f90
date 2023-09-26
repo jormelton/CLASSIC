@@ -1101,7 +1101,7 @@ contains
 
     !> At the end of the day, find the depth of the peat (can be dynamic or static), 
     do i = il1,il2
-      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then      ! Rose: modify depending on whether upland mosses accumulate peat??
+      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! if bog (sphagnum) or fen (sphagnum) then   ! Rose: modify depending on whether upland mosses accumulate peat??
         if (.not. useStaticPeatDep) then
           ! Dynamically determine the peat depth based upon the amount of peat soil C
           peatdep(i) = peatDepth(peatSoilC(i)) ! only bogs and fen
@@ -1414,10 +1414,10 @@ contains
     !
     do i = il1,il2
 
-      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! if bog or fen; shagnum moss
+      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! if bog (sphagnum) or fen (sphagnum) then
         grescoefmossTemp = grescoefmoss(1)
 
-      else if (ipeatland(i) == 3) then ! feather moss
+      else if (ipeatland(i) == 3) then ! else if feathermoss then
         grescoefmossTemp = grescoefmoss(2)
       
       end if
