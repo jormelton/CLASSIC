@@ -477,7 +477,7 @@ contains
   !! @author V. Arora, J. Melton, Y. Peng
   subroutine competition (iday, il1, il2, nilg, nppveg, dofire, leapnow, useTracer, &! In
                           pftexist, geremort, intrmort, pgleafmass, rmatctem, &! In
-                          grclarea, lambda, ailcg, lfstatus, burnvegf, sort, pstemmass, &! In
+                          grclarea, ailcg, lfstatus, burnvegf, sort, pstemmass, &! In
                           gleafmas, gleafmas_ns, gleafmas_s, bleafmas, & ! In/Out
                           stemmass, stemmass_ns, stemmass_s, & ! In/Out
                           rootmass, rootmass_ns, rootmass_s, & ! In/Out
@@ -560,7 +560,6 @@ contains
     !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
     real, dimension(nilg,icc), intent(in) :: geremort       !< growth related mortality (1/day)
     real, dimension(nilg,icc), intent(in) :: intrmort       !< intrinsic (age related) mortality (1/day)
-    real, dimension(nilg,icc), intent(inout) :: lambda         !< fraction of npp that is used for spatial expansion
     real, dimension(nilg,icc), intent(in) :: ailcg        !< Green LAI for ctem's pfts \f$(m^2 leaf/m^2 ground)\f$
     integer, dimension(nilg,icc), intent(in) :: lfstatus  !< leaf phenology status
     real, dimension(nilg,icc), intent(in) :: burnvegf       !< fractional areas burned, for 9 ctem pfts
@@ -629,6 +628,7 @@ contains
     integer, dimension(nilg,icc - numcrops) :: useexist
     integer, dimension(nilg,icc) :: fraciord
     integer, dimension(nilg) :: bareiord
+    real, dimension(nilg,icc) :: lambda         !< fraction of npp that is used for spatial expansion
 
     real :: befrmass, aftrmass
     real :: nbefrmass, naftrmass
@@ -747,6 +747,7 @@ contains
                       nlitrmass, soilnmas, nh4_mass, no3_mass, & ! In/Out
                       tracerGLeafMass, tracerBLeafMass, tracerStemMass, tracerRootMass) ! In/Out
 
+
       !> Since the biomass pools could have changed, update bmasveg.
       do i = il1,il2 ! loop 190
         do j = 1,icc ! loop 195
@@ -820,6 +821,7 @@ contains
         ownno3(i,j) = 0.0
         ownsolc(i,j) = 0.0
         ownsoln(i,j) = 0.0
+        lambda(i,j) = 0.0
       end do ! loop 160
 
       do j = 1,icc - numcrops ! loop 170
@@ -916,7 +918,7 @@ contains
       end do ! loop 180
     end do
 
-    lambda = expansion(il1,il2,nilg,sort,ailcg,lfstatus,nppveg,pftexist)
+    lambda = expansion(il1,il2,nilg,sort,ailcg,lfstatus,pftexist)
 
     !> Estimate colonization and mortality rate for each PFT, except for
     !! crops whose fractional coverage is prescribed.
@@ -1886,7 +1888,7 @@ contains
   !! the colonization rate in competition).
   !! @author V. Arora, J. Melton
   !!
-  function expansion (il1, il2, ilg, sort, ailcg, lfstatus, nppveg, pftexist)
+  function expansion (il1, il2, ilg, sort, ailcg, lfstatus, pftexist)
 
     use classicParams,     only : icc, crop, laimin, laimax, lambdamax, &
                                   ctempfts
@@ -1900,7 +1902,6 @@ contains
     integer, intent(in) :: sort(:)          !< Maps the CTEM PFTs to the parameter arrays.
     real, intent(in) :: ailcg(:,:)          !< Green lai for ctem's pfts
     integer, intent(in) :: lfstatus(:,:)    !< leaf phenology status
-    real, intent(in) :: nppveg(:,:)         !< npp for individual pfts, u-mol co2/m2.sec
     logical, intent(in) :: pftexist(:,:)    !< logical array indicating pfts exist (t) or not (f)
 
     real :: expansion(ilg,icc)        !< Used to determine the colonization rate
@@ -1938,7 +1939,7 @@ contains
           expansion(i,j) = max(0.0,min(lambdamax,expansion(i,j)))
 
           !> If tree and leaves still coming out, or if npp is negative, then do not expand
-          if ((lfstatus(i,j) == 1) .or. nppveg(i,j) < 0.0 .or. .not.pftexist(i,j)) then
+          if ((lfstatus(i,j) == 1) .or. .not.pftexist(i,j)) then
             select case (ctempfts(J))
             case ('NdlEvgTr' , 'NdlDcdTr', 'BdlEvgTr','BdlDCoTr', 'BdlDDrTr')
               expansion(i,j) = 0.0

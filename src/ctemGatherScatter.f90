@@ -43,7 +43,7 @@ contains
                      litrmsmossgat, Cmossmasgat, dmossgat, peatSoilCgat, & ! Out
                      pandaysgat, lfstatusgat, slopefracgat, pstemmassgat, & ! Out
                      pgleafmassgat,litrmassgat, soilcmasgat, grwtheffgat, & ! Out
-                     lygleafmasmaxgat, lystemmassmaxgat, lyrootmassmaxgat, & ! Out
+                     lygleafmasmaxgat, lystemmassmaxgat, lyrootmassmaxgat, tileAgegat, timharvareagat, prsfireareagat, & ! Out
                      ilmos, jlmos, nml, &! In
                      gleafmasrow,  gleafmas_NSrow, gleafmassrow, & ! In
                      stemmassrow, stemmass_NSrow, stemmasssrow, & ! In
@@ -64,7 +64,7 @@ contains
                      litrmsmossrow, Cmossmasrow, dmossrow, peatSoilCrow, & ! In
                      pandaysrow, lfstatusrow, slopefracrow, pstemmassrow, & ! In
                      pgleafmassrow, litrmassrow, soilcmasrow, grwtheffrow, & ! In
-                     lygleafmasmaxrow, lystemmassmaxrow, lyrootmassmaxrow)! In
+                     lygleafmasmaxrow, lystemmassmaxrow, lyrootmassmaxrow, tileAgerow, timharvarearow, prsfirearearow)! In
 
     use classicParams, only : nlat, nmos, ilg, ignd, ican, icp1, icc, iccp2
 
@@ -136,6 +136,9 @@ contains
     real, intent(out) :: lygleafmasmaxgat(ilg,icc)
     real, intent(out) :: lystemmassmaxgat(ilg,icc)
     real, intent(out) :: lyrootmassmaxgat(ilg,icc)
+    real, intent(out) :: tileAgegat(ilg)
+    real, intent(out) :: timharvareagat(ilg)
+    real, intent(out) :: prsfireareagat(ilg)
 
     integer, intent(in) :: ilmos (ilg)
     integer, intent(in) :: jlmos  (ilg)
@@ -205,8 +208,11 @@ contains
     real, intent(in) :: lygleafmasmaxrow(nlat,nmos,icc)
     real, intent(in) :: lystemmassmaxrow(nlat,nmos,icc)
     real, intent(in) :: lyrootmassmaxrow(nlat,nmos,icc)
-
+    
     real, intent(in) :: grclarearow(nlat)
+    real, intent(in) :: tileAgerow(nlat,nmos)
+    real, intent(in) :: timharvarearow(nlat,nmos)
+    real, intent(in) :: prsfirearearow(nlat,nmos)
 
     ! Local
     integer ::  k, l, m, n
@@ -235,6 +241,9 @@ contains
       dmossgat(k) = dmossrow(ilmos(k),jlmos(k))
       peatSoilCgat(k) = peatSoilCrow(ilmos(k),jlmos(k))
       ipeatlandgat(k) = ipeatlandrow(ilmos(k),jlmos(k))
+      tileAgegat(k)  =  tileAgerow(ilmos(k),jlmos(k))
+      timharvareagat(k)  = timharvarearow(ilmos(k),jlmos(k))
+      prsfireareagat(k)  = prsfirearearow(ilmos(k),jlmos(k))
       do n = 1,8
         slopefracgat(k,n) = slopefracrow(ilmos(k),jlmos(k),n)
       end do
@@ -360,7 +369,7 @@ contains
                      gavgltmsrow, stmhrlosrow, bmasvegrow, &
                      colddays_leaffallrow, colddays_harvestrow, rothrlosrow, &
                      alvsctmrow, alirctmrow, gavglairow, npprow, &
-                     neprow, hetroresrow, autoresrow, soilresprow, &
+                     neprow, nepCMIProw, hetroresrow, autoresrow, soilresprow, &
                      rmrow, rgrow, nbprow, litresrow, &
                      socresrow, gpprow, dstcemlsrow, litrfallrow, &
                      humiftrsrow, veghghtrow, rootdpthrow, rmlrow, &
@@ -433,6 +442,7 @@ contains
                      nimmobilveg_nh4row, &
                      nimmobilveg_no3row, &
                      fNnetlandvegrow, redcoeff_vcmaxrow, &
+                     tileAgerow, timharvarearow, &
                      ilmos, jlmos, &
                      nml, fcancmxgat, rmatcgat, zolncgat, paicgat, &
                      ailcgat, ailcggat, cmasvegcgat, slaicgat, &
@@ -456,7 +466,7 @@ contains
                      gavgltmsgat, stmhrlosgat, bmasveggat, &
                      colddays_leaffallgat, colddays_harvestgat, rothrlosgat, &
                      alvsctmgat, alirctmgat, gavglaigat, nppgat, &
-                     nepgat, hetroresgat, autoresgat, soilrespgat, &
+                     nepgat, nepCMIPgat, hetroresgat, autoresgat, soilrespgat, &
                      rmgat, rggat, nbpgat, litresgat, &
                      socresgat, gppgat, dstcemlsgat, litrfallgat, &
                      humiftrsgat, veghghtgat, rootdpthgat, rmlgat, &
@@ -528,7 +538,8 @@ contains
                      netnmineralveg_gat, &
                      nimmobilveg_nh4gat, &
                      nimmobilveg_no3gat, &
-                     fNnetlandveggat, redcoeff_vcmaxgat)
+                     fNnetlandveggat, redcoeff_vcmaxgat, &
+                     tileAgegat, timharvareagat)
 
     use classicParams, only : nlat, nmos, ilg, ignd, ican, icp1, &
                                 icc, iccp2, iccp1
@@ -593,7 +604,7 @@ contains
                          alvsctmrow(nlat,nmos,ican), alirctmrow(nlat,nmos,ican), &
                          gavglairow(nlat,nmos)
     !
-    real, intent(out) :: npprow(nlat,nmos), neprow(nlat,nmos), &
+    real, intent(out) :: npprow(nlat,nmos), neprow(nlat,nmos), nepCMIProw(nlat,nmos), &
                          hetroresrow(nlat,nmos), autoresrow(nlat,nmos), &
                          soilresprow(nlat,nmos), rmrow(nlat,nmos), rgrow(nlat,nmos), &
                          nbprow(nlat,nmos), litresrow(nlat,nmos), &
@@ -632,6 +643,9 @@ contains
                          rmrvegrow(nlat,nmos,icc), rgvegrow(nlat,nmos,icc)
     !
     real, intent(out) :: vgbiomas_vegrow(nlat,nmos,icc)
+
+    real, intent(out) :: tileAgerow(nlat,nmos), timharvarearow(nlat,nmos)
+
     !
     real, intent(out) :: gppvegrow(nlat,nmos,icc), nepvegrow(nlat,nmos,iccp1), &
                          nbpvegrow(nlat,nmos,iccp1), hetroresvegrow(nlat,nmos,iccp1), &
@@ -696,7 +710,7 @@ contains
                         rothrlosgat(ilg,icc), alvsctmgat(ilg,ican), &
                         alirctmgat(ilg,ican), gavglaigat(ilg)
     !
-    real, intent(in) :: nppgat(ilg), nepgat(ilg), &
+    real, intent(in) :: nppgat(ilg), nepgat(ilg), nepCMIPgat(ilg), &
                         hetroresgat(ilg), autoresgat(ilg), &
                         soilrespgat(ilg), rmgat(ilg), rggat(ilg), &
                         nbpgat(ilg), litresgat(ilg), &
@@ -912,6 +926,9 @@ contains
                          nimmobilveg_no3row(nlat,nmos,iccp1), &
                          fNnetlandvegrow(nlat,nmos,iccp1), &
                          redcoeff_vcmaxrow(nlat,nmos,icc)
+
+    real, intent(in) :: tileAgegat(ilg), timharvareagat(ilg)
+    
     !----------------------------------------------------------------------
     do k = 1,nml ! loop 100
       sdeprow(ilmos(k),jlmos(k))        = sdepgat(k)
@@ -928,6 +945,7 @@ contains
       gavglairow(ilmos(k),jlmos(k))     = gavglaigat(k)
       npprow(ilmos(k),jlmos(k))         = nppgat(k)
       neprow(ilmos(k),jlmos(k))         = nepgat(k)
+      nepCMIProw(ilmos(k),jlmos(k))     = nepCMIPgat(k)
       hetroresrow(ilmos(k),jlmos(k))    = hetroresgat(k)
       autoresrow(ilmos(k),jlmos(k))     = autoresgat(k)
       soilresprow(ilmos(k),jlmos(k))    = soilrespgat(k)
@@ -977,6 +995,8 @@ contains
       soilpHrow(ilmos(k),jlmos(k))      = soilpHgat(k)
       colddays_leaffallrow(ilmos(k),jlmos(k)) = colddays_leaffallgat(k)
       colddays_harvestrow(ilmos(k),jlmos(k)) = colddays_harvestgat(k)
+      tileAgerow(ilmos(k),jlmos(k)) = tileAgegat(k)
+      timharvarearow(ilmos(k),jlmos(k)) = timharvareagat(k)
     end do ! loop 100
     !
     do l = 1,icc ! loop 101
@@ -1193,7 +1213,7 @@ contains
         sandrow(ilmos(k),jlmos(k),l)     = sandgat(k,l)
         clayrow(ilmos(k),jlmos(k),l)     = claygat(k,l)
         orgmrow(ilmos(k),jlmos(k),l)     = orgmgat(k,l)
-        !tbaraccrow_m(ilmos(k),jlmos(k),l) = tbaraccgat_m(k,l)
+        tbaraccrow_m(ilmos(k),jlmos(k),l) = tbaraccgat_m(k,l)
         ! thlqaccrow_m(ilmos(k),jlmos(k),l)= thlqaccgat_m(k,l)
         ! thicaccrow_m(ilmos(k),jlmos(k),l)= thicaccgat_m(k,l)
       end do
@@ -1278,7 +1298,7 @@ contains
                      tymaxlaigat, vgbiomasgat, &
                      gavgltmsgat, stmhrlosgat, colddays_leaffallgat, colddays_harvestgat,  &
                      rothrlosgat,gavglaigat, nppgat, &
-                     nepgat, hetroresgat, autoresgat, soilrespgat, &
+                     nepgat, nepCMIPgat, hetroresgat, autoresgat, soilrespgat, &
                      rmgat, rggat, nbpgat, litresgat, &
                      socresgat, gppgat, dstcemlsgat, litrfallgat, &
                      litrfallveggat, humiftrsgat, rmlgat, &
@@ -1341,6 +1361,7 @@ contains
                      nmineralveg_humusgat, netnmineralveg_gat, nimmobilveg_nh4gat, &
                      nimmobilveg_no3gat, &
                      fNnetlandveggat, redcoeff_vcmaxgat, &
+                     tileAgegat, timharvareagat, prsfireareagat, &
                      ilmos, jlmos, &
                      nml, fcancmxrow, ailcgsrow, fcancsrow, fcancrow, &
                      co2concrow, co2i1cgrow, co2i1csrow, co2i2cgrow, &
@@ -1359,7 +1380,7 @@ contains
                      tymaxlairow, vgbiomasrow, &
                      gavgltmsrow, stmhrlosrow, colddays_leaffallrow, colddays_harvestrow, &
                      rothrlosrow, gavglairow, npprow, &
-                     neprow, hetroresrow, autoresrow, soilresprow, &
+                     neprow, nepCMIProw, hetroresrow, autoresrow, soilresprow, &
                      rmrow, rgrow, nbprow, litresrow, &
                      socresrow, gpprow, dstcemlsrow, litrfallrow, &
                      litrfallvegrow, humiftrsrow, rmlrow, &
@@ -1421,7 +1442,8 @@ contains
                      netnmineralveg_row, &
                      nimmobilveg_nh4row, &
                      nimmobilveg_no3row, &
-                     fNnetlandvegrow, redcoeff_vcmaxrow)
+                     fNnetlandvegrow, redcoeff_vcmaxrow, &
+                     tileAgerow, timharvarearow, prsfirearearow)
     !     May 06 2020    Bring in N cycle variables.
     !     A. Asaadi
     !
@@ -1497,7 +1519,7 @@ contains
                          rothrlosgat(ilg,icc), &
                          gavglaigat(ilg)
     !
-    real, intent(out) :: nppgat(ilg), nepgat(ilg), &
+    real, intent(out) :: nppgat(ilg), nepgat(ilg), nepCMIPgat(ilg), &
                          hetroresgat(ilg), autoresgat(ilg), &
                          soilrespgat(ilg), rmgat(ilg), rggat(ilg), &
                          nbpgat(ilg), litresgat(ilg), &
@@ -1598,7 +1620,7 @@ contains
                         rothrlosrow(nlat,nmos,icc), &
                         gavglairow(nlat,nmos)
     !
-    real, intent(in) :: npprow(nlat,nmos), neprow(nlat,nmos), &
+    real, intent(in) :: npprow(nlat,nmos), neprow(nlat,nmos), nepCMIProw(nlat,nmos), &
                         hetroresrow(nlat,nmos), autoresrow(nlat,nmos), &
                         soilresprow(nlat,nmos), rmrow(nlat,nmos), &
                         rgrow(nlat,nmos), &
@@ -1767,6 +1789,14 @@ contains
                          nimmobilveg_nh4row(nlat,nmos,iccp1), &
                          nimmobilveg_no3row(nlat,nmos,iccp1), & 
                          fNnetlandvegrow(nlat,nmos,iccp1), redcoeff_vcmaxrow(nlat,nmos,icc)
+    
+    real, intent(in) :: tileAgerow(nlat,nmos)
+    real, intent(in) :: timharvarearow(nlat,nmos)
+    real, intent(out) :: tileAgegat(ilg)
+    real, intent(out) :: timharvareagat(ilg)
+    real, intent(in) :: prsfirearearow(nlat,nmos)
+    real, intent(out) :: prsfireareagat(ilg)
+
     !----------------------------------------------------------------------
     do k = 1,nml ! loop 100
       sdepgat(k)      = sdeprow(ilmos(k),jlmos(k))
@@ -1785,6 +1815,7 @@ contains
       gavglaigat(k)   = gavglairow(ilmos(k),jlmos(k))
       nppgat(k)       = npprow(ilmos(k),jlmos(k))
       nepgat(k)       = neprow(ilmos(k),jlmos(k))
+      nepCMIPgat(k)   = nepCMIProw(ilmos(k),jlmos(k))
       hetroresgat(k)  = hetroresrow(ilmos(k),jlmos(k))
       autoresgat(k)   = autoresrow(ilmos(k),jlmos(k))
       soilrespgat(k)  = soilresprow(ilmos(k),jlmos(k))
@@ -1824,6 +1855,9 @@ contains
       popdingat(k)    = popdinrow(ilmos(k),jlmos(k))
       colddays_leaffallgat(k) = colddays_leaffallrow(ilmos(k),jlmos(k))
       colddays_harvestgat(k) = colddays_harvestrow(ilmos(k),jlmos(k))
+      tileAgegat(k)  =  tileAgerow(ilmos(k),jlmos(k))
+      timharvareagat(k)  = timharvarearow(ilmos(k),jlmos(k))
+      prsfireareagat(k)  = prsfirearearow(ilmos(k),jlmos(k))
     end do ! loop 100
 
     do l = 1,icc ! loop 101
