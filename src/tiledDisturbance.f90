@@ -517,7 +517,8 @@ contains
 
     !The case structure here is intended to make things easier later on
     !and make easier to create special cases
-    case ('timhar') ! Timber harvest
+
+    case ('timhar') ! Timber harvest -----------------------
 
         ! Find the number of tiles needed
         tneeded(:) = 0.0
@@ -546,7 +547,7 @@ contains
                   WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
                   useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, veghghtrow)
         
-        tneeded(:) = 0
+        tneeded(:) = 0  !set to 0 now that we have made room.
 
         do i=1,nlat 
           if(timharvrow(i) > 0.0) then
@@ -603,15 +604,16 @@ contains
             !now we pass forward information about what harvesting will actually occur later on
             timharvarearow(i,:) = 0.0
             timharvarearow(i,outputIndex(i)) = 1.0
-            prsfirearearow(i,:) = 0.0
+            prsfirearearow(i,:) = 0.0 ! because we defined timhar as having no prescribed fire
           else
             !if these no disturbance we make certain timharvarearow is set to zero 
             timharvarearow(i,:) = 0.0
-            prsfirearearow(i,:) = 0.0
+            prsfirearearow(i,:) = 0.0 ! because we defined timhar as having no prescribed fire
           end if 
         end do
 
-    case ('prefire')
+    case ('prefire') ! Prescribed fire --------------------------------
+
         tneeded(:) = 0
         do i=1,nlat 
           if((prsfirerow(i) > 0.0) .and. (.not. any((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0.0)))) then
@@ -637,7 +639,7 @@ contains
                   WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
                   useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, veghghtrow)
         
-        tneeded(:) = 0
+        tneeded(:) = 0  !set to 0 now that we have made room.
 
         do i=1,nlat 
           if(prsfirerow(i) > 0.0) then
@@ -652,14 +654,13 @@ contains
             FAREAROUT(i) = min(dynTilingMaxDisturb, (prsfirerow(i) / (-fcancmxcrop(i) + sum(fcancmxrow(i,FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1),:))))) 
             mode(i) = "split" 
             
-            !<select and rank tiles to be burned using the bterm
-            inputVector(i,:) = 0
-            areaTemp = 0.0
-
+            !<select and rank tiles to be burned using the bterm from CLASSIC's prognostic fire scheme
             call fireRank(gleafmasrow,bleafmasrow,stemmassrow,litrmassrow,fcancmxrow,bterm_veg) 
             btermSort = indexSort(bterm_veg(i,:),nmos)
 
-            !< first mark all the tiles will a bterm above the threshold of one
+            !< first mark all the tiles with a bterm above the threshold of one  FLAG AskSal - isn't bterm limited to be max 1?
+            inputVector(i,:) = 0
+            areaTemp = 0.0
             do m=1,nmos
               if(bterm_veg(i,m) >= 1.0 .and. controlVector(i,m) /= 0 .and. FAREROT(i,m) > 0.0) then
                 inputVector(i,m) = 1
@@ -668,6 +669,7 @@ contains
             end do
 
             !< second add more tiles ranked using bterm if there's not enough area to burn
+            !! with the already marked tiles.
             m = 1
 
             wloop6: do while(areaTemp < FAREAROUT(i))
@@ -716,15 +718,15 @@ contains
             !now we pass forward information about what burning will actually occur later on
             prsfirearearow(i,:) = 0.0
             prsfirearearow(i,outputIndex(i)) = 1.0
-            timharvarearow(i,:) = 0.0
+            timharvarearow(i,:) = 0.0 ! because we defined this as only a prescribed fire operation, not timber harvest allowed.
           else
             !if these no disturbance we make certain prsfirearearow is set to zero 
             prsfirearearow(i,:) = 0.0
-            timharvarearow(i,:) = 0.0
+            timharvarearow(i,:) = 0.0 ! because we defined this as only a prescribed fire operation, not timber harvest allowed.
           end if 
         end do
 
-    case ('firehar')
+    case ('firehar')  ! Prescribed fire and timber harvest ------------------------------
 
         do i=1,nlat 
           if ((prsfirerow(i) + timharvrow(i)) > 1.0) then
@@ -733,13 +735,14 @@ contains
           end if
         end do
 
+        ! Find the number of tiles needed for the upcoming timber harvest and prescribed fire.
         tneeded(:) = 0
         thave(:) = 0
         do i=1,nlat 
 
           if((prsfirerow(i) > 0.0) .and. (count((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0.0)) < 1)) then
             tneeded(i) = tneeded(i) + 1
-          else if ((prsfirerow(i) > 0) .and. (count((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0.0)) >= 1)) then
+          else if ((prsfirerow(i) > 0.) .and. (count((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0.0)) >= 1)) then
             thave(i) = thave(i) + 1
           end if
 
@@ -767,11 +770,11 @@ contains
                   WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
                   useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, veghghtrow)
         
-        tneeded(:) = 0
+        tneeded(:) = 0   !set to 0 now that we have made room.
 
         do i=1,nlat 
-          if(prsfirerow(i) > 0.0) then
-
+          if (prsfirerow(i) > 0.0) then
+              ! FLAG AskSal - this calc of farearout be good ot be a function as it seems to appear a few times.
             !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
             fcancmxcrop(i) = 0.0
             do j = 1,icc
@@ -785,7 +788,7 @@ contains
             if(FAREAROUT(i) + timharvrow(i) > dynTilingMaxDisturb) then
 
               !If this trips it is likely becuase the burned fraction requested in the input file exceeds 
-              !the not about to be harvested/non-vegetated/non-crop area avaliable in the grid cell
+              !the about to be harvested/non-vegetated/non-crop area avaliable in the grid cell
               !as a result fire is downscaled and priority is given to harvest because it is stand replacing
 
               write(6, * ) '########################################'
@@ -821,12 +824,12 @@ contains
             end if 
 
             !<select and rank tiles to be burned using the bterm
-            inputVector(i,:) = 0
-            areaTemp = 0.0
             call fireRank(gleafmasrow, bleafmasrow,stemmassrow,litrmassrow,fcancmxrow,bterm_veg)
             btermSort = indexSort(bterm_veg(i,:),nmos)
 
             !< first mark all the tiles with a bterm above the threshold of one
+            inputVector(i,:) = 0
+            areaTemp = 0.0
             do m=1,nmos
               if(bterm_veg(i,m) >= 1.0 .and. controlVector(i,m) /= 0 .and. FAREROT(i,m) > 0.0) then
                 inputVector(i,m) = 1
@@ -834,7 +837,7 @@ contains
               end if
             end do
 
-            !< second add more tiles ranked using bterm if there's not enough area to burn this must skip tiles already marked above
+            !< second add more tiles ranked using bterm if there's not enough area to burn, this must skip tiles already marked above
             m = 1
             wloop7: do while(areaTemp < FAREAROUT(i))
               if(m > nmos) then
@@ -896,7 +899,7 @@ contains
         end do
 
         do i=1,nlat 
-          if(timharvrow(i) > 0.0) then
+          if (timharvrow(i) > 0.0) then
             !now we take the area for harvest from the oldest active tile excluding the last output tile
             inputVector(i,:) = 0
             ageSort = indexSort(tileAgerow(i,:),nmos)
@@ -958,7 +961,7 @@ contains
           end if 
         end do
 
-    case('notdyn')
+    case('notdyn')  ! Prescribed fire or timber harvest but without dyanmic tiling -----------------
 
         do i=1,nlat 
           if ((prsfirerow(i) + timharvrow(i)) > 1.0) then
@@ -1018,7 +1021,7 @@ contains
             end if
         end do 
 
-    case ('cleandyn')
+    case ('cleandyn')  ! FLAG AskSal - define ------------------------------------
 
         tneeded(:) = 0
 
@@ -1041,8 +1044,9 @@ contains
                   useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, veghghtrow)
 
     case ('noaction')
-      ! nothing needs to happen at this time but make sure that timharvarearow is set to zero
-    case ('reset')
+      ! nothing needs to happen at this time but make sure that timharvarearow is set to zero  ! FLAG AskSal - but you don't adjust timharvarearow?
+
+    case ('reset')  ! FLAG AskSal - define ------------------------------------
         timharvarearow(:,:) = 0.0
         timharvareagat(:) = 0.0
         prsfirearearow(:,:) = 0.0
@@ -1364,7 +1368,9 @@ contains
 
   !> \ingroup tiledDisturbance_fireRank
   !! @{
-  !> This subroutine uses the total biomass term [bterm_veg] for the standard fire model averaged for all the PFTs in the gridcell to rank tiles to be burned
+  !> This subroutine uses the total biomass term [bterm_veg] from CLASSIC's prognostic fire model averaged 
+  !! for all the PFTs in the gridcell to rank tiles to be burned
+  !!
   !> @author S.R. Curasi
   subroutine fireRank(gleafmasrow, bleafmasrow,stemmassrow,litrmassrow,fcancmxrow,bterm_veg)
 
