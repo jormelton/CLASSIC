@@ -737,10 +737,11 @@ contains
       lucsocinn = 0.
     end if ! lnduseon
 
-    if(dynamicTilingOn .or. trackTileAge) then
-      call indexTileAge(FAREGAT,tileAgegat, il1, il2)
+    if(dynamicTilingOn .or. trackTileAge) then ! FLAG AskSal - please add a descriptor above this
+      call indexTileAge(FAREGAT,tileAgegat, il1, il2, leapnow)
     end if
 
+    ! If timber harvesting is used (with or without tiling)
     if (timberHarvest) then
       call harvestTile(Ncycle_on, il1, il2, timharvareagat, timharvarearow, tileAgegat, &
                     gleafmas, gleafmas_ns, gleafmas_s, &

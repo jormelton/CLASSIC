@@ -46,21 +46,21 @@ contains
     logical, intent(in) :: dynamicTilingOn
 
     real, intent(in) :: faregat(ilg)
-    real, intent(in) :: fcancmx(ilg,icc)    !< max. fractional coverages of ctem's 9 pfts.
+    real, intent(in) :: fcancmx(ilg,icc)          !< max. fractional coverages of ctem's 9 pfts.
 
-    real, intent(in) :: timharvareagat(ilg)
-    real, intent(in) :: timharvarearow(nlat,nmos)
-    real, intent(inout) :: tileAgegat(ilg)           !< the age of the tile since the start of the run in months
-    real, intent(in) :: rmatctem(ilg,icc,ignd) !< fraction of live roots in each soil layer for each of ctem's 9 pfts
+    real, intent(in) :: timharvareagat(ilg)       ! FLAG AskSal: units and full name?
+    real, intent(in) :: timharvarearow(nlat,nmos) ! FLAG AskSal: units and full name?
+    real, intent(inout) :: tileAgegat(ilg)        !< the age of the tile since the start of the run in months
+    real, intent(in) :: rmatctem(ilg,icc,ignd)    !< fraction of live roots in each soil layer for each of ctem's 9 pfts
 
-    real, intent(inout) :: gleafmas(ilg,icc)   !< green or live leaf mass in kg c/m2, for the 9 pfts
-    real, intent(inout) :: gleafmas_ns(ilg,icc) !< non-structural green or live leaf mass in kg c/m2, for the 9 pfts
-    real, intent(inout) :: gleafmas_s(ilg,icc)  !< structural green or live leaf mass in kg c/m2, for the 9 pfts
-    real, intent(inout) :: bleafmas(ilg,icc)   !< brown or dead leaf mass in kg c/m2, for the 9 pfts
-    real, intent(inout) :: stemmass(ilg,icc)   !< stem biomass in kg c/m2, for the 9 pfts
-    real, intent(inout) :: stemmass_ns(ilg,icc) !< non-structural stem biomass in kg c/m2, for the 9 pfts
-    real, intent(inout) :: stemmass_s(ilg,icc)  !< structurla stem biomass in kg c/m2, for the 9 pfts
-    real, intent(inout) :: rootmass(ilg,icc)   !< root biomass in kg c/m2, for the 9 pfts
+    real, intent(inout) :: gleafmas(ilg,icc)      !< green or live leaf mass in kg c/m2, for the 9 pfts
+    real, intent(inout) :: gleafmas_ns(ilg,icc)   !< non-structural green or live leaf mass in kg c/m2, for the 9 pfts
+    real, intent(inout) :: gleafmas_s(ilg,icc)    !< structural green or live leaf mass in kg c/m2, for the 9 pfts
+    real, intent(inout) :: bleafmas(ilg,icc)      !< brown or dead leaf mass in kg c/m2, for the 9 pfts
+    real, intent(inout) :: stemmass(ilg,icc)      !< stem biomass in kg c/m2, for the 9 pfts
+    real, intent(inout) :: stemmass_ns(ilg,icc)   !< non-structural stem biomass in kg c/m2, for the 9 pfts
+    real, intent(inout) :: stemmass_s(ilg,icc)    !< structurla stem biomass in kg c/m2, for the 9 pfts
+    real, intent(inout) :: rootmass(ilg,icc)      !< root biomass in kg c/m2, for the 9 pfts
     real, intent(inout) :: rootmass_ns(ilg,icc)   !< non-structural root biomass in kg c/m2, for the 9 pfts
     real, intent(inout) :: rootmass_s(ilg,icc)    !< structural root biomass in kg c/m2, for the 9 pfts 
     real, intent(inout) :: ngleafmas(ilg,icc)     !< green leaf nitrogen mass for individual PFTs (\f$g N/m^2\f$)
@@ -73,9 +73,9 @@ contains
     real, intent(inout) :: nrootmass(ilg,icc)     !< root nitrogen mass for individual PFTs (\f$g N/m^2\f$)
     real, intent(inout) :: nrootmass_ns(ilg,icc)  !< non-structural root nitrogen mass for individual PFTs (\f$g N/m^2\f$)
     real, intent(inout) :: nrootmass_s(ilg,icc)   !< structural root nitrogen mass for individual PFTs (\f$g N/m^2\f)
-    real, intent(inout) :: vgbiomas(ilg)       !< grid averaged vegetation biomass, kg c/m2
-    real, intent(inout) :: soilnmas(ilg,iccp2) !< soil organic nitrogen mass for individual PFTs + bare (\f$g N/m^2\f$)
-    real, intent(inout) :: nlitrmass(ilg,iccp2) !< litter nitrogen mass for individual PFTs + bare (\f$g N/m^2\f$)
+    real, intent(inout) :: vgbiomas(ilg)          !< grid averaged vegetation biomass, kg c/m2
+    real, intent(inout) :: soilnmas(ilg,iccp2)    !< soil organic nitrogen mass for individual PFTs + bare (\f$g N/m^2\f$)
+    real, intent(inout) :: nlitrmass(ilg,iccp2)   !< litter nitrogen mass for individual PFTs + bare (\f$g N/m^2\f$)
     real, intent(inout) :: soilcmas(ilg,iccp2,ignd) !< soil c mass in kg c/m2, for the 9 pfts + bare
     real, intent(inout) :: litrmass(ilg,iccp2,ignd) !< litter mass in kg c/m2, for the 9 pfts + bare
     integer, intent(inout) :: lfstatus(ilg,icc)  
@@ -106,11 +106,13 @@ contains
     real :: lucNMass_initial(ilg) !< temporary storage variable for the total mass of nitrogen in the land use change pools
     real :: totalNMass_initial(ilg) !< temporary storage variable for the total mass of nitrogen in the vegetation
     integer :: treatind(ilg,icc) !< treatment index for combust, paper, & furniture
-    real :: abvgmass(ilg,icc)   !< above-ground biomass
+    real :: abvgmass(ilg,icc)   !< above-ground biomass  ! FLAG AskSal: units
 
     integer :: i, j, k, m
 
-    real :: barefrac(ilg) = 1 !< initialized to 1.0
+    real :: barefrac(ilg) = 1. !< initialized to 1.0
+    real :: abvpooltots        !< temp pool used for aboveground biomass, \f$kg c/m^2\f$.
+    real :: Nabvpooltots       !< temp pool used for aboveground N mass, (\f$g N/m^2\f$).
 
     if (any(timharvareagat > 0.0)) then
         call initialMassBalance(fcancmx, gleafmas, bleafmas, stemmass, rootmass, &
@@ -122,12 +124,13 @@ contains
 
         abvgmass(:,:) = 0.0                        
 
+        ! Find the barefrac
         do i = il1,il2
           do j = 1,icc
             barefrac(i) = barefrac(i) - fcancmx(i,j)
           end do
 
-          !< get the treatment indexes
+          !< get the treatment indexes ! FLAG AskSal: can you describe them here in terms of what they are?
           do j = 1,ican
             do m = reindexPFTs(j,1),reindexPFTs(j,2)
               abvgmass(i,m) = gleafmas(i,m) + bleafmas(i,m) + stemmass(i,m)
@@ -166,7 +169,7 @@ contains
         lucsocinn(:) = 0.0
 
         do i = il1,il2
-          if (timharvareagat(i) > 0.0) then
+          if (timharvareagat(i) > 0.0) then !if there is going to be harvest right now
             do j = 1,icc
               
                 !< change the leaf status and reset phenological variables 
@@ -180,50 +183,52 @@ contains
                 end if
 
                 !< distribute above ground biomass to the appropriate luc pools
-                litrmass(i,iccp2,1) = litrmass(i,iccp2,1) + ((gleafmas_ns(i,j) + gleafmas_s(i,j) + bleafmas(i,j) + stemmass_ns(i,j) + stemmass_s(i,j))*timharvareagat(i)*fcancmx(i,j)*paper(treatind(i,j)))
-                soilcmas(i,iccp2,1) = soilcmas(i,iccp2,1) + ((gleafmas_ns(i,j) + gleafmas_s(i,j) + bleafmas(i,j) + stemmass_ns(i,j) + stemmass_s(i,j))*timharvareagat(i)*fcancmx(i,j)*furniture(treatind(i,j)))
+                abvpooltots = gleafmas_ns(i,j) + gleafmas_s(i,j) + bleafmas(i,j) + stemmass_ns(i,j) + stemmass_s(i,j)
+                litrmass(i,iccp2,1) = litrmass(i,iccp2,1) + (abvpooltots * timharvareagat(i) * fcancmx(i,j) * paper(treatind(i,j)))
+                soilcmas(i,iccp2,1) = soilcmas(i,iccp2,1) + (abvpooltots * timharvareagat(i) * fcancmx(i,j) * furniture(treatind(i,j)))
                 
                 !< and fluxes
-                lucemcom(i) = lucemcom(i) + ((gleafmas_ns(i,j) + gleafmas_s(i,j) + bleafmas(i,j) + stemmass_ns(i,j) + stemmass_s(i,j))*timharvareagat(i)*fcancmx(i,j)*combust(treatind(i,j))* 963.62)
-                lucltrin(i) = lucltrin(i) + ((gleafmas_ns(i,j) + gleafmas_s(i,j) + bleafmas(i,j) + stemmass_ns(i,j) + stemmass_s(i,j))*timharvareagat(i)*fcancmx(i,j)*paper(treatind(i,j))* 963.62)
-                lucsocin(i) = lucsocin(i) + ((gleafmas_ns(i,j) + gleafmas_s(i,j) + bleafmas(i,j) + stemmass_ns(i,j) + stemmass_s(i,j))*timharvareagat(i)*fcancmx(i,j)*furniture(treatind(i,j))* 963.62)
+                lucemcom(i) = lucemcom(i) + (abvpooltots * timharvareagat(i) * fcancmx(i,j) * combust(treatind(i,j))* 963.62)
+                lucltrin(i) = lucltrin(i) + (abvpooltots * timharvareagat(i) * fcancmx(i,j) * paper(treatind(i,j))* 963.62)
+                lucsocin(i) = lucsocin(i) + (abvpooltots * timharvareagat(i) * fcancmx(i,j) * furniture(treatind(i,j))* 963.62)
 
-                !<distrbute roots as litter into the soil profile
+                !<distrbute roots as litter into the soil profilev ! FLAG AskSal - does this need fcancmx?
                 do k = 1,ignd
-                  litrmass(i,j,k) = litrmass(i,j,k) + ((rootmass_ns(i,j) + rootmass_s(i,j))*timharvareagat(i)*rmatctem(i,j,k))
+                  litrmass(i,j,k) = litrmass(i,j,k) + ((rootmass_ns(i,j) + rootmass_s(i,j)) * timharvareagat(i) * rmatctem(i,j,k))
                 end do 
 
                 !<finalize the re-distribution of the material
-                gleafmas_ns(i,j) = gleafmas_ns(i,j) * (1.0-timharvareagat(i))
-                gleafmas_s(i,j) = gleafmas_s(i,j) * (1.0-timharvareagat(i))
-                bleafmas(i,j) = bleafmas(i,j) * (1.0-timharvareagat(i))
-                stemmass_ns(i,j) = stemmass_ns(i,j)*(1.0 - timharvareagat(i))
-                stemmass_s(i,j) = stemmass_s(i,j)*(1.0 - timharvareagat(i))
-                rootmass_ns(i,j) = rootmass_ns(i,j)*(1.0 - timharvareagat(i))
-                rootmass_s(i,j) = rootmass_s(i,j)*(1.0 - timharvareagat(i))
+                gleafmas_ns(i,j) = gleafmas_ns(i,j) * (1.0 - timharvareagat(i))
+                gleafmas_s(i,j) = gleafmas_s(i,j) * (1.0 - timharvareagat(i))
+                bleafmas(i,j) = bleafmas(i,j) * (1.0 - timharvareagat(i))
+                stemmass_ns(i,j) = stemmass_ns(i,j) * (1.0 - timharvareagat(i))
+                stemmass_s(i,j) = stemmass_s(i,j) * (1.0 - timharvareagat(i))
+                rootmass_ns(i,j) = rootmass_ns(i,j) * (1.0 - timharvareagat(i))
+                rootmass_s(i,j) = rootmass_s(i,j) * (1.0 - timharvareagat(i))
 
                 if (Ncycle_on) then
 
                   !< distribute above ground nitrogen to the appropriate luc pools
-                  nlitrmass(i,iccp2) = nlitrmass(i,iccp2) + ((ngleafmas_ns(i,j) + ngleafmas_s(i,j) + nbleafmas(i,j) + nstemmass_ns(i,j) + nstemmass_s(i,j))*timharvareagat(i)*fcancmx(i,j)*paper(treatind(i,j)))
-                  soilnmas(i,iccp2) = soilnmas(i,iccp2) + ((ngleafmas_ns(i,j) + ngleafmas_s(i,j) + nbleafmas(i,j) + nstemmass_ns(i,j) + nstemmass_s(i,j))*timharvareagat(i)*fcancmx(i,j)*furniture(treatind(i,j)))
+                  Nabvpooltots = ngleafmas_ns(i,j) + ngleafmas_s(i,j) + nbleafmas(i,j) + nstemmass_ns(i,j) + nstemmass_s(i,j)
+                  nlitrmass(i,iccp2) = nlitrmass(i,iccp2) + (Nabvpooltots * timharvareagat(i) * fcancmx(i,j) * paper(treatind(i,j)))
+                  soilnmas(i,iccp2) = soilnmas(i,iccp2) + (Nabvpooltots * timharvareagat(i) * fcancmx(i,j) * furniture(treatind(i,j)))
                   
                   !< and fluxes
-                  lucemcomn(i) = lucemcomn(i) + ((ngleafmas_ns(i,j) + ngleafmas_s(i,j) + nbleafmas(i,j) + nstemmass_ns(i,j) + nstemmass_s(i,j))*timharvareagat(i)*fcancmx(i,j)*combust(treatind(i,j)))
-                  lucltrinn(i) = lucltrinn(i) + ((ngleafmas_ns(i,j) + ngleafmas_s(i,j) + nbleafmas(i,j) + nstemmass_ns(i,j) + nstemmass_s(i,j))*timharvareagat(i)*fcancmx(i,j)*paper(treatind(i,j)))
-                  lucsocinn(i) = lucsocinn(i) + ((ngleafmas_ns(i,j) + ngleafmas_s(i,j) + nbleafmas(i,j) + nstemmass_ns(i,j) + nstemmass_s(i,j))*timharvareagat(i)*fcancmx(i,j)*furniture(treatind(i,j)))
+                  lucemcomn(i) = lucemcomn(i) + (Nabvpooltots * timharvareagat(i) * fcancmx(i,j) * combust(treatind(i,j)))
+                  lucltrinn(i) = lucltrinn(i) + (Nabvpooltots * timharvareagat(i) * fcancmx(i,j) * paper(treatind(i,j)))
+                  lucsocinn(i) = lucsocinn(i) + (Nabvpooltots * timharvareagat(i) * fcancmx(i,j) * furniture(treatind(i,j)))
 
-                  !<distrbute root N into the correct N litter pools
-                  nlitrmass(i,j) = nlitrmass(i,j) + ((nrootmass_ns(i,j) + nrootmass_s(i,j))*timharvareagat(i))
+                  !<distrbute root N into the correct N litter pools ! FLAG AskSal - does this need fcancmx?
+                  nlitrmass(i,j) = nlitrmass(i,j) + ((nrootmass_ns(i,j) + nrootmass_s(i,j)) * timharvareagat(i))
    
                   !<finalize the re-distribution of the material
-                  ngleafmas_ns(i,j) = ngleafmas_ns(i,j) * (1.0-timharvareagat(i))
-                  ngleafmas_s(i,j) = ngleafmas_s(i,j) * (1.0-timharvareagat(i))
-                  nbleafmas(i,j) = nbleafmas(i,j) * (1.0-timharvareagat(i))
-                  nrootmass_ns(i,j) = nrootmass_ns(i,j) * (1.0-timharvareagat(i))
-                  nrootmass_s(i,j) = nrootmass_s(i,j) * (1.0-timharvareagat(i))
-                  nstemmass_ns(i,j) = nstemmass_ns(i,j)*(1.0 - timharvareagat(i))
-                  nstemmass_s(i,j) = nstemmass_s(i,j)*(1.0 - timharvareagat(i))
+                  ngleafmas_ns(i,j) = ngleafmas_ns(i,j) * (1.0 - timharvareagat(i))
+                  ngleafmas_s(i,j) = ngleafmas_s(i,j) * (1.0 - timharvareagat(i))
+                  nbleafmas(i,j) = nbleafmas(i,j) * (1.0 - timharvareagat(i))
+                  nrootmass_ns(i,j) = nrootmass_ns(i,j) * (1.0 - timharvareagat(i))
+                  nrootmass_s(i,j) = nrootmass_s(i,j) * (1.0 - timharvareagat(i))
+                  nstemmass_ns(i,j) = nstemmass_ns(i,j) * (1.0 - timharvareagat(i))
+                  nstemmass_s(i,j) = nstemmass_s(i,j) * (1.0 - timharvareagat(i))
                 end if
             end do
 
@@ -244,17 +249,17 @@ contains
             gavgltms(i) = 0.0
             gavgscms(i) = 0.0
 
-            do j = 1,icc
+            do j = 1,icc 
               vgbiomas(i) = vgbiomas(i) + fcancmx(i,j) * (gleafmas(i,j) + &
                             bleafmas(i,j) + stemmass(i,j) + rootmass(i,j))
               do k = 1,ignd
-                gavgltms(i)=gavgltms(i)+fcancmx(i,j)*litrmass(i,j,k)
-                gavgscms(i)=gavgscms(i)+fcancmx(i,j)*soilcmas(i,j,k)
+                gavgltms(i)=gavgltms(i) + fcancmx(i,j) * litrmass(i,j,k)
+                gavgscms(i)=gavgscms(i) + fcancmx(i,j) * soilcmas(i,j,k)
               end do
             end do
             do k = 1,ignd
-                gavgltms(i)=gavgltms(i)+( barefrac(i)*litrmass(i,iccp1,k) )
-                gavgscms(i)=gavgscms(i)+( barefrac(i)*soilcmas(i,iccp1,k) )
+                gavgltms(i)=gavgltms(i) + ( barefrac(i) * litrmass(i,iccp1,k) )
+                gavgscms(i)=gavgscms(i) + ( barefrac(i) * soilcmas(i,iccp1,k) )
             end do
           end if
         end do
@@ -266,7 +271,8 @@ contains
                                 vegNMass_initial, soilNMass_initial, lucNMass_initial, totalNMass_initial, &
                                 Ncycle_on, faregat)
                                     
-        !< alter the tile age based upon the harvest area
+        !< alter the tile age based upon the harvest area ! FLAG AskSal - this isn't intuitive, can you add more explanation? Since it is in months, the assumption would be 
+                                ! a simple increment based upon the present day.
         if(trackTileAge .or. dynamicTilingOn) tileAgegat(:) = tileAgegat(:)*(1-timharvareagat(:))
     end if
 
@@ -276,8 +282,7 @@ contains
 
   !> \ingroup tiledDisturbance_tiledDisturbancePrep
   !! @{
-  !> Subroutine that prepares information for the tiled disturbance subroutines (currently just harvestTile)
-  !> @author S.R. Curasi
+  !> Subroutine that prepares information for the tiled disturbance subroutines 
   subroutine tiledDisturbancePrep(ctem_on, lnduseon, PFTCompetition, timberHarvest, prescribedFire, &
                             dynamicTilingOn, runyr, iday, controlVector, setupflag, timharvrow, & 
                             timharvarearow, timharvareagat, prsfirerow, prsfirearearow, prsfireareagat, &
@@ -317,11 +322,13 @@ contains
     integer, intent(in) :: NDAY          !< Number of short (physics) timesteps in one day. e.g., if physics timestep is 15 min this is 48.
     integer, intent(in) :: NCOUNT        !< Counter for daily averaging
 
-    real, intent(inout), dimension(nlat) :: prsfirerow
+    real, intent(inout), dimension(nlat) :: prsfirerow                ! FLAG AskSal - please define this set along with units
     real, intent(inout), dimension(nlat,nmos) :: prsfirearearow
     real, intent(inout), dimension(ilg) :: prsfireareagat
     real, intent(inout), dimension(nlat) :: timharvrow                 !< the annual fractional area where timber was harvested
-    real, intent(inout), dimension(nlat,nmos) :: timharvarearow        !< the fractional area of the cell where timber will be harvested (this is the actual area harvested per tile, which is determined from timharvrow by the harvest subroutines)
+    real, intent(inout), dimension(nlat,nmos) :: timharvarearow        !< the fractional area of the cell where timber will be harvested
+                                                                       !! (this is the actual area harvested per tile, which is determined 
+                                                                       !! from timharvrow by the harvest subroutines)
     real, intent(inout), dimension(ilg) :: timharvareagat
     real, intent(inout), dimension(ilg) :: tileAgegat            !< the age of the tile since the start of the run in months
 
@@ -455,12 +462,12 @@ contains
     logical, intent(in) :: Ncycle_on
     integer, intent(in) :: useTracer
 
-    !declare input variables that control the tile copying subroutine
-    integer, intent(in) :: controlVector(nlat,nmos) !< the control vector specified in the initializtion file
-    logical, intent(inout) :: setupflag !< a flag that's set if the model needs to be re-initialized
-    integer :: inputVector(nlat,nmos) !< the input vector (1 = operate on tile, 0 = do not operate on tile) 
-    character(len=5) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, copy, or skip) 
-    real :: FAREAROUT(nlat) !< a real value greater than zero and less than one which specifies the desired size of the output tile
+    !declare input variables that control the tile copying subroutine ! FLAG AskSal - can you put these in the same format as the rest (use 'dimension')
+    integer, intent(in)     :: controlVector(nlat,nmos) !< the control vector specified in the initializtion file
+    logical, intent(inout)  :: setupflag !< a flag that's set if the model needs to be re-initialized
+    integer                 :: inputVector(nlat,nmos) !< the input vector (1 = operate on tile, 0 = do not operate on tile) 
+    character(len=5)        :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, copy, or skip) 
+    real                    :: FAREAROUT(nlat) !< a real value greater than zero and less than one which specifies the desired size of the output tile
     CHARACTER(LEN=24) :: title
     integer :: outputIndex(nlat) !< the index of the tile where the output of movecopy tiles will be written
     real :: tneeded(nlat) !< the number of tiles needed to continue running the model
@@ -475,7 +482,7 @@ contains
         call errorHandler('tiledDisturbancePrep', -1)
     end if
 
-    FAREAROUT = 0.0
+    FAREAROUT = 0.0  ! FLAG AskSal - isn't this defined as >0?
 
     !if timber harvest is on and this is the first day of the year execute the timber harvest case
     if ((iday == 1) .and. (ncount == nday) .and. (timberHarvest .or. prescribedFire)) then
@@ -483,35 +490,36 @@ contains
       !print *,"timharvrow = ", timharvrow
       !print *,"prsfirerow = ", prsfirerow
 
-      !decide if harvest need to occur and select the appropriate case probably the simplified dyn cases are not needed
+      !decide if harvest need to occur and select the appropriate case, probably the simplified dyn cases are not needed
       if (any(timharvrow(:) > 0.0) .and. dynamicTilingOn .and. timberHarvest .and. .not.(prescribedFire)) then
-        title = 'timhar'
+        title = 'timhar'  ! Timber harvest
       else if (any(prsfirerow(:) > 0.0) .and. dynamicTilingOn .and. prescribedFire .and. .not.(timberHarvest) ) then
-        title = 'prefire'
+        title = 'prefire'  ! Prescribed fire
       else if ((any(timharvrow(:) > 0.0) .or. any(prsfirerow(:) > 0.0)) .and. dynamicTilingOn .and. prescribedFire .and. timberHarvest) then
-        title = 'firehar'
+        title = 'firehar'  ! Both timber harvest and prescribed fire
       else if ((any(prsfirerow(:) > 0.0) .or. any(timharvrow(:) > 0.0)) .and. .not.(dynamicTilingOn)) then
-        title = 'notdyn'
+        title = 'notdyn'  ! Prescribed fire or timber harvest but not with dynamic tiles
       else if (any(timharvrow(:) < 0.0) .or. any(prsfirerow(:) < 0.0)) then
         write(6, * ) 'tiledDisturbancePrep: timber harvest or burned area is less than zero'
         call errorHandler('tiledDisturbancePrep', -2)
       else if (dynamicTilingOn .and. (timberHarvest .or. prescribedFire)) then
-       title = 'cleandyn'
+       title = 'cleandyn' ! FLAG AskSal - add more info pls.
       else 
-        title = 'noaction'
+        title = 'noaction' ! FLAG AskSal - add more info pls.
       end if 
     else if (ncount == nday .and. (timberHarvest .or. prescribedFire)) then
-       title = 'reset'
+       title = 'reset' ! FLAG AskSal - add more info pls.
     else
-      title = 'noaction'
+      title = 'noaction' ! FLAG AskSal - add more info pls.
     end if
 
     select case (title)
 
     !The case structure here is intended to make things easier later on
     !and make easier to create special cases
-    case ('timhar')
+    case ('timhar') ! Timber harvest
 
+        ! Find the number of tiles needed
         tneeded(:) = 0.0
         do i=1,nlat 
           if((timharvrow(i) > 0.0) .and. (.not. any((controlVector(i,:) /= 0 .and. FAREROT(i,:) == 0.0)))) then
@@ -519,6 +527,7 @@ contains
           end if
         end do
 
+        ! call routine which simplifies tiles based on a vegetation height threshold and/or when space is needed. 
         call cleanTiles(controlVector,tneeded,setupflag,outputIndex, & !these are the main intputs that control the routine
                   ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & !these are just other major variables
                   GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
@@ -1049,7 +1058,7 @@ contains
 
   !> \ingroup tiledDisturbance_initialMassBalance
   !! @{
-  !> This function calulates the intial total mass of carbon, water, ect in a grid cell under consideration
+  !> This function calulates the intial total mass of carbon, water, etc in a grid cell under consideration
   !> @author S.R. Curasi
   subroutine initialMassBalance(fcancmx, gleafmas, bleafmas, stemmass, rootmass, &
                                 soilcmas, litrmass, nlitrmass, soilnmas, &
@@ -1131,7 +1140,7 @@ contains
         end do
         
         do k = 1,ignd
-          do l=1,icc
+          do l=1,icc 
             soilCMass_initial(i) = soilCMass_initial(i) + &
                                 (soilcmas(i,l,k) * fcancmx(i,l)) + &
                                 (litrmass(i,l,k) * fcancmx(i,l))                   
@@ -1173,7 +1182,7 @@ contains
 
   !> \ingroup tiledDisturbance_finalMassBalance
   !! @{
-  !> This function calulates the final total mass of carbon, water, ect in a grid cell under consideration
+  !> This function calulates the final total mass of carbon, water, etc in a grid cell under consideration
   !> @author S.R. Curasi
   subroutine finalMassBalance(fcancmx, gleafmas, bleafmas, stemmass, rootmass, &
                                 soilcmas, litrmass, lucemcom, nlitrmass, soilnmas, &
@@ -1322,7 +1331,8 @@ contains
     do i=1,ilg
       if(faregat(i) > 0.0) then
         if ((abs((totalCMass_final(i) + lucFireFlux(i)) - totalCMass_initial(i)) >= dynTilingTolrance) .or. &
-            (abs((totalNMass_final(i) + lucNFireFlux(i)) - totalNMass_initial(i)) >= dynTilingTolrance)) then
+            (abs((totalNMass_final(i) + lucNFireFlux(i)) - totalNMass_initial(i)) >= dynTilingTolrance)) then ! FLAG AskSal - doesn't this mean that the threshold is much more 
+              ! strict for N since it is in g and C is in kg (at least in absolute terms, relatively I guess it depends on the size of the numbers for each)?
 
           print *, "error in finalMassBalance checks"
           print *, "---mass balence check results---"

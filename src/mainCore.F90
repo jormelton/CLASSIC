@@ -1428,7 +1428,7 @@ contains
 
     !    =================================================================================
 
-    setupflag = .False.
+    setupflag = .False.  ! FLAG AskSal - can you add a comment so that this is clear what this means?
 
     if (timberHarvest .or. dynamicTilingOn .or. prescribedFire) then
       call tiledDisturbancePrep(ctem_on, lnduseon, PFTCompetition, timberHarvest, prescribedFire, &
@@ -1452,7 +1452,7 @@ contains
                             useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, tileAgegat, NDAY, NCOUNT,veghghtrow)
     end if
 
-    if ((N == 0) .or. setupflag) then
+    if ((N == 0) .or. setupflag) then  ! FLAG AskSal - please change setupflag to be a name that is more descriptive and specialized to the use case.
   
       ! This section should only execute the first time through the time loop.
       ! It also gets executed after dynamic tiling runs

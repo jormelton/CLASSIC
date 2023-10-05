@@ -506,7 +506,11 @@ contains
             call write_restart(lonIndex,latIndex)
           end if 
         else
-        !  !If dynamic tiling is off the restart file is written more frequently
+          ! If dynamic tiling is off the restart file is written more frequently. Note
+          ! if you are finding your run is too computationally expensive, manually editing this
+          ! so it is only written to at the end, like above, could help speed things up at the 
+          ! risk that your run restart could be lost if the run fails midway (i.e. you would have to
+          ! restart from the beginning, rather than some midpoint).
           call write_restart(lonIndex,latIndex)
         end if
 

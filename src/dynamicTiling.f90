@@ -7,7 +7,10 @@ module dynamicTiling
   !Later on 
   ! 1. generalize this to make better use of the control vector
 
-  use classicParams,  only : nlat, nmos, ilg, ican, ignd, icp1, icc, iccp2, iccp1, dynTilingTolrance, convertg2kg, hcpice, hcpsnd, hcpw, rhoice, rhow, sphice, sphveg, sphw, dynTilingTolranceEnergy, deltat, percentthreshold, nTilepres
+  use classicParams,  only : nlat, nmos, ilg, ican, ignd, icp1, icc, iccp2, iccp1,&
+                             dynTilingTolrance, convertg2kg, hcpice, hcpsnd, hcpw,&
+                             rhoice, rhow, sphice, sphveg, sphw, dynTilingTolranceEnergy,&
+                             deltat, percentthreshold, nTilepres
 
   implicit none
 
@@ -441,7 +444,7 @@ contains
     !> We assign variables which are not read in from the initilization file and assumed to be spatialy invariate
     do i=1,nlat
         if (mode(i) /= "skip") then
-            !! the values from the head tile if they were read in this code might change
+            !! the values from the head tile, if they were read in this code might change
             RSMNROT(i,outputIndex(i),:) = RSMNROT(i,headTile(i),:)
             QA50ROT(i,outputIndex(i),:) = QA50ROT(i,headTile(i),:)
             VPDAROT(i,outputIndex(i),:) = VPDAROT(i,headTile(i),:)
@@ -624,7 +627,7 @@ contains
     do j=1,nlat
         if (mode(j) /= "skip") then
             !re-check the fractional area of all tiles
-            if ((sum(FAREROT(j,:))-1.0 > dynTilingTolrance) .or. (1-sum(FAREROT(j,:)) > dynTilingTolrance)) then
+            if ((sum(FAREROT(j,:))-1.0 > dynTilingTolrance) .or. (1.0-sum(FAREROT(j,:)) > dynTilingTolrance)) then
                 write(6, * ) 'moveSplitCopyTiles: after copying the fractional area of the input tiles is different'
                 write(6, * ) 'mode = ', mode
                 write(6, * ) 'test threshold = ', dynTilingTolrance
@@ -643,8 +646,8 @@ contains
                                 soilWaterMass_initial, csWaterMass_initial, totalWaterMass_initial, vegNMass_initial, soilNMass_initial, lucNMass_initial, totalNMass_initial, TVSTP_initial, & 
                                 TSSTP_initial, TSTP_initial, TSPN_initial, TTOT_initial, Ncycle_on, ipeatlandrow, DELZ, THPROT, HCPSROT, CMAIROT, mode)
 
-    !> then at the end we set the stup flag so the model gets re-initialized correctly
-    setupflag = .True.
+    !> then at the end we set the setup flag so the model gets re-initialized correctly
+    setupflag = .True. ! FLAG AskSal - based on how this is defined, it seems that you now set it up to be reinitialized, is that correct?
 
   end subroutine moveSplitCopyTiles
   !! @}
@@ -809,7 +812,7 @@ contains
     logical, intent(inout) :: setupflag !< a flag that's set if the model needs to be re-initialized
     integer, intent(in) :: controlVector(nlat,nmos) !< the control vector specified in the initializtion file
 
-    !variables used within the subroutine
+    !variables used within the subroutine ! FLAG AskSal - pls change to the std way of specifying
     real :: FAREAROUT(nlat) !< a real value greater than zero and less than one which specifies the desired size of the output tile
     real, dimension(nlat,nmos) :: veghght_avg      !< average vegetation height(meters)
     real, dimension(nlat,nmos,nmos) :: veghght_diff      !< the difference in vegetation height(meters)
@@ -841,33 +844,36 @@ contains
     veghght_avg(:,:) = 0.0
 
     do i =1,nlat
-            do j = 1,nmos
-                do k = 1,icc
-                    veghght_avg(i,j) = veghght_avg(i,j) + (veghghtrow(i,j,k)*fcancmxrow(i,j,k))
-                end do 
-                veghght_avg(i,j) = veghght_avg(i,j)/sum(fcancmxrow(i,j,:))
+        do j = 1,nmos
+            do k = 1,icc
+                veghght_avg(i,j) = veghght_avg(i,j) + (veghghtrow(i,j,k)*fcancmxrow(i,j,k))
             end do 
+            veghght_avg(i,j) = veghght_avg(i,j)/sum(fcancmxrow(i,j,:))
+        end do 
     end do 
 
     !> then we calculate the difference in average height and mark tiles which can't be joined
     do i =1,nlat
-		    do j = 1,nmos
-			    do k = 1,nmos
-				    veghght_diff(i,j,k) = ABS(veghght_avg(i,j)-veghght_avg(i,k))
-                    hmid(:,i) = MAXLOC(veghght_avg(i,:),(.not.(FAREROT(i,:) <= 0.0 .or. controlVector(i,:) == 0 .or. ABS(controlVector(i,:)) /= ABS(controlVector(i,j)))))
+        do j = 1,nmos
+            do k = 1,nmos
+                ! Note the j and k loops are both over nmos, this creates a matrix to compare all tiles.
+                veghght_diff(i,j,k) = ABS(veghght_avg(i,j)-veghght_avg(i,k))
+                hmid(:,i) = MAXLOC(veghght_avg(i,:),(.not.(FAREROT(i,:) <= 0.0 .or. controlVector(i,:) == 0 .or. ABS(controlVector(i,:)) /= ABS(controlVector(i,j)))))
 
-                    if(veghght_avg(i,hmid(1,i)) <= 0.0) then
-                        veghght_diff(i,j,k) = 0.0
-                    else
-                        veghght_diff(i,j,k) = (veghght_diff(i,j,k)/veghght_avg(i,hmid(1,i)))
-                    end if
+                if(veghght_avg(i,hmid(1,i)) <= 0.0) then
+                    veghght_diff(i,j,k) = 0.0
+                else
+                    veghght_diff(i,j,k) = (veghght_diff(i,j,k)/veghght_avg(i,hmid(1,i)))
+                end if
 
-                    logical_diff(i,j,k) = (.not. (j == k .or. FAREROT(i,j) <= 0.0 .or. FAREROT(i,k) <= 0.0 .or. controlVector(i,j) == 0 .or. controlVector(i,k) == 0 .or. (ABS(controlVector(i,k)) /= ABS(controlVector(i,j)))))
-                    if (.not. logical_diff(i,j,k)) veghght_diff(i,j,k) = 0.0
-			    end do 
-		    end do 
+                logical_diff(i,j,k) = (.not. (j == k .or. FAREROT(i,j) <= 0.0 .or. FAREROT(i,k) <= 0.0 .or. &
+                                        controlVector(i,j) == 0 .or. controlVector(i,k) == 0 .or. &
+                                        (ABS(controlVector(i,k)) /= ABS(controlVector(i,j)))))
+                if (.not. logical_diff(i,j,k)) veghght_diff(i,j,k) = 0.0
+            end do 
+        end do 
 
-        !> if this is set the smallest n tiles will be protected
+        !> if nTilespres is set, the smallest n tiles (nTilepres) will be protected
         if(nTilepres > 0) then
             where (.not. (FAREROT(i,:) <= 0.0 .or. controlVector(i,:) == 0))
                 sortedHeights(i,:) = veghght_avg(i,:)
@@ -890,13 +896,15 @@ contains
         cindex(:,i) = MINLOC(veghght_diff(i,:,:),logical_diff(i,:,:))
         j2(i) = cindex(1,i)
         k2(i) = cindex(2,i)
-        cmin(i) = veghght_diff(i,j2(i),k2(i))
-        cjoined(i) = 0
+        cmin(i) = veghght_diff(i,j2(i),k2(i)) ! set the min diff in veg height
+        cjoined(i) = 0 ! set the number of tiles joined to 0
     end do
     
-    !> now we enter the main loop this joins tiles until there are enough for the model to continue running and all tiles below the height threshold have been joined
-    !> if there aren’t enough active tiles consumed so far we skip this operation
-    wloop5: do while((ANY(cmin < percentthreshold) .or. ANY(cjoined < tneeded)) .and. ANY(count((FAREROT(:,:) > 0.0 .and. controlVector(:,:) /= 0),dim=2) > (nTilepres + 1)))  
+    !> now we enter the main loop. This joins tiles until there are enough for the model to 
+    !! continue running and all tiles below the height threshold have been joined.
+    !! If there aren’t enough active tiles consumed so far we skip this operation
+    wloop5: do while((ANY(cmin < percentthreshold) .or. ANY(cjoined < tneeded)) .and. &
+                     ANY(count((FAREROT(:,:) > 0.0 .and. controlVector(:,:) /= 0),dim=2) > (nTilepres + 1)))  
 
         do i = 1,nlat
 
@@ -913,9 +921,11 @@ contains
                 call errorHandler('cleanTiles', -1)
             
             else
+                ! FLAG AskSal - can you add a narrative to these ifs? This one seems to be that we need to merge but the else if
+                ! seems to be don't merge (veg diff <  percentthreshold), but both have mode = merge...
                 if (veghght_diff(i,j2(i),k2(i)) >= percentthreshold .and. cjoined(i) < tneeded(i)) then
                     inputVector(i,:) = 0
-                    FAREAROUT(i) = -9999
+                    FAREAROUT(i) = -9999.
                     mode(i) = "merge"
 
                     inputVector(i,cindex(:,i)) = 1
@@ -935,7 +945,7 @@ contains
                     piv2(i,:) = 0 
                     inputVector(i,:) = 0 
                     FAREAROUT(i) = -9999.0
-                    mode(i) = "merge"
+                    mode(i) = "merge" 
 
                     do l=1,nmos
                         !< we traverse the difference matrix in the x and y to determine the maximum number of possible joins
@@ -949,7 +959,7 @@ contains
                         end if
                     end do	
 
-                    !< then we setupt the input vector to join the maximum number of possible tiles
+                    !< then we setup the input vector to join the maximum number of possible tiles
                     if (sum(piv1(i,:)) < sum(piv2(i,:))) then
                         inputVector(i,:) = piv2(i,:)
                     else
@@ -1125,17 +1135,22 @@ contains
   !! @{
   !> This subroutine increases the age of the tile at each CTEM timestep
   !> @author S.R. Curasi
-  subroutine indexTileAge(FAREGAT,tileAgegat, il1, il2)
+  subroutine indexTileAge(FAREGAT,tileAgegat, il1, il2, leapnow)
 
     integer, intent(in) :: il1   !< il1=1
     integer, intent(in) :: il2   !< il2=ilg
     real, intent(in) :: faregat(ilg)
     real, intent(inout) :: tileAgegat(ilg)
+    logical, intent(in) :: leapnow   !< true if this year is a leap year. Only used if the switch 'leap' is true.
     integer :: i
 
     do i = il1,il2
         if (FAREGAT(i) > 0.0) then
-          tileAgegat(i) = tileAgegat(i) + (deltat/(365.25/12.0))
+            if (leapnow) then
+                tileAgegat(i) = tileAgegat(i) + (deltat/(366./12.0))
+            else ! non-leap year
+                tileAgegat(i) = tileAgegat(i) + (deltat/(365./12.0))
+            end if 
       end if
     end do
 
@@ -1158,7 +1173,7 @@ contains
 
     implicit none 
 
-    !these are used or calcualted within the function
+    !these are used or calculated within the function
     integer :: i, k, j, l
     character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy)
     real :: barefrac(nlat,nmos)
@@ -1230,7 +1245,7 @@ contains
     real, intent(inout) :: lucNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the land use change pools
     real, intent(inout) :: totalNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the vegetation
 
-    real, intent(inout) :: TVSTP_initial(nlat) !< internal energy of vegetation
+    real, intent(inout) :: TVSTP_initial(nlat) !< internal energy of vegetation !FLAG AskSal - units pls for these
     real, intent(inout) :: TSSTP_initial(nlat) !< internal energy of snow pack
     real, intent(inout) :: TSTP_initial(nlat) !< internal energy of soil 
     real, intent(inout) :: TSPN_initial(nlat) !< internal energy ponded water
@@ -1682,30 +1697,36 @@ contains
             do j=1,inputLength(i)
 
                 !snow
-                temp_TSNOROT(i,outputIndex(i)) = temp_TSNOROT(i,outputIndex(i)) + TSNOROT(i,inputIndex(i,j)) * FAREROT(i,inputIndex(i,j)) * (HCPICE * (SNOROT(i,inputIndex(i,j)) / RHOICE) + HCPW * (WSNOROT(i,inputIndex(i,j)) / RHOW))
-                weight_TSNOROT(i,outputIndex(i)) = weight_TSNOROT(i,outputIndex(i)) + FAREROT(i,inputIndex(i,j)) * (HCPICE * (SNOROT(i,inputIndex(i,j)) / RHOICE) + HCPW * (WSNOROT(i,inputIndex(i,j)) / RHOW))
+                temp_TSNOROT(i,outputIndex(i)) = temp_TSNOROT(i,outputIndex(i)) + TSNOROT(i,inputIndex(i,j)) * FAREROT(i,inputIndex(i,j)) * &
+                                                (HCPICE * (SNOROT(i,inputIndex(i,j)) / RHOICE) + HCPW * (WSNOROT(i,inputIndex(i,j)) / RHOW))
+                weight_TSNOROT(i,outputIndex(i)) = weight_TSNOROT(i,outputIndex(i)) + FAREROT(i,inputIndex(i,j)) * (HCPICE * &
+                                                (SNOROT(i,inputIndex(i,j)) / RHOICE) + HCPW * (WSNOROT(i,inputIndex(i,j)) / RHOW))
 
                 !canopy
-                temp_TCANROT(i,outputIndex(i)) = temp_TCANROT(i,outputIndex(i)) + TCANROT(i,inputIndex(i,j)) * FAREROT(i,inputIndex(i,j)) * (CMAIROT(i,inputIndex(i,j)) * SPHVEG + RCANROT(i,inputIndex(i,j)) * SPHW + SCANROT(i,inputIndex(i,j)) * SPHICE)
-                weight_TCANROT(i,outputIndex(i)) = weight_TCANROT(i,outputIndex(i)) + FAREROT(i,inputIndex(i,j)) * (CMAIROT(i,inputIndex(i,j)) * SPHVEG + RCANROT(i,inputIndex(i,j)) * SPHW + SCANROT(i,inputIndex(i,j)) * SPHICE)
+                temp_TCANROT(i,outputIndex(i)) = temp_TCANROT(i,outputIndex(i)) + TCANROT(i,inputIndex(i,j)) * FAREROT(i,inputIndex(i,j)) * &
+                                                (CMAIROT(i,inputIndex(i,j)) * SPHVEG + RCANROT(i,inputIndex(i,j)) * SPHW + SCANROT(i,inputIndex(i,j)) * SPHICE)
+                weight_TCANROT(i,outputIndex(i)) = weight_TCANROT(i,outputIndex(i)) + FAREROT(i,inputIndex(i,j)) * &
+                                                (CMAIROT(i,inputIndex(i,j)) * SPHVEG + RCANROT(i,inputIndex(i,j)) * SPHW + SCANROT(i,inputIndex(i,j)) * SPHICE)
 
                 !pond
-                temp_TPNDROT(i,outputIndex(i)) = temp_TPNDROT(i,outputIndex(i)) + (HCPW * ZPNDROT(i,inputIndex(i,j)) * FAREROT(i,inputIndex(i,j)) * TPNDROT(i,inputIndex(i,j)))
+                temp_TPNDROT(i,outputIndex(i)) = temp_TPNDROT(i,outputIndex(i)) + (HCPW * ZPNDROT(i,inputIndex(i,j)) *&
+                                                 FAREROT(i,inputIndex(i,j)) * TPNDROT(i,inputIndex(i,j)))
                 weight_TPNDROT(i,outputIndex(i)) = weight_TPNDROT(i,outputIndex(i)) + (HCPW * ZPNDROT(i,inputIndex(i,j)) * FAREROT(i,inputIndex(i,j)))
             
                 !soil
                 do k=1,ignd
-                    temp_TBARROT(i,outputIndex(i),k) = temp_TBARROT(i,outputIndex(i),k) + &
-                        TBARROT(i,inputIndex(i,j),k) * FAREROT(i,inputIndex(i,j)) * & 
-                        ((HCPW * THLQROT(i,inputIndex(i,j),k) + HCPICE * THICROT(i,inputIndex(i,j),k) + HCPSROT(i,inputIndex(i,j),k) * (1.0 - THPROT(i,inputIndex(i,j),k))) * DLZWROT(i,inputIndex(i,j),k) + &
-                        HCPSND * (DELZ(k) - DLZWROT(i,inputIndex(i,j),k)))
-                    weight_TBARROT(i,outputIndex(i),k) = weight_TBARROT(i,outputIndex(i),k) + FAREROT(i,inputIndex(i,j)) * &
-                        ((HCPW * THLQROT(i,inputIndex(i,j),k) + HCPICE * THICROT(i,inputIndex(i,j),k) + HCPSROT(i,inputIndex(i,j),k) * (1.0 - THPROT(i,inputIndex(i,j),k))) * DLZWROT(i,inputIndex(i,j),k) + &
-                        HCPSND * (DELZ(k) - DLZWROT(i,inputIndex(i,j),k)))
+                    temp_TBARROT(i,outputIndex(i),k) = temp_TBARROT(i,outputIndex(i),k) + TBARROT(i,inputIndex(i,j),k) * FAREROT(i,inputIndex(i,j)) * & 
+                                                        ((HCPW * THLQROT(i,inputIndex(i,j),k) + HCPICE * THICROT(i,inputIndex(i,j),k) + &
+                                                        HCPSROT(i,inputIndex(i,j),k) * (1.0 - THPROT(i,inputIndex(i,j),k))) * DLZWROT(i,inputIndex(i,j),k) + &
+                                                        HCPSND * (DELZ(k) - DLZWROT(i,inputIndex(i,j),k)))
+                    weight_TBARROT(i,outputIndex(i),k) = weight_TBARROT(i,outputIndex(i),k) + FAREROT(i,inputIndex(i,j)) * ((HCPW * &
+                                                        THLQROT(i,inputIndex(i,j),k) + HCPICE * THICROT(i,inputIndex(i,j),k) + HCPSROT(i,inputIndex(i,j),k) *&
+                                                        (1.0 - THPROT(i,inputIndex(i,j),k))) * DLZWROT(i,inputIndex(i,j),k) + &
+                                                        HCPSND * (DELZ(k) - DLZWROT(i,inputIndex(i,j),k)))
                 end do   
             end do
 
-            ! The resulting values get applied. If the weight is zero for consistency we take the value representing the largest area.
+            ! The resulting values get applied. If the weight is zero, for consistency, we take the value representing the largest area.
             if(weight_TSNOROT(i,outputIndex(i)) /= 0.0) then
                 TSNOROT(i,outputIndex(i)) = temp_TSNOROT(i,outputIndex(i))/weight_TSNOROT(i,outputIndex(i))
             else
@@ -1723,7 +1744,7 @@ contains
             else
                 TPNDROT(i,:) = majorityarea1d(TPNDROT,i,nmos,inputLength,outputIndex,inputIndex,FAREROT,mode)
             end if 
-
+            ! FLAG AskSal - why does not need to be treated like those above (with the weight /= 0 check)?
             TBARROT(i,outputIndex(i),:) = temp_TBARROT(i,outputIndex(i),:)/weight_TBARROT(i,outputIndex(i),:)
 
         end if
@@ -1898,45 +1919,53 @@ contains
   !> @author S.R. Curasi
   function majorityarea1d(val,lat_in,nmos,inputLength,outputIndex,inputIndex,FAREROT,mode)
 
-      implicit none
+    implicit none
 
-      integer, intent(in) :: lat_in,nmos,inputLength(nlat), outputIndex(nlat), inputIndex(nlat,maxval(inputLength)) !< variables from the main subroutine that are required
-      real, intent(in) :: val(nlat,nmos) !< the values to be operated on from the tiles in question
-      real, intent(in) :: FAREROT(nlat,nmos)
-      real :: majorityarea1d(nmos) !< the output into which calculations are done
-      integer :: max_freq = 0, curr_freq
-      real :: ans = -1
-      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
-      integer :: i, k, j, l
-      
-      i = lat_in
+    integer, intent(in) :: lat_in
+    integer, intent(in) :: nmos
+    integer, intent(in) :: inputLength(nlat)
+    integer, intent(in) :: outputIndex(nlat)
+    integer, intent(in) :: inputIndex(nlat,maxval(inputLength)) !< variables from the main subroutine that are required
+    real, intent(in) :: val(nlat,nmos) !< the values to be operated on from the tiles in question
+    real, intent(in) :: FAREROT(nlat,nmos)
+    real :: majorityarea1d(nmos) !< the output into which calculations are done
+    integer :: max_freq = 0
+    integer :: curr_freq
+    real :: ans = -1
+    character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
+    integer :: i, k, j, l
     
-      majorityarea1d = val(i,:)
+    i = lat_in
 
-        max_freq = 0
-        ans = -1
-        if(inputLength(i) == 1) then
+    majorityarea1d = val(i,:)
+
+    max_freq = 0
+    ans = -1  ! FLAG AskSal - already assigned at declaration, also isn't this assignment not needed as the -1 is
+    ! never used to check for assigment and it seems below that it has to either be assigned or error out.
+    if (inputLength(i) == 1) then
+        ans = val(i,inputIndex(i,1))
+    else if (inputLength(i) > 1) then
             ans = val(i,inputIndex(i,1))
-        else if (inputLength(i) > 1) then
-                ans = val(i,inputIndex(i,1))
-                do k = 1,inputLength(i)
-                    curr_freq = FAREROT(i,inputIndex(i,k))
-                    do l=k+1,inputLength(i)
-                        if (val(i,inputIndex(i,k)) == val(i,inputIndex(i,l))) then
-                            curr_freq = curr_freq + FAREROT(i,inputIndex(i,k))
-                        end if
-                        if (max_freq < curr_freq) then
-                            max_freq = curr_freq
-                            ans = val(i,inputIndex(i,k))
-                        end if
-                    end do
+            do k = 1,inputLength(i)
+                curr_freq = FAREROT(i,inputIndex(i,k))
+                do l=k+1,inputLength(i)
+                    if (val(i,inputIndex(i,k)) == val(i,inputIndex(i,l))) then
+                        curr_freq = curr_freq + FAREROT(i,inputIndex(i,k))
+                    end if
+                    if (max_freq < curr_freq) then
+                        max_freq = curr_freq
+                        ans = val(i,inputIndex(i,k))
+                    end if
                 end do
-        else
-            print * ,'majorityarea1d function: invalid inputs to the majorityarea1d function'
-            call errorHandler('majorityarea1d', - 1)
-        end if
-        majorityarea1d(outputIndex(i)) = ans
-  RETURN
+            end do
+    else
+        print * ,'majorityarea1d function: invalid inputs to the majorityarea1d function'
+        call errorHandler('majorityarea1d', - 1)
+    end if
+    majorityarea1d(outputIndex(i)) = ans
+    
+    RETURN
+
   end function majorityarea1d
   !! @}
   ! ---------------------------------------------------------------------------------------------------
@@ -2127,22 +2156,27 @@ contains
   !> @author S.R. Curasi
   function indexSort(vector,dim)
 
-  integer, intent(in) :: dim
-	real, intent(in) :: vector(dim)
-	real :: sorted_vector(dim)
-	logical :: mask_arr(dim)
-	integer :: indexSort(dim)
-	integer :: i, temp(1)
+    integer, intent(in) :: dim
+    real, intent(in) :: vector(dim)
+    real :: sorted_vector(dim)
+    logical :: mask_arr(dim)
+    integer :: indexSort(dim)
+    integer :: i, temp(1)
 
-  mask_arr = .TRUE.
+    mask_arr = .TRUE. ! Set to true so that all elements of the vector are looked at in the first time of the loop.
 
-	DO i = 1,dim
-   	sorted_vector(i) = MAXVAL(vector,mask_arr)
-    temp = MAXLOC(vector,mask_arr)
-		indexSort(i) = temp(1)
-   	mask_arr(indexSort(i)) = .FALSE.
-	END DO
-  	RETURN
+    !FLAG AskSal this could use a bit more description of what goes on in each step. Check whtat I added
+        do i = 1,dim
+            ! Find the max value located in the vector array, excluding all positions that are false in mask_arr
+            sorted_vector(i) = MAXVAL(vector,mask_arr)
+            ! Then determine the index of the largest value in the vector array, accounting for mask_arr
+            temp = MAXLOC(vector,mask_arr)
+            ! Set the indexSort to be index found above for this round of the loop.
+            indexSort(i) = temp(1)
+            ! Set that largest value index to be false in the mask_arr so it is ignored the next round.
+            mask_arr(indexSort(i)) = .FALSE.
+        end do
+        return
   end function indexSort
   !! @}
 
