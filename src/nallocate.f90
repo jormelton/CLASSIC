@@ -332,9 +332,7 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & !
 
         case ('NdlDcdTr','BdlDCoTr','BdlDDrTr','BdlDCoSh')
 
-          if (gleafmas(i,j) < zero) then
-            gleafltr_fr = ((deltat / 963.62) * tltrleaf(i,j)) &
-                            /gleafmas(i,j)
+            gleafltr_fr = min((deltat/963.62) * tltrleaf(i,j) / ((deltat/963.62) * tltrleaf(i,j) + gleafmas(i,j)), 1.0)
 
             ngleafmas_resorped = nresorp_coeff(sort(j)) * gleafltr_fr &
                                * ngleafmas(i,j)
@@ -358,7 +356,7 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & !
                   nresorpedveg_r(i,j) = ngleafmas_resorped * 0.25
                end if
             end if
-          end if
+
 
         case ('NdlEvgTr','BdlEvgTr','CropC3  ','CropC4  ',&
               'GrassC3 ','GrassC4 ','Sedge   ','BdlEvgSh')

@@ -1901,7 +1901,6 @@ contains
     real, dimension(nltest,icc) :: afrleaf_g  !<
     real, dimension(nltest,icc) :: afrstem_g  !<
     real, dimension(nltest,icc) :: afrroot_g  !<
-    real, dimension(nltest,icc) :: lfstatus_g !<
     real, dimension(nltest,icc) :: rmlvegrow_g !<
     real, dimension(nltest,icc) :: anvegrow_g !<
     real, dimension(nltest,ignd) :: rmatctem_g !<
@@ -2326,7 +2325,7 @@ contains
     gleafmas_ns_t(:,:) = 0.0 ; gleafmas_s_t(:,:) = 0.0 ; emit_co2_t(:,:) = 0.0
     smfuncveg_t(:,:) = 0.0
     stemmass_ns_t(:,:) = 0.0 ; stemmass_s_t(:,:) = 0.0 ; emit_ch4_g(:) = 0.0
-    rootmass_ns_t(:,:) = 0.0 ; rootmass_s_t(:,:) = 0.0 ; anvegrow_g = 0.0 ; laimaxg_t = 0.0 ; lfstatus_g = 0.0 ; 
+    rootmass_ns_t(:,:) = 0.0 ; rootmass_s_t(:,:) = 0.0 ; anvegrow_g = 0.0 ; laimaxg_t = 0.0 ;
 
     !> Aggregate to the tile avg vars:
     do i = 1,nltest
@@ -2767,6 +2766,7 @@ contains
                 print*,'Per PFT and per tile outputs together not implemented yet'
             else
                 m = 1
+                call writeOutput1D(lonLocalIndex,latLocalIndex,'lfstatus_d',timeStamp,'lfstatus',[real(lfstatusrow(i,m,:))])
                 call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmas_d',timeStamp,'cLeaf',[gleafmasrow(i,m,:)])
                 call writeOutput1D(lonLocalIndex,latLocalIndex,'stemmass_d',timeStamp,'cStem',[stemmassrow(i,m,:)])
                 call writeOutput1D(lonLocalIndex,latLocalIndex,'rootmass_d',timeStamp,'cRoot',[rootmassrow(i,m,:)])
@@ -2795,6 +2795,12 @@ contains
                   call writeOutput1D(lonLocalIndex,latLocalIndex,'nh4_mass_d',timeStamp,'nh4',[nh4_massrow(i,m,:)])
                   call writeOutput1D(lonLocalIndex,latLocalIndex,'nlitrmass_d',timeStamp,'nLitter',[nlitrmassrow(i,m,1:iccp1)])
                   call writeOutput1D(lonLocalIndex,latLocalIndex,'soilnmas_d',timeStamp,'nSoil',[soilnmasrow(i,m,1:iccp1)])
+                  call writeOutput1D(lonLocalIndex,latLocalIndex,'nlitr_l_d' ,timeStamp,'nlitr_l', [nlitrveg_lrow(i,m,:)])
+                  call writeOutput1D(lonLocalIndex,latLocalIndex,'nresorped_s_d' ,timeStamp,'nresorped_s', [nresorpedveg_srow(i,m,:)])
+                  call writeOutput1D(lonLocalIndex,latLocalIndex,'nresorped_r_d' ,timeStamp,'nresorped_r', [nresorpedveg_rrow(i,m,:)])
+                  call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_nat_d',timeStamp,'bnf_nat',[bnfnatrow(i,m,:)])
+                  call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_ant_d',timeStamp,'bnf_ant',[bnfantrow(i,m,:)])
+                  call writeOutput1D(lonLocalIndex,latLocalIndex,'bnf_free_d',timeStamp,'bnf_free',[bnffreerow(i,m,:)])
                 end if ! Ncycle_on
             end if
 
@@ -4423,6 +4429,8 @@ contains
               call writeOutput1D(lonLocalIndex,latLocalIndex,'nvol_mo',timeStamp,'nvol',[nvol_mo(i,m,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'nleach_mo',timeStamp,'nleach',[nleach_mo(i,m,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'appl_fert_mo',timeStamp,'nfer_nh4',[appl_fert_mo(i,m,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'nresorped_s_mo',timeStamp,'nresorped_s',[nresorped_s_mo(i,m,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'nresorped_r_mo',timeStamp,'nresorped_r',[nresorped_r_mo(i,m,:)])
             end if ! Ncycle_on
 
             if (dofire .or. lnduseon .or. timberHarvest .or. prescribedFire) then
@@ -6098,6 +6106,8 @@ contains
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nleach_yr',timeStamp,'nleach',[nleach_yr(i,m,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nlitr_yr',timeStamp,'nlitr', [nlitr_yr(i,m,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nhumtrs_yr',timeStamp,'nhumtrs', [nhumtrs_yr(i,m,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'nresorped_r_yr',timeStamp,'nresorped_r', [nresorped_r_yr(i,m,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'nresorped_s_yr',timeStamp,'nresorped_s', [nresorped_s_yr(i,m,:)])
           end if ! Ncycle
 
           if (dofire .or. lnduseon .or. timberHarvest .or. prescribedFire) then
