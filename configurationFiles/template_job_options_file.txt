@@ -94,6 +94,10 @@
               fixedYearOBSWETF = -9999 ,    ! set the year to use for observed wetland fraction if transientOBSWETF is false.
 
     !Fire switches
+
+        ! This switch controls the prognostic fire scheme (src/disturb.f90), CLASSIC can also do prescribed fire, see `prescribedFire` in the dynamic
+        ! tiling switches below.
+
         dofire = .false. ,               ! If true the fire disturbance parameterization is turned on.
 
             transientPOPD = .false. ,    ! Read in time varying population density from POPDFile or if set to false then use only the year of fixedYearPOPD.
