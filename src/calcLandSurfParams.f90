@@ -1175,10 +1175,10 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
   !!
   do I = IL1,IL2 ! loop 300
 
-    if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! if bog (sphagnum) or fen (sphagnum) then
+    if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! if bog or fen then
       zolnmossTemp = zolnmoss(1)
     
-    else if (ipeatland(i) == 3) then ! else if feathermoss then
+    else if (ipeatland(i) == 3) then ! if feather mosses then
       zolnmossTemp = zolnmoss(2)
     
     end if
