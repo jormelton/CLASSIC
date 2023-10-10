@@ -1051,7 +1051,7 @@ contains
 
 
     controlVector     => vrot%controlVector,            & !< integer, dimension(nlat,nmos)
-    setupflag         => vrot%setupflag,                & !< logical
+    DynTilInitializeFlag         => vrot%DynTilInitializeFlag,                & !< logical
     timharvarearow    => vrot%timharvarearow,           & !< real(nlat,nmos)
     prsfirearearow    => vrot%prsfirearearow,           & !< real(nlat,nmos)
     prsfirerow    => vrot%prsfirerow,           & !< real(nlat,nmos)
@@ -1428,11 +1428,14 @@ contains
 
     !    =================================================================================
 
-    setupflag = .False.  ! FLAG AskSal - can you add a comment so that this is clear what this means?
+    ! Set the DynTilInitializeFlag to false to ensure the model isn't accidentaly re-initilized
+    ! unless called for by tiledDisturbancePrep below this flag is used to re-initialize the model 
+    ! after dynamic tiling runs
+    DynTilInitializeFlag = .False.
 
     if (timberHarvest .or. dynamicTilingOn .or. prescribedFire) then
       call tiledDisturbancePrep(ctem_on, lnduseon, PFTCompetition, timberHarvest, prescribedFire, &
-                            dynamicTilingOn, runyr, iday, controlVector, setupflag, timharvrow, & 
+                            dynamicTilingOn, runyr, iday, controlVector, DynTilInitializeFlag, timharvrow, & 
                             timharvarearow, timharvareagat, prsfirerow, prsfirearearow, prsfireareagat, &
                             ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                             GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
@@ -1452,10 +1455,11 @@ contains
                             useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, tileAgegat, NDAY, NCOUNT,veghghtrow)
     end if
 
-    if ((N == 0) .or. setupflag) then  ! FLAG AskSal - please change setupflag to be a name that is more descriptive and specialized to the use case.
+    if ((N == 0) .or. DynTilInitializeFlag) then
   
       ! This section should only execute the first time through the time loop.
-      ! It also gets executed after dynamic tiling runs
+      ! It also gets executed after dynamic tiling runs to re-initialized the model
+      ! upon re-entry to mainCore.f90 and cut down on the number of variables that need to be transferred
   
       !> Assign soil thermal and hydraulic properties on the basis of the
       !! textural information read in for each of the soil layers.
@@ -1479,7 +1483,7 @@ contains
   
         call ctemInit(nltest, nmtest)
 
-        if (setupflag) then
+        if (DynTilInitializeFlag) then
           call classGatherPrep(ILMOS, JLMOS, FAREROT, & ! Formerly GATPREP
                               NML, 1, NMTEST, NMTEST, NLAT, ILG, 1, NLTEST)
         end if

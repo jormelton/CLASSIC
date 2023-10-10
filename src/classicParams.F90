@@ -699,8 +699,8 @@ module classicParams
   real, dimension(kk) :: b_bnf                !< intercept of symbiotic BNF
 
   ! tiled disturbance parameters:---------------------------------------------------
-  integer :: nTilepres                  !< height difference for tiles to be joined  !FLAG AskSal isn't this the number of tiles kept (protected)?
-  real :: percentthreshold              !< height difference for tile to be joined as a percentage of max height
+  integer :: nTilepres                  !< the number of small tiles to preserve for dynamic tiling (nTilepres # tiles)
+  real :: percentthreshold              !< height difference for tile to be joined for dynamic tiling as a percentage of max height
 
   ! Passed variables:
 

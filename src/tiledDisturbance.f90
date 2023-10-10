@@ -46,71 +46,74 @@ contains
     logical, intent(in) :: dynamicTilingOn
 
     real, intent(in) :: faregat(ilg)
-    real, intent(in) :: fcancmx(ilg,icc)          !< max. fractional coverages of ctem's 9 pfts.
+    real, intent(in), dimension(ilg,icc) :: fcancmx          !< max. fractional coverages of ctem's 9 pfts.
 
-    real, intent(in) :: timharvareagat(ilg)       ! FLAG AskSal: units and full name?
-    real, intent(in) :: timharvarearow(nlat,nmos) ! FLAG AskSal: units and full name?
-    real, intent(inout) :: tileAgegat(ilg)        !< the age of the tile since the start of the run in months
-    real, intent(in) :: rmatctem(ilg,icc,ignd)    !< fraction of live roots in each soil layer for each of ctem's 9 pfts
+    real, intent(in), dimension(ilg) :: timharvareagat       !< the same as timharvarea, but in CTEM's 'gat' format 
+    real, intent(in), dimension(nlat,nmos) :: timharvarearow !< the fractional area of the cell where timber will be harvested
+                                                             !! (0-1,this is the actual area harvested per tile by the model, which is determined 
+                                                             !! from timharvrow by the harvest subroutines)
+    real, intent(inout), dimension(ilg) :: tileAgegat        !< the age of the tile since the start of the run in months
+                                                             !! this is reset by harvest and fire and incremented at the CTEM timestep by indexTileAge
+    real, intent(in), dimension(ilg,icc,ignd) :: rmatctem    !< fraction of live roots in each soil layer for each of ctem's 9 pfts
 
-    real, intent(inout) :: gleafmas(ilg,icc)      !< green or live leaf mass in kg c/m2, for the 9 pfts
-    real, intent(inout) :: gleafmas_ns(ilg,icc)   !< non-structural green or live leaf mass in kg c/m2, for the 9 pfts
-    real, intent(inout) :: gleafmas_s(ilg,icc)    !< structural green or live leaf mass in kg c/m2, for the 9 pfts
-    real, intent(inout) :: bleafmas(ilg,icc)      !< brown or dead leaf mass in kg c/m2, for the 9 pfts
-    real, intent(inout) :: stemmass(ilg,icc)      !< stem biomass in kg c/m2, for the 9 pfts
-    real, intent(inout) :: stemmass_ns(ilg,icc)   !< non-structural stem biomass in kg c/m2, for the 9 pfts
-    real, intent(inout) :: stemmass_s(ilg,icc)    !< structurla stem biomass in kg c/m2, for the 9 pfts
-    real, intent(inout) :: rootmass(ilg,icc)      !< root biomass in kg c/m2, for the 9 pfts
-    real, intent(inout) :: rootmass_ns(ilg,icc)   !< non-structural root biomass in kg c/m2, for the 9 pfts
-    real, intent(inout) :: rootmass_s(ilg,icc)    !< structural root biomass in kg c/m2, for the 9 pfts 
-    real, intent(inout) :: ngleafmas(ilg,icc)     !< green leaf nitrogen mass for individual PFTs (\f$g N/m^2\f$)
-    real, intent(inout) :: ngleafmas_ns(ilg,icc)  !< non-structural green leaf nitrogen mass for individual PFTs (\f$g N/m^2\f$)
-    real, intent(inout) :: ngleafmas_s(ilg,icc)   !< structural green leaf nitrogen mass for individual PFTs (\f$g N/m^2\f$)
-    real, intent(inout) :: nbleafmas(ilg,icc)     !< brown leaf nitrogen mass for individual PFTs (\f$g N/m^2\f$)
-    real, intent(inout) :: nstemmass(ilg,icc)     !< stem nitrogen mass for individual PFTs (\f$g N/m^2\f$)
-    real, intent(inout) :: nstemmass_ns(ilg,icc)  !< non-structural stem nitrogen mass for individual PFTs (\f$g N/m^2\f$)
-    real, intent(inout) :: nstemmass_s(ilg,icc)   !< structural stem nitrogen mass for individual PFTs (\f$g N/m^2\f$)
-    real, intent(inout) :: nrootmass(ilg,icc)     !< root nitrogen mass for individual PFTs (\f$g N/m^2\f$)
-    real, intent(inout) :: nrootmass_ns(ilg,icc)  !< non-structural root nitrogen mass for individual PFTs (\f$g N/m^2\f$)
-    real, intent(inout) :: nrootmass_s(ilg,icc)   !< structural root nitrogen mass for individual PFTs (\f$g N/m^2\f)
-    real, intent(inout) :: vgbiomas(ilg)          !< grid averaged vegetation biomass, kg c/m2
-    real, intent(inout) :: soilnmas(ilg,iccp2)    !< soil organic nitrogen mass for individual PFTs + bare (\f$g N/m^2\f$)
-    real, intent(inout) :: nlitrmass(ilg,iccp2)   !< litter nitrogen mass for individual PFTs + bare (\f$g N/m^2\f$)
-    real, intent(inout) :: soilcmas(ilg,iccp2,ignd) !< soil c mass in kg c/m2, for the 9 pfts + bare
-    real, intent(inout) :: litrmass(ilg,iccp2,ignd) !< litter mass in kg c/m2, for the 9 pfts + bare
-    integer, intent(inout) :: lfstatus(ilg,icc)  
-    integer, intent(inout) :: pandays(ilg,icc)    !< counter for positive net photosynthesis (an) days for initiating leaf onset
-    real, intent(inout) :: flhrloss(ilg,icc)      !< fall & harvest loss for bdl dcd plants and crops, respectively, \f$kg c/m^2\f$.
-    real, intent(inout) :: flhrloss_ns(ilg,icc)   !< non-structural fall & harvest loss for bdl dcd plants and crops, respectively, \f$kg c/m^2\f$.
-    real, intent(inout) :: flhrloss_s(ilg,icc)    !< structural fall & harvest loss for bdl dcd plants and crops, respectively, \f$kg c/m^2\f$.
+    real, intent(inout), dimension(ilg,icc) :: gleafmas      !< green or live leaf mass in kg c/m2, for the 9 pfts
+    real, intent(inout), dimension(ilg,icc) :: gleafmas_ns   !< non-structural green or live leaf mass in kg c/m2, for the 9 pfts
+    real, intent(inout), dimension(ilg,icc) :: gleafmas_s    !< structural green or live leaf mass in kg c/m2, for the 9 pfts
+    real, intent(inout), dimension(ilg,icc) :: bleafmas      !< brown or dead leaf mass in kg c/m2, for the 9 pfts
+    real, intent(inout), dimension(ilg,icc) :: stemmass      !< stem biomass in kg c/m2, for the 9 pfts
+    real, intent(inout), dimension(ilg,icc) :: stemmass_ns   !< non-structural stem biomass in kg c/m2, for the 9 pfts
+    real, intent(inout), dimension(ilg,icc) :: stemmass_s    !< structurla stem biomass in kg c/m2, for the 9 pfts
+    real, intent(inout), dimension(ilg,icc) :: rootmass      !< root biomass in kg c/m2, for the 9 pfts
+    real, intent(inout), dimension(ilg,icc) :: rootmass_ns   !< non-structural root biomass in kg c/m2, for the 9 pfts
+    real, intent(inout), dimension(ilg,icc) :: rootmass_s    !< structural root biomass in kg c/m2, for the 9 pfts 
+    real, intent(inout), dimension(ilg,icc) :: ngleafmas     !< green leaf nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout), dimension(ilg,icc) :: ngleafmas_ns  !< non-structural green leaf nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout), dimension(ilg,icc) :: ngleafmas_s   !< structural green leaf nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout), dimension(ilg,icc) :: nbleafmas     !< brown leaf nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout), dimension(ilg,icc) :: nstemmass     !< stem nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout), dimension(ilg,icc) :: nstemmass_ns  !< non-structural stem nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout), dimension(ilg,icc) :: nstemmass_s   !< structural stem nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout), dimension(ilg,icc) :: nrootmass     !< root nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout), dimension(ilg,icc) :: nrootmass_ns  !< non-structural root nitrogen mass for individual PFTs (\f$g N/m^2\f$)
+    real, intent(inout), dimension(ilg,icc) :: nrootmass_s   !< structural root nitrogen mass for individual PFTs (\f$g N/m^2\f)
+    real, intent(inout), dimension(ilg) :: vgbiomas          !< grid averaged vegetation biomass, kg c/m2
+    real, intent(inout), dimension(ilg,iccp2) :: soilnmas    !< soil organic nitrogen mass for individual PFTs + bare (\f$g N/m^2\f$)
+    real, intent(inout), dimension(ilg,iccp2) :: nlitrmass   !< litter nitrogen mass for individual PFTs + bare (\f$g N/m^2\f$)
+    real, intent(inout), dimension(ilg,iccp2,ignd) :: soilcmas !< soil c mass in kg c/m2, for the 9 pfts + bare
+    real, intent(inout), dimension(ilg,iccp2,ignd) :: litrmass !< litter mass in kg c/m2, for the 9 pfts + bare
+    integer, intent(inout), dimension(ilg,icc) :: lfstatus 
+    integer, intent(inout), dimension(ilg,icc) :: pandays    !< counter for positive net photosynthesis (an) days for initiating leaf onset
+    real, intent(inout), dimension(ilg,icc) :: flhrloss      !< fall & harvest loss for bdl dcd plants and crops, respectively, \f$kg c/m^2\f$.
+    real, intent(inout), dimension(ilg,icc) :: flhrloss_ns   !< non-structural fall & harvest loss for bdl dcd plants and crops, respectively, \f$kg c/m^2\f$.
+    real, intent(inout), dimension(ilg,icc) :: flhrloss_s    !< structural fall & harvest loss for bdl dcd plants and crops, respectively, \f$kg c/m^2\f$.
 
-    real, intent(inout) :: gavgltms(ilg)       !< grid averaged litter mass including the LUC product pool, kg c/m2
-    real, intent(inout) :: gavgscms(ilg)       !< grid averaged soil c mass including the LUC product pool, kg c/m2
+    real, intent(inout), dimension(ilg) :: gavgltms       !< grid averaged litter mass including the LUC product pool, kg c/m2
+    real, intent(inout), dimension(ilg) :: gavgscms       !< grid averaged soil c mass including the LUC product pool, kg c/m2
 
-    real, intent(out) :: lucemcom(ilg) !< luc related carbon emission losses from combustion u-mol co2/m2.sec
-    real, intent(out) :: lucltrin(ilg) !< luc related input to litter pool, u-mol co2/m2.sec
-    real, intent(out) :: lucsocin(ilg) !< luc related input to soil carbon pool, u-mol co2/m2.sec
-    real, intent(out) :: lucemcomn(ilg) !< luc related carbon emission losses from combustion of N (g N m^-2 day^-1)
-    real, intent(out) :: lucltrinn(ilg) !< luc related input to litter pool of N (g N m^-2 day^-1)
-    real, intent(out) :: lucsocinn(ilg) !< luc related input to soil nitrogen pool of N (g N m^-2 day^-1)
+    real, intent(out), dimension(ilg) :: lucemcom !< luc related carbon emission losses from combustion u-mol co2/m2.sec
+    real, intent(out), dimension(ilg) :: lucltrin !< luc related input to litter pool, u-mol co2/m2.sec
+    real, intent(out), dimension(ilg) :: lucsocin !< luc related input to soil carbon pool, u-mol co2/m2.sec
+    real, intent(out), dimension(ilg) :: lucemcomn !< luc related carbon emission losses from combustion of N (g N m^-2 day^-1)
+    real, intent(out), dimension(ilg) :: lucltrinn !< luc related input to litter pool of N (g N m^-2 day^-1)
+    real, intent(out), dimension(ilg) :: lucsocinn !< luc related input to soil nitrogen pool of N (g N m^-2 day^-1)
 
     !mass balance check variables
-    real :: vegCMass_initial(ilg) !< temporary storage variable for the total mass of carbon in vegetation
-    real :: soilCMass_initial(ilg) !< temporary storage variable for the total mass of carbon in soil and litter
-    real :: peatCMass_initial(ilg) !< temporary storage variable for the total mass of carbon in the peatland pools
-    real :: lucMass_initial(ilg) !< temporary storage variable for the total mass of carbon in the LUC pools
-    real :: totalCMass_initial(ilg) !< temporary storage variable for the total mass of carbon in all pools
+    real, dimension(ilg) :: vegCMass_initial !< temporary storage variable for the total mass of carbon in vegetation
+    real, dimension(ilg) :: soilCMass_initial !< temporary storage variable for the total mass of carbon in soil and litter
+    real, dimension(ilg) :: peatCMass_initial !< temporary storage variable for the total mass of carbon in the peatland pools
+    real, dimension(ilg) :: lucMass_initial !< temporary storage variable for the total mass of carbon in the LUC pools
+    real, dimension(ilg) :: totalCMass_initial !< temporary storage variable for the total mass of carbon in all pools
 
-    real :: vegNMass_initial(ilg) !< temporary storage variable for the total mass of nitrogen in the vegetation
-    real :: soilNMass_initial(ilg) !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
-    real :: lucNMass_initial(ilg) !< temporary storage variable for the total mass of nitrogen in the land use change pools
-    real :: totalNMass_initial(ilg) !< temporary storage variable for the total mass of nitrogen in the vegetation
-    integer :: treatind(ilg,icc) !< treatment index for combust, paper, & furniture
-    real :: abvgmass(ilg,icc)   !< above-ground biomass  ! FLAG AskSal: units
+    real, dimension(ilg) :: vegNMass_initial !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real, dimension(ilg) :: soilNMass_initial !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
+    real, dimension(ilg) :: lucNmass_initial !< temporary storage variable for the total mass of nitrogen in the land use change pools
+    real, dimension(ilg) :: totalNMass_initial !< temporary storage variable for the total mass of nitrogen in the vegetation
+    integer, dimension(ilg,icc) :: treatind !< treatment index for combust, paper, & furniture
+    real, dimension(ilg,icc) :: abvgmass   !< above-ground biomass (kg c/m^2) used to detemine the treatment thats applied for timber harvest
 
     integer :: i, j, k, m
 
-    real :: barefrac(ilg) = 1. !< initialized to 1.0
+    real, dimension(ilg) :: barefrac = 1. !< initialized to 1.0
     real :: abvpooltots        !< temp pool used for aboveground biomass, \f$kg c/m^2\f$.
     real :: Nabvpooltots       !< temp pool used for aboveground N mass, (\f$g N/m^2\f$).
 
@@ -130,7 +133,8 @@ contains
             barefrac(i) = barefrac(i) - fcancmx(i,j)
           end do
 
-          !< get the treatment indexes ! FLAG AskSal: can you describe them here in terms of what they are?
+          !< get the treatment indexes, which are the same values used in land use change (i.e. Arora & Boer 2010 table 1)
+          !< they're used to fraction biomass into the combust, paper and wood products pools based upon PFT and biomass thresholds
           do j = 1,ican
             do m = reindexPFTs(j,1),reindexPFTs(j,2)
               abvgmass(i,m) = gleafmas(i,m) + bleafmas(i,m) + stemmass(i,m)
@@ -192,7 +196,9 @@ contains
                 lucltrin(i) = lucltrin(i) + (abvpooltots * timharvareagat(i) * fcancmx(i,j) * paper(treatind(i,j))* 963.62)
                 lucsocin(i) = lucsocin(i) + (abvpooltots * timharvareagat(i) * fcancmx(i,j) * furniture(treatind(i,j))* 963.62)
 
-                !<distrbute roots as litter into the soil profilev ! FLAG AskSal - does this need fcancmx?
+                !<distrbute roots as litter into the soil profile
+                !! Both roots and litter a tracked on a per-pft basis unlike the aggregated land use change pools or fluxes 
+                !! so we transfer the mass directly without multiplying by fcancmx
                 do k = 1,ignd
                   litrmass(i,j,k) = litrmass(i,j,k) + ((rootmass_ns(i,j) + rootmass_s(i,j)) * timharvareagat(i) * rmatctem(i,j,k))
                 end do 
@@ -218,7 +224,9 @@ contains
                   lucltrinn(i) = lucltrinn(i) + (Nabvpooltots * timharvareagat(i) * fcancmx(i,j) * paper(treatind(i,j)))
                   lucsocinn(i) = lucsocinn(i) + (Nabvpooltots * timharvareagat(i) * fcancmx(i,j) * furniture(treatind(i,j)))
 
-                  !<distrbute root N into the correct N litter pools ! FLAG AskSal - does this need fcancmx?
+                  !<distrbute root N into the correct N litter pools
+                  !! Both roots and litter a tracked on a per-pft basis unlike the aggregated land use change pools or fluxes 
+                  !! so we transfer the mass directly without multiplying by fcancmx
                   nlitrmass(i,j) = nlitrmass(i,j) + ((nrootmass_ns(i,j) + nrootmass_s(i,j)) * timharvareagat(i))
    
                   !<finalize the re-distribution of the material
@@ -271,10 +279,16 @@ contains
                                 vegNMass_initial, soilNMass_initial, lucNMass_initial, totalNMass_initial, &
                                 Ncycle_on, faregat)
                                     
-        !< alter the tile age based upon the harvest area ! FLAG AskSal - this isn't intuitive, can you add more explanation? Since it is in months, the assumption would be 
-                                ! a simple increment based upon the present day.
+        !< alter the tile age based upon the harvest area
+        ! timharvareagat ranges from zero to one, with one representing an entire tile being harvested (i.e. when dynamic tiling on and there is a dedicate tile
+        ! to represent the harvested fraction of the gridcell) and values less than one representing some fraction of a tile being harvested (i.e. when dynamic 
+        ! tiling is off and harvest imapcts the average indvidual). This equation calculates the new age of tile based upon a weighted average of the ages of the 
+        ! harvested and non-harvested areas. In it's non-simplified form new_age=((age*(1-timharvareagat))+(0*timharvareagat))/((1-timharvareagat)+timharvareagat)
+        ! by the above definition ((1-timharvareagat)+timharvareagat)=1
         if(trackTileAge .or. dynamicTilingOn) tileAgegat(:) = tileAgegat(:)*(1-timharvareagat(:))
     end if
+
+ 
 
   end subroutine harvestTile
   !! @}
@@ -284,7 +298,7 @@ contains
   !! @{
   !> Subroutine that prepares information for the tiled disturbance subroutines 
   subroutine tiledDisturbancePrep(ctem_on, lnduseon, PFTCompetition, timberHarvest, prescribedFire, &
-                            dynamicTilingOn, runyr, iday, controlVector, setupflag, timharvrow, & 
+                            dynamicTilingOn, runyr, iday, controlVector, DynTilInitializeFlag, timharvrow, & 
                             timharvarearow, timharvareagat, prsfirerow, prsfirearearow, prsfireareagat, &
                             ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                             GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
@@ -322,15 +336,18 @@ contains
     integer, intent(in) :: NDAY          !< Number of short (physics) timesteps in one day. e.g., if physics timestep is 15 min this is 48.
     integer, intent(in) :: NCOUNT        !< Counter for daily averaging
 
-    real, intent(inout), dimension(nlat) :: prsfirerow                ! FLAG AskSal - please define this set along with units
-    real, intent(inout), dimension(nlat,nmos) :: prsfirearearow
-    real, intent(inout), dimension(ilg) :: prsfireareagat
-    real, intent(inout), dimension(nlat) :: timharvrow                 !< the annual fractional area where timber was harvested
-    real, intent(inout), dimension(nlat,nmos) :: timharvarearow        !< the fractional area of the cell where timber will be harvested
-                                                                       !! (this is the actual area harvested per tile, which is determined 
-                                                                       !! from timharvrow by the harvest subroutines)
-    real, intent(inout), dimension(ilg) :: timharvareagat
-    real, intent(inout), dimension(ilg) :: tileAgegat            !< the age of the tile since the start of the run in months
+    real, intent(inout), dimension(nlat) :: prsfirerow                !< the annual fractional area where fire burned (0-1, read in from the external forcing file)
+    real, intent(inout), dimension(nlat,nmos) :: prsfirearearow       !< the fractional area of the cell where fire burned 
+                                                                      !!(0-1,this is the actual area burned per tile by the model, which is determined from prsfirerow by the
+                                                                      !! prescribed fire subroutines)
+    real, intent(inout), dimension(ilg) :: prsfireareagat             !< the same as prsfirearea, but in CTEM's 'gat' format 
+    real, intent(inout), dimension(nlat) :: timharvrow                !< the annual fractional area where timber was harvested (0-1,read in from the external forcing file)
+    real, intent(inout), dimension(nlat,nmos) :: timharvarearow       !< the fractional area of the cell where timber will be harvested
+                                                                      !! (0-1,this is the actual area harvested per tile by the model, which is determined 
+                                                                      !! from timharvrow by the harvest subroutines)
+    real, intent(inout), dimension(ilg) :: timharvareagat             !< the same as timharvarea, but in CTEM's 'gat' format 
+    real, intent(inout), dimension(ilg) :: tileAgegat                 !< the age of the tile since the start of the run in months 
+                                                                      !! this is reset by harvest and fire and incremented at the CTEM timestep by indexTileAge
 
     !setup the intputs for class state vars
     real, intent(inout), dimension(nlat,nmos,ignd) :: DLZWROT !< Permeable thickness of soil layer [m]
@@ -462,27 +479,29 @@ contains
     logical, intent(in) :: Ncycle_on
     integer, intent(in) :: useTracer
 
-    !declare input variables that control the tile copying subroutine ! FLAG AskSal - can you put these in the same format as the rest (use 'dimension')
-    integer, intent(in)     :: controlVector(nlat,nmos) !< the control vector specified in the initializtion file
-    logical, intent(inout)  :: setupflag !< a flag that's set if the model needs to be re-initialized
-    integer                 :: inputVector(nlat,nmos) !< the input vector (1 = operate on tile, 0 = do not operate on tile) 
-    character(len=5)        :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, copy, or skip) 
-    real                    :: FAREAROUT(nlat) !< a real value greater than zero and less than one which specifies the desired size of the output tile
+    !declare input variables that control the tile copying subroutine
+    integer, intent(in), dimension(nlat,nmos)     :: controlVector !< the control vector specified in the initializtion file
+    logical, intent(inout)  :: DynTilInitializeFlag !< a flag used to re-initialize the model after dynamic tiling runs
+    integer, dimension(nlat,nmos)                :: inputVector !< the input vector (1 = operate on tile, 0 = do not operate on tile) 
+    character(len=5), dimension(nlat)        :: mode !< a character string that specifies the operation (i.e. move, split, copy, or skip) 
+    real, dimension(nlat)                    :: FAREAROUT !< a real value greater than zero and less than one which specifies the desired size of the output tile
     CHARACTER(LEN=24) :: title
-    integer :: outputIndex(nlat) !< the index of the tile where the output of movecopy tiles will be written
-    real :: tneeded(nlat) !< the number of tiles needed to continue running the model
-    real :: thave(nlat) !< the number of tiles we have to continue running the model
+    integer, dimension(nlat) :: outputIndex !< the index of the tile where the output of movecopy tiles will be written
+    real, dimension(nlat) :: tneeded !< the number of tiles needed to continue running the model
+    real, dimension(nlat) :: thave !< the number of tiles we have to continue running the model
     real, dimension(nlat) :: fcancmxcrop !< the fractional area of crops for use in calculating area burned
 
     integer :: i, j, m
   
     !perform a check and stop the model if CTEM is off, competition is on or agricultural LUC is on
     if ((.not.(ctem_on)) .or. lnduseon .or. PFTCompetition) then
-        write(6, * ) 'tiledDisturbancePrep: tiled Disturbance not avaliable with competition, agricultural LUC or when ctem is off'
+        write(6, * ) 'tiledDisturbancePrep: tiled Disturbance not avaliable with competition, agricultural LUC or when CTEM is off'
         call errorHandler('tiledDisturbancePrep', -1)
     end if
 
-    FAREAROUT = 0.0  ! FLAG AskSal - isn't this defined as >0?
+    !set FAREAROUT to 0.0. moveSplitCopyTiles will error out with a value of 0.0
+    !so the value must be re-set based on the file below
+    FAREAROUT = 0.0
 
     !if timber harvest is on and this is the first day of the year execute the timber harvest case
     if ((iday == 1) .and. (ncount == nday) .and. (timberHarvest .or. prescribedFire)) then
@@ -503,14 +522,14 @@ contains
         write(6, * ) 'tiledDisturbancePrep: timber harvest or burned area is less than zero'
         call errorHandler('tiledDisturbancePrep', -2)
       else if (dynamicTilingOn .and. (timberHarvest .or. prescribedFire)) then
-       title = 'cleandyn' ! FLAG AskSal - add more info pls.
+       title = 'cleandyn' ! run cleanTiles to pre-emptively join tiles in years with no harvest or fire prescribed
       else 
-        title = 'noaction' ! FLAG AskSal - add more info pls.
+        title = 'noaction' ! The defeault return, nothing needs to happen
       end if 
     else if (ncount == nday .and. (timberHarvest .or. prescribedFire)) then
-       title = 'reset' ! FLAG AskSal - add more info pls.
+       title = 'reset' ! On the second day of the year leave the tiles as is but make sure that timharvarearow is set to zero so extra biomass isn't harvested
     else
-      title = 'noaction' ! FLAG AskSal - add more info pls.
+      title = 'noaction' ! The defeault return, nothing needs to happen
     end if
 
     select case (title)
@@ -529,7 +548,7 @@ contains
         end do
 
         ! call routine which simplifies tiles based on a vegetation height threshold and/or when space is needed. 
-        call cleanTiles(controlVector,tneeded,setupflag,outputIndex, & !these are the main intputs that control the routine
+        call cleanTiles(controlVector,tneeded,DynTilInitializeFlag,outputIndex, & !these are the main intputs that control the routine
                   ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & !these are just other major variables
                   GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
                   SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
@@ -581,7 +600,7 @@ contains
         end do
 
         !now we do the actual splits
-        call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,setupflag,outputIndex, &
+        call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,DynTilInitializeFlag,outputIndex, &
                             ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                             GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
                             SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
@@ -621,7 +640,7 @@ contains
           end if
         end do
 
-        call cleanTiles(controlVector,tneeded,setupflag,outputIndex, & !these are the main intputs that control the routine
+        call cleanTiles(controlVector,tneeded,DynTilInitializeFlag,outputIndex, & !these are the main intputs that control the routine
                   ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & !these are just other major variables
                   GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
                   SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
@@ -643,8 +662,10 @@ contains
 
         do i=1,nlat 
           if(prsfirerow(i) > 0.0) then
-
             !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
+            !this calculation appears a few times but with subtle differences depending on the job options selected
+            !when dynamic tiling is on this has to be done using characteristics from the head tile (i.e. FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1))
+            !because harvest alone is being applied here there's not need to further checks after FAREAROUT is determined
             fcancmxcrop(i) = 0.0
             do j = 1,icc
               if (crop(j)) then
@@ -658,7 +679,7 @@ contains
             call fireRank(gleafmasrow,bleafmasrow,stemmassrow,litrmassrow,fcancmxrow,bterm_veg) 
             btermSort = indexSort(bterm_veg(i,:),nmos)
 
-            !< first mark all the tiles with a bterm above the threshold of one  FLAG AskSal - isn't bterm limited to be max 1?
+            !< first mark all the tiles with a bterm of one
             inputVector(i,:) = 0
             areaTemp = 0.0
             do m=1,nmos
@@ -695,7 +716,7 @@ contains
         end do
 
         !now we do the actual splits
-        call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,setupflag,outputIndex, &
+        call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,DynTilInitializeFlag,outputIndex, &
                             ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                             GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
                             SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
@@ -752,7 +773,7 @@ contains
 
         end do
 
-        call cleanTiles(controlVector,tneeded,setupflag,outputIndex, & !these are the main intputs that control the routine
+        call cleanTiles(controlVector,tneeded,DynTilInitializeFlag,outputIndex, & !these are the main intputs that control the routine
                   ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & !these are just other major variables
                   GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
                   SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
@@ -774,8 +795,10 @@ contains
 
         do i=1,nlat 
           if (prsfirerow(i) > 0.0) then
-              ! FLAG AskSal - this calc of farearout be good ot be a function as it seems to appear a few times.
             !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
+            !this calculation appears a few times but with subtle differences depending on the job options selected
+            !when dynamic tiling is on this has to be done using characteristics from the head tile (i.e. FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1))
+            !because harvest and fire are being applied here a bunch of checks are run on FAREAROUT
             fcancmxcrop(i) = 0.0
             do j = 1,icc
               if (crop(j)) then
@@ -787,7 +810,7 @@ contains
 
             if(FAREAROUT(i) + timharvrow(i) > dynTilingMaxDisturb) then
 
-              !If this trips it is likely becuase the burned fraction requested in the input file exceeds 
+              !If this trips it is likely because the burned fraction requested in the input file exceeds 
               !the about to be harvested/non-vegetated/non-crop area avaliable in the grid cell
               !as a result fire is downscaled and priority is given to harvest because it is stand replacing
 
@@ -869,7 +892,7 @@ contains
         end do
 
         !now we do the actual splits
-        call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,setupflag,outputIndex, &
+        call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,DynTilInitializeFlag,outputIndex, &
                             ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                             GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
                             SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
@@ -932,7 +955,7 @@ contains
         end do
 
         !now we do the actual splits
-        call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,setupflag,outputIndex, &
+        call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,DynTilInitializeFlag,outputIndex, &
                             ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                             GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
                             SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
@@ -975,6 +998,9 @@ contains
             prsfirearearow(i,:) = 0.0
             timharvarearow(i,1) = min(dynTilingMaxDisturb, timharvrow(i))
             !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
+            !this calculation appears a few times but with subtle differences depending on the job options selected
+            !when dynamic tiling is off there is only a single tile involved and the value is applied directly to prsfirearearow so the
+            !"average individual" can be harvested because harvest and fire are being applied here a bunch of checks are then run on prsfirearearow
             fcancmxcrop(i) = 0.0
             do j = 1,icc
               if (crop(j)) then
@@ -1021,11 +1047,11 @@ contains
             end if
         end do 
 
-    case ('cleandyn')  ! FLAG AskSal - define ------------------------------------
+    case ('cleandyn')  ! run cleanTiles to pre-emptively join tiles in years with no harvest or fire prescribed
 
         tneeded(:) = 0
 
-        call cleanTiles(controlVector,tneeded,setupflag,outputIndex, & !these are the main intputs that control the routine
+        call cleanTiles(controlVector,tneeded,DynTilInitializeFlag,outputIndex, & !these are the main intputs that control the routine
                   ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & !these are just other major variables
                   GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
                   SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
@@ -1043,10 +1069,9 @@ contains
                   WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
                   useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, veghghtrow)
 
-    case ('noaction')
-      ! nothing needs to happen at this time but make sure that timharvarearow is set to zero  ! FLAG AskSal - but you don't adjust timharvarearow?
+    case ('noaction') ! The defeault return, nothing needs to happen
 
-    case ('reset')  ! FLAG AskSal - define ------------------------------------
+    case ('reset') ! On the second day of the year leave the tiles as is but make sure that timharvarearow is set to zero so extra biomass isn't harvested
         timharvarearow(:,:) = 0.0
         timharvareagat(:) = 0.0
         prsfirearearow(:,:) = 0.0
@@ -1080,9 +1105,9 @@ contains
     real :: barefrac(ilg)
 
     !these are important descriptors of the land surface taken by the function
-    real, intent(in) :: fcancmx(ilg,icc)
+    real, intent(in), dimension(ilg,icc) :: fcancmx
     logical, intent(in) :: Ncycle_on
-    real, intent(in) :: faregat(ilg)
+    real, intent(in), dimension(ilg) :: faregat
 
     !vegetation biomass related variables taken by mass balance checks
     real, intent(in), dimension(ilg,icc) :: gleafmas
@@ -1103,15 +1128,15 @@ contains
     real, intent(in), dimension(ilg,icc) :: nrootmass
 
     !aggregated outputs from mass balance checks
-    real, intent(inout) :: vegCMass_initial(ilg) !< temporary storage variable for the total mass of carbon in vegetation
-    real, intent(inout) :: soilCMass_initial(ilg) !< temporary storage variable for the total mass of carbon in soil and litter
-    real, intent(inout) :: lucMass_initial(ilg) !< temporary storage variable for the total mass of carbon in the LUC pools
-    real, intent(inout) :: totalCMass_initial(ilg) !< temporary storage variable for the total mass of carbon in all pools
+    real, intent(inout), dimension(ilg) :: vegCMass_initial !< temporary storage variable for the total mass of carbon in vegetation
+    real, intent(inout), dimension(ilg) :: soilCMass_initial !< temporary storage variable for the total mass of carbon in soil and litter
+    real, intent(inout), dimension(ilg) :: lucMass_initial !< temporary storage variable for the total mass of carbon in the LUC pools
+    real, intent(inout), dimension(ilg) :: totalCMass_initial !< temporary storage variable for the total mass of carbon in all pools
 
-    real, intent(inout) :: vegNMass_initial(ilg) !< temporary storage variable for the total mass of nitrogen in the vegetation
-    real, intent(inout) :: soilNMass_initial(ilg) !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
-    real, intent(inout) :: lucNMass_initial(ilg) !< temporary storage variable for the total mass of nitrogen in the land use change pools
-    real, intent(inout) :: totalNMass_initial(ilg) !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real, intent(inout), dimension(ilg) :: vegNMass_initial !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real, intent(inout), dimension(ilg) :: soilNMass_initial !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
+    real, intent(inout), dimension(ilg) :: lucNMass_initial !< temporary storage variable for the total mass of nitrogen in the land use change pools
+    real, intent(inout), dimension(ilg) :: totalNMass_initial !< temporary storage variable for the total mass of nitrogen in the vegetation
 
     vegCMass_initial = 0.0
     soilCMass_initial = 0.0
@@ -1204,9 +1229,9 @@ contains
     real :: barefrac(ilg)
 
     !these are important descriptors of the land surface taken by the function
-    real, intent(in) :: fcancmx(ilg,icc)
+    real, intent(in), dimension(ilg,icc) :: fcancmx
     logical, intent(in) :: Ncycle_on
-    real, intent(in) :: faregat(ilg)
+    real, intent(in), dimension(ilg) :: faregat
 
     !vegetation biomass related variables taken by mass balance checks
     real, intent(in), dimension(ilg,icc) :: gleafmas
@@ -1219,7 +1244,7 @@ contains
     real, intent(in), dimension(ilg,iccp2,ignd) :: litrmass
 
     !fire flux taken bas mass balance checks
-    real, intent(in) :: lucemcom(ilg) !< luc related carbon emission losses from combustion (u-mol CO2-C/m2.sec)
+    real, intent(in), dimension(ilg) :: lucemcom !< luc related carbon emission losses from combustion (u-mol CO2-C/m2.sec)
 
     !ncycling related variables taken by mass balance checks
     real, intent(in), dimension(ilg,iccp2) :: nlitrmass
@@ -1230,32 +1255,32 @@ contains
     real, intent(in), dimension(ilg,icc) :: nrootmass
 
     !n cycling realted fire flux taken in by mass balance checks
-    real, intent(in) :: lucemcomn(ilg) !< luc related carbon emission losses from combustion of N (g N m^-2 day^-1)
+    real, intent(in), dimension(ilg) :: lucemcomn !< luc related carbon emission losses from combustion of N (g N m^-2 day^-1)
 
     !aggregated outputs from mass balance checks
-    real, intent(in) :: vegCMass_initial(ilg) !< temporary storage variable for the total mass of carbon in vegetation
-    real, intent(in) :: soilCMass_initial(ilg) !< temporary storage variable for the total mass of carbon in soil and litter
-    real, intent(in) :: lucMass_initial(ilg) !< temporary storage variable for the total mass of carbon in the LUC pools
-    real, intent(in) :: totalCMass_initial(ilg) !< temporary storage variable for the total mass of carbon in all pools
+    real, intent(in), dimension(ilg) :: vegCMass_initial !< temporary storage variable for the total mass of carbon in vegetation
+    real, intent(in), dimension(ilg) :: soilCMass_initial !< temporary storage variable for the total mass of carbon in soil and litter
+    real, intent(in), dimension(ilg) :: lucMass_initial !< temporary storage variable for the total mass of carbon in the LUC pools
+    real, intent(in), dimension(ilg) :: totalCMass_initial !< temporary storage variable for the total mass of carbon in all pools
 
-    real, intent(in) :: vegNMass_initial(ilg) !< temporary storage variable for the total mass of nitrogen in the vegetation
-    real, intent(in) :: soilNMass_initial(ilg) !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
-    real, intent(in) :: lucNMass_initial(ilg) !< temporary storage variable for the total mass of nitrogen in the land use change pools
-    real, intent(in) :: totalNMass_initial(ilg) !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real, intent(in), dimension(ilg) :: vegNMass_initial !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real, intent(in), dimension(ilg) :: soilNMass_initial !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
+    real, intent(in), dimension(ilg) :: lucNMass_initial !< temporary storage variable for the total mass of nitrogen in the land use change pools
+    real, intent(in), dimension(ilg) :: totalNMass_initial !< temporary storage variable for the total mass of nitrogen in the vegetation
 
     !aggregated outputs from mass balance checks
-    real :: vegCMass_final(ilg) !< temporary storage variable for the total mass of carbon in vegetation
-    real :: soilCMass_final(ilg) !< temporary storage variable for the total mass of carbon in soil and litter
-    real :: lucMass_final(ilg) !< temporary storage variable for the total mass of carbon in the LUC pools
-    real :: totalCMass_final(ilg) !< temporary storage variable for the total mass of carbon in all pools
+    real, dimension(ilg) :: vegCMass_final !< temporary storage variable for the total mass of carbon in vegetation
+    real, dimension(ilg) :: soilCMass_final !< temporary storage variable for the total mass of carbon in soil and litter
+    real, dimension(ilg) :: lucMass_final !< temporary storage variable for the total mass of carbon in the LUC pools
+    real, dimension(ilg) :: totalCMass_final !< temporary storage variable for the total mass of carbon in all pools
 
-    real :: vegNMass_final(ilg) !< temporary storage variable for the total mass of nitrogen in the vegetation
-    real :: soilNMass_final(ilg) !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
-    real :: lucNMass_final(ilg) !< temporary storage variable for the total mass of nitrogen in the land use change pools
-    real :: totalNMass_final(ilg) !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real, dimension(ilg) :: vegNMass_final !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real, dimension(ilg) :: soilNMass_final !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
+    real, dimension(ilg) :: lucNMass_final !< temporary storage variable for the total mass of nitrogen in the land use change pools
+    real, dimension(ilg) :: totalNMass_final !< temporary storage variable for the total mass of nitrogen in the vegetation
 
-    real :: lucFireFlux(ilg)
-    real :: lucNFireFlux(ilg)
+    real, dimension(ilg) :: lucFireFlux
+    real, dimension(ilg) :: lucNFireFlux
 
     vegCMass_final = 0.0
     soilCMass_final = 0.0
@@ -1335,9 +1360,10 @@ contains
     do i=1,ilg
       if(faregat(i) > 0.0) then
         if ((abs((totalCMass_final(i) + lucFireFlux(i)) - totalCMass_initial(i)) >= dynTilingTolrance) .or. &
-            (abs((totalNMass_final(i) + lucNFireFlux(i)) - totalNMass_initial(i)) >= dynTilingTolrance)) then ! FLAG AskSal - doesn't this mean that the threshold is much more 
-              ! strict for N since it is in g and C is in kg (at least in absolute terms, relatively I guess it depends on the size of the numbers for each)?
-
+            (abs((totalNMass_final(i) + lucNFireFlux(i)) - totalNMass_initial(i)) >= dynTilingTolrance)) then
+            ! Note: currently C and N use the same dynTilingTolrance without issue. Both pools are tightly conserved in dynamic tiling
+            ! operations with any differences stemming from numerical precision. As dynamic tiling with N is tested more extensively it may
+            ! make sense to have two separate thresholds  
           print *, "error in finalMassBalance checks"
           print *, "---mass balence check results---"
           print *, "ilg = ",i

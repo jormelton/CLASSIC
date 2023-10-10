@@ -737,7 +737,9 @@ contains
       lucsocinn = 0.
     end if ! lnduseon
 
-    if(dynamicTilingOn .or. trackTileAge) then ! FLAG AskSal - please add a descriptor above this
+    ! If dynamic tiling is active or the trackTileAge flag is set (i.e. during dynamic tiling spin up)
+    ! increment tile age at the CTEM time step
+    if(dynamicTilingOn .or. trackTileAge) then
       call indexTileAge(FAREGAT,tileAgegat, il1, il2, leapnow)
     end if
 

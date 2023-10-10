@@ -40,7 +40,7 @@ contains
   !! @{
   !> Tile moving, splitting, and copying subroutine is the main feature of this toolkit (see the module-level description for an overview)
   !> @author S.R. Curasi
-  subroutine moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,setupflag,outputIndex, & !these are the main intputs that control the routine
+  subroutine moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,DynTilInitializeFlag,outputIndex, & !these are the main intputs that control the routine
                                 ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & !these are just other major variables
                                 GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
                                 SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
@@ -187,39 +187,39 @@ contains
     integer, intent(in) :: useTracer
 
     !declare input variables that control the subroutine
-    integer, intent(in) :: controlVector(nlat,nmos) !< the control vector specified in the initializtion file
-    integer, intent(in) :: inputVector(nlat,nmos) !< the input vector (1 = operate on tile, 0 = do not operate on tile) 
-    character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, copy, or skip) 
-    real, intent(in) :: FAREAROUT(nlat) !< a real value greater than zero and less than one which specifies the desired size of the output tile
-    logical, intent(inout) :: setupflag !< a flag that's set if the model needs to be re-initialized
+    integer, intent(in), dimension(nlat,nmos) :: controlVector !< the control vector specified in the initializtion file
+    integer, intent(in), dimension(nlat,nmos) :: inputVector !< the input vector (1 = operate on tile, 0 = do not operate on tile) 
+    character(len=5), intent(in), dimension(nlat) :: mode !< a character string that specifies the operation (i.e. move, split, copy, or skip) 
+    real, intent(in), dimension(nlat) :: FAREAROUT !< a real value greater than zero and less than one which specifies the desired size of the output tile
+    logical, intent(inout) :: DynTilInitializeFlag !< a flag that's set if the model needs to be re-initialized
 
     !declare variables used within the subroutine
     integer :: i, k, j, l
-    integer :: inputLength(nlat) !< the number of tiles to be opperated on (1s in the input vector)
-    integer :: headTile(nlat) !< the index of the head tile
-    integer, intent(out) :: outputIndex(nlat) !< the index of the tile where the output will be written
-    real :: FAREFINAL(nlat) !< the fractional area that will be written to the output tile at the end of the operation
-    real :: FAREINPUT(nlat,nmos) !< the fractionl area that will be written to the intput tiles at the end of the operation
+    integer, dimension(nlat) :: inputLength !< the number of tiles to be opperated on (1s in the input vector)
+    integer, dimension(nlat) :: headTile !< the index of the head tile
+    integer, dimension(nlat), intent(out) :: outputIndex!< the index of the tile where the output will be written
+    real, dimension(nlat) :: FAREFINAL !< the fractional area that will be written to the output tile at the end of the operation
+    real, dimension(nlat,nmos) :: FAREINPUT !< the fractionl area that will be written to the intput tiles at the end of the operation
     integer, allocatable, dimension(:,:) :: inputIndex !< the index of the input tiles (this is alocatable because the amount of active tiles can vary)
 
     !declare the variables used to run the mass balance checks 
-    real :: vegCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in vegetation
-    real :: soilCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in soil and litter
-    real :: peatCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in the peatland pools
-    real :: lucMass_initial(nlat) !< temporary storage variable for the total mass of carbon in the LUC pools
-    real :: totalCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in all pools
-    real :: soilWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in the soil
-    real :: csWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in the canopy and on the soil surface  
-    real :: totalWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in all pools
-    real :: vegNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the vegetation
-    real :: soilNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
-    real :: lucNmass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the land use change pools
-    real :: totalNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the vegetation
-    real :: TVSTP_initial(nlat) !< internal energy of vegetation
-    real :: TSSTP_initial(nlat) !< internal energy of snow pack
-    real :: TSTP_initial(nlat) !< internal energy of soil 
-    real :: TSPN_initial(nlat) !< internal energy ponded water
-    real :: TTOT_initial(nlat) !< total internal energy of all pools
+    real, dimension(nlat) :: vegCMass_initial !< temporary storage variable for the total mass of carbon in vegetation
+    real, dimension(nlat) :: soilCMass_initial !< temporary storage variable for the total mass of carbon in soil and litter
+    real, dimension(nlat) :: peatCMass_initial !< temporary storage variable for the total mass of carbon in the peatland pools
+    real, dimension(nlat) :: lucMass_initial !< temporary storage variable for the total mass of carbon in the LUC pools
+    real, dimension(nlat) :: totalCMass_initial !< temporary storage variable for the total mass of carbon in all pools
+    real, dimension(nlat) :: soilWaterMass_initial !< temporary storage variable for the total mass of water in the soil
+    real, dimension(nlat) :: csWaterMass_initial !< temporary storage variable for the total mass of water in the canopy and on the soil surface  
+    real, dimension(nlat) :: totalWaterMass_initial !< temporary storage variable for the total mass of water in all pools
+    real, dimension(nlat) :: vegNMass_initial !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real, dimension(nlat) :: soilNMass_initial !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
+    real, dimension(nlat) :: lucNmass_initial !< temporary storage variable for the total mass of nitrogen in the land use change pools
+    real, dimension(nlat) :: totalNMass_initial !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real, dimension(nlat) :: TVSTP_initial !< internal energy of vegetation used for energy balance checks (J)
+    real, dimension(nlat) :: TSSTP_initial !< internal energy of snow pack used for energy balance checks (J)
+    real, dimension(nlat) :: TSTP_initial !< internal energy of soil used for energy balance checks (J) 
+    real, dimension(nlat) :: TSPN_initial !< internal energy ponded water used for energy balance checks (J)
+    real, dimension(nlat) :: TTOT_initial !< total internal energy of all pools used for energy balance checks (J)
 
     !print everything S.R.C used to debug remove later on
     !print *,"-----at startup----"
@@ -646,8 +646,9 @@ contains
                                 soilWaterMass_initial, csWaterMass_initial, totalWaterMass_initial, vegNMass_initial, soilNMass_initial, lucNMass_initial, totalNMass_initial, TVSTP_initial, & 
                                 TSSTP_initial, TSTP_initial, TSPN_initial, TTOT_initial, Ncycle_on, ipeatlandrow, DELZ, THPROT, HCPSROT, CMAIROT, mode)
 
-    !> then at the end we set the setup flag so the model gets re-initialized correctly
-    setupflag = .True. ! FLAG AskSal - based on how this is defined, it seems that you now set it up to be reinitialized, is that correct?
+    !> Then at the end we set a flag so the model gets re-initialized upon re-entry to mainCore.f90
+    !> this cuts down on the number of variables that need to be transferred from tile to tile.                        
+    DynTilInitializeFlag = .True.
 
   end subroutine moveSplitCopyTiles
   !! @}
@@ -658,7 +659,7 @@ contains
   !> Routine which simplified tiles based on a vegetation height threshold and when space is needed. This is the second main feature in this toolkit (see the module-level description for an overview)
   !> @author S.R. Curasi
 
-  subroutine cleanTiles(controlVector,tneeded,setupflag,outputIndex, & !these are the main intputs that control the routine
+  subroutine cleanTiles(controlVector,tneeded,DynTilInitializeFlag,outputIndex, & !these are the main intputs that control the routine
                                 ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & !these are just other major variables
                                 GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
                                 SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
@@ -806,31 +807,30 @@ contains
     real, intent(inout), dimension(nlat,nmos,iccp2,ignd) :: tracerSoilCMassrot  !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
 
     !declare input variables used specifically by the subroutine
-    integer :: outputIndex(nlat) !< the index of the tile where the output will be written
+    integer, dimension(nlat) :: outputIndex !< the index of the tile where the output will be written
     real, intent(inout), dimension(nlat,nmos,icc) :: veghghtrow      !< vegetation height(meters)
-    real, intent(inout) :: tneeded(nlat) !< the number of tiles needed to continue running the model
-    logical, intent(inout) :: setupflag !< a flag that's set if the model needs to be re-initialized
-    integer, intent(in) :: controlVector(nlat,nmos) !< the control vector specified in the initializtion file
+    real, intent(inout), dimension(nlat) :: tneeded !< the number of tiles needed to continue running the model
+    logical, intent(inout) :: DynTilInitializeFlag !< a flag that's set if the model needs to be re-initialized
+    integer, intent(in), dimension(nlat,nmos) :: controlVector !< the control vector specified in the initializtion file
 
-    !variables used within the subroutine ! FLAG AskSal - pls change to the std way of specifying
-    real :: FAREAROUT(nlat) !< a real value greater than zero and less than one which specifies the desired size of the output tile
+    real, dimension(nlat) :: FAREAROUT !< a real value greater than zero and less than one which specifies the desired size of the output tile
     real, dimension(nlat,nmos) :: veghght_avg      !< average vegetation height(meters)
     real, dimension(nlat,nmos,nmos) :: veghght_diff      !< the difference in vegetation height(meters)
     logical, dimension(nlat,nmos,nmos) :: logical_diff      !< masks out tiles that are not valid for a join
     real, dimension(nlat) :: cmin !< The minimum difference in vegetation height
-    real :: cjoined(nlat) !< the number of tiles that have been joined
+    real, dimension(nlat) :: cjoined !< the number of tiles that have been joined
     character(len=5) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, copy, or skip) 
-    integer :: inputVector(nlat,nmos) !< the input vector (1 = operate on tile, 0 = do not operate on tile) 
-    integer :: piv1(nlat,nmos) !< one of the two potential input vectors
-    integer :: piv2(nlat,nmos) !< one of the two potential input vectors
+    integer, dimension(nlat,nmos) :: inputVector !< the input vector (1 = operate on tile, 0 = do not operate on tile) 
+    integer, dimension(nlat,nmos) :: piv1 !< one of the two potential input vectors
+    integer, dimension(nlat,nmos) :: piv2 !< one of the two potential input vectors
     integer, dimension(2,nlat) :: cindex !< The index of the tiles with the minimum difference in vegetation height
     integer, dimension(1,nlat) :: hmid !< The index of the tiles with the minimum difference in vegetation height
     integer :: i, k, j, l, k2(nlat), j2(nlat)
-    real :: sortedHeights(nlat, nmos)
-    real :: subsetHeights(nlat, nTilepres)
-    integer :: actMax(nlat) !< the index of the right most active tile (used to shift tiles left at the end) 
-    integer :: inactMax(nlat) !< the index of the right most inactive tiles surrounded by active tiles (used to shift tiles left at the end)
-    integer :: mv_cnt(nlat) !< counter used to track the number of tile that get moved
+    real, dimension(nlat, nmos) :: sortedHeights
+    real, dimension(nlat, nTilepres) :: subsetHeights
+    integer, dimension(nlat) :: actMax !< the index of the right most active tile (used to shift tiles left at the end) 
+    integer, dimension(nlat) :: inactMax !< the index of the right most inactive tiles surrounded by active tiles (used to shift tiles left at the end)
+    integer, dimension(nlat) :: mv_cnt !< counter used to track the number of tile that get moved
 
     !> first we check there are enough tiles
     do i =1,nlat
@@ -921,8 +921,10 @@ contains
                 call errorHandler('cleanTiles', -1)
             
             else
-                ! FLAG AskSal - can you add a narrative to these ifs? This one seems to be that we need to merge but the else if
-                ! seems to be don't merge (veg diff <  percentthreshold), but both have mode = merge...
+                ! If additional free tiles are needed to continue the run (cjoined(i) < tneeded(i)), but
+                ! all the differences in vegetation height exceed the threshold for an automatic join
+                ! (veghght_diff(i,j2(i),k2(i)) >= percentthreshold) carry our a forced join of the two
+                ! least different tiles so the model can continue running.
                 if (veghght_diff(i,j2(i),k2(i)) >= percentthreshold .and. cjoined(i) < tneeded(i)) then
                     inputVector(i,:) = 0
                     FAREAROUT(i) = -9999.
@@ -940,6 +942,8 @@ contains
                     !write(6, * ) 'tileage_avg = ', tileAgerow(i,:)
                     !write(6, * ) '########################################'
 
+                ! If a pair of tiles falls below the threshold for an automatic join
+                ! (veghght_diff(i,j2(i),k2(i)) >= percentthreshold) join them preemptively.
                 else if (veghght_diff(i,j2(i),k2(i)) < percentthreshold) then
                     piv1(i,:) = 0 
                     piv2(i,:) = 0 
@@ -965,9 +969,12 @@ contains
                     else
                         inputVector(i,:) = piv1(i,:)
                     end if
-
+                
+                !If the model is running multiple gridcells (this never happes offline and has not been fully tested)
+                !skip the grid cells where no dynamic tiling operations are required
                 else if (veghght_diff(i,j2(i),k2(i)) >= percentthreshold .and. cjoined(i) >= tneeded(i) .and. (ANY(cmin < percentthreshold) .or. ANY(cjoined < tneeded))) then
                     mode(i) = "skip"
+                !If something odd has happened and no case is selected error out
                 else
                     write(6, * ) 'cleanTiles: issue selecting input tiles'
                     call errorHandler('cleanTiles', -2)
@@ -978,7 +985,7 @@ contains
 
         !print *,"m= ", mode, " iv= ",inputVector, "far= ",FAREAROUT, "vhd= ",veghght_diff,"ld= ",logical_diff,"vhm= ",cmin,"cim= ",cindex,"hth= ",heighthresholdIn, "cj= ",cjoined, "tn= ",tneeded
                 
-        call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,setupflag,outputIndex, &
+        call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,DynTilInitializeFlag,outputIndex, &
                                 ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                                 GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
                                 SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
@@ -1096,7 +1103,7 @@ contains
             end if
        end do
         
-        call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,setupflag,outputIndex, &
+        call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,DynTilInitializeFlag,outputIndex, &
                     ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                     GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
                     SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
@@ -1139,8 +1146,8 @@ contains
 
     integer, intent(in) :: il1   !< il1=1
     integer, intent(in) :: il2   !< il2=ilg
-    real, intent(in) :: faregat(ilg)
-    real, intent(inout) :: tileAgegat(ilg)
+    real, intent(in), dimension(ilg) :: faregat
+    real, intent(inout), dimension(ilg) :: tileAgegat
     logical, intent(in) :: leapnow   !< true if this year is a leap year. Only used if the switch 'leap' is true.
     integer :: i
 
@@ -1175,13 +1182,13 @@ contains
 
     !these are used or calculated within the function
     integer :: i, k, j, l
-    character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split or copy)
-    real :: barefrac(nlat,nmos)
+    character(len=5), intent(in), dimension(nlat) :: mode !< a character string that specifies the operation (i.e. move, split or copy)
+    real, dimension(nlat,nmos) :: barefrac
 
     !these are important descriptors of the land surface taken by the function
-    real, intent(in) :: FAREROT(nlat,nmos)
-    real, intent(in) :: DLZWROT(nlat,nmos,ignd)
-    real, intent(in) :: fcancmxrow(nlat,nmos,icc)
+    real, intent(in), dimension(nlat,nmos) :: FAREROT
+    real, intent(in), dimension(nlat,nmos,ignd) :: DLZWROT
+    real, intent(in), dimension(nlat,nmos,icc) :: fcancmxrow
     logical, intent(in) :: Ncycle_on
     integer, intent(in), dimension(nlat,nmos) :: ipeatlandrow
     real, intent(in), dimension(ignd) :: DELZ
@@ -1205,8 +1212,8 @@ contains
     real, intent(in), dimension(nlat,nmos,iccp2,ignd) :: litrmassrow
 
     !water storage related variables taken by mass balance checks
-    real, intent(in) :: THLQROT(nlat,nmos,ignd)
-    real, intent(in) :: THICROT(nlat,nmos,ignd)
+    real, intent(in), dimension(nlat,nmos,ignd) :: THLQROT
+    real, intent(in), dimension(nlat,nmos,ignd) :: THICROT
     real, intent(in), dimension(nlat,nmos) :: RCANROT !< Intercepted liquid water stored on canopy \f$[kg m^{-2} ]\f$
     real, intent(in), dimension(nlat,nmos) :: SCANROT !< Intercepted frozen water stored on canopy \f$[kg m^{-2} ]\f$
     real, intent(in), dimension(nlat,nmos) :: SNOROT  !< Mass of snow pack \f$[kg m^{-2}]\f$
@@ -1230,26 +1237,26 @@ contains
     real, intent(in), dimension(nlat,nmos) :: ZPNDROT !< Depth of ponded water [m]
 
     !aggregated outputs from mass balance checks
-    real, intent(inout) :: vegCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in vegetation
-    real, intent(inout) :: soilCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in soil and litter
-    real, intent(inout) :: peatCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in the peatland pools
-    real, intent(inout) :: lucMass_initial(nlat) !< temporary storage variable for the total mass of carbon in the LUC pools
-    real, intent(inout) :: totalCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in all pools
+    real, intent(inout), dimension(nlat) :: vegCMass_initial !< temporary storage variable for the total mass of carbon in vegetation
+    real, intent(inout), dimension(nlat) :: soilCMass_initial !< temporary storage variable for the total mass of carbon in soil and litter
+    real, intent(inout), dimension(nlat) :: peatCMass_initial !< temporary storage variable for the total mass of carbon in the peatland pools
+    real, intent(inout), dimension(nlat) :: lucMass_initial !< temporary storage variable for the total mass of carbon in the LUC pools
+    real, intent(inout), dimension(nlat) :: totalCMass_initial !< temporary storage variable for the total mass of carbon in all pools
 
-    real, intent(inout) :: soilWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in the soil
-    real, intent(inout) :: csWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in the canopy and on the soil surface  
-    real, intent(inout) :: totalWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in all pools
+    real, intent(inout), dimension(nlat) :: soilWaterMass_initial !< temporary storage variable for the total mass of water in the soil
+    real, intent(inout), dimension(nlat) :: csWaterMass_initial !< temporary storage variable for the total mass of water in the canopy and on the soil surface  
+    real, intent(inout), dimension(nlat) :: totalWaterMass_initial !< temporary storage variable for the total mass of water in all pools
 
-    real, intent(inout) :: vegNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the vegetation
-    real, intent(inout) :: soilNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
-    real, intent(inout) :: lucNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the land use change pools
-    real, intent(inout) :: totalNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real, intent(inout), dimension(nlat) :: vegNMass_initial !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real, intent(inout), dimension(nlat) :: soilNMass_initial !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
+    real, intent(inout), dimension(nlat) :: lucNMass_initial !< temporary storage variable for the total mass of nitrogen in the land use change pools
+    real, intent(inout), dimension(nlat) :: totalNMass_initial !< temporary storage variable for the total mass of nitrogen in the vegetation
 
-    real, intent(inout) :: TVSTP_initial(nlat) !< internal energy of vegetation !FLAG AskSal - units pls for these
-    real, intent(inout) :: TSSTP_initial(nlat) !< internal energy of snow pack
-    real, intent(inout) :: TSTP_initial(nlat) !< internal energy of soil 
-    real, intent(inout) :: TSPN_initial(nlat) !< internal energy ponded water
-    real, intent(inout) :: TTOT_initial(nlat) !< total internal energy of all pools
+    real, intent(inout), dimension(nlat) :: TVSTP_initial !< internal energy of vegetation used for energy balance checks (J)
+    real, intent(inout), dimension(nlat) :: TSSTP_initial !< internal energy of snow pack used for energy balance checks (J)
+    real, intent(inout), dimension(nlat) :: TSTP_initial !< internal energy of soil used for energy balance checks (J) 
+    real, intent(inout), dimension(nlat) :: TSPN_initial !< internal energy ponded water used for energy balance checks (J)
+    real, intent(inout), dimension(nlat) :: TTOT_initial !< total internal energy of all pools used for energy balance checks (J)
 
     vegCMass_initial = 0.0
     soilCMass_initial = 0.0
@@ -1370,8 +1377,8 @@ contains
 
     !these are used or calcualted within the function
     integer :: i, k, j, l
-    character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
-    real :: barefrac(nlat,nmos)
+    character(len=5), intent(in), dimension(nlat) :: mode !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
+    real, dimension(nlat,nmos) :: barefrac
     logical, intent(in) :: Ncycle_on
     integer, intent(in), dimension(nlat,nmos) :: ipeatlandrow
     real, intent(in), dimension(ignd) :: DELZ    !< Overall thickness of soil layer [m]
@@ -1380,9 +1387,9 @@ contains
     real, intent(in), dimension(nlat,nmos) :: CMAIROT !<
 
     !these are important descriptors of the land surface taken by the function
-    real, intent(in) :: FAREROT(nlat,nmos)
-    real, intent(in) :: DLZWROT(nlat,nmos,ignd)
-    real, intent(in) :: fcancmxrow(nlat,nmos,icc)
+    real, intent(in), dimension(nlat,nmos) :: FAREROT
+    real, intent(in), dimension(nlat,nmos,ignd) :: DLZWROT
+    real, intent(in), dimension(nlat,nmos,icc) :: fcancmxrow
     
     !vegetation biomass related variables taken by mass balance checks
     real, intent(in), dimension(nlat,nmos,icc) :: gleafmasrow
@@ -1400,8 +1407,8 @@ contains
     real, intent(in), dimension(nlat,nmos,iccp2,ignd) :: litrmassrow
 
     !water storage related variables taken by mass balance checks
-    real, intent(in) :: THLQROT(nlat,nmos,ignd)
-    real, intent(in) :: THICROT(nlat,nmos,ignd)
+    real, intent(in), dimension(nlat,nmos,ignd) :: THLQROT
+    real, intent(in), dimension(nlat,nmos,ignd) :: THICROT
     real, intent(in), dimension(nlat,nmos) :: RCANROT !< Intercepted liquid water stored on canopy \f$[kg m^{-2} ]\f$
     real, intent(in), dimension(nlat,nmos) :: SCANROT !< Intercepted frozen water stored on canopy \f$[kg m^{-2} ]\f$
     real, intent(in), dimension(nlat,nmos) :: SNOROT  !< Mass of snow pack \f$[kg m^{-2}]\f$
@@ -1425,48 +1432,48 @@ contains
     real, intent(in), dimension(nlat,nmos) :: ZPNDROT !< Depth of ponded water [m]
 
     !aggregated outputs from initial mass balance checks
-    real, intent(in) :: vegCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in vegetation
-    real, intent(in) :: soilCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in soil and litter
-    real, intent(in) :: peatCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in the peatland pools
-    real, intent(in) :: lucMass_initial(nlat) !< temporary storage variable for the total mass of carbon in the LUC pools
-    real, intent(in) :: totalCMass_initial(nlat) !< temporary storage variable for the total mass of carbon in all pools
+    real, intent(in), dimension(nlat) :: vegCMass_initial !< temporary storage variable for the total mass of carbon in vegetation
+    real, intent(in), dimension(nlat) :: soilCMass_initial !< temporary storage variable for the total mass of carbon in soil and litter
+    real, intent(in), dimension(nlat) :: peatCMass_initial !< temporary storage variable for the total mass of carbon in the peatland pools
+    real, intent(in), dimension(nlat) :: lucMass_initial !< temporary storage variable for the total mass of carbon in the LUC pools
+    real, intent(in), dimension(nlat) :: totalCMass_initial !< temporary storage variable for the total mass of carbon in all pools
 
-    real, intent(in) :: soilWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in the soil
-    real, intent(in) :: csWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in the canopy and on the soil surface  
-    real, intent(in) :: totalWaterMass_initial(nlat) !< temporary storage variable for the total mass of water in all pools
+    real, intent(in), dimension(nlat) :: soilWaterMass_initial !< temporary storage variable for the total mass of water in the soil
+    real, intent(in), dimension(nlat) :: csWaterMass_initial !< temporary storage variable for the total mass of water in the canopy and on the soil surface  
+    real, intent(in), dimension(nlat) :: totalWaterMass_initial !< temporary storage variable for the total mass of water in all pools
 
-    real, intent(in) :: vegNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the vegetation
-    real, intent(in) :: soilNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
-    real, intent(in) :: lucNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the land use change pools
-    real, intent(in) :: totalNMass_initial(nlat) !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real, intent(in), dimension(nlat) :: vegNMass_initial !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real, intent(in), dimension(nlat) :: soilNMass_initial !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
+    real, intent(in), dimension(nlat) :: lucNMass_initial !< temporary storage variable for the total mass of nitrogen in the land use change pools
+    real, intent(in), dimension(nlat) :: totalNMass_initial !< temporary storage variable for the total mass of nitrogen in the vegetation
 
-    real, intent(in) :: TVSTP_initial(nlat) !< internal energy of vegetation
-    real, intent(in) :: TSSTP_initial(nlat) !< internal energy of snow pack
-    real, intent(in) :: TSTP_initial(nlat) !< internal energy of soil 
-    real, intent(in) :: TSPN_initial(nlat) !< internal energy ponded water
-    real, intent(in) :: TTOT_initial(nlat) !< total internal energy of all pools
+    real, intent(in), dimension(nlat) :: TVSTP_initial !< internal energy of vegetation used for energy balance checks (J)
+    real, intent(in), dimension(nlat) :: TSSTP_initial !< internal energy of snow pack used for energy balance checks (J)
+    real, intent(in), dimension(nlat) :: TSTP_initial !< internal energy of soil used for energy balance checks (J) 
+    real, intent(in), dimension(nlat) :: TSPN_initial !< internal energy ponded water used for energy balance checks (J)
+    real, intent(in), dimension(nlat) :: TTOT_initial !< total internal energy of all pools used for energy balance checks (J)
 
     !aggregated outputs from initial mass balance checks
-    real :: vegCMass_final(nlat) !< temporary storage variable for the total mass of carbon in vegetation
-    real :: soilCMass_final(nlat) !< temporary storage variable for the total mass of carbon in soil and litter
-    real :: peatCMass_final(nlat) !< temporary storage variable for the total mass of carbon in the peatland pools
-    real :: lucMass_final(nlat) !< temporary storage variable for the total mass of carbon in the LUC pools
-    real :: totalCMass_final(nlat) !< temporary storage variable for the total mass of carbon in all pools
+    real, dimension(nlat) :: vegCMass_final!< temporary storage variable for the total mass of carbon in vegetation
+    real, dimension(nlat) :: soilCMass_final!< temporary storage variable for the total mass of carbon in soil and litter
+    real, dimension(nlat) :: peatCMass_final!< temporary storage variable for the total mass of carbon in the peatland pools
+    real, dimension(nlat) :: lucMass_final!< temporary storage variable for the total mass of carbon in the LUC pools
+    real, dimension(nlat) :: totalCMass_final!< temporary storage variable for the total mass of carbon in all pools
 
-    real :: soilWaterMass_final(nlat) !< temporary storage variable for the total mass of water in the soil
-    real :: csWaterMass_final(nlat) !< temporary storage variable for the total mass of water in the canopy and on the soil surface  
-    real :: totalWaterMass_final(nlat) !< temporary storage variable for the total mass of water in all pools
+    real, dimension(nlat) :: soilWaterMass_final!< temporary storage variable for the total mass of water in the soil
+    real, dimension(nlat) :: csWaterMass_final!< temporary storage variable for the total mass of water in the canopy and on the soil surface  
+    real, dimension(nlat) :: totalWaterMass_final!< temporary storage variable for the total mass of water in all pools
 
-    real :: vegNMass_final(nlat) !< temporary storage variable for the total mass of nitrogen in the vegetation
-    real :: soilNMass_final(nlat) !< temporary storage variable for the total mass of nitrogen in the soil and litter pools
-    real :: lucNMass_final(nlat) !< temporary storage variable for the total mass of nitrogen in the land use change pools
-    real :: totalNMass_final(nlat) !< temporary storage variable for the total mass of nitrogen in the vegetation
+    real, dimension(nlat) :: vegNMass_final!< temporary storage variable for the total mass of nitrogen in the vegetation
+    real, dimension(nlat) :: soilNMass_final!< temporary storage variable for the total mass of nitrogen in the soil and litter pools
+    real, dimension(nlat) :: lucNMass_final!< temporary storage variable for the total mass of nitrogen in the land use change pools
+    real, dimension(nlat) :: totalNMass_final!< temporary storage variable for the total mass of nitrogen in the vegetation
 
-    real :: TVSTP_final(nlat) !< internal energy of vegetation
-    real :: TSSTP_final(nlat) !< internal energy of snow pack
-    real :: TSTP_final(nlat) !< internal energy of soil 
-    real :: TSPN_final(nlat) !< internal energy ponded water
-    real :: TTOT_final(nlat) !< total internal energy of all pools
+    real, dimension(nlat) :: TVSTP_final!< internal energy of vegetation
+    real, dimension(nlat) :: TSSTP_final!< internal energy of snow pack
+    real, dimension(nlat) :: TSTP_final!< internal energy of soil 
+    real, dimension(nlat) :: TSPN_final!< internal energy ponded water
+    real, dimension(nlat) :: TTOT_final!< total internal energy of all pools
 
     vegCMass_final = 0.0
     soilCMass_final = 0.0
@@ -1638,16 +1645,16 @@ contains
     real, intent(in), dimension(nlat,nmos) :: CMAIROT !<
 
     !these are important descriptors of the land surface taken by the function
-    real, intent(in) :: FAREROT(nlat,nmos)
-    real, intent(in) :: DLZWROT(nlat,nmos,ignd)
-    real, intent(in) :: fcancmxrow(nlat,nmos,icc)
+    real, intent(in), dimension(nlat,nmos) :: FAREROT
+    real, intent(in), dimension(nlat,nmos,ignd) :: DLZWROT
+    real, intent(in), dimension(nlat,nmos,icc) :: fcancmxrow(nlat,nmos,icc)
     real, intent(in), dimension(ignd) :: DELZ
     real, intent(in), dimension(nlat,nmos,ignd) :: THPROT
     real, intent(in), dimension(nlat,nmos,ignd) :: HCPSROT
 
     !water storage related variables taken by the function
-    real, intent(in) :: THLQROT(nlat,nmos,ignd)
-    real, intent(in) :: THICROT(nlat,nmos,ignd)
+    real, intent(in), dimension(nlat,nmos,ignd) :: THLQROT
+    real, intent(in), dimension(nlat,nmos,ignd) :: THICROT
     real, intent(in), dimension(nlat,nmos) :: RCANROT !< Intercepted liquid water stored on canopy \f$[kg m^{-2} ]\f$
     real, intent(in), dimension(nlat,nmos) :: SCANROT !< Intercepted frozen water stored on canopy \f$[kg m^{-2} ]\f$
     real, intent(in), dimension(nlat,nmos) :: SNOROT  !< Mass of snow pack \f$[kg m^{-2}]\f$
@@ -1663,10 +1670,10 @@ contains
     real, intent(inout), dimension(nlat,nmos) :: TPNDROT !< Temperature of ponded water [K]
 
     !< variables from the main subroutine that are required
-    integer, intent(in) :: inputLength(nlat)
-    integer, intent(in) :: outputIndex(nlat)
-    integer, intent(in) :: inputIndex(nlat,maxval(inputLength)) 
-    character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
+    integer, intent(in), dimension(nlat) :: inputLength
+    integer, intent(in), dimension(nlat) :: outputIndex
+    integer, intent(in), dimension(nlat,maxval(inputLength)) :: inputIndex
+    character(len=5), intent(in), dimension(nlat) :: mode !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
 
     !< variables used to do calculations internal to the subroutine
     real, dimension(nlat,nmos) :: temp_TSNOROT
@@ -1744,7 +1751,8 @@ contains
             else
                 TPNDROT(i,:) = majorityarea1d(TPNDROT,i,nmos,inputLength,outputIndex,inputIndex,FAREROT,mode)
             end if 
-            ! FLAG AskSal - why does not need to be treated like those above (with the weight /= 0 check)?
+            ! For TBARROT the weighted value is always used. The weight is always >0 because 
+            ! there is always some minearl fraction (1.0 - THPROT(i,inputIndex(i,j),k)))
             TBARROT(i,outputIndex(i),:) = temp_TBARROT(i,outputIndex(i),:)/weight_TBARROT(i,outputIndex(i),:)
 
         end if
@@ -1818,10 +1826,10 @@ contains
       implicit none
 
       integer, intent(in) :: nlat,nmos,inputLength(nlat), outputIndex(nlat), inputIndex(nlat,maxval(inputLength)),dim !< variables from the main subroutine that are required
-      integer, intent(in) :: val(nlat,nmos,dim) !< the values to be operated on from the tiles in question
-      real :: majority3d(nlat,nmos,dim) !< the output into which calculations are done
+      integer, intent(in), dimension(nlat,nmos,dim) :: val !< the values to be operated on from the tiles in question
+      real, dimension(nlat,nmos,dim) :: majority3d !< the output into which calculations are done
       integer :: max_freq = 0, ans = -1, curr_freq
-      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
+      character(len=5), intent(in), dimension(nlat) :: mode !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
       integer :: i, k, j, l
 
       majority3d = val
@@ -1869,11 +1877,11 @@ contains
        implicit none
 
       integer, intent(in) :: nlat,nmos,inputLength(nlat), outputIndex(nlat), inputIndex(nlat,maxval(inputLength)),dim !< variables from the main subroutine that are required
-      integer, intent(in) :: val(nlat,nmos,dim) !< the values to be operated on from the tiles in question
-      real, intent(in) :: FAREROT(nlat,nmos)
-      real :: majorityarea3d(nlat,nmos,dim) !< the output into which calculations are done
+      integer, intent(in), dimension(nlat,nmos,dim) :: val !< the values to be operated on from the tiles in question
+      real, intent(in), dimension(nlat,nmos) :: FAREROT
+      real, dimension(nlat,nmos,dim) :: majorityarea3d !< the output into which calculations are done
       integer :: max_freq = 0, ans = -1, curr_freq
-      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
+      character(len=5), intent(in), dimension(nlat) :: mode !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
       integer :: i, k, j, l
 
       majorityarea3d = val
@@ -1923,16 +1931,16 @@ contains
 
     integer, intent(in) :: lat_in
     integer, intent(in) :: nmos
-    integer, intent(in) :: inputLength(nlat)
-    integer, intent(in) :: outputIndex(nlat)
-    integer, intent(in) :: inputIndex(nlat,maxval(inputLength)) !< variables from the main subroutine that are required
-    real, intent(in) :: val(nlat,nmos) !< the values to be operated on from the tiles in question
-    real, intent(in) :: FAREROT(nlat,nmos)
-    real :: majorityarea1d(nmos) !< the output into which calculations are done
+    integer, intent(in), dimension(nlat) :: inputLength
+    integer, intent(in), dimension(nlat) :: outputIndex
+    integer, intent(in), dimension(nlat,maxval(inputLength)) :: inputIndex !< variables from the main subroutine that are required
+    real, intent(in), dimension(nlat,nmos) :: val !< the values to be operated on from the tiles in question
+    real, intent(in), dimension(nlat,nmos) :: FAREROT
+    real, dimension(nmos) :: majorityarea1d !< the output into which calculations are done
     integer :: max_freq = 0
     integer :: curr_freq
-    real :: ans = -1
-    character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
+    real :: ans = -1 !< initialize this to -1 (this is used as a check and guarantees strange code behavior will error our subsequent dynamic tiling operations)
+    character(len=5), intent(in), dimension(nlat) :: mode !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
     integer :: i, k, j, l
     
     i = lat_in
@@ -1940,8 +1948,7 @@ contains
     majorityarea1d = val(i,:)
 
     max_freq = 0
-    ans = -1  ! FLAG AskSal - already assigned at declaration, also isn't this assignment not needed as the -1 is
-    ! never used to check for assigment and it seems below that it has to either be assigned or error out.
+
     if (inputLength(i) == 1) then
         ans = val(i,inputIndex(i,1))
     else if (inputLength(i) > 1) then
@@ -1962,6 +1969,12 @@ contains
         print * ,'majorityarea1d function: invalid inputs to the majorityarea1d function'
         call errorHandler('majorityarea1d', - 1)
     end if
+
+    if (ans == -1) then
+        print * ,'majorityarea1d function: invalid output from majorityarea1d function'
+        call errorHandler('majorityarea1d', - 2)
+    end if
+
     majorityarea1d(outputIndex(i)) = ans
     
     RETURN
@@ -1982,12 +1995,12 @@ contains
       implicit none
 
       integer, intent(in) :: lat_in,nmos,inputLength(nlat), outputIndex(nlat), inputIndex(nlat,maxval(inputLength)),dim !< variables from the main subroutine that are required
-      real(r8), intent(in) :: val(nlat,nmos,dim) !< the values to be operated on from the tiles in question
-      real, intent(in) :: FAREROT(nlat,nmos)
-      real(r8) :: majorityarea2dr8(nmos,dim) !< the output into which calculations are done
+      real(r8), intent(in), dimension(nlat,nmos,dim) :: val !< the values to be operated on from the tiles in question
+      real, intent(in), dimension(nlat,nmos) :: FAREROT
+      real(r8), dimension(nmos,dim) :: majorityarea2dr8 !< the output into which calculations are done
       integer :: max_freq = 0, curr_freq
       real(r8) :: ans = -1
-      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
+      character(len=5), intent(in), dimension(nlat) :: mode !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
       integer :: i, k, j, l
 
       i = lat_in
@@ -2033,10 +2046,10 @@ contains
       implicit none
 
       integer, intent(in) :: nlat,nmos, inputLength(nlat), headTile(nlat), outputIndex(nlat), inputIndex(nlat,maxval(inputLength)) !< variables from the main subroutine that are required
-      real, intent(in) :: val(nlat,nmos) !< the input variable to be averaged and returned
-      real, intent(in) :: FAREROT(nlat,nmos)
-      real :: weightedAvg2d(nlat,nmos) !< the variable into which calculations are done
-      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
+      real, intent(in), dimension(nlat,nmos) :: val !< the input variable to be averaged and returned
+      real, intent(in), dimension(nlat,nmos) :: FAREROT
+      real, dimension(nlat,nmos) :: weightedAvg2d !< the variable into which calculations are done
+      character(len=5), intent(in), dimension(nlat) :: mode !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
       integer :: i, j
 
       weightedAvg2d = val
@@ -2064,10 +2077,10 @@ contains
 
       integer, intent(in) :: nlat,nmos,inputLength(nlat), headTile(nlat), outputIndex(nlat), inputIndex(nlat,maxval(inputLength)) !< variables from the main subroutine that are required
       integer, intent(in) :: dim !< the additional dimension (i.e. not nlat or nmos) for the variable in question
-      real, intent(in) :: FAREROT(nlat,nmos)
-      real, intent(in) :: val(nlat,nmos,dim) !< the input variable to be averaged and returned
-      real :: weightedAvg3d(nlat,nmos,dim) !< the variable into which calculations are done
-      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
+      real, intent(in), dimension(nlat,nmos) :: FAREROT
+      real, intent(in), dimension(nlat,nmos,dim) :: val !< the input variable to be averaged and returned
+      real, dimension(nlat,nmos,dim) :: weightedAvg3d !< the variable into which calculations are done
+      character(len=5), intent(in), dimension(nlat) :: mode !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
       integer :: i, j
 
       weightedAvg3d = val
@@ -2095,10 +2108,10 @@ contains
 
       integer, intent(in) :: nlat,nmos,inputLength(nlat), headTile(nlat), outputIndex(nlat), inputIndex(nlat,maxval(inputLength)) !< variables from the main subroutine that are required
       integer, intent(in) :: dim1, dim2 !< the two additional dimensions (i.e. not nlat or nmos) for the variable in question
-      real, intent(in) :: FAREROT(nlat,nmos)
-      real, intent(in) :: val(nlat,nmos,dim1,dim2) !< the input variable to be averaged and returned
-      real :: weightedAvg4d(nlat,nmos,dim1,dim2) !< the variable into which calculations are done
-      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
+      real, intent(in), dimension(nlat,nmos) :: FAREROT
+      real, intent(in), dimension(nlat,nmos,dim1,dim2) :: val !< the input variable to be averaged and returned
+      real, dimension(nlat,nmos,dim1,dim2) :: weightedAvg4d !< the variable into which calculations are done
+      character(len=5), intent(in), dimension(nlat) :: mode !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
       integer :: i, j
 
       weightedAvg4d = val
@@ -2129,10 +2142,10 @@ contains
       
       integer, intent(in) :: nlat,nmos,inputLength(nlat), headTile(nlat), outputIndex(nlat), inputIndex(nlat,maxval(inputLength)) !< variables from the main subroutine that are required
       integer, intent(in) :: dim !< the additional dimension (i.e. not nlat or nmos) for the variable in question
-      real, intent(in) :: FAREROT(nlat,nmos)
-      real(r8), intent(in) :: val(nlat,nmos,dim) !< the input variable to be averaged and returned
-      character(len=5), intent(in) :: mode(nlat) !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
-      real(r8) :: weightedAvg3dr8(nlat,nmos,dim) !< the variable into which calculations are done
+      real, intent(in), dimension(nlat,nmos):: FAREROT
+      real(r8), intent(in), dimension(nlat,nmos,dim) :: val !< the input variable to be averaged and returned
+      character(len=5), intent(in), dimension(nlat) :: mode !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
+      real(r8), dimension(nlat,nmos,dim) :: weightedAvg3dr8 !< the variable into which calculations are done
       integer :: i, j
 
       weightedAvg3dr8 = val
@@ -2157,15 +2170,14 @@ contains
   function indexSort(vector,dim)
 
     integer, intent(in) :: dim
-    real, intent(in) :: vector(dim)
-    real :: sorted_vector(dim)
-    logical :: mask_arr(dim)
-    integer :: indexSort(dim)
+    real, intent(in), dimension(dim) :: vector
+    real, dimension(dim) :: sorted_vector
+    logical, dimension(dim) :: mask_arr
+    integer, dimension(dim) :: indexSort
     integer :: i, temp(1)
 
     mask_arr = .TRUE. ! Set to true so that all elements of the vector are looked at in the first time of the loop.
 
-    !FLAG AskSal this could use a bit more description of what goes on in each step. Check whtat I added
         do i = 1,dim
             ! Find the max value located in the vector array, excluding all positions that are false in mask_arr
             sorted_vector(i) = MAXVAL(vector,mask_arr)

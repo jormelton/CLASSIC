@@ -1613,9 +1613,9 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     ! equivalent co2 fertilization effect that model actually gives without any photosynthesis down-regulation
       gamma_m = 0.95,
     
-    ! the number of small tiles to preserve
+    ! the number of small tiles to preserve for dynamic tiling (nTilepres # tiles)
       nTilepres = 0,
     
-    ! the height cutoff for tiling as a percentage
+    ! the height cutoff for tiling as a percentage for dynamic tiling 
       percentthreshold = 0.0,
 /
