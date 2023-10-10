@@ -1647,7 +1647,7 @@ contains
     !these are important descriptors of the land surface taken by the function
     real, intent(in), dimension(nlat,nmos) :: FAREROT
     real, intent(in), dimension(nlat,nmos,ignd) :: DLZWROT
-    real, intent(in), dimension(nlat,nmos,icc) :: fcancmxrow(nlat,nmos,icc)
+    real, intent(in), dimension(nlat,nmos,icc) :: fcancmxrow
     real, intent(in), dimension(ignd) :: DELZ
     real, intent(in), dimension(nlat,nmos,ignd) :: THPROT
     real, intent(in), dimension(nlat,nmos,ignd) :: HCPSROT
