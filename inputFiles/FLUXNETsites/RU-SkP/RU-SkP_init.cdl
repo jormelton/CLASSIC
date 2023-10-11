@@ -461,7 +461,7 @@ FARE = 1.0 ;
 
 // Annual maximum fractional coverage of modelled area (read in for CLASS only runs) (icp1)
 FCAN = 
-1.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.72, 0.0, 0.0, 0.0, 0.28, 0.0 ;
 
 // Fractional land cover. Excludes lakes, glaciers, and icesheets
 FLND = 1.0 ;
@@ -489,24 +489,24 @@ PAMX =
 RCAN = 0.0 ;
 
 // Density of snow
-RHOS = 166.6306060459333 ;
+RHOS = 0.0 ;
 
 // Annual maximum rooting depth of vegetation category (ic)
 ROOT = 
-0.0, 0.0, 0.0, 0.0, 0.0 ;
+1.0, 0.0, 0.0, 0.0, 1.0 ;
 
 // Percentage sand content (layer)
 SAND = 
-77.0, 75.4, 73.8, 72.70666666666666, 72.12, 71.53333333333333, 70.94666666666667, 70.36, 69.77333333333334, 69.18666666666667, 68.01333333333334, 66.25333333333333, 63.906666666666666, 60.97333333333333, 55.10666666666667, 51.0, 51.0, -3.0, -3.0, -3.0 ;
+-2.0, 75.4, 73.8, 72.70666666666666, 72.12, 71.53333333333333, 70.94666666666667, 70.36, 69.77333333333334, 69.18666666666667, 68.01333333333334, 66.25333333333333, 63.906666666666666, 60.97333333333333, 55.10666666666667, 51.0, 51.0, -3.0, -3.0, -3.0 ;
 
 // Intercepted frozen water stored on canopy
-SCAN = 0.28463384803854874 ;
+SCAN = 0.0 ;
 
 // Soil permeable depth
 SDEP = 21.0 ;
 
 // Mass of snow pack
-SNO = 23.534209825518815 ;
+SNO = 0.0 ;
 
 // Soil colour index
 SOCI = 18.0 ;
@@ -598,7 +598,7 @@ dry_season_length = -99.0 ;
 
 // PFT fractional coverage per grid cell (icc)
 fcancmx = 
-0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.72, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.28, 0.0 ;
 
 // Land-atmosphere CO2 flux from previous time step, +ve up, NBP is +ve down, used in CanESM only
 fcol = 0.0 ;

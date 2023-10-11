@@ -164,9 +164,8 @@ module classicParams
 #if defined without_agcm_  
   ! Presently the offline benchmarking suite (CBC) is set up with 12 PFTs. If you wish to 
   ! run offline with 9 PFTs (or any other variation), change the numbers below.
-  integer, parameter :: ican = 4             !< Number of CLASS (physics) pfts, set in the code
- ! integer, parameter :: ican = 5             !< Number of CLASS (physics) pfts, set in the code
-  integer, parameter :: icc = 9             !< Number of CTEM (biogeochemical) pfts, set in the code
+  integer, parameter :: ican = 5             !< Number of CLASS (physics) pfts, set in the code
+  integer, parameter :: icc = 12             !< Number of CTEM (biogeochemical) pfts, set in the code
 #else
   ! CanESM runs with a default of 9 PFTs
   integer, parameter :: ican = 4             !< Number of CLASS (physics) pfts, set in the code
@@ -336,7 +335,6 @@ module classicParams
   ! Moved definitions in "readInParams" here and allocate via "allocateParamsCTEM".
   
   real, dimension(kk) :: mxmortge_compete
-  real, dimension(kk) :: maxage_compete
 
   ! allocate.f90 parameters: ----------
 
@@ -1008,7 +1006,6 @@ contains
         mxmortge_compete, &
         maxage, &
         maxage_peat, &
-        maxage_compete, &
         lfespany, &
         lfespany_peat, &
         drlsrtmx, &
@@ -1171,7 +1168,6 @@ contains
     ! NOTE: maxage has a peatland specific parameter set. This one below is 
     ! overwritten by the peatland one in mortality if a tile is a peatland!
     if (PFTCompetitionSwitch) then
-      maxage = maxage_compete
       mxmortge = mxmortge_compete
     end if
 

@@ -195,6 +195,7 @@ contains
     logical, pointer :: blackCdepon
     logical, pointer :: blackCtransientDep
     integer, pointer :: fixedYearBCDep
+    logical, pointer :: KsatScalaron
 
     ! -------------
     ! Output switches
@@ -297,6 +298,7 @@ contains
         blackCtransientDep, &
         blackCarbonFile, &
         fixedYearBCDep, &
+        KsatScalaron, &
         output_directory, &
         xmlFile, &
         doperpftoutput, &
@@ -396,6 +398,7 @@ contains
     blackCdepon     => c_switch%blackCdepon
     blackCtransientDep => c_switch%blackCtransientDep
     fixedYearBCDep => c_switch%fixedYearBCDep
+    KsatScalaron    => c_switch%KsatScalaron
     leap            => c_switch%leap
     jhhstd          => c_switch%jhhstd
     jhhendd         => c_switch%jhhendd

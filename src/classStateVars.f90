@@ -747,6 +747,7 @@ module classStateVars
     real, dimension(nlat,nmos) :: FSINACC_M             !< Downwelling shortwave radiation above surface \f$[W m^{-2} ]\f$
     real, dimension(nlat,nmos) :: FLINACC_M             !< Downwelling longwave radiation above surface \f$[W m^{-2} ]\f$
     real, dimension(nlat,nmos) :: TAACC_M               !< Air temperature at reference height [K]
+    real, dimension(nlat,nmos) :: TSURFACC_M            !< Ground surface temperature at reference height [K]
     real, dimension(nlat,nmos) :: UVACC_M               !< Wind speed \f$[m s^{-1} ]\f$
     real, dimension(nlat,nmos) :: PRESACC_M             !< Surface air pressure [Pa]
     real, dimension(nlat,nmos) :: QAACC_M               !< Specific humidity at reference height \f$[kg kg^{-1} ]\f$
@@ -756,6 +757,7 @@ module classStateVars
     real, dimension(nlat,nmos) :: TRANSPACC_M
     real, dimension(nlat,nmos) :: FLUTACC_M             !< Upwelling longwave radiation from surface \f$[W m^{-2} ]\f$
     real, dimension(nlat,nmos) :: ZPNDACC_M             !< Depth of ponded water [m]
+    real, dimension(nlat,nmos) :: ACTLYR_M              !< Active layer depth [m]
 
   end type class_rotated
 
@@ -805,7 +807,8 @@ module classStateVars
     real, dimension(nlat) :: GROUNDEVAP   !< evaporation and sublimation from the ground surface (formed from QFG and QFN), kg /m/mon
     real, dimension(nlat) :: CANOPYEVAP   !< evaporation and sublimation from the canopy (formed from QFCL and QFCF), kg /m/mon
     real, dimension(nlat) :: EVSPSBL_MO   !< evaporation and sublimation from the canopy (formed from QFCL and QFCF), kg /m/mon
-    real, dimension(nlat) :: TSURFACC_MO     !< Ground surface temperature [K]
+    real, dimension(nlat) :: TSURFACC_MO    !< Ground surface temperature [K]
+    real, dimension(nlat) :: TCANACC_MO     !< Vegetation canopy temperature [K]
     integer, dimension(nlat) :: altotcntr_m !< Used to count the number of time steps with the sun above the horizon
 
     ! allocated with nlat,ignd:
@@ -897,6 +900,7 @@ contains
       class_out%altotcntr_m(i) = 0
       class_out%MRSO_MO(i) = 0.
       class_out%TSURFACC_MO(I) = 0.
+      class_out%TCANACC_MO(I) = 0.
 
       do J = 1,IGND
         class_out%TBARACC_MO(I,J) = 0.
@@ -1005,6 +1009,7 @@ contains
         class_rot%FSINACC_M(i,m) = 0.
         class_rot%FLINACC_M(i,m) = 0.
         class_rot%TAACC_M(i,m) = 0.
+        class_rot%TSURFACC_M(i,m) = 0.
         class_rot%UVACC_M(i,m) = 0.
         class_rot%PRESACC_M(i,m) = 0.
         class_rot%QAACC_M(i,m) = 0.
@@ -1016,6 +1021,7 @@ contains
         class_rot%TRANSPACC_M(i,m) = 0.
         class_rot%ZPNDACC_M(i,m) = 0.
         class_rot%FLUTACC_M(i,m) = 0.
+        class_rot%ACTLYR_M(i,m) = 0.
 
         do J = 1,IGND
           class_rot%TBARACC_M(I,M,J) = 0.
@@ -1570,6 +1576,7 @@ contains
     print *, 'ROFACC_MO ', class_out%ROFACC_MO
     print *, 'EVAPACC_MO ', class_out%EVAPACC_MO
     print *, 'TAACC_MO ', class_out%TAACC_MO
+    print *, 'TSURFACC_MO ', class_out%TSURFACC_MO
     print *, 'FTABLE_MO ', class_out%FTABLE_MO
     print *, 'ACTLYR_MAX_MO ', class_out%ACTLYR_MAX_MO
     print *, 'FTABLE_MAX_MO ', class_out%FTABLE_MAX_MO
@@ -1579,6 +1586,7 @@ contains
     print *, 'EVSPSBL_MO ', class_out%EVSPSBL_MO
     print *, 'TBARACC_MO ', class_out%TBARACC_MO
     print *, 'THICACC_MO ', class_out%THICACC_MO
+    print *, 'TCANACC_MO ', class_out%TCANACC_MO
     print *, 'ALIRACC_YR ', class_out%ALIRACC_YR
     print *, 'FSINACC_YR ', class_out%FSINACC_YR
     print *, 'HFSACC_YR ', class_out%HFSACC_YR

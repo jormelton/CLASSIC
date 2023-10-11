@@ -748,6 +748,7 @@ contains
     isnoalb           => c_switch%isnoalb,              & !< integer: if isnoalb is set to 0, the original two-band snow albedo algorithms are used.
                                                           !!          if it is set to 1, the new four-band routines are used.
     blackCdepon       => c_switch%blackCdepon,          & !< logical: If true, include consideration of black carbon deposition in snow processes (4-band scheme)  
+    KsatScalaron      => c_switch%KsatScalaron,         & !< logical: If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT)
     todfrac           => vgat%todfrac,                  & !< real, dimension(:,:)  :!(ilg,icc) 
     netrad_gat        => vgat%netrad_gat,               & !< real, dimension(:)    :!(ilg) 
     preacc_gat        => vgat%preacc_gat,               & !< real, dimension(:)    :!(ilg) 
@@ -771,6 +772,8 @@ contains
     ! ROW vars:
 
     pftexistrow       => vrot%pftexist,                 & !< logical, dimension(:,:,:) : 
+    ccrow             => vrot%cc,                 & !< real, dimension(:,:,:) : 
+    mmrow             => vrot%mm,                 & !< real, dimension(:,:,:) : 
     colddays_leaffallrow => vrot%colddays_leaffall,     & !< integer, dimension(:,:) :
     colddays_harvestrow  => vrot%colddays_harvest,      & !< integer, dimension(:,:) : 
     lfstatusrow       => vrot%lfstatus,                 & !< integer, dimension(:,:,:) : 
@@ -1324,7 +1327,6 @@ contains
 
     geremortgat       => vgat%geremort,                 & !< real, dimension(:,:) : 
     intrmortgat       => vgat%intrmort,                 & !< real, dimension(:,:) : 
-    lambdagat         => vgat%lambda,                   & !< real, dimension(:,:) : 
     ccgat             => vgat%cc,                       & !< real, dimension(:,:) : 
     mmgat             => vgat%mm,                       & !< real, dimension(:,:) : 
 
@@ -1418,7 +1420,8 @@ contains
                           ALGWVROT, ALGWNROT, ALGDVROT, ALGDNROT, &
                           SANDROT, CLAYROT, ORGMROT, SOCIROT, DELZ, ZBOT, &
                           SDEPROT, ISNDROT, IGDRROT, &
-                          NLAT, NMOS, 1, NLTEST, NMTEST, IGND, ipeatlandrow)
+                          NLAT, NMOS, 1, NLTEST, NMTEST, IGND, ipeatlandrow, &
+                          KsatScalaron)
 
 #if !defined without_agcm_
     if (N == 0) then
@@ -1635,7 +1638,7 @@ contains
                 afrstemgat, afrrootgat, wtstatusgat, ltstatusgat, &
                 burnfracgat, smfuncveggat, lucemcomgat, lucltringat, &
                 lucsocingat, lucemcomngat, lucltrinngat, lucsocinngat, dstcemls3gat, popdingat, &
-                faregat, gavgscmsgat, rmlvegaccgat, pftexistgat, &
+                faregat, gavgscmsgat, rmlvegaccgat, pftexistgat, ccgat, mmgat, &
                 rmsveggat, rmrveggat, rgveggat, vgbiomas_veggat, &
                 gppveggat, nepveggat, nppveggat, vcmax0gat, &
                 emit_co2gat, emit_cogat, emit_ch4gat, emit_nmhcgat, &
@@ -1716,7 +1719,7 @@ contains
                 afrstemrow, afrrootrow, wtstatusrow, ltstatusrow, &
                 burnfracrow, smfuncvegrow, lucemcomrow, lucltrinrow, &
                 lucsocinrow, lucemcomnrow, lucltrinnrow, lucsocinnrow, dstcemls3row, popdinrow, &
-                FAREROT, gavgscmsrow, rmlvegaccrow, pftexistrow, &
+                FAREROT, gavgscmsrow, rmlvegaccrow, pftexistrow, ccrow, mmrow, &
                 rmsvegrow, rmrvegrow, rgvegrow, vgbiomas_vegrow, &
                 gppvegrow, nepvegrow, nppvegrow, vcmax0row, &
                 emit_co2row, emit_corow, emit_ch4row, emit_nmhcrow, &
@@ -1967,7 +1970,7 @@ contains
                   fcangat, alvsctmgat, alirctmgat, gavglaigat, &! In/Out
                   Cmossmasgat, litrmsmossgat, peatdepgat, peatSoilCgat, fcancmxgat, &! In/Out
                   geremortgat, intrmortgat, pstemmassgat, pgleafmassgat, &! In/Out
-                  tcurm, srpcuryr, dftcuryr, lambdagat, &! In/Out
+                  tcurm, srpcuryr, dftcuryr, &! In/Out
                   tmonth, anpcpcur, anpecur, gdd5cur, &! In/Out
                   surmncur, defmncur, srplscur, defctcur, &! In/Out
                   ariditygat, srplsmongat, defctmongat, anndefctgat, &! In/Out
@@ -2201,7 +2204,7 @@ contains
                 rmlvegaccrow, rmsvegrow, rmrvegrow, rgvegrow, &
                 vgbiomas_vegrow, &
                 gppvegrow, vcmax0row, nepvegrow, &
-                FCANROT, pftexistrow, &
+                FCANROT, pftexistrow, ccrow, mmrow, &
                 emit_co2row, emit_corow, emit_ch4row, emit_nmhcrow, &
                 emit_h2row, emit_noxrow, emit_n2orow, emit_nh3row, emit_pm25row, &
                 emit_tpmrow, emit_tcrow, emit_ocrow, emit_bcrow, &
@@ -2298,7 +2301,7 @@ contains
                 rmlvegaccgat, rmsveggat, rmrveggat, rgveggat, &
                 vgbiomas_veggat, &
                 gppveggat, vcmax0gat, nepveggat, &
-                fcangat, pftexistgat, &
+                fcangat, pftexistgat, ccgat, mmgat, &
                 emit_co2gat, emit_cogat, emit_ch4gat, emit_nmhcgat, &
                 emit_h2gat, emit_noxgat, emit_n2ogat, emit_nh3gat, emit_pm25gat, &
                 emit_tpmgat, emit_tcgat, emit_ocgat, emit_bcgat, &

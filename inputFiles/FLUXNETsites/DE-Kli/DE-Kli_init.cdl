@@ -627,7 +627,7 @@ grclarea = 100.0 ;
 
 // Growth efficiency. Change in biomass per year per unit max. LAI,for use in mortality subroutine (icc)
 grwtheff = 
-100.0, 100.0, 100.0, 100.0, 100.0, 1263.0426945286888, 100.0, 100.0, 100.0, 0.0, 0.0, 0.0 ;
+100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0 ;
 
 // physics (CLASS) PFTs (ic)
 ic = 
@@ -804,23 +804,21 @@ soilcmas =
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
-// Soil nitrogen mass (iccp2)
-soilnmas = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+// Non-structural green leaf mass (icc)
+gleafmas_ns = 
+0.0, 0.0, 0.0, 0.0, 0.0, 6.617048183644876e-05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
-// soil pH
-soilpH = 6.015999794006348 ;
-
-// Number of months in a year with surplus water i.e. precipitation more than potential evaporation (PFTCompetition variable)
-srplsmon = -99.0 ;
+// Structural green leaf mass (icc)
+gleafmas_s = 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0005955343365280388, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Non-structural stem mass (icc)
 stemmass_ns = 
-0.0125347, 0.0, 0.00478616, 0.0049864, 0.00441595, 0.011203222192622032, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.011203222192622032, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Structural stem mass (icc)
 stemmass_s = 
-0.11281229999999999, 0.0, 0.04307544, 0.0448776, 0.039743549999999996, 0.10082899973359828, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.10082899973359828, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Stem harvest loss rate for crops (icc)
 stmhrlos = 

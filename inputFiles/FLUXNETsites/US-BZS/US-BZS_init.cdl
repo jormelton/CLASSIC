@@ -635,7 +635,7 @@ flhrloss_s =
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // growing degree days above 5 C (running averages in an e-folding sense)
-gdd5 = -2049181274047774720 ;
+gdd5 = 0 ;
 
 // Green leaf mass (icc)
 gleafmas = 

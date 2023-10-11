@@ -26,6 +26,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
                              epsilons, epsilonr, caleaf, castem, &
                              caroot, consallo, rtsrmin, rtsrmin_peat, aldrlfon, &
                              classpfts, nol2pfts, reindexPFTs, pi, ctempfts
+    use generalUtils,   only : findDaylength            
     implicit none
 
     integer, intent(in) :: ilg                 !< nlat * nmos
@@ -74,6 +75,8 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
              aleaf(ilg,icc), astem(ilg,icc), aroot(ilg,icc), &
              tot_rmat_ctem(ilg,icc)
     character(8) :: pftkind
+    real  :: latRad45, dayl45, dayl_max45, afrleaf_redu_45 !< 45 degree latitude in radians, daylength and maximum daylength at 45 degrees latitude and 
+                                                           !! coeff. for reducing afrleaf after solstice at 45 degrees latitude
 
     ! --------------
     ! initialize required arrays to 0
@@ -379,8 +382,15 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
       end do ! loop 542
     end do ! loop 541
     !>
-    !> Reducing allocation fraction to leaf after summer solstice for 
-    !! ndl-dcd, bdl-dcd-cold, and c3 grasses.
+    !> Reducing allocation fraction to leaves after summer solstice for 
+    !! ndl-dcd, bdl-dcd-cold, C3 grasses and sedges.
+
+    !> Determine daylength and maximum daylength at 45 degrees latitude
+    latRad45 = 45.0 * pi/180.0
+    dayl_max45 = findDaylength(172.0,latRad45)
+    dayl45 = findDaylength(real(iday), latRad45)
+    afrleaf_redu_45 = min(1.0, (dayl45/(dayl45 + (dayl_max45 - dayl45) * 0.5 * &
+                                     (tanh(20.*(latRad45 - 0.698131)) + 1.)))**20)
 
     do i = il1,il2 ! loop 543
       do j = 1, icc ! loop 544
@@ -397,9 +407,14 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
                  ((iday >= 356 .or. iday <= 172) .and. radl(i) < 0.) .and. &  ! S. Hemi past summer solstice
                  lfstatus(i,j) /= 4 ) then
 
-                afrleaf_redu(i) = min(1.0, (dayl(i)/(dayl(i) + &
+                ! Limit the reduction to what it would be at 45 deg latitude, when actual latitude is higher 
+                if (abs(radl(i)) <= latRad45) then
+                  afrleaf_redu(i) = min(1.0, (dayl(i)/(dayl(i) + &
                                      (dayl_max(i) - dayl(i)) * 0.5 * &
                                      (tanh(20.*(abs(radl(i)) - 0.698131)) + 1.)))**20)
+                else
+                  afrleaf_redu(i) = afrleaf_redu_45
+                end if                                        
                 aleaf(i,j) = afrleaf(i,j) * afrleaf_redu(i)
 
              end if !N/S solstice
@@ -476,10 +491,10 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
   !! @{
   !> Performs allocation of carbon gained by photosynthesis into plant structural pools
   !> @author Vivek Arora and Joe Melton
-  subroutine updatePoolsAllocateRepro (il1, il2, ilg, sort, ailcg, lfstatus, nppveg, PFTCompetition, & ! In
+  subroutine updatePoolsAllocateRepro (il1, il2, ilg, sort, ailcg, lfstatus, nppveg, & ! In
                                        pftexist, gppveg, rmsveg, rmrveg, rmlveg, fcancmx, iday, useTracer, & ! In
                                        tracerNPP, rmsTracer, rmrTracer, tracerRML, tracerGPP, leapnow, & ! In
-                                       lambda, afrleaf, afrstem, afrroot, gleafmas, gleafmas_ns, & ! In/Out
+                                       afrleaf, afrstem, afrroot, gleafmas, gleafmas_ns, & ! In/Out
                                        gleafmas_s, bleafmas, stemmass, stemmass_ns, stemmass_s, & ! In/Out
                                        rootmass, rootmass_ns, rootmass_s, lygleafmasmax, & ! In/Out
                                        lystemmassmax, lyrootmassmax, lmaxt, smaxt, rmaxt, & ! In/Out
@@ -501,7 +516,6 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
     integer, intent(in) :: il1            !< il1=1
     integer, intent(in) :: il2            !< il2=ilg
     integer, intent(in) :: iday           !< day of year
-    logical, intent(in) :: PFTCompetition !< logical boolean telling if competition between pfts is on or not
     integer, intent(in) :: useTracer      !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
     !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
     !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
@@ -536,10 +550,6 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
     real, intent(inout) :: afrleaf(ilg,icc)        !< allocation fraction for leaves
     real, intent(inout) :: afrstem(ilg,icc)        !< allocation fraction for stem
     real, intent(inout) :: afrroot(ilg,icc)        !< allocation fraction for root
-    real, intent(inout) :: lambda(ilg,icc)         !< Fraction of npp that is to be used for
-    !! horizontal expansion (lambda) during the next
-    !! day (i.e. this will be determining
-    !! the colonization rate in competition)
     real, intent(inout) :: gleafmas(ilg,icc)     !< green leaf mass for each of the ctem pfts, \f$(kg C/m^2)\f$
     real, intent(inout) :: gleafmas_ns(ilg,icc)  !< non-structural green leaf mass for each of the ctem pfts, \f$(kg C/m^2)\f$
     real, intent(inout) :: gleafmas_s(ilg,icc)   !< structural green leaf mass for each of the ctem pfts, \f$(kg C/m^2)\f$
@@ -596,13 +606,6 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
     rootns2s_stp(:,:) = 0.0
    
     convertUnits = deltat / 963.62
-
-    !>
-    !! Estimate fraction of npp that is to be used for horizontal
-    !! expansion (lambda) during the next day (i.e. this will be determining
-    !! the colonization rate in competition).
-    !!
-    if (PFTCompetition)  lambda = expansion(il1,il2,ilg,sort,ailcg,lfstatus,nppveg,pftexist)
 
     !> Maintenance respiration also reduces leaf, stem, and root biomass.
     !! when NPP for a given pft is positive then this is taken care by

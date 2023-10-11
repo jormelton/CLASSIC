@@ -7,7 +7,7 @@ soilcolour: 17
 start: 2016
 end: 2018
 ZRFH: 10
-ZRFM: 15
+ZRFM: 20
 PFTs: "0.15 NdlEvgTr, 0.04 GrassC3, 0.61 BdlEvgSh, 0.05 BdlDCoSh" # use same naming convention as in run_parameters.txt/model code.
 leap: ".false." #.true. if the meteorology contains leap years
 peatland: "false"
@@ -36,6 +36,8 @@ General:
 - The mineral texture is silty clay
 
 - The porosity of mineral soil: 0.5 ~ 0.6 
+
+Original values ZRFH = 10 m and ZRFM = 15 m. ZRFM was raised to 20 m to account for CLASSIC growing a vegetation canopy that was taller than the measurement heights.
 
 Vegetation:
 

@@ -7,7 +7,7 @@ soilcolour: 16
 start: 1996
 end: 2014
 ZRFH: 26
-ZRFM: 26
+ZRFM: 36
 PFTs: "0.98 NdlEvgTr, 0.02 GrassC3" # use same PFT naming convention as in run_parameters.txt/model code.
 leap: ".true." #.true. if the meteorology contains leap years
 peatland: "false"
@@ -15,6 +15,8 @@ landscape_state: "disturbed"
 doi: "10.18140/FLX/1440178"
 notes: "
 Pine Forest - Central Netherlands
+
+Original values ZRFH = 26 m and ZRFM = 26 m. ZRFM was raised to 36 m to account for CLASSIC growing a vegetation canopy that was taller than the measurement heights.
 
 Vegetation:
 

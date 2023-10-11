@@ -636,7 +636,7 @@ flhrloss_s =
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // growing degree days above 5 C (running averages in an e-folding sense)
-gdd5 = -7236440176254255104 ;
+gdd5 = 0 ;
 
 // Green leaf mass (icc)
 gleafmas = 
@@ -655,7 +655,7 @@ grclarea = 100.0 ;
 
 // Growth efficiency. Change in biomass per year per unit max. LAI,for use in mortality subroutine (icc)
 grwtheff = 
-1.7218698016641134, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 0.0, 0.0, 0.0 ;
+1.7218698016641134, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0 ;
 
 // physics (CLASS) PFTs (ic)
 ic = 

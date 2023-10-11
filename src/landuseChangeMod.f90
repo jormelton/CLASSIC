@@ -439,7 +439,7 @@ contains
           if (fcancmy(i,j) < 0.0 .and. abs(fcancmy(i,j)) < 1.0e-05) then
             fcancmy(i,j) = 0.0
           else if (fcancmy(i,j) < 0.0 .and. &
-     abs(fcancmy(i,j)) >= 1.0e-05) then
+            abs(fcancmy(i,j)) >= 1.0e-05) then
             write(6, * )'fcancmy(',i,',',j,') = ',fcancmy(i,j)
             write(6, * )'fractional coverage cannot be negative'
             call errorHandler('luc', - 2)
@@ -485,7 +485,7 @@ contains
         do i = 1,il1,il2
 
           if (.not. crop(j)) then
-            fcancmx(i,j) = yesfrac(i,j) + compdelfrac(i,j) !  current day
+            fcancmx(i,j) = yesfrac(i,j) - compdelfrac(i,j) !  current day
             fcancmy(i,j) = yesfrac(i,j) ! previous day
           end if
         end do
@@ -1574,8 +1574,8 @@ contains
           end if
 
           if (.not. crop(j)) then
-            barefrac(i) = barefrac(i) - (yesfrac(i,j) + outdelfrac(i,j))
-            tmpfcancmx(i,1,j) = yesfrac(i,j) + outdelfrac(i,j)
+            barefrac(i) = barefrac(i) - (yesfrac(i,j) - outdelfrac(i,j))
+            tmpfcancmx(i,1,j) = yesfrac(i,j) - outdelfrac(i,j)
           else  ! crops
             barefrac(i) = barefrac(i) - fmx(i,j)
             tmpfcancmx(i,1,j) = fmx(i,j)

@@ -646,6 +646,7 @@ contains
     pgleafmassrow     => vrot%pgleafmass,               & !< real, dimension(:,:,:) : Green leaf mass from previous timestep, is value before fire. used by burntobare subroutine 
     grwtheffrow       => vrot%grwtheff,                 & !< real, dimension(:,:,:) : growth efficiency. change in biomass per year per unit max.
                                                           !!                          lai (\f$kg c/m^2\f$)/(m2/m2),for use in mortality subroutine 
+    nppvegrow         => vrot%nppveg,                   & !< real, dimension(:,:,:)
     twarmmrow         => vrot%twarmm,                   & !< real, dimension(:,:) : temperature of the warmest month (c) 
     tcoldmrow         => vrot%tcoldm,                   & !< real, dimension(:,:) : temperature of the coldest month (c) 
     gdd5row           => vrot%gdd5,                     & !< real, dimension(:,:) : growing degree days above 5 c 
@@ -1015,6 +1016,7 @@ contains
         annsrplsrow = ncGet1DVar(initid, 'annsrpls', start = [lonIndex,latIndex], count = [1,1])
         annpcprow = ncGet1DVar(initid, 'annpcp', start = [lonIndex,latIndex], count = [1,1])
         dry_season_lengthrow = ncGet1DVar(initid, 'dry_season_length', start = [lonIndex,latIndex], count = [1,1])
+        nppvegrow = ncGet3DVar(initid, 'nppveg', start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos], format = [nlat,nmos,icc])
 
       else if (PFTCompetition .and. .not. inibioclim) then ! set them to zero
 
@@ -1153,6 +1155,7 @@ contains
     rootmassrow       => vrot%rootmass,                 & !< real, dimension(:,:,:) :! 
     rootmass_NSrow    => vrot%rootmass_ns,             & !< real, dimension(:,:,:) :! 
     rootmasssrow      => vrot%rootmass_s,               & !< real, dimension(:,:,:) :!
+    nppvegrow         => vrot%nppveg,                 & !< real, dimension(:,:,:) :! 
     flhrlossrow       => vrot%flhrloss,                 & !< fall or harvest loss for deciduous trees and crops, respectively, \f$(kg C/m^2)\f$
     flhrloss_nsrow    => vrot%flhrloss_ns,              & !< fall or harvest loss for deciduous trees and crops, respectively, \f$(kg C/m^2)\f$
     flhrloss_srow     => vrot%flhrloss_s,               & !< fall or harvest loss for deciduous trees and crops, respectively, \f$(kg C/m^2)\f$
@@ -1361,6 +1364,7 @@ contains
         call ncPutVar(rsid, 'annsrpls', realValues = annsrpls, start = [lonIndex,latIndex], count = [1,1])
         call ncPutVar(rsid, 'annpcp', realValues = annpcp, start = [lonIndex,latIndex], count = [1,1])
         call ncPutVar(rsid, 'dry_season_length', realValues = dry_season_length, start = [lonIndex,latIndex], count = [1,1])
+        call ncPut3DVar(rsid, 'nppveg', nppvegrow,start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
 
       end if ! PFTCompetition
 

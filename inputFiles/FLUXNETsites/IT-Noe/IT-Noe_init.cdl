@@ -437,7 +437,7 @@ ALVC =
 
 // Percentage clay content (layer)
 CLAY = 
-28.0, 30.0, 37.0, 37.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+22.58, 25.24, 26.71, 29.41, 29.41, 29.41, 30.21, 30.21, 30.21, 30.21, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Annual maximum canopy mass for vegetation category (ic)
 CMAS = 
@@ -451,7 +451,7 @@ DELZ =
 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.2, 0.3, 0.4, 0.5, 1.0, 3.0, 5.0, 15.0, 30.0, 5.0 ;
 
 // Soil drainage index
-DRN = 0.1 ;
+DRN = 0.0 ;
 
 // Tile fractional area of gridcell
 FARE = 1.0 ;
@@ -472,7 +472,7 @@ LNZ0 =
 
 // Percentage organic matter content (layer)
 ORGM = 
-7.0, 5.0, 0.5, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+8.13, 4.74, 4.60, 4.63, 4.63, 4.63, 4.11, 4.11, 4.11, 4.11, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Annual minimum plant area index of vegetation category (ic)
 PAMN = 
@@ -490,17 +490,17 @@ RHOS = 0.0 ;
 
 // Annual maximum rooting depth of vegetation category (ic)
 ROOT = 
-1.0, 1.0, 0.0, 1.0, 0.4 ;
+1.0, 1.0, 0.0, 1.0, 1.0 ;
 
 // Percentage sand content (layer)
 SAND = 
-16.0, 15.0, 15.0, 15.0, -3.0, -3.0, -3.0, -3.0, -3.0, -3.0, -3.0, -3.0, -3.0, -3.0, -3.0, -3.0, -3.0, -3.0, -3.0, -3.0 ;
+39.20, 39.61, 38.80, 37.04, 37.04, 37.04, 37.56, 37.56, 37.56, 37.56, -3.0, -3.0, -3.0, -3.0, -3.0, -3.0, -3.0, -3.0, -3.0, -3.0 ;
 
 // Intercepted frozen water stored on canopy
 SCAN = 0.0 ;
 
 // Soil permeable depth
-SDEP = 0.4 ;
+SDEP = 1.0 ;
 
 // Mass of snow pack
 SNO = 0.0 ;

@@ -280,7 +280,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
         !! of 0. This could be due to land use change or competition bringing a new PFT into
         !! a tile where it wasn't previously. If so, then follow the logic below to assign a value
         !! If the lfstatus is 
-        if (lfstatus(i,j) == 0) then
+        if (lfstatus(i,j) <= 0) then
           if (ailcg(i,j) <= zero) then
             lfstatus(i,j) = 4  ! no leaves
           else if (ailcg(i,j) > lfthrs(i,j)) then
@@ -323,7 +323,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
         pftkind = ctempfts(j)
         select case (pftkind)
 
-        case ('NdlEvgTr') ! Needleaf Evergreen Tree ==========================
+        case ('NdlEvgTr') ! Needleleaf Evergreen Tree ==========================
 
           if (lfstatus(i,j) == 1) then ! max growth
 
@@ -357,7 +357,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
             call errorHandler('phenology', - 1)
           end if
 
-        case ('NdlDcdTr') ! Needle leaf Deciduous Tree =======================
+        case ('NdlDcdTr') ! Needleleaf Deciduous Tree =======================
 
           if (lfstatus(i,j) == 1) then ! max growth
 
@@ -367,7 +367,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
             else ! leaves are present
               !> For dcd trees we also need to be able to go into "leaf fall" mode (lfstatus = 3)
               !! directly from "max. growth" mode. So check if conditions are bad
-              if ((daylngth(i) < 11.0 .and. roottemp(i,j) < (11.15 + TFREZ)) & ! FLAG put 11.15 in param !
+              if ((ailcg(i,j) > zero .and. colddays_leaffall(i) >= coldlmt(1)) & 
                   .or. roottemp(i,j) < (roothrsh + TFREZ)) then
                 lfstatus(i,j) = 3
                 flhrloss(i,j) = gleafmas(i,j) * (1.0 / flhrspan(2))
@@ -388,13 +388,15 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
 
           else if (lfstatus(i,j) == 2) then ! normal growth
 
-            if (ailcg(i,j) < lfthrs(i,j) .and. colddays_leaffall(i) > coldlmt(1) &
-                .and. ailcg(i,j) > zero) then
+            if ((ailcg(i,j) > zero .and. colddays_leaffall(i) >= coldlmt(1)) & 
+                  .or. roottemp(i,j) < (roothrsh + TFREZ)) then
               lfstatus(i,j) = 3         ! go into "leaf fall" mode
               flhrloss(i,j) = gleafmas(i,j) * (1.0 / flhrspan(2))
               flhrloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 / flhrspan(2))
               flhrloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 / flhrspan(2))
               if (useTracer > 0) tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
+            else if (ailcg(i,j) > zero .and. ailcg(i,j) < lfthrs(i,j)) then
+              lfstatus(i,j) = 1         ! switch to "max. growth" mode
             else if (ailcg(i,j) <= zero) then
               lfstatus(i,j) = 4         ! switch to "no leaves" mode
               pandays(i,j) = 0
@@ -936,7 +938,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
           else if (lfstatus(i,j) == 2) then ! normal growth
 
             ! Treated the same as needle leaf EVG tree
-            if (ailcg(i,j) > lfthrs(i,j) .and. ailcg(i,j) > zero) then
+            if (ailcg(i,j) < lfthrs(i,j) .and. ailcg(i,j) > zero) then
               lfstatus(i,j) = 1         ! go back to "max. growth" mode
             else if (ailcg(i,j) <= zero) then
               lfstatus(i,j) = 4         ! switch to "no leaves" mode
@@ -965,9 +967,9 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
               lfstatus(i,j) = 4         ! switch to "no leaves" mode
               pandays(i,j) = 0
             else ! leaves are present
-              !> For dcd trees we also need to be able to go into "leaf fall" mode (lfstatus = 3)
+              !> For dcd shrubs we also need to be able to go into "leaf fall" mode (lfstatus = 3)
               !! directly from "max. growth" mode. So check if conditions are bad
-              if ((daylngth(i) < 11.0 .and. roottemp(i,j) < (11.15 + TFREZ)) & ! FLAG put 11.15 in param !
+              if ((ailcg(i,j) > zero .and. colddays_leaffall(i) >= coldlmt(1)) & 
                   .or. roottemp(i,j) < (roothrsh + TFREZ)) then
                 lfstatus(i,j) = 3
                 flhrloss(i,j) = gleafmas(i,j) * (1.0 / flhrspan(2))
@@ -988,14 +990,16 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
             
           else if (lfstatus(i,j) == 2) then ! normal growth
 
-            ! Treated the same as needle leaf dcd
-            if (ailcg(i,j) < lfthrs(i,j) .and. colddays_leaffall(i) >= coldlmt(1) .and. &
-                ailcg(i,j) > zero) then
+            ! Treated the same as NdlDcdTr
+            if ((ailcg(i,j) > zero .and. colddays_leaffall(i) >= coldlmt(1)) & 
+                  .or. roottemp(i,j) < (roothrsh + TFREZ)) then
               lfstatus(i,j) = 3         ! go into "leaf fall" mode
               flhrloss(i,j) = gleafmas(i,j) * (1.0 / flhrspan(2))
               flhrloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 / flhrspan(2))
               flhrloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 / flhrspan(2))
               if (useTracer > 0) tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
+            else if (ailcg(i,j) > zero .and. ailcg(i,j) < lfthrs(i,j)) then
+              lfstatus(i,j) = 1         ! switch to "max. growth" mode
             else if (ailcg(i,j) <= zero) then
               lfstatus(i,j) = 4         ! switch to "no leaves" mode
               pandays(i,j) = 0

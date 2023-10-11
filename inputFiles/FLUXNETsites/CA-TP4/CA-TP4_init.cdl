@@ -646,7 +646,7 @@ gdd5 = 0 ;
 
 // Green leaf mass (icc)
 gleafmas = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, nan, nan, nan ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Non-structural green leaf mass (icc)
 gleafmas_ns = 
@@ -801,7 +801,7 @@ peatSoilC = 0.0 ;
 
 // Root mass (icc)
 rootmass = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, nan, nan, nan ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Non-structural root mass (icc)
 rootmass_ns = 
@@ -851,14 +851,14 @@ soilnmas =
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // soil pH
-soilpH = 6.576300144195557 ;
+soilpH = 4.2 ;
 
 // Number of months in a year with surplus water i.e. precipitation more than potential evaporation (PFTCompetition variable)
 srplsmon = -99.0 ;
 
 // Stem mass (icc)
 stemmass = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, nan, nan, nan ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Non-structural stem mass (icc)
 stemmass_ns = 

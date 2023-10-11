@@ -7,7 +7,7 @@ soilcolour: 16
 start: 2004
 end: 2014
 ZRFH: 25
-ZRFM: 25
+ZRFM: 35
 PFTs: "1.0 NdlEvgTr" # use same PFT naming convention as in run_parameters.txt/model code.
 leap: ".true." #.true. if the meteorology contains leap years
 peatland: "false"
@@ -15,6 +15,8 @@ landscape_state: "harvested"
 doi: "10.18140/FLX/1440143"
 notes: "
 Czech Republic
+
+Original values ZRFH = 25 m and ZRFM = 25 m. ZRFM was raised to 35 m to account for CLASSIC growing a vegetation canopy that was taller than the measurement heights.
 
 Vegetation:
 

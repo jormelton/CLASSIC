@@ -646,7 +646,7 @@ gdd5 = 0 ;
 
 // Green leaf mass (icc)
 gleafmas = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, nan, nan, nan ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Non-structural green leaf mass (icc)
 gleafmas_ns = 
@@ -801,7 +801,7 @@ peatSoilC = 0.0 ;
 
 // Root mass (icc)
 rootmass = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, nan, nan, nan ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Non-structural root mass (icc)
 rootmass_ns = 
@@ -858,7 +858,7 @@ srplsmon = -99.0 ;
 
 // Stem mass (icc)
 stemmass = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, nan, nan, nan ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Non-structural stem mass (icc)
 stemmass_ns = 
