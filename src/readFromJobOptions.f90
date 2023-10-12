@@ -50,7 +50,10 @@ contains
     if (argcount /= 2) then
       write( * , * )'Usage is as follows'
       write( * , * )' '
-      write( * , * )'bin/CLASSIC joboptions_file longitude/{longitude}/latitude/{latitude}'
+      write( * , * )'bin/CLASSIC* joboptions_file longitude/{longitude}/latitude/{latitude}'
+      write( * , * )' '
+      write( * , * )' Where bin/CLASSIC* is the actual executable option chosen, e.g.'
+      write( * , * )' bin/CLASSIC_serial'
       write( * , * )' '
       write( * , * )' - joboptions_file - an example is '
       write( * , * )'  configurationFiles/template_job_options_file.txt.'
