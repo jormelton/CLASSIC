@@ -154,7 +154,7 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   real, intent(in) :: ZPOND (ILG)  !< Depth of ponded water on surface [m]
   real, intent(inout) :: anmoss(ilg)  !<
   real, intent(inout) :: rmlmoss(ilg) !<
-  real :: cevapmoss(ilg)!<
+  real :: cevapmoss(ilg) !< evaporation coefficent for moss surface
   !
   !     * INPUT ARRAYS.
   !

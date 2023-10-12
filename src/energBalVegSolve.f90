@@ -215,7 +215,7 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
   real, intent(inout) :: EVAP  (ILG) !< Diagnosed total surface water vapour flux over modelled area \f$[kg m^{-2} s^{-1} ]\f$
   real, intent(inout)    :: anmoss(ilg) !<
   real, intent(inout)    :: rmlmoss(ilg)!<
-  real   :: cevapmoss(ilg)!<
+  real   :: cevapmoss(ilg) !< evaporation coefficent for moss surface
   !
   !     * INPUT ARRAYS.
   !
