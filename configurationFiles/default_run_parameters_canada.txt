@@ -485,38 +485,38 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     tcoldmin(17:20)   =  -999.9, -999.9,   0.0, 0.0,
 
     !> maximum coldest month temperature for PFT to exist
-    tcoldmax(1:4)     =  -3.0,  -28.0,   -3.0, -3.0,
-    tcoldmax(5:8)    =  999.9,   10.0, 900.0, 10.0,
+    tcoldmax(1:4)     =  -2.0,  -27.0,   -2.0, -2.0,
+    tcoldmax(5:8)    =  999.9,   17.0, 900.0, 17.0,
     tcoldmax(9:12)   =  999.9,  999.9,   0.0, 0.0,
     tcoldmax(13:16)   =  999.9,  999.9, 999.9, 0.0,
-    tcoldmax(17:20)   =     -3.0,  -28.0,   0.0, 0.0,
+    tcoldmax(17:20)   =     -2.0,  -27.0,   0.0, 0.0,
 
     !> maximum warmest month temperature for PFT to exist
-    twarmmax(1:4)     =  99.9,  18.0,  99.9, 99.9,
-    twarmmax(5:8)    =  99.9,  99.9, 99.9, 99.9,
+    twarmmax(1:4)     =  28.0,  19.0,  28.0, 28.0,
+    twarmmax(5:8)    =  99.9,  30.0, 99.9, 99.9,
     twarmmax(9:12)   =  99.9,  99.9,  0.0, 0.0,
     twarmmax(13:16)   =  99.9,  99.9, 99.9, 0.0,
-    twarmmax(17:20)   =  99.9,  18.0,   0.0, 0.0,
+    twarmmax(17:20)   =  28.0,  19.0,   0.0, 0.0,
 
     !> minimum warmest month temperature for PFT to exist
     twarmmin(1:4)     =  99.9,  99.0,  99.0, 99.0,
     twarmmin(5:8)     =  99.9,  99.9,  99.9, 99.9,
     twarmmin(9:12)     =  99.9,  99.9,  0.0, 0.0,
-    twarmmin(13:16)   =  99.9,  21.0,  99.9, 0.0,
+    twarmmin(13:16)   =  99.9,  20.0,  99.9, 0.0,
     twarmmin(17:20)     =  99.9,  99.0,  0.0, 0.0,
 
     !> minimum gdd above 5 c required for PFT to exist
-    gdd5lmt(1:4)     =  330.0,  210.0,  330.0, 330.0,
-    gdd5lmt(5:8)    =  1120.0,  260.0,  9.9, 260.0,
+    gdd5lmt(1:4)     =  370.0,  340.0,  370.0, 370.0,
+    gdd5lmt(5:8)    =  1320.0,  430.0,  4920.0, 430.0,
     gdd5lmt(9:12)   =  9.9,    9.9,  0.0, 0.0,
     gdd5lmt(13:16)   =  9.9,    9.9,  9.9, 0.0,
-    gdd5lmt(17:20)   = 330.0,  210.0,   0.0, 0.0,
+    gdd5lmt(17:20)   = 370.0,  340.0,   0.0, 0.0,
 
     !> aridity index minimum for PFT to exist
     aridmin(1:4)     = 9.9,  9.9,  9.9, 9.9,
-    aridmin(5:8)    = 9.9,  9.9,  0.9, 9.9,
+    aridmin(5:8)    = 9.9,  9.9,  0.5, 9.9,
     aridmin(9:12)   = 9.9,  9.9,  0.0, 0.0,
-    aridmin(13:16)   = 9.9,  0.7,  9.9, 0.0,
+    aridmin(13:16)   = 9.9,  9.9,  9.9, 0.0,
     aridmin(17:20)   = 9.9,  9.9,   0.0, 0.0,
 
     !> aridity index maximum for PFT to exist
@@ -528,32 +528,49 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
 
     !> minimum length of dry season for PFT to exist
     dryseasonmin(1:4)     = 99.9,  99.9,    99.9,  99.9,
-    dryseasonmin(5:8)    = 99.9,  99.9,    5.5, 99.9,
+    dryseasonmin(5:8)    = 99.9,  99.9,    5.0, 99.9,
     dryseasonmin(9:12)   = 99.9,  99.9,    0.0, 0.0,
     dryseasonmin(13:16)   = 99.9,  99.9,   99.9, 0.0,
     dryseasonmin(17:20)   = 99.9,  99.9,   99.9, 0.0,
 
     !> maximum length of dry season for PFT to exist
     dryseasonmax(1:4)     = 99.9,  99.9,    99.9,  99.9,
-    dryseasonmax(5:8)    = 7.0,  99.9,    99.9, 99.9,
+    dryseasonmax(5:8)    = 8.0,  99.9,    99.9, 99.9,
     dryseasonmax(9:12)   = 99.9,  99.9,    0.0, 0.0,
     dryseasonmax(13:16)   = 99.9,  99.9,   99.9, 0.0,
     dryseasonmax(17:20)   = 99.9,  99.9,   99.9, 0.0,
 
     !> minimum annual water surplus for PFT to exist
-    annsrplsmin(1:4)   = 200.0, 200.0,   200.0, 200.0,
-    annsrplsmin(5:8)   = 200.0, 200.0,   200.0, 200.0,
+    annsrplsmin(1:4)   = 150.0, 150.0,   150.0, 150.0,
+    annsrplsmin(5:8)   = 150.0, 150.0,   150.0, 150.0,
     annsrplsmin(9:12)   = -99.9, -99.9,  0.0,  0.0,
     annsrplsmin(13:16) = -99.9, -99.9,   -99.9, 0.0,
-    annsrplsmin(17:20) = 200.0, 200.0, 0.0,    0.0,
+    annsrplsmin(17:20) = 150.0, 150.0, 0.0,    0.0,
 
     !> multiplying factor for converting biomass density to sapling density
     ! smaller numbers give faster colonization rates.
-    bio2sap(1:4)     = 0.30, 0.12, 0.30, 0.30,
-    bio2sap(5:8)    = 0.15, 0.14, 0.25, 0.14,
+    bio2sap(1:4)     = 0.30, 0.10, 0.30, 0.30,
+    bio2sap(5:8)    = 0.10, 0.14, 0.25, 0.14,
     bio2sap(9:12)   = 0.00, 0.00, 0.00, 0.00,
     bio2sap(13:16)   = 0.10, 0.10, 0.10, 0.00,
-    bio2sap(17:20)   =  0.30, 0.12, 0.00, 0.00,
+    bio2sap(17:20)   =  0.30, 0.10, 0.00, 0.00,
+
+    !> Minimum lai below which a pft doesn't expand
+    laimin(1:4)     =  1.0,   0.25, 1.0, 1.0,
+    laimin(5:8)    = 1.5,   1.5,  1.5, 1.5,
+    laimin(9:12)   = 1.0,   1.0,  0.0, 0.0,
+    laimin(13:16)   = 0.5, 0.5, 0.5, 0.0,
+    laimin(17:20)   = 1.0, 1.0, 0.0, 0.0,
+
+    !> Maximum lai above which a pft always expands and lambdamax fraction of npp is used for expansion
+    laimax(1:4)     = 4.0, 2.0, 4.0, 4.0,
+    laimax(5:8)    = 6.0, 6.0, 6.0, 6.0,
+    laimax(9:12)   = 8.0, 8.0, 0.0, 0.0,
+    laimax(13:16)   = 3.0, 3.0, 3.0, 0.0,
+    laimax(17:20)   =  4.0, 2.0, 0.0, 0.0,
+
+    !< Max. fraction of npp that is allocated for reproduction/colonization
+    lambdamax      = 0.10,
 
     !< mortality rate (1/year) for pfts that no longer exist within their pre-defined bioclimatic range
     bioclimrt = 0.25,
@@ -577,23 +594,6 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     !> Humification factor - used for transferring carbon from litter into soil c pool. This is the
     !! value used for bare ground or LUC pools.
     humicfac_bg = 0.45,
-
-    !> Minimum lai below which a pft doesn't expand
-    laimin(1:4)     =  1.0,   0.25, 1.0, 1.0,
-    laimin(5:8)    = 1.5,   1.5,  1.5, 1.5,
-    laimin(9:12)   = 1.0,   1.0,  0.0, 0.0,
-    laimin(13:16)   = 0.5, 0.5, 0.5, 0.0,
-    laimin(17:20)   = 1.0, 1.0, 0.0, 0.0,
-
-    !> Maximum lai above which a pft always expands and lambdamax fraction of npp is used for expansion
-    laimax(1:4)     = 4.0, 2.0, 4.0, 4.0,
-    laimax(5:8)    = 6.0, 6.0, 6.0, 6.0,
-    laimax(9:12)   = 8.0, 8.0, 0.0, 0.0,
-    laimax(13:16)   = 3.0, 3.0, 3.0, 0.0,
-    laimax(17:20)   =  4.0, 2.0, 0.0, 0.0,
-
-    !< Max. fraction of npp that is allocated for reproduction/colonization
-    lambdamax      = 0.10,
 
     !< Fraction of NPP that is used to create reproductive tissues
     repro_fraction = 0.10,
@@ -621,6 +621,27 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     Fmax_root(13:16) = 70.0, 70.0, 70.0, 0.0,
     Fmax_root(17:20) = 70.0, 70.0, 0.0, 0.0,
 
+    !> Max. flux from leaf non-stuctural N pool to leaf structural N pool.
+    Fmax_leaf_N(1:4)   = 70.0, 70.0, 70.0, 70.0,
+    Fmax_leaf_N(5:8)   = 70.0, 70.0, 70.0, 70.0,
+    Fmax_leaf_N(9:12)   = 70.0, 70.0, 0.0, 0.0,
+    Fmax_leaf_N(13:16) = 70.0, 70.0, 70.0, 0.0,
+    Fmax_leaf_N(17:20) = 70.0, 70.0, 0.0, 0.0,
+
+    !> Max. flux from stem non-sturctural N pool to stem structural N pool.
+    Fmax_stem_N(1:4)   = 70.0, 70.0, 70.0, 70.0,
+    Fmax_stem_N(5:8)   = 70.0, 70.0, 70.0, 70.0,
+    Fmax_stem_N(9:12)   = 70.0, 70.0, 0.0, 0.0,
+    Fmax_stem_N(13:16) = 70.0, 70.0, 70.0, 0.0,
+    Fmax_stem_N(17:20) = 70.0, 70.0, 0.0, 0.0,
+
+    !> Max. flux from root non-structural N pool to root structural N pool.
+    Fmax_root_N(1:4)   = 70.0, 70.0, 70.0, 70.0,
+    Fmax_root_N(5:8)   = 70.0, 70.0, 70.0, 70.0,
+    Fmax_root_N(9:12)   = 70.0, 70.0, 0.0, 0.0,
+    Fmax_root_N(13:16) = 70.0, 70.0, 70.0, 0.0,
+    Fmax_root_N(17:20) = 70.0, 70.0, 0.0, 0.0,
+    
    !> Min. leaf pool's (nsc/total) ratio.
     min_ns2t_l(1:4)   = 0.06, 0.05, 0.06, 0.06,
     min_ns2t_l(5:8)   = 0.05, 0.05, 0.05, 0.05,
@@ -673,11 +694,11 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
 ! nitrogen cycle parameters: ----------
 
    !> resorption efficiency coeff
-   nresorp_coeff(1:4)   = 0.00, 0.54, 0.00, 0.00,
-   nresorp_coeff(5:8)   = 0.00, 0.54, 0.54, 0.54,
+   nresorp_coeff(1:4)   = 0.00, 0.62, 0.00, 0.00,
+   nresorp_coeff(5:8)   = 0.00, 0.62, 0.62, 0.62,
    nresorp_coeff(9:12)   = 0.00, 0.00, 0.00, 0.00,
    nresorp_coeff(13:16) = 0.00, 0.00, 0.00, 0.00, !FLAG - sedge values are not set!
-   nresorp_coeff(17:20) = 0.00, 0.54, 0.00, 0.00, !FLAG - shrub values are not set!
+   nresorp_coeff(17:20) = 0.00, 0.62, 0.00, 0.00, !FLAG - shrub values are not set!
 
   !> leaf max & min C:N ratios (see White et al., 2000 & Wania et al., 2012)
 !    c2n_lmax(1:4)   = 60.0, 50.0, 60.0, 60.0,
@@ -745,16 +766,16 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
   !> coefficient to relate Vcmax to leaf nitrogen content
 
     alpha_vcmax(1:4)      = 9.7E-6,  9.7E-6, 9.7E-6, 9.7E-6,
-    alpha_vcmax(5:8)      = 25.9E-6, 30.4E-6, 25.9E-6, 30.4E-6,
-    alpha_vcmax(9:12)     = 41.3E-6, 41.3E-6, 0.00, 0.00,
-    alpha_vcmax(13:16)    = 28.2E-6, 28.2E-6, 28.2E-6, 0.00, !FLAG - sedge values are not set!
+    alpha_vcmax(5:8)      = 24.6E-6, 30.4E-6, 25.9E-6, 30.4E-6,
+    alpha_vcmax(9:12)     = 41.3E-6, 30.0E-6, 0.00, 0.00,
+    alpha_vcmax(13:16)    = 28.2E-6, 14.1E-6, 28.2E-6, 0.00, !FLAG - sedge values are not set!
     alpha_vcmax(17:20)    = 30.4E-6, 30.4E-6, 0.00, 0.00, !FLAG - shrub values are not set!
 
     beta_vcmax(1:4)     = 34.1E-6, 34.1E-6, 34.1E-6, 34.1E-6,
-    beta_vcmax(5:8)     = 6.4E-6,  5.4E-6, 6.4E-6, 5.4E-6,
-    beta_vcmax(9:12)    = 23.7E-6, 23.7E-6, 0.00, 0.00,
-    beta_vcmax(13:16)   = 22.2E-6, 22.2E-6, 22.2E-6, 0.00, !FLAG - sedge values are not set!
-    beta_vcmax(17:20)   = 5.4E-6,  5.4E-6,  0.00,  0.00, !FLAG - shrub values are not set!
+    beta_vcmax(5:8)     = 6.4E-6,  30.0E-6, 20.0E-6, 30.0E-6,
+    beta_vcmax(9:12)    = 22.2E-6, 22.2E-6, 0.00, 0.00,
+    beta_vcmax(13:16)   = 23.7E-6, 11.9E-6, 23.7E-6, 0.00, !FLAG - sedge values are not set!
+    beta_vcmax(17:20)   = 30.0E-6, 30.0E-6,  0.00,  0.00, !FLAG - shrub values are not set!
 
   !< rate parameters for symbiotic BNF; \f$g N m^{-2} day{-1}\f$
     r_bnf_s(1:4)              = 0.02, 0.02,  0.02, 0.02,
@@ -1389,13 +1410,6 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     maxage_peat(9:12)   = 0.0,   0.0,   0.0, 0.00,
     maxage_peat(13:16)   = 0.0,   0.0,   0.0, 0.00,
     maxage_peat(17:20)   =  500.0, 800.0, 0.0, 0.0,        
-    
-
-    maxage_compete(1:4)     = 800.0, 500.0,   800.0, 800.0, !(competition run values)
-    maxage_compete(5:8)    = 700.0, 450.0, 500.0, 450.0,
-    maxage_compete(9:12)   = 0.0,   0.0,   0.0, 0.0,
-    maxage_compete(13:16)   = 0.0,   0.0,   0.0, 0.0,
-    maxage_compete(17:20)   = 800.0, 500.0, 0.0, 0.0,
 
 ! phenology.f parameters: ---------
 

@@ -359,7 +359,7 @@ kn(13:15) = 0.50, 0.50, 0.00,
     rtsrmin(4:6)    =  0.16, 0.16, 0.32,
     rtsrmin(7:9)   =  0.16, 0.16, 0.00,
     rtsrmin(10:12)   =  0.50, 0.50, 0.30,  
-    rtsrmin(13:15)   =  1.68, 1.68, 0.00,
+    rtsrmin(13:15)   =  0.50, 0.50, 0.00,
 
     ! Minimum root:shoot ratio values used when ipeatland indicates a fen/bog.
     rtsrmin_peat(1:3)     =  0.16, 0.16, 0.00,
@@ -446,7 +446,7 @@ kn(13:15) = 0.50, 0.50, 0.00,
     mxrtdpth(4:6)    =  5.00, 5.00, 3.00,
     mxrtdpth(7:9)   =  2.00, 2.00, 0.00,
     mxrtdpth(10:12)   =  1.00, 1.00, 1.00,
-    mxrtdpth(13:15)   =  1.00, 1.00, 0.00, 
+    mxrtdpth(13:15)   =  3.00, 3.00, 0.00, 
 
     !> visible albedos of the 9 ctem pfts
     albvis(1:3)     =  3.00, 3.00, 0.00,
@@ -475,30 +475,30 @@ kn(13:15) = 0.50, 0.50, 0.00,
 
     !> minimum coldest month temperature for PFT to exist
     tcoldmin(1:3)     =  -999.9, -999.9,   0.0,
-    tcoldmin(4:6)     =  0.0,    -40.0,    10.0,
+    tcoldmin(4:6)     =  1.0,    -33.0,    15.0,
     tcoldmin(7:9)     =  -999.9, -999.9,   0.0,
     tcoldmin(10:12)   =  -999.9, -999.9,-999.9,
     tcoldmin(13:15)   =  -999.9, -999.9,   0.0,
 
     !> maximum coldest month temperature for PFT to exist
-    tcoldmax(1:3)     =  -3.0,   -28.0,   0.0,
-    tcoldmax(4:6)     =  999.9,  10.0,  900.0,
+    tcoldmax(1:3)     =  -2.0,   -27.0,   0.0,
+    tcoldmax(4:6)     =  999.9,  17.0,  900.0,
     tcoldmax(7:9)     =  999.9,  999.9,   0.0,
     tcoldmax(10:12)   =  999.9,  999.9, 999.9,
-    tcoldmax(13:15)   =  -3.0,   -28.0,   0.0,
+    tcoldmax(13:15)   =  -2.0,   -27.0,   0.0,
 
     !> maximum warmest month temperature for PFT to exist
-    twarmmax(1:3)     =  99.9,  18.0,  0.0,
-    twarmmax(4:6)     =  99.9,  99.9, 99.9,
+    twarmmax(1:3)     =  28.0,  19.0,  0.0,
+    twarmmax(4:6)     =  99.9,  30.0, 99.9,
     twarmmax(7:9)     =  99.9,  99.9,  0.0,
     twarmmax(10:12)   =  99.9,  99.9, 99.9,
-    twarmmax(13:15)   =  99.9,  18.0,  0.0,
+    twarmmax(13:15)   =  28.0,  19.0,  0.0,
 
     !> minimum warmest month temperature for PFT to exist
     twarmmin(1:3)     =  99.9,  99.0,  0.0,
     twarmmin(4:6)     =  99.9,  99.9,  99.9,
     twarmmin(7:9)     =  99.9,  99.9,  0.0,
-    twarmmin(10:12)   =  99.9,  21.0,  0.0,
+    twarmmin(10:12)   =  99.9,  20.0,  0.0,
     twarmmin(13:15)   =  99.9,  99.0,  0.0,
     
     !> minimum gdd above 5 c required for PFT to exist
@@ -510,9 +510,9 @@ kn(13:15) = 0.50, 0.50, 0.00,
 
     !> aridity index minimum for PFT to exist
     aridmin(1:3)     = 9.9,  9.9,  0.0,
-    aridmin(4:6)     = 9.9,  9.9,  0.9,
+    aridmin(4:6)     = 9.9,  9.9,  0.5,
     aridmin(7:9)     = 9.9,  9.9,  0.0,
-    aridmin(10:12)   = 9.9,  0.7,  9.9,
+    aridmin(10:12)   = 9.9,  9.9,  9.9,
     aridmin(13:15)   = 9.9,  9.9,   0.0,
 
     !> aridity index maximum for PFT to exist
@@ -524,32 +524,49 @@ kn(13:15) = 0.50, 0.50, 0.00,
 
     !> minimum length of dry season for PFT to exist
     dryseasonmin(1:3)   = 99.9,  99.9,    0.0,
-    dryseasonmin(4:6)   = 99.9,  99.9,    5.5,
+    dryseasonmin(4:6)   = 99.9,  99.9,    5.0,
     dryseasonmin(7:9)   = 99.9,  99.9,    0.0,
     dryseasonmin(10:12) = 99.9,  99.9,    0.0,
     dryseasonmin(13:15) = 99.9,  99.9,    0.0,
 
     !> maximum length of dry season for PFT to exist
     dryseasonmax(1:3)   = 99.9,  99.9,    0.0,
-    dryseasonmax(4:6)   = 7.0,   99.9,    99.9,
+    dryseasonmax(4:6)   = 8.0,   99.9,    99.9,
     dryseasonmax(7:9)   = 99.9,  99.9,    0.0,
     dryseasonmax(10:12) = 99.9,  99.9,    0.0,
     dryseasonmax(13:15) = 99.9,  99.9,    0.0,
 
     !> minimum annual water surplus for PFT to exist
-    annsrplsmin(1:3)   = 200.0, 200.0,   0.0,
-    annsrplsmin(4:6)   = 200.0, 200.0,   200.0,
+    annsrplsmin(1:3)   = 150.0, 150.0,   0.0,
+    annsrplsmin(4:6)   = 150.0, 150.0,   150.0,
     annsrplsmin(7:9)   = -99.9, -99.9,   0.0,
     annsrplsmin(10:12) = -99.9, -99.9,    0.0,
-    annsrplsmin(13:15) = 200.0, 200.0,   0.0,
+    annsrplsmin(13:15) = 150.0, 150.0,   0.0,
 
     !> multiplying factor for converting biomass density to sapling density
     ! smaller numbers give faster colonization rates.
-    bio2sap(1:3)     = 0.30, 0.12, 0.00,
-    bio2sap(4:6)     = 0.15, 0.14, 0.25,
+    bio2sap(1:3)     = 0.30, 0.10, 0.00,
+    bio2sap(4:6)     = 0.10, 0.14, 0.30,
     bio2sap(7:9)     = 0.00, 0.00, 0.00,
     bio2sap(10:12)   = 0.10, 0.10, 0.00,
-    bio2sap(13:15)   = 0.30, 0.12, 0.00,
+    bio2sap(13:15)   = 0.30, 0.10, 0.00,
+
+    !> Minimum lai below which a pft doesn't expand
+    laimin(1:3)     = 1.0,   0.25,  0.0,
+    laimin(4:6)    = 1.5,   1.5,  1.5,
+    laimin(7:9)   = 1.0,   1.0,  0.0,
+    laimin(10:12)   = 0.5, 0.5, 0.0,
+    laimin(13:15)   = 1.0,   0.25,  0.0,
+
+    !> Maximum lai above which a pft always expands and lambdamax fraction of npp is used for expansion
+    laimax(1:3)     = 4.0, 2.0, 0.0,
+    laimax(4:6)    = 6.0, 6.0, 6.0,
+    laimax(7:9)   = 8.0, 8.0, 0.0,
+    laimax(10:12)   = 3.0, 3.0, 0.0,
+    laimax(13:15)   =  4.0, 2.0, 0.0,
+
+    !< Max. fraction of npp that is allocated for reproduction/colonization
+    lambdamax      = 0.10,
 
     !< mortality rate (1/year) for pfts that no longer exist within their pre-defined bioclimatic range
     bioclimrt = 0.25,
@@ -573,23 +590,6 @@ kn(13:15) = 0.50, 0.50, 0.00,
     !> Humification factor - used for transferring carbon from litter into soil c pool. This is the
     !! value used for bare ground or LUC pools.
     humicfac_bg = 0.45,
-
-    !> Minimum lai below which a pft doesn't expand
-    laimin(1:3)     = 1.0,   0.25,  0.0,
-    laimin(4:6)    = 1.5,   1.5,  1.5,
-    laimin(7:9)   = 1.0,   1.0,  0.0,
-    laimin(10:12)   = 0.5, 0.5, 0.0,
-    laimin(13:15)   = 1.0,   0.25,  0.0,
-
-    !> Maximum lai above which a pft always expands and lambdamax fraction of npp is used for expansion
-    laimax(1:3)     = 4.0, 2.0, 0.0,
-    laimax(4:6)    = 6.0, 6.0, 6.0,
-    laimax(7:9)   = 8.0, 8.0, 0.0,
-    laimax(10:12)   = 3.0, 3.0, 0.0,
-    laimax(13:15)   =  4.0, 2.0, 0.0,
-
-    !< Max. fraction of npp that is allocated for reproduction/colonization
-    lambdamax      = 0.10,
 
     !< Fraction of NPP that is used to create reproductive tissues
     repro_fraction = 0.10,
@@ -618,25 +618,25 @@ kn(13:15) = 0.50, 0.50, 0.00,
     Fmax_root(13:15) = 70.0, 70.0, 0.0,
 
     !> Max. flux from leaf non-stuctural N pool to leaf structural N pool.
-    Fmax_leaf_N(1:3)   = 16.0, 16.0, 0.0,
-    Fmax_leaf_N(4:6)   = 16.0, 16.0, 16.0,
-    Fmax_leaf_N(7:9)   = 16.0, 16.0, 0.0,
-    Fmax_leaf_N(10:12) = 16.0, 16.0, 16.0,
-    Fmax_leaf_N(13:15) = 16.0, 16.0, 0.0,
+    Fmax_leaf_N(1:3)   = 70.0, 70.0, 0.0,
+    Fmax_leaf_N(4:6)   = 70.0, 70.0, 70.0,
+    Fmax_leaf_N(7:9)   = 70.0, 70.0, 0.0,
+    Fmax_leaf_N(10:12) = 70.0, 70.0, 70.0,
+    Fmax_leaf_N(13:15) = 70.0, 70.0, 0.0,
 
     !> Max. flux from stem non-sturctural N pool to stem structural N pool.
-    Fmax_stem_N(1:3)   = 16.0, 16.0, 0.0,
-    Fmax_stem_N(4:6)   = 16.0, 16.0, 16.0,
-    Fmax_stem_N(7:9)   = 16.0, 16.0, 0.0,
-    Fmax_stem_N(10:12) = 16.0, 16.0, 16.0,
-    Fmax_stem_N(13:15) = 16.0, 16.0, 0.0,
+    Fmax_stem_N(1:3)   = 70.0, 70.0, 0.0,
+    Fmax_stem_N(4:6)   = 70.0, 70.0, 70.0,
+    Fmax_stem_N(7:9)   = 70.0, 70.0, 0.0,
+    Fmax_stem_N(10:12) = 70.0, 70.0, 70.0,
+    Fmax_stem_N(13:15) = 70.0, 70.0, 0.0,
 
     !> Max. flux from root non-structural N pool to root structural N pool.
-    Fmax_root_N(1:3)   = 16.0, 16.0, 0.0,
-    Fmax_root_N(4:6)   = 16.0, 16.0, 16.0,
-    Fmax_root_N(7:9)   = 16.0, 16.0, 0.0,
-    Fmax_root_N(10:12) = 16.0, 16.0, 16.0,
-    Fmax_root_N(13:15) = 16.0, 16.0, 0.0,
+    Fmax_root_N(1:3)   = 70.0, 70.0, 0.0,
+    Fmax_root_N(4:6)   = 70.0, 70.0, 70.0,
+    Fmax_root_N(7:9)   = 70.0, 70.0, 0.0,
+    Fmax_root_N(10:12) = 70.0, 70.0, 70.0,
+    Fmax_root_N(13:15) = 70.0, 70.0, 0.0,
 
    !> Min. leaf pool's (nsc/total) ratio.
     min_ns2t_l(1:3)   = 0.06, 0.05, 0.00,
@@ -690,24 +690,24 @@ kn(13:15) = 0.50, 0.50, 0.00,
 ! nitrogen cycle parameters: ----------
 
    !> resorption efficiency coeff
-   nresorp_coeff(1:3)   = 0.00, 0.54, 0.00,
-   nresorp_coeff(4:6)   = 0.00, 0.54, 0.54,
+   nresorp_coeff(1:3)   = 0.00, 0.62, 0.00,
+   nresorp_coeff(4:6)   = 0.00, 0.62, 0.62,
    nresorp_coeff(7:9)   = 0.00, 0.00, 0.00,
    nresorp_coeff(10:12) = 0.00, 0.00, 0.00,
-   nresorp_coeff(13:15) = 0.00, 0.54, 0.00,
+   nresorp_coeff(13:15) = 0.00, 0.62, 0.00,
 
   !> leaf max & min C:N ratios
     c2n_lmax(1:3)   = 56.1, 56.1, 0.00,
     c2n_lmax(4:6)   = 33.5, 33.1, 33.5,
     c2n_lmax(7:9)   = 21.2, 21.2, 0.00,
     c2n_lmax(10:12) = 21.2, 21.2, 21.2,
-    c2n_lmax(13:15) = 35.1, 33.1, 0.00, !FLAG - shrub values set same as bdl-dcd-cold tree.
+    c2n_lmax(13:15) = 56.1, 33.1, 0.00, !FLAG - shrub values set same as bdl-dcd-cold tree.
     
     c2n_lmin(1:3)   = 25.5, 25.5, 0.00,
     c2n_lmin(4:6)   = 15.2, 15.05, 15.2,
     c2n_lmin(7:9)   = 9.64, 9.64, 0.00,
     c2n_lmin(10:12) = 9.64, 9.64, 9.64, !FLAG - sedge values set same as grass.
-    c2n_lmin(13:15) = 15.05, 15.05, 0.00, !FLAG - shrub values set same as bdl-dcd-cold tree.
+    c2n_lmin(13:15) = 25.5, 15.05, 0.00, !FLAG - shrub values set same as bdl-dcd-cold tree.
 
   !> stem max & min C:N ratios
     c2n_smax(1:3)   = 555.2, 555.2, 00.00,
@@ -736,20 +736,17 @@ kn(13:15) = 0.50, 0.50, 0.00,
     c2n_rmin(13:15) = 28.2, 28.2, 0.00,
 
   !> coefficient to relate Vcmax to leaf nitrogen content
-    alpha_vcmax(1:3)      = 9.7E-6, 9.7E-6, 0.00,
-    alpha_vcmax(4:6)      = 25.9E-6, 30.4E-6, 25.9E-6,
-    alpha_vcmax(7:9)      = 41.3E-6, 41.3E-6, 0.00,
-    alpha_vcmax(10:12)    = 28.2E-6, 28.2E-6, 28.2E-6,
-    alpha_vcmax(13:15)    = 39.7E-6, 39.7E-6, 0.00,
-    ! alpha_vcmax(13:15)    = 30.4E-6, 30.4E-6, 0.00, !FLAG - shrub values set same as bdl-dcd-cold tree.
+    alpha_vcmax(1:3)      = 9.7E-6,  9.7E-6,  0.00,
+    alpha_vcmax(4:6)      = 24.6E-6, 30.4E-6, 25.9E-6,
+    alpha_vcmax(7:9)      = 41.3E-6, 30.0E-6, 0.00,
+    alpha_vcmax(10:12)    = 28.2E-6, 14.1E-6, 28.2E-6,
+    alpha_vcmax(13:15)    = 30.2E-6, 30.2E-6, 0.00,
     
     beta_vcmax(1:3)       = 34.1E-6, 34.1E-6, 0.00,
-    beta_vcmax(4:6)       = 6.4E-6, 5.4E-6, 6.4E-6,
-    beta_vcmax(7:9)       = 23.7E-6, 23.7E-6, 0.00,
-    beta_vcmax(10:12)     = 22.2E-6, 22.2E-6, 22.2E-6,
+    beta_vcmax(4:6)       = 6.4E-6, 30.0E-6, 20.0E-6,
+    beta_vcmax(7:9)       = 22.2E-6, 16.1E-6, 0.00,
+    beta_vcmax(10:12)     = 23.7E-6, 11.9E-6, 23.7E-6,
     beta_vcmax(13:15)     = 4.61E-6, 4.61E-6, 0.00,
-    ! beta_vcmax(13:15)     = 5.4E-6, 5.4E-6, 0.00, !FLAG - shrub values set same as bdl-dcd-cold tree.
-    
 
   !< rate parameters for symbiotic BNF; \f$g N m^{-2} day{-1}\f$
     r_bnf_s(1:3)              = 0.02, 0.02,  0.,
@@ -824,7 +821,7 @@ kn(13:15) = 0.50, 0.50, 0.00,
     lwrlthrs      = 0.25,
 
     !< higher cloud-to-ground lightning threshold for fire likelihood flashes/km^2.year ! FireMIP value: 1.0
-    hgrlthrs      = 10.0,
+    hgrlthrs      = 12.0,
 
     !>parameter m (mean) and b of logistic distribution used for \n
     !>**Parmlght was increased to 0.8 to make it so areas with higher amounts of
@@ -834,7 +831,7 @@ kn(13:15) = 0.50, 0.50, 0.00,
     parblght    = 0.1,    !< estimating fire likelihood due to lightning
 
     !< typical area representing ctem's fire parameterization (km2) ! FireMIP value: 300.0
-    reparea     = 500.0,
+    reparea     = 800.0,
 
     !< threshold of population density (people/km2) [Kloster et al., biogeosci. 2010]
     popdthrshld = 300.0,
@@ -1196,7 +1193,7 @@ kn(13:15) = 0.50, 0.50, 0.00,
         mossMinTemp = 0.5,
 
         !< Base dark respiration rate of moss umol CO2/m2/s
-        rmlmoss25 = 1.1, ! (best estimate is from fig. 6b in Williams and Flanagan (1998) seasonal variation not considered
+        rmlmoss25 = 1.1, ! best estimate is from fig. 6b in Williams and Flanagan (1998) seasonal variation not considered
 
         !< tau coefficient (rate at 25 Celcius)
         tau25m=2321.0,   ! computed on the basis of the specificity factor (102.33) times Kco2/Kh2o (28.38) to convert for value in solution to that
@@ -1220,7 +1217,7 @@ kn(13:15) = 0.50, 0.50, 0.00,
                         !! 63500 mosses and shrubs Tenhunen et al. (1994)
 
         !< Activation energy for electron transport, ($J mol^{-1}$)
-        ej=37000.0,      !! Based upon: 37000 at 25C J mol-1(Farquhar et al.(1980), 55000 J mol-1 at 311K  (Harley & Baldocchi,1995,PCE) lichis tree
+        ej=37000.0,      !! Based upon: 37000 at 25C J mol-1 (Farquhar et al., 1980), 55000 J mol-1 at 311K  (Harley & Baldocchi,1995,PCE) lichis tree
 
         !< Activation energy for Ko ($J mol^{-1}$) at 25C
         eo=35000.0,      !! Based upon: 36000 Arbutus unedo (Harley et al.,1986), 14500 for deciduous forest understory (Wilson et al., 2000)
@@ -1307,19 +1304,19 @@ kn(13:15) = 0.50, 0.50, 0.00,
     drgta(10:12)   = 3.0, 3.0, 3.0,
     drgta(13:15)   = 3.0, 3.0, 0.0,
 
-    !> eta, parameters for estimating min. stem+root biomass
-    eta(1:3)     = 10.0, 30.8, 0.00,
+    !> eta and kappa, parameters for estimating min. stem+root biomass
+    eta(1:3)     = 10.0, 30.8, 0.0,
     eta(4:6)    = 31.0, 50.0, 30.0,
     eta(7:9)   = 7.0,  7.0,   0.0,
     eta(10:12)   = 3.0,  3.0, 3.0,
-    eta(13:15)   = 6.0, 6.0, 0.00,
+    eta(13:15)   = 6.0, 6.0, 0.0,
     
     !> eta and kappa for ipeatland indicating fen/bog.
-    eta_peat(1:3)     = 10.0, 30.8, 0.00,
+    eta_peat(1:3)     = 10.0, 30.8, 0.0,
     eta_peat(4:6)    = 31.0, 50.0, 30.0,
     eta_peat(7:9)   = 7.0,  7.0,   0.0,
     eta_peat(10:12)   = 3.0,  3.0, 3.0,
-    eta_peat(13:15)   = 10.0, 30.8, 0.00,
+    eta_peat(13:15)   = 10.0, 30.8, 0.0,
 
     !> kappa, required to support green leaf biomass.
     kappa(1:3)     = 1.6, 1.6, 0.0,
@@ -1379,11 +1376,11 @@ kn(13:15) = 0.50, 0.50, 0.00,
     lwrthrsh(13:15)   =-46.0,-1.0,  0.0,
 
     !> Max. loss rate for cold stress for all 9 pfts, (1/day)
-    !cdlsrtmx(1:3)     = 0.10, 0.30, 0.00,
-    !cdlsrtmx(4:6)    = 0.30, 0.40, 0.15,
+    !cdlsrtmx(1:3)   = 0.10, 0.30, 0.00,
+    !cdlsrtmx(4:6)   = 0.30, 0.40, 0.15,
     !cdlsrtmx(7:9)   = 0.15, 0.15, 0.00,
-    !cdlsrtmx(10:12)   = 0.15, 0.15, 0.15,
-    !cdlsrtmx(13:15)   = 0.10, 0.30, 0.00,
+    !cdlsrtmx(10:12) = 0.15, 0.15, 0.15,
+    !cdlsrtmx(13:15) = 0.10, 0.30, 0.00,
 
     !changes made on 29 Oct 2019 after adding daylgtloss in phenolgy.f90
     cdlsrtmx(1:3)     = 0.10, 0.20, 0.00,
@@ -1398,7 +1395,7 @@ kn(13:15) = 0.50, 0.50, 0.00,
     kmort1 = 0.3
 
     !< Maximum mortality when growth efficiency is zero (1/year) (prescribed run values)
-    mxmortge(1:3)     = 0.005, 0.005,  0.00,      ! Same as competition except for grasses.
+    mxmortge(1:3)     = 0.005, 0.005,  0.00,     ! Same as competition except for grasses.
     mxmortge(4:6)    = 0.005, 0.005, 0.005,
     mxmortge(7:9)   = 0.00,  0.00,  0.00,
     mxmortge(10:12)   = 0.00,  0.00,  0.00,
@@ -1425,13 +1422,6 @@ kn(13:15) = 0.50, 0.50, 0.00,
     maxage_peat(7:9)   = 0.0,   0.0,   0.0,
     maxage_peat(10:12)   = 0.0,   0.0,   0.0,
     maxage_peat(13:15)   =  250, 400.0,0.0,	
-    
-    ! maxage when competition on.
-    maxage_compete(1:3)     = 500.0, 800.0,   0.0, !(competition run values)
-    maxage_compete(4:6)    = 600.0, 250.0, 250.0,
-    maxage_compete(7:9)   = 0.0,   0.0,   0.0,
-    maxage_compete(10:12)   = 0.0,   0.0,   0.0,
-    maxage_compete(13:15)   = 500.0, 800.0, 0.0,
 
 ! phenology.f parameters: ---------
 
@@ -1440,14 +1430,14 @@ kn(13:15) = 0.50, 0.50, 0.00,
     lfespany(4:6)    = 1.50, 1.00, 1.00,  
     lfespany(7:9)   = 1.75, 1.75, 0.00,
     lfespany(10:12)   = 1.00, 1.00, 1.00,
-    lfespany(13:15)   = 2.00, 1.00,  0.00, 
+    lfespany(13:15)   = 2.00, 1.00,  0.00,
 
     !> Leaf life span when ipeatland indicates bog/fen
     lfespany_peat(1:3)     = 5.00, 1.00, 0.00,
-    lfespany_peat(4:6)    = 1.50, 1.00, 1.00,   
+    lfespany_peat(4:6)    = 1.50, 1.00, 1.00,
     lfespany_peat(7:9)   = 1.75, 1.75, 0.00,
     lfespany_peat(10:12)   = 1.00, 1.00, 1.00,
-    lfespany_peat(13:15)   = 5.00, 0.40,  0.00, 
+    lfespany_peat(13:15)   = 5.00, 0.40,  0.00,
     
     !< Max. loss rate for drought stress for all 9 pfts, (1/day) (prescribed run values)
     drlsrtmx(1:3)     = 0.0025, 0.005, 0.000,
@@ -1566,7 +1556,7 @@ kn(13:15) = 0.50, 0.50, 0.00,
      tup(4:6)     = 318.1, 310.1, 310.1,
      tup(7:9)     = 315.1, 315.1, 0.000,
      tup(10:12)   = 313.1, 323.1, 313.1,
-     tup(13:15)   = 307.1, 307.1, 0.000,
+     tup(13:15)   = 313.1, 313.1, 0.000,
 
     ! quantum efficiencies, values of 0.08 & 0.04 are used for c3 and c4 plants, respectively
      alpha_phtsyn(1:3)   = 0.08, 0.08, 0.00,
@@ -1596,7 +1586,7 @@ kn(13:15) = 0.50, 0.50, 0.00,
      bb(10:12) = 0.01, 0.04, 0.01,
      bb(13:15) =  0.01, 0.01, 0.00,
 
-     ! parameter vpd0 used in leuning type photosynthesis - stomatal conductance coupling, in pascals
+    ! parameter vpd0 used in leuning type photosynthesis - stomatal conductance coupling, in pascals
      vpd0(1:3)   = 2000., 2000., 0.000,
      vpd0(4:6)   = 2000., 2000., 2000.,
      vpd0(7:9)   = 1500., 1500., 0.000,
@@ -1657,7 +1647,7 @@ kn(13:15) = 0.50, 0.50, 0.00,
       rmlcoeff(4:6)   = 0.025, 0.013, 0.015,
       rmlcoeff(7:9)   = 0.015, 0.025, 0.000,
       rmlcoeff(10:12) = 0.013, 0.025,  0.015,
-      rmlcoeff(13:15) = 0.025, 0.020,  0.000, 
+      rmlcoeff(13:15) = 0.015, 0.015,  0.000,
 
     ! additional parameters for two-leaf model leaf angle distribution
       chi(1:3)   = 0.01,  0.01, 0.00,

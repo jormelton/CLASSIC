@@ -29,7 +29,7 @@ passon = False
 print('The following questions are to make sure no mistakes were made.')
 changelog=input("Did you edit the CHANGELOG.md for your changes? (y/n)")
 if changelog == "y":
-  newfilename = input("Does the newly edited file retain the old name structure (??_???_init.nc) (n/y)")
+  newfilename = input("Does the newly edited file retain the old name structure (??-???_init.nc) (n/y)")
   if newfilename == "y":
     safetocdl = input("Is it safe to generate new cdl files from the init netcdfs, i.e. you don't have any edited cdls lying around?(n/y)")
     if safetocdl == "y":
@@ -39,7 +39,7 @@ def find_files(directory, pattern):
   for root, dirs, files in os.walk(directory):
     for basename in files:
       if fnmatch.fnmatch(basename, pattern):
-        filename = os.path.join(root, basename)
+        filename = root
         yield filename
 
 if passon:

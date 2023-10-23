@@ -50,7 +50,10 @@ contains
     if (argcount /= 2) then
       write( * , * )'Usage is as follows'
       write( * , * )' '
-      write( * , * )'bin/CLASSIC joboptions_file longitude/{longitude}/latitude/{latitude}'
+      write( * , * )'bin/CLASSIC* joboptions_file longitude/{longitude}/latitude/{latitude}'
+      write( * , * )' '
+      write( * , * )' Where bin/CLASSIC* is the actual executable option chosen, e.g.'
+      write( * , * )' bin/CLASSIC_serial'
       write( * , * )' '
       write( * , * )' - joboptions_file - an example is '
       write( * , * )'  configurationFiles/template_job_options_file.txt.'
@@ -195,6 +198,7 @@ contains
     logical, pointer :: blackCdepon
     logical, pointer :: blackCtransientDep
     integer, pointer :: fixedYearBCDep
+    logical, pointer :: KsatScalaron
 
     ! -------------
     ! Output switches
@@ -297,6 +301,7 @@ contains
         blackCtransientDep, &
         blackCarbonFile, &
         fixedYearBCDep, &
+        KsatScalaron, &
         output_directory, &
         xmlFile, &
         doperpftoutput, &
@@ -396,6 +401,7 @@ contains
     blackCdepon     => c_switch%blackCdepon
     blackCtransientDep => c_switch%blackCtransientDep
     fixedYearBCDep => c_switch%fixedYearBCDep
+    KsatScalaron    => c_switch%KsatScalaron
     leap            => c_switch%leap
     jhhstd          => c_switch%jhhstd
     jhhendd         => c_switch%jhhendd

@@ -236,6 +236,7 @@ module ctemStateVars
     logical :: blackCdepon          ! If true, include consideration of black carbon deposition in snow processes (4-band scheme)
     logical :: blackCtransientDep   ! If true, allow time-varying black carbon deposition flux in snow processes (4-band scheme)
     integer :: fixedYearBCDep       ! set the year to use for black carbon deposition flux if blackCtransientDep is false.
+    logical :: KsatScalaron         ! If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT)
 
   end type ctem_switches
 
@@ -246,6 +247,8 @@ module ctemStateVars
   type veg_rot
 
     logical, dimension(nlat,nmos,icc) :: pftexist  !< logical array indicating pfts exist(t) or not(f)
+    real, dimension(nlat,nmos,icc) :: cc        !< colonization rate
+    real, dimension(nlat,nmos,icc) :: mm        !< mortality rate
     integer, dimension(nlat,nmos,icc) :: lfstatus  !< leaf phenology status
     integer, dimension(nlat,nmos,icc) :: pandays   !< days with positive net photosynthesis(an) for use in
     !< the phenology subroutine
@@ -868,7 +871,6 @@ module ctemStateVars
 
     real, dimension(ilg,icc) :: geremort !< growth efficiency related mortality (1/day)
     real, dimension(ilg,icc) :: intrmort !< intrinsic (age related) mortality (1/day)
-    real, dimension(ilg,icc) :: lambda   !< Used to determine the colonization rate
     real, dimension(ilg,icc) :: cc       !< colonization rate & mortality rate
     real, dimension(ilg,icc) :: mm       !< colonization rate & mortality rate
 
@@ -999,6 +1001,11 @@ module ctemStateVars
     real, dimension(nlat,nmos,icc) :: rootdpth_mo   !<
     real, dimension(nlat,nmos,icc) :: litrfallveg_mo !<
     real, dimension(nlat,nmos,iccp2) :: humiftrsveg_mo !<
+    real, dimension(nlat,nmos,icc) :: tltrleaf_mo !<
+    real, dimension(nlat,nmos,icc) :: tltrstem_mo !<
+    real, dimension(nlat,nmos,icc) :: tltrroot_mo !<
+    real, dimension(nlat,nmos,icc) :: cc_mo        !<
+    real, dimension(nlat,nmos,icc) :: mm_mo        !<
     real, dimension(nlat,nmos,icc) :: npp_mo        !<
     real, dimension(nlat,nmos,icc) :: gpp_mo        !<
     real, dimension(nlat,nmos,icc) :: vcmax0_mo     !<
@@ -1145,6 +1152,9 @@ module ctemStateVars
 
     real, dimension(nlat) :: litrfall_mo_g !<
     real, dimension(nlat) :: humiftrs_mo_g !<
+    real, dimension(nlat) :: tltrleaf_mo_g !<
+    real, dimension(nlat) :: tltrstem_mo_g !<
+    real, dimension(nlat) :: tltrroot_mo_g !<
     real, dimension(nlat) :: npp_mo_g      !<
     real, dimension(nlat) :: gpp_mo_g      !<
     real, dimension(nlat) :: vcmax0_mo_g   !<
@@ -1276,6 +1286,10 @@ module ctemStateVars
     real, dimension(nlat,nmos) :: rootmasss_mo_t   !<
     real, dimension(nlat,nmos) :: litrfall_mo_t !<
     real, dimension(nlat,nmos) :: humiftrs_mo_t !<
+    real, dimension(nlat,nmos) :: tltrleaf_mo_t !<
+    real, dimension(nlat,nmos) :: tltrstem_mo_t !<
+    real, dimension(nlat,nmos) :: tltrroot_mo_t !<
+
     real, dimension(nlat,nmos) :: npp_mo_t      !<
     real, dimension(nlat,nmos) :: gpp_mo_t      !<
     real, dimension(nlat,nmos) :: vcmax0_mo_t      !<
@@ -1422,6 +1436,8 @@ module ctemStateVars
     real, dimension(nlat,nmos,icc) :: rootmass_yr  !<
     real, dimension(nlat,nmos,icc) :: rootmass_NS_yr  !<
     real, dimension(nlat,nmos,icc) :: rootmasss_yr   !<
+    real, dimension(nlat,nmos,icc) :: cc_yr       !<
+    real, dimension(nlat,nmos,icc) :: mm_yr       !<
     real, dimension(nlat,nmos,icc) :: npp_yr       !<
     real, dimension(nlat,nmos,icc) :: gpp_yr       !<
     real, dimension(nlat,nmos,icc) :: vcmax0_yr      !<
@@ -1433,6 +1449,7 @@ module ctemStateVars
     real, dimension(nlat,nmos,icc) :: re_alloc_sr2l_yr !<
     real, dimension(nlat,nmos,icc) :: vgbiomas_yr  !<
     real, dimension(nlat,nmos,icc) :: autores_yr   !<
+    real, dimension(nlat,nmos,icc) :: rmrveg_yr   !<
     real, dimension(nlat,nmos,iccp1) :: totcmass_yr !<
     real, dimension(nlat,nmos,iccp1) :: nh4_mass_yr     !<
     real, dimension(nlat,nmos,iccp1) :: no3_mass_yr     !<
@@ -1581,6 +1598,7 @@ module ctemStateVars
     real, dimension(nlat) :: nbp_yr_g      !<
     real, dimension(nlat) :: hetrores_yr_g !<
     real, dimension(nlat) :: autores_yr_g  !<
+    real, dimension(nlat) :: rmrveg_yr_g  !<
     real, dimension(nlat) :: litrfall_yr_g    !<
     real, dimension(nlat) :: vgbiomas_yr_g !<
     real, dimension(nlat) :: totcmass_yr_g !<
@@ -1712,6 +1730,7 @@ module ctemStateVars
     real, dimension(nlat,nmos) :: re_alloc_sr2l_yr_t !<
     real, dimension(nlat,nmos) :: vgbiomas_yr_t !<
     real, dimension(nlat,nmos) :: autores_yr_t  !<
+    real, dimension(nlat,nmos) :: rmrveg_yr_t  !<
     real, dimension(nlat,nmos) :: totcmass_yr_t !<
     real, dimension(nlat,nmos) :: nh4_mass_yr_t    !<
     real, dimension(nlat,nmos) :: no3_mass_yr_t    !<
@@ -2223,6 +2242,9 @@ contains
       ctem_grd_mo%soilcres_mo_g(i,1:ignd)=0.0
       ctem_grd_mo%litrfall_mo_g(i) = 0.0
       ctem_grd_mo%humiftrs_mo_g(i) = 0.0
+      ctem_grd_mo%tltrleaf_mo_g(i) = 0.0
+      ctem_grd_mo%tltrstem_mo_g(i) = 0.0
+      ctem_grd_mo%tltrroot_mo_g(i) = 0.0
       ctem_grd_mo%emit_co2_mo_g(i) = 0.0
       ctem_grd_mo%emit_co_mo_g(i) = 0.0
       ctem_grd_mo%emit_ch4_mo_g(i) = 0.0
@@ -2328,6 +2350,9 @@ contains
         ctem_tile_mo%soilcres_mo_t(i,m,1:ignd)=0.0
         ctem_tile_mo%litrfall_mo_t(i,m) = 0.0
         ctem_tile_mo%humiftrs_mo_t(i,m) = 0.0
+        ctem_tile_mo%tltrleaf_mo_t(i,m) = 0.0
+        ctem_tile_mo%tltrstem_mo_t(i,m) = 0.0
+        ctem_tile_mo%tltrroot_mo_t(i,m) = 0.0
         ctem_tile_mo%emit_co2_mo_t(i,m) = 0.0
         ctem_tile_mo%emit_co_mo_t(i,m) = 0.0
         ctem_tile_mo%emit_ch4_mo_t(i,m) = 0.0
@@ -2414,6 +2439,8 @@ contains
         do j = 1,icc
           ! per pft
           ctem_mo%laimaxg_mo(i,m,j) = 0.0
+          ctem_mo%cc_mo(i,m,j) = 0.0
+          ctem_mo%mm_mo(i,m,j) = 0.0
           ctem_mo%npp_mo(i,m,j) = 0.0
           ctem_mo%gpp_mo(i,m,j) = 0.0
           ctem_mo%vcmax0_mo(i,m,j) = 0.0
@@ -2432,6 +2459,9 @@ contains
           ctem_mo%soilcres_mo(i,m,j,1:ignd)=0.0
           ctem_mo%litrfallveg_mo(i,m,j) = 0.0
           ctem_mo%humiftrsveg_mo(i,m,j) = 0.0
+          ctem_mo%tltrleaf_mo(i,m,j) = 0.0
+          ctem_mo%tltrstem_mo(i,m,j) = 0.0
+          ctem_mo%tltrroot_mo(i,m,j) = 0.0
           ctem_mo%emit_co2_mo(i,m,j) = 0.0
           ctem_mo%emit_co_mo(i,m,j) = 0.0
           ctem_mo%emit_ch4_mo(i,m,j) = 0.0
@@ -2618,6 +2648,7 @@ contains
       ctem_grd_yr%nbp_yr_g(i) = 0.0
       ctem_grd_yr%hetrores_yr_g(i) = 0.0
       ctem_grd_yr%autores_yr_g(i) = 0.0
+      ctem_grd_yr%rmrveg_yr_g(i) = 0.0
       ctem_grd_yr%litrfall_yr_g(i) = 0.0
       ctem_grd_yr%emit_co2_yr_g(i) = 0.0
       ctem_grd_yr%emit_co_yr_g(i) = 0.0
@@ -2753,6 +2784,7 @@ contains
         ctem_tile_yr%nbp_yr_t(i,m) = 0.0
         ctem_tile_yr%hetrores_yr_t(i,m) = 0.0
         ctem_tile_yr%autores_yr_t(i,m) = 0.0
+        ctem_tile_yr%rmrveg_yr_t(i,m) = 0.0
         ctem_tile_yr%litrfall_yr_t(i,m) = 0.0
         ctem_tile_yr%emit_co2_yr_t(i,m) = 0.0
         ctem_tile_yr%emit_co_yr_t(i,m) = 0.0
@@ -2873,6 +2905,8 @@ contains
           ctem_yr%vgbiomas_yr(i,m,j) = 0.0
           ctem_yr%totcmass_yr(i,m,j) = 0.0
           ctem_yr%veghght_yr(i,m,j) = 0.0
+          ctem_yr%cc_yr(i,m,j) = 0.0
+          ctem_yr%mm_yr(i,m,j) = 0.0
           ctem_yr%npp_yr(i,m,j) = 0.0
           ctem_yr%gpp_yr(i,m,j) = 0.0
           ctem_yr%vcmax0_yr(i,m,j) = 0.0
@@ -2886,6 +2920,7 @@ contains
           ctem_yr%nbp_yr(i,m,j) = 0.0
           ctem_yr%hetrores_yr(i,m,j) = 0.0
           ctem_yr%autores_yr(i,m,j) = 0.0
+          ctem_yr%rmrveg_yr(i,m,j) = 0.0
           ctem_yr%litrfall_yr(i,m,j) = 0.0
           ctem_yr%emit_co2_yr(i,m,j) = 0.0
           ctem_yr%emit_co_yr(i,m,j) = 0.0
@@ -3137,6 +3172,7 @@ contains
     print *, 'IALG ', c_switch%IALG
     print *, 'isnoalb ', c_switch%isnoalb
     print *, 'alb4BandParamsFile ', c_switch%alb4BandParamsFile
+    print *, 'KsatScalaron ', c_switch%KsatScalaron
 
     print *, 'pftexist ', vrot%pftexist
     print *, 'lfstatus ', vrot%lfstatus
@@ -3668,7 +3704,6 @@ contains
     print *, 'defctcur ', vgat%defctcur
     print *, 'geremort ', vgat%geremort
     print *, 'intrmort ', vgat%intrmort
-    print *, 'lambda ', vgat%lambda
     print *, 'cc ', vgat%cc
     print *, 'mm ', vgat%mm
     print *, 'pftexist ', vgat%pftexist
@@ -3741,6 +3776,9 @@ contains
     print *, 'rootdpth_mo ', ctem_mo%rootdpth_mo
     print *, 'litrfallveg_mo ', ctem_mo%litrfallveg_mo
     print *, 'humiftrsveg_mo ', ctem_mo%humiftrsveg_mo
+    print *, 'tltrleaf_mo ', ctem_mo%tltrleaf_mo
+    print *, 'tltrstem_mo ', ctem_mo%tltrstem_mo
+    print *, 'tltrroot_mo ', ctem_mo%tltrroot_mo
     print *, 'npp_mo ', ctem_mo%npp_mo
     print *, 'gpp_mo ', ctem_mo%gpp_mo
     print *, 'vcmax0_mo ', ctem_mo%vcmax0_mo
@@ -3872,6 +3910,9 @@ contains
     print *, 'nvgbiomas_mo_g ', ctem_grd_mo%nvgbiomas_mo_g
     print *, 'litrfall_mo_g ', ctem_grd_mo%litrfall_mo_g
     print *, 'humiftrs_mo_g ', ctem_grd_mo%humiftrs_mo_g
+    print *, 'tltrleaf_mo_g ', ctem_grd_mo%tltrleaf_mo_g
+    print *, 'tltrstem_mo_g ', ctem_grd_mo%tltrstem_mo_g
+    print *, 'tltrroot_mo_g ', ctem_grd_mo%tltrroot_mo_g
     print *, 'npp_mo_g ', ctem_grd_mo%npp_mo_g
     print *, 'gpp_mo_g ', ctem_grd_mo%gpp_mo_g
     print *, 'vcmax0_mo_g ', ctem_grd_mo%vcmax0_mo_g
@@ -3985,6 +4026,9 @@ contains
     print *, 'rootmasss_mo_t ', ctem_tile_mo%rootmasss_mo_t
     print *, 'litrfall_mo_t ', ctem_tile_mo%litrfall_mo_t
     print *, 'humiftrs_mo_t ', ctem_tile_mo%humiftrs_mo_t
+    print *, 'tltrleaf_mo_t ', ctem_tile_mo%tltrleaf_mo_t
+    print *, 'tltrstem_mo_t ', ctem_tile_mo%tltrstem_mo_t
+    print *, 'tltrroot_mo_t ', ctem_tile_mo%tltrroot_mo_t
     print *, 'npp_mo_t ', ctem_tile_mo%npp_mo_t
     print *, 'gpp_mo_t ', ctem_tile_mo%gpp_mo_t
     print *, 'vcmax0_mo_t ', ctem_tile_mo%vcmax0_mo_t
@@ -4122,6 +4166,7 @@ contains
     print *, 're_alloc_sr2l_yr ', ctem_yr%re_alloc_sr2l_yr
     print *, 'vgbiomas_yr ', ctem_yr%vgbiomas_yr
     print *, 'autores_yr ', ctem_yr%autores_yr
+    print *, 'rmrveg_yr ', ctem_yr%rmrveg_yr
     print *, 'totcmass_yr ', ctem_yr%totcmass_yr
     print *, 'nh4_mass_yr ', ctem_yr%nh4_mass_yr
     print *, 'no3_mass_yr ', ctem_yr%no3_mass_yr
@@ -4280,6 +4325,7 @@ contains
     print *, 're_alloc_sr2l_yr_t ', ctem_tile_yr%re_alloc_sr2l_yr_t
     print *, 'vgbiomas_yr_t ', ctem_tile_yr%vgbiomas_yr_t
     print *, 'autores_yr_t ', ctem_tile_yr%autores_yr_t
+    print *, 'rmrveg_yr_t ', ctem_tile_yr%rmrveg_yr_t
     print *, 'totcmass_yr_t ', ctem_tile_yr%totcmass_yr_t
     print *, 'nh4_mass_yr_t ', ctem_tile_yr%nh4_mass_yr_t
     print *, 'no3_mass_yr_t ', ctem_tile_yr%no3_mass_yr_t

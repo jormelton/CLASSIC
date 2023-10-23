@@ -23,16 +23,16 @@
 
     ! Meteorological forcing files. 
     ! For site-level simulations as long as you provide meteorology on the same timestep as the model physics (typically 
-    ! 30 minutes) your meteorology will be used as is. If you have no diffuse shortwave radiation file use 'NIL'.
-      metFileFss = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.2.5d/tswrf_crujra.v2.2.5d_1700_2020.nc',        !< location of the incoming total shortwave radiation meteorology file
+    ! 30 minutes) your meteorology will be used as is. 
+      metFileFss = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.4.5d/tswrf_crujra_v2.4.5d_T63_1700_2022.nc',        !< location of the incoming total shortwave radiation meteorology file
       metFilefracFsf = '',        !< location of the incoming diffuse fraction of total shortwave radiation meteorology file (if none set empty like '')
-      metFileFdl = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.2.5d/dlwrf_crujra.v2.2.5d_1700_2020.nc',        !< location of the incoming longwave radiation meteorology file
-      metFilePre = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.2.5d/pre_crujra.v2.2.5d_1700_2020.nc',        !< location of the precipitation meteorology file
+      metFileFdl = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.4.5d/dlwrf_crujra_v2.4.5d_T63_1700_2022.nc',        !< location of the incoming longwave radiation meteorology file
+      metFilePre = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.4.5d/pre_crujra_v2.4.5d_T63_1700_2022.nc',        !< location of the precipitation meteorology file
       metFileSnow = '',        !< location of the snow meteorology file (if none set empty like '')
-      metFileTa = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.2.5d/tmp_crujra.v2.2.5d_1700_2020.nc'         !< location of the air temperature meteorology file
-      metFileQa = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.2.5d/spfh_crujra.v2.2.5d_1700_2020.nc',         !< location of the specific humidity meteorology file
-      metFileUv = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.2.5d/wind_crujra.v2.2.5d_1700_2020.nc',         !< location of the wind speed meteorology file
-      metFilePres = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.2.5d/pres_crujra.v2.2.5d_1700_2020.nc',       !< location of the atmospheric pressure meteorology file
+      metFileTa = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.4.5d/tmp_crujra_v2.4.5d_T63_1700_2022.nc'         !< location of the air temperature meteorology file
+      metFileQa = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.4.5d/spfh_crujra_v2.4.5d_T63_1700_2022.nc',         !< location of the specific humidity meteorology file
+      metFileUv = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.4.5d/wind_crujra_v2.4.5d_T63_1700_2022.nc',         !< location of the wind speed meteorology file
+      metFilePres = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.4.5d/pres_crujra_v2.4.5d_T63_1700_2022.nc',       !< location of the atmospheric pressure meteorology file
 
 
 ! Initialization and restart files
@@ -56,7 +56,9 @@
                                 !True will keep the peat depth set to the sdep value. This can be used for spinup to ensure
                                 ! that the disequilibrium between the peatland and the driving climate, time period 
                                 ! since the peatland initiation, or sub-grid heterogeneity impacts don't adversely impact the ability 
-                                ! of the model to spinup. This should not be kept true for transient simulations.
+                                ! of the model to spinup. This should .false. for transient simulations. Keep in mind you need 
+                                ! to do a difference between a run with transient climate and one without to determine impact of 
+                                ! the model responding to the newly dynamic peat depth.
                                 
     ! Model tracer 
         useTracer = 0 ,     ! **NOT OPERATIONAL -> keep useTracer = 0.
@@ -70,7 +72,7 @@
 
     !CO2 switches:
         transientCO2 = .true. , ! Read in time varying CO2 concentration from CO2File or if set to false then use only the year of fixedYearCO2 value
-        CO2File = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/CO2/TRENDY_v11_CO2_1700-2021_GCP2022.nc' ,
+        CO2File = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/CO2/TRENDY_v12_CO2_1700-2022_GCP2023.nc' ,
         fixedYearCO2 = 1850 ,   ! If transientCO2 = .true., this is ignored.
 
     !CH4 switches:
@@ -78,7 +80,7 @@
         doMethane = .false., ! If set to .true., a methane file should be specified below.
 
           ! Read in of atmospheric methane concentration for soil CH4 uptake. 
-          transientCH4 = .true. , ! Read in time varying CH4 concentration from CH4File or if set to false then use only the year of fixedYearCH4 value
+          transientCH4 = .false. , ! Read in time varying CH4 concentration from CH4File or if set to false then use only the year of fixedYearCH4 value
           CH4File = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/CH4/CH4_1700_2020_for_GCP_2021.nc',
           fixedYearCH4 = 1850 ,   !If transientCH4 = .true., this is ignored.
 
@@ -97,11 +99,11 @@
         dofire = .true. ,               ! If true the fire disturbance parameterization is turned on.
 
             transientPOPD = .false. ,    ! Read in time varying population density from POPDFile or if set to false then use only the year of fixedYearPOPD.
-            POPDFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/population/global/1deg/popd_trendy_v11_1700_2023_1deg.nc' ,
+            POPDFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/population/global/T63/popd_trendy_v12_1700_2023_t63.nc' ,
             fixedYearPOPD = 1700 ,      ! If transientPOPD = .true., this is ignored.
 
             transientLGHT= .false.      !use lightning strike time series, otherwise use fixedYearLGHT
-            LGHTFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/lightning/global/1deg/lisotd_1995_2014_climtlgl_lghtng_for_2014_chunked_1deg.nc' , ! Location of the netcdf file containing lightning strike values
+            LGHTFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/lightning/global/T63/lightning_noLeapDays_16010101-21001231.nc' , ! Location of the netcdf file containing lightning strike values
             fixedYearLGHT = 2010 ,    ! set the year to use for lightning strikes if transientLGHT is false.
 
     ! Competition switches:
@@ -119,7 +121,7 @@
         ! not updated beyond the initial read in of landcover for fixedYearLUC, or if -9999 then the LUCFile is
         ! not used at all.
         lnduseon = .false. ,
-        LUCFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/landcover/global/1deg/ESA_CCI_land_cover_with_LUH_TRENDY_v11_crops_9_PFTs_1deg_1700_2021.nc'
+        LUCFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/landcover/global/T63/ESA_CCI_land_cover_with_LUH_TRENDY_v12_crops_9_PFTs_T63_1700_2022.nc'
         fixedYearLUC = 1850 ,
 
     ! Nitrogen cycle switches:
@@ -128,13 +130,13 @@
        ! Fertilizer:
           fertilizeron = .true. ,
           transientFER = .false. ,  ! Read in time varying N fertilizer from FERFile or if set to false then use only the year of fixedYearFER.
-          FERFile = '/space/hall5/sitestore/eccc/crd/ccrn/users/skg001/input_process/TRENDY_N_input_process/process_nfer/nfer_total_final_1deg.nc',
+          FERFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/nitrogen/global/T63/nfer_TRENDYv12_t63.nc',
           fixedYearFER = 1850 ,
        
        ! Deposition:
           depositionon = .true. ,
           transientDEP = .false. ,  ! Read in time varying N deposition from DEPFile or if set to false then use only the year of fixedYearDEP.
-          DEPFile = '/space/hall5/sitestore/eccc/crd/ccrn/users/skg001/input_process/TRENDY_N_input_process/process_ndep/ndep_total_final_1deg.nc',
+          DEPFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/nitrogen/global/T63/ndep_TRENDYv12_t63.nc',
           fixedYearDEP = 1850 ,
 
 ! Physics switches:
@@ -186,6 +188,9 @@
             blackCtransientDep = .false. ,  ! Read in time varying black carbon deposition from DEPblackCarbonFileFile or if set to false then use only the year of fixedYearBCDep.
             blackCarbonFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/lbw001/data/bc_CanESM5/', ! Black carbon deposition flux file. If isnoalb = 0, this can be left empty.
             fixedYearBCDep = 1850 ,  ! set the year to use for black carbon deposition flux if blackCtransientDep is false.
+
+    ! Saturated soil hydraulic conductivity (Ksat) scalar for reduction with depth
+        KsatScalaron = .false. ,  ! If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT) in soilProperties.f90
 
  ! Iteration scheme
     ! ITC, ITCG and ITG are switches to choose the iteration scheme to be used in calculating the canopy or ground surface temperature
