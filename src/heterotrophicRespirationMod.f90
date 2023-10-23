@@ -107,7 +107,7 @@ contains
     ! initialization ends
     do i = il1,il2
       ! Quick warning check to make sure only fens and bogs are considered as presently 
-      ! formulated. If other systems are considered (such as moss on uplands), this scheme 
+      ! formulated. If other systems are considered (such as moss on uplands), this scheme        ! Rose: needs to be adapted!!!
       ! will need to be adapted so stop the user now.
       if (ipeatland(i) > 3) then 
         print*,'Error: heterotrophicRespiration - not yet setup for ipeatland > 3'          ! Rose: to change: >3
@@ -122,7 +122,7 @@ contains
     do j = 1,ignd
       do i = il1,il2
         if (isand(i,j) /= -3 .and. isand(i,j) /= -4) then ! for mineral or peat soils
-          if (ipeatland(i) == 0) then ! mineral soils
+          if (ipeatland(i) == 0 .or. ipeatland(i) == 3) then ! if mineral soils (no moss, or upland moss) then       ! Rose: feather mosses: also mineral soil
 
             ! We don't place a lower limit on psi as it is only used here and the
             ! value of psi <= psisat is just used to select a scomotrm value.
@@ -133,7 +133,7 @@ contains
               psi(i,j) = 10000.0
             end if
             
-          else ! peatlands
+          else ! peatlands                                                              ! Rose: only sphagnum/ipeatland = 1 or 2
             
             if ((thliq(i,j) + thice(i,j) + 0.01 < thpor(i,j) .and. &
                 tbar(i,j) < 273.16) & !freezing/frozen soils with some empty pore space 
@@ -166,7 +166,7 @@ contains
                                        / (log10(4.0) - log10(psisat(i,j))) )
             ! Now we distinguish the response of mineral soils from peat soils at high 
             ! soil moistures:
-            if (ipeatland(i) == 0) then ! mineral soils 
+            if (ipeatland(i) == 0 .or. ipeatland(i) == 3) then ! if mineral soils (no moss or upland moss) then 
               if (j ==1) then  ! only the litter at the surface (layer 1) are not impeded by too moist conditions.
                 ltrmoscl(i,j) = 1.0
               else ! otherwise assume same environment as soil C (hence impeded)
@@ -179,7 +179,7 @@ contains
           else if (psi(i,j) <= psisat(i,j)) then ! saturated conditions (impeded respiration)
             socmoscl(i,j) = 0.5
             ! Again we have a different response for litter in peatlands vs. mineral soils:
-            if (ipeatland(i) == 0) then !mineral soils 
+            if (ipeatland(i) == 0 .or. ipeatland(i) == 3) then !mineral soils 
               if (j ==1) then  ! only the litter at the surface is not impeded at all. 
                 ltrmoscl(i,j) = 1.0
               else ! otherwise assume same environment as soil C
@@ -243,7 +243,7 @@ contains
           ! Bare ground calculated only if there is some and it is not a 
           ! peatland tile. LUC product pools are only considered looking at mineral tiles
           ! and don't need a fractional area.
-          if (ipeatland(i) == 0 .and. (fg(i) > zero .or. j == iccp2)) then 
+          if ((ipeatland(i) == 0 .or. ipeatland(i) == 3) .and. (fg(i) > zero .or. j == iccp2)) then ! if (no moss OR upland moss) and (?) then
             ! 2.64 converts bsratelt_g from kg c/kg c.year to u-mol co2/kg c.s
             ltresveg(i,j,k) = ltrmoscl(i,k) * litrmass(i,j,k) * bsratelt_g  &
                               * 2.64 * q10funcLitr(i,k) * reduceatdepth(i,k)
@@ -265,7 +265,7 @@ contains
       !! are 3 - 4 cm thick) and their humification leads to peat soil carbon. The peat 
       !! soil carbon pool is of known depth but is not tracked per layer like mineral 
       !! soil carbon. If the peatland tiles is vegetated, 
-      if (ipeatland(i) > 0) then 
+      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then 
         
        !> Moss litter respiration for tiles with moss cover. Only the first layer is 
        !! used in this calculation. 
@@ -378,7 +378,7 @@ contains
     soCResPeatTracer = 0.
 
     do i = il1,il2
-      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then          ! Rose: if (ipeatland(i) == 1 .or. ipeatland(i) == 2 .or. ipeatland == 3) then  ! (if peat accumulation in the uplands) 
+      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then          ! Rose: NO -> if (ipeatland(i) == 1 .or. ipeatland(i) == 2 .or. ipeatland == 3) then  ! (if peat accumulation in the uplands) 
 
         !> Calculate soil respiration from peat
 
@@ -730,7 +730,7 @@ contains
       end if
 
 
-      if (ipeatland(i) > 0) then                        ! if ipeatland = 1 or 2; see if ipeatland = 3, if peat/litter
+      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! if bog or fen then
     
         ! Both peatland fluxes (moss litter respiration and peat soil carbon respiration)
         ! are not tracked per layer so we just can add the tile values.
@@ -782,7 +782,7 @@ contains
           if (j < iccp1) then ! vegetated areas 
             litrmass(i,j,k) = litrmass(i,j,k) - (ltrestep * (1.0 + humicfac(sort(j))))
             hutrstep(i,j,k) = humicfac(sort(j)) * ltrestep
-          else ! bare ground pools 
+          else ! bare ground pools          ! if ipeat=3: humicfacmoss
             !> Adjust bareground and LUC pool litter mass and humification (non-peatlands).
             litrmass(i,j,k) = litrmass(i,j,k) - (ltrestep * (1.0 + humicfac_bg))
             hutrstep(i,j,k) = humicfac_bg * ltrestep              
@@ -847,7 +847,7 @@ contains
         end if 
       end do 
       ! For peatlands, we additionally add moss values to the grid (litter respiration and moss root respiration). 
-      if (ipeatland(i) > 0) then 
+      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! if bog or fen then
         humstepmoss(i) = humicfacmossTemp * ltrestepmoss(i)    ! kgC/m2/dt
         humiftrs(i)  = humiftrs(i) + humstepmoss(i) * (963.62 / deltat)! umol/m2/s    
         
