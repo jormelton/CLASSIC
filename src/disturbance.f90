@@ -102,11 +102,12 @@ contains
     integer, intent(in) :: sort(icc) !< index for correspondence between 9 pfts and size 12 of parameters vectors
     integer, intent(in) :: iday
     logical, intent(in) :: dofire !< boolean, if true allow fire, if false no fire
-    integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-    !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-    !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-    !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-    !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+    character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                      !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                      !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                      !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                      !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                      !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
 
     real, intent(in) :: thliq(ilg,ignd)    !< liquid soil moisture content
     real, intent(in) :: THLW(ilg,ignd)     !< wilting point soil moisture content
@@ -764,16 +765,13 @@ contains
             end if !for Ncycle_on
 
           !> Update the pools:
-          !gleafmas(i,j) = gleafmas(i,j) - glfltrdt(i,j) - glcaemls(i,j)
           gleafmas_ns(i,j) = gleafmas_ns(i,j)- glfltrdt_ns(i,j)- glcaemls_ns(i,j)
           gleafmas_s(i,j)  = gleafmas_s(i,j) - glfltrdt_s(i,j) - glcaemls_s(i,j)
           gleafmas(i,j) = gleafmas_ns(i,j) + gleafmas_s(i,j)
           bleafmas(i,j) = bleafmas(i,j) - blfltrdt(i,j) - blcaemls(i,j)
-          !stemmass(i,j) = stemmass(i,j) - stemltdt(i,j) - stcaemls(i,j)
           stemmass_ns(i,j) = stemmass_ns(i,j)- stemltdt_ns(i,j)- stcaemls_ns(i,j)
           stemmass_s(i,j)  = stemmass_s(i,j) - stemltdt_s(i,j) - stcaemls_s(i,j)
           stemmass(i,j) = stemmass_ns(i,j) + stemmass_s(i,j)
-          !rootmass(i,j) = rootmass(i,j) - rootltdt(i,j) - rtcaemls(i,j)
           rootmass_ns(i,j) = rootmass_ns(i,j)- rootltdt_ns(i,j)- rtcaemls_ns(i,j)
           rootmass_s(i,j)  = rootmass_s(i,j) - rootltdt_s(i,j) - rtcaemls_s(i,j)
           rootmass(i,j) = rootmass_ns(i,j) + rootmass_s(i,j)
@@ -829,7 +827,7 @@ contains
                                !- ltrnemls(i,j) + ltrnemls(i,j)
           end if !Ncycle_on
 
-          if (useTracer > 0) then
+          if (useTracer /= 'None') then
 
             ! The burned litter comes out of the first litter layer. Update it first here
             ! as later we change the tracerLitrMass value so doing it later would change
@@ -1021,11 +1019,12 @@ contains
     integer, intent(in) :: il1
     integer, intent(in) :: il2
     integer, intent(in) :: nilg       !< no. of grid cells in latitude circle (this is passed in as either ilg or nlat depending on mos/comp)
-    integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-    !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-    !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-    !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-    !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+    character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                      !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                      !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                      !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                      !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                      !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     integer, dimension(icc), intent(in) :: sort             !< index for correspondence between 9 ctem pfts and
     !< size 12 of parameter vectors
     real, dimension(nilg), intent(in) :: pvgbioms           !< initial veg biomass
@@ -1216,7 +1215,7 @@ contains
             nrootmass_ns(i,j) = nrootmass_ns(i,j) * term
             nrootmass_s(i,j)  = nrootmass_s(i,j)  * term
 
-            if (useTracer > 0) then ! Now same operation for tracer
+            if (useTracer /= 'None') then ! Now same operation for tracer
               tracerGLeafMass(i,j) = tracerGLeafMass(i,j) * term
               tracerBLeafMass(i,j) = tracerBLeafMass(i,j) * term
               tracerStemMass(i,j) = tracerStemMass(i,j) * term
@@ -1237,7 +1236,7 @@ contains
             do k = 1,ignd
                litr_lost(i,k)= litr_lost(i,k) + litrmass(i,j,k) * frac_chang
                soilc_lost(i,k)= soilc_lost(i,k) + soilcmas(i,j,k) * frac_chang
-              if (useTracer > 0) then ! Now same operation for tracer
+              if (useTracer /= 'None') then ! Now same operation for tracer
                 tracerLitrLost(i,k) = tracerLitrLost(i,k) + tracerLitrMass(i,j,k) * frac_chang
                 tracerSoilCLost(i,k) = tracerSoilCLost(i,k) + tracerSoilCMass(i,j,k) * frac_chang
               end if
@@ -1261,7 +1260,7 @@ contains
           do k = 1,ignd
              litrmass(i,iccp1,k) = (litrmass(i,iccp1,k)*pbarefra(i) + litr_lost(i,k)) / barefrac(i)
              soilcmas(i,iccp1,k) = (soilcmas(i,iccp1,k)*pbarefra(i) + soilc_lost(i,k)) / barefrac(i)
-            if (useTracer > 0) then ! Now same operation for tracer
+            if (useTracer /= 'None') then ! Now same operation for tracer
               tracerLitrMass(i,iccp1,k) = (tracerLitrMass(i,iccp1,k) * pbarefra(i) &
                                           + tracerLitrLost(i,k)) / barefrac(i)
               tracerSoilCMass(i,iccp1,k) = (tracerSoilCMass(i,iccp1,k) * pbarefra(i) &

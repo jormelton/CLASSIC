@@ -44,8 +44,9 @@ contains
                    lystmmas, lyrotmas, lmaxt, smaxt, rmaxt, & ! In/ Out
                    lygleafmasmax, lystemmassmax, lyrootmassmax, & ! In/ Out
                    tymaxlai, vgbiomas, & ! In/ Out
-                   gavgltms, gavgscms, stmhrlos, slai, & ! In/ Out
-                   bmasveg, cmasvegc, colddays_leaffall, colddays_harvest, rothrlos, & ! In/ Out
+                   gavgltms, gavgscms, stmhrlos, tracerStmhrlos, slai, & ! In/ Out
+                   bmasveg, cmasvegc, colddays_leaffall, & ! In/Out
+                   colddays_harvest, rothrlos, tracerRothrlos, & ! In/ Out
                    fcanmx, alvisc, alnirc, gavglai, & ! In/ Out
                    Cmossmas, litrmsmoss, peatdep, peatSoilC, fcancmx, &! In/ Out
                    geremort, intrmort, pstemmass, pgleafmass, &! In/ Out
@@ -195,11 +196,12 @@ contains
     real, dimension(ilg,ignd), intent(in) :: THLW           !<
     real, dimension(ilg), intent(in) :: maxAnnualActLyr     !< Active layer depth maximum over the e-folding period specified by parameter eftime (m).
     real, intent(in) :: tracerCO2(:)       !< Tracer CO2 value read in from tracerCO2File, units vary (simple: ppm, 14C \f$\Delta ^{14}C\f$)
-    integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-                                      !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-                                      !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-                                      !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-                                      !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+    character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                          !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                          !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                          !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                          !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                          !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     logical, intent(in) :: useStaticPeatDep  !< True will keep the peat depth at the sdep value. This is used for spinup to ensure
                                               !! that the disequilibrium between the peatland and the driving climate, time period 
                                               !! since the peatland initiation, or sub-grid heterogeneity impacts don't adversely impact the ability 
@@ -285,6 +287,8 @@ contains
     real, dimension(ilg,icc), intent(inout) :: flhrloss_s   !< fall or harvest loss for deciduous trees and crops, respectively, structural \f$(kg C/m^2)\f$
     real, dimension(ilg,icc), intent(inout) :: stmhrlos     !< stem harvest loss for crops, \f$(kg C/m^2)\f$
     real, dimension(ilg,icc), intent(inout) :: rothrlos     !< root death as crops are harvested, \f$(kg C/m^2)\f$
+    real, dimension(ilg,icc), intent(inout) :: tracerStmhrlos !< tracer stem harvest loss for crops, \f$(kg C/m^2)\f$
+    real, dimension(ilg,icc), intent(inout) :: tracerRothrlos !< tracer root death as crops are harvested, \f$(kg C/m^2)\f$
     real, dimension(ilg,icc), intent(inout) :: grwtheff     !< growth efficiency. change in biomass per year per unit max. lai (\f$(kg C/m^2)\f$)/(m2/m2),
     !< for use in mortality subroutine
     real, dimension(ilg,icc), intent(inout) :: lystmmas     !< stem mass at the end of last year
@@ -638,7 +642,7 @@ contains
     sort = genSortIndex()
 
     !> Set up the tracer for today
-    if (useTracer > 0) call prepTracer(il1,il2,ilg,tracerCO2, & ! In
+    if (useTracer /= 'None') call prepTracer(il1,il2,ilg,tracerCO2, & ! In
         &                              tracerValue) ! Out
 
     if (PFTCompetition) then
@@ -778,13 +782,14 @@ contains
     !! Find stem and root maintenance respiration in umol co2/m2/sec
     !! If the tracer is being calculated then we also determine the
     !! tracer flux.
+    print*,'line 782:',rootmass(1,8),tracerRootMass(1,8)
     call mainres(fcancmx, fc, stemmass, rootmass, & ! In
                  il1, il2, ilg, leapnow, & ! In
                  ta, tbar, rmatctem, sort, isand, & ! In
                  useTracer, tracerStemMass, tracerRootMass, & ! In
                  rmsveg, rmrveg, roottemp, & ! Out
                  rmsTracer, rmrTracer) ! Out
-
+    print*,'line 789:',rootmass(1,8),tracerRootMass(1,8)
     !> Calculate NPP (net primary productivity), difference between GPP and
     !! autotrophic respriation, for each pft and tile. Also sets the net
     !! photosynthesis to be used by phenology and determines the total
@@ -827,7 +832,7 @@ contains
                             hetrsveg, litres, socres, hetrores, humtrsvg, soilresp, & ! Out
                             humiftrs, litrfallmoss, ltrestepmoss, &
                             humstepmoss, socrestep) ! Out
-
+    print*,'line 814:',rootmass(1,8),tracerRootMass(1,8)
     !> Calculate NEP (net ecosystem productivity), difference between NPP and
     !! heterotrophic respiration, for each pft and tile
     call calcNEP(il1, il2, ilg, nppveg, hetrsveg, fg, npp, hetrores, & ! In
@@ -871,8 +876,7 @@ contains
                                   tracerRootMass, tracerBLeafMass, & ! In/Out
                                   reprocost, ntchlveg, ntchsveg, ntchrveg, & ! Out
                                   repro_cost_g, tracerReproCost) ! Out
-
-
+    print*,'line 876:',rootmass(1,8),tracerRootMass(1,8)
     !! The phenology subroutine determines leaf status for each pft and calculates leaf litter.
     !! the phenology subroutine uses soil temperature (tbar) and root temperature. however,
     !! since CTEM doesn't make the distinction between canopy over ground, and canopy over
@@ -893,7 +897,6 @@ contains
                    flhrloss, flhrloss_ns, flhrloss_s, leaflitr, leaflitr_ns, leaflitr_s, & !In/Out
                    tracerLeafLitr) ! Out
 
-
     !> While leaf litter is calculated in the phenology subroutine, stem
     !! and root turnover is calculated in the turnoverStemRoot subroutine.
     call turnoverStemRoot(stemmass, stemmass_ns, stemmass_s, & ! In
@@ -901,11 +904,11 @@ contains
                           lfstatus, ailcg, & ! In
                           il1, il2, ilg, leapnow, useTracer, &! In
                           sort, fcancmx, tracerStemMass, tracerRootMass, &! In
-                          stmhrlos, rothrlos, & ! In/Out
+                          stmhrlos, rothrlos, tracerRothrlos, tracerStmhrlos, & ! In/Out
                           stemlitr, stemlitr_ns, stemlitr_s, & ! In/Out
                           rootlitr, rootlitr_ns, rootlitr_s, & ! In/Out
                           tracerStemLitr, tracerRootLitr) ! Out
-
+    print*,tracerLeafLitr(1,8),leaflitr(1,8)
     !> Update green leaf biomass for trees and crops, brown leaf biomass for grasses,
     !! stem and root biomass for litter deductions, and update litter pool with leaf
     !! litter calculated in the phenology subroutine and stem and root litter
@@ -923,11 +926,12 @@ contains
                              tracerGLeafMass, tracerBLeafMass, tracerLitrMass, & ! In/Out
                              tracerRootMass, tracerStemMass, & ! In/Out
                              tracerLeafLitr, tracerStemLitr, tracerRootLitr) ! In/Out
-
+    print*,'line 926:',rootmass(1,8),tracerRootMass(1,8)
     !> Call the mortality subroutine which calculates mortality due to reduced growth and aging.
     !! Exogenous mortality due to fire and other disturbances and the subsequent litter
     !! that is generated is calculated in the disturb subroutine.
     !!
+   
     !! Set maxage >0 in classicParams.f90 to switch on mortality due to age and
     !! reduced growth. Mortality is linked to the competition parameterization and generates bare fraction.
     call mortalty(stemmass, stemmass_ns, stemmass_s, rootmass, & ! In
@@ -966,7 +970,7 @@ contains
                               ngleafmas, ngleafmas_ns, ngleafmas_s, nbleafmas, & ! In/Out
                               tracerLitrMass, & ! In/Out
                               tracerStemMass, tracerRootMass, tracerGLeafMass, tracerBLeafMass) ! In/Out
-
+      print*,'line 970:',rootmass(1,8),tracerRootMass(1,8)
     else
       do j = 1,icc
         do i = il1,il2
@@ -1023,7 +1027,7 @@ contains
                      emit_n2o, emit_nh3, emit_pm25, emit_tpm, emit_tc, & ! Out (Secondary)
                      emit_oc, emit_bc, burnvegf, bterm_veg, & ! Out (Secondary)
                      mterm_veg, lterm, smfunc_veg) ! Out (Secondary)
-
+    print*,'line 1027:',rootmass(1,8),tracerRootMass(1,8)
     !> Calculate NBP (net biome production) for each pft by taking into account
     !! C emission losses. The disturbance routine produces emissions due to fire
     !! and while the land use change subroutine calculates emissions due to LUC.
@@ -1039,15 +1043,14 @@ contains
     !> Allow cryoturbation and bioturbation to move the soil C between
     !! layers. Since this is neither consuming nor adding C, this does not
     !! affect our C balance in balcar. There is also an internal C balance check.
-
     call turbation(il1, il2, delzw, zbotw, isand, &
                   maxAnnualActLyr, spinfast, ipeatland, &! In
                   litrmass, soilcmas)! In/Out
     
-    if (useTracer > 0) call turbation(il1, il2, delzw, zbotw, isand, &
+    if (useTracer /= "None") call turbation(il1, il2, delzw, zbotw, isand, &
                                       maxAnnualActLyr, spinfast, ipeatland, &! In
                                       tracerLitrMass, tracerSoilCMass) ! In/Out
-
+    print*,'line 1050:',rootmass(1,8),tracerRootMass(1,8)
     !> If there is a peat tile, update the moss carbon pool for npp and litterfall.
     if (any((ipeatland) > 0)) call updateMossC(Cmossmas,nppmosstep,litrfallmoss)
 
@@ -1093,9 +1096,9 @@ contains
                    plitrmsmoss, ltrestepmoss, humstepmoss, &
                    re_alloc_s2l, re_alloc_r2l, re_alloc_sr2l)
 
-      !> Check for mass balance for the tracer if the tracer is being used and
+      !> Check for mass balance for the tracer if the simple tracer is being used and
       !! doTracerBalance is true.
-      if (useTracer > 0 .and. doTracerBalance) call checkTracerBalance(il1, il2)
+      if (useTracer == 'Simple' .and. doTracerBalance) call checkTracerBalance(il1, il2)
 
     end if
 
@@ -1254,11 +1257,12 @@ contains
     integer, intent(in) :: il1             !< il1=1
     integer, intent(in) :: il2             !< il2=ilg (no. of grid cells in latitude circle)
     integer, intent(in) :: ilg
-    integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-    !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-    !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-    !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-    !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+    character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                          !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                          !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                          !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                          !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                          !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     real, intent(in) :: ancgveg(:,:)      !< net photosynthetic rate for CTEM's pfts
     integer, intent(in) :: lfstatus(:,:)  !< leaf phenology status
     real, intent(in) :: rmlcgveg(:,:)     !< leaf respiration rate for CTEM's pfts
@@ -1384,11 +1388,11 @@ contains
 
         nppveg(i,j) = nppveg(i,j) - rgveg(i,j)
         
-        if (useTracer > 0) then
+        if (useTracer /= 'None') then
           !> Determine the NPP for the tracer. To find the value of rml for the tracer
           !! we need to scale the 'normal' rml value by the proportion of tracer to
           !! 12C. Because the calculation of rml does not include leaf mass (only fpar
-          !! so by extentions LAI), there is no simple means to calculate tracerRML.
+          !! so by extention LAI), there is no simple means to calculate tracerRML.
           if (gleafmas(i,j) > 0.) then
             frac = tracerGLeafMass(i,j) / gleafmas(i,j)
           else
@@ -1402,13 +1406,8 @@ contains
           !! tracerValue.
           tracerGPP(i,j) = gppveg(i,j) * tracerValue(i)
 
-          !> And from that calculate the tracerNPP,which is what we are needing.
-          tracerNPP(i,j) = tracerGPP(i,j) - tracerRM
-
-          ! tracerRG = 0.
-          ! if (tracerNPP(i,j) > 0.) tracerRG = grescoef(sort(j)) * tracerNPP(i,j)
-
-          tracerNPP(i,j) = tracerNPP(i,j) - tracerRG(i,j)
+          !> And from that calculate the tracerNPP, which is what we are needing.
+          tracerNPP(i,j) = tracerGPP(i,j) - tracerRM - tracerRG(i,j)
 
         end if
 

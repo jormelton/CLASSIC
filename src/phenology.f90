@@ -73,11 +73,12 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
   integer, intent(in) :: iday                !< day of year
   integer, intent(in) :: isand(ilg,ignd)     !<
   logical, intent(in) :: leapnow             !< true if this year is a leap year. Only used if the switch 'leap' is true.
-  integer, intent(in) :: useTracer  !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-                                    !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-                                    !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-                                    !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-                                    !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+  character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                      !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                      !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                      !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                      !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                      !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
   integer, intent(in) :: sort(icc)           !< index for correspondence between 9 pfts and the 12 values in parameters vectors
   integer, intent(in) :: ipeatland(ilg)        !< Peatland flag, non-peatlands are 0.
   real, intent(in) :: ta(ilg)                !< air temperature, k
@@ -373,7 +374,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
                 flhrloss(i,j) = gleafmas(i,j) * (1.0 / flhrspan(2))
                 flhrloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 / flhrspan(2))
                 flhrloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 / flhrspan(2))
-                if (useTracer > 0) tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
+                if (useTracer /= 'None') tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
               else ! conditions are good
                 if (ailcg(i,j) < lfthrs(i,j)) then ! check if LAI is below the threshold (lfthrs)
                   if (befSummerSolstice(i)) then
@@ -394,7 +395,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
               flhrloss(i,j) = gleafmas(i,j) * (1.0 / flhrspan(2))
               flhrloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 / flhrspan(2))
               flhrloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 / flhrspan(2))
-              if (useTracer > 0) tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
+              if (useTracer /= 'None') tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
             else if (ailcg(i,j) > zero .and. ailcg(i,j) < lfthrs(i,j)) then
               lfstatus(i,j) = 1         ! switch to "max. growth" mode
             else if (ailcg(i,j) <= zero) then
@@ -405,19 +406,12 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
           else if (lfstatus(i,j) == 3) then ! leaf fall 
 
             if (ailcg(i,j) <= 0.01) then ! leaves are gone
-              lfstatus(i,j) = 4            ! go into "no leaves" mode, flhrloss later.
+              lfstatus(i,j) = 4            ! go into "no leaves" mode
               pandays(i,j) = 0
-              ! flhrloss(i,j) = 0.0  ! reset to 0.
-              ! flhrloss_ns(i,j) = 0.0
-              ! flhrloss_s(i,j)  = 0.0
-              ! if (useTracer > 0) tracerFlHrLoss(i,j) = 0.
             else ! still have leaves
               ! Check if conditions have improved enough to try resuming growth
               if (pandays(i,j) >= dayschk(j) .and. ta(i) > (coldthrs(1) + TFREZ)) then
-                ! reset the flhrloss
-                ! flhrloss(i,j) = 0.0  ! reset to 0.
-                ! flhrloss_ns(i,j) = 0.0
-                ! flhrloss_s(i,j)  = 0.0
+
                 if (ailcg(i,j) < lfthrs(i,j)) then
                   lfstatus(i,j) = 1      ! go into "max. growth" mode
                 else
@@ -427,13 +421,6 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
             end if
 
           else if (lfstatus(i,j) == 4) then ! no leaves
-
-            ! ! If a new PFT is ever started with lfstatus of 4, this makes sure 
-            ! ! these are correctly set.
-            ! flhrloss(i,j) = 0.0  ! reset to 0.
-            ! flhrloss_ns(i,j) = 0.0
-            ! flhrloss_s(i,j)  = 0.0
-            ! if (useTracer > 0) tracerFlHrLoss(i,j) = 0.
 
             if (pandays(i,j) >= dayschk(n) .and. ta(i) > (coldthrs(1) + TFREZ)) then
               ! Ok to switch to "max. growth" mode
@@ -495,7 +482,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
                 flhrloss(i,j) = gleafmas(i,j) * (1.0 / flhrspan(2))
                 flhrloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 / flhrspan(2))
                 flhrloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 / flhrspan(2))
-                if (useTracer > 0) tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
+                if (useTracer /= 'None') tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
               else ! conditions are good
                 if (ailcg(i,j) < lfthrs(i,j)) then ! check if LAI is below the threshold (lfthrs)
                   if (befSummerSolstice(i)) then
@@ -517,16 +504,12 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
               flhrloss(i,j) = gleafmas(i,j) * (1.0 / flhrspan(2))
               flhrloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 / flhrspan(2))
               flhrloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 / flhrspan(2))
-              if (useTracer > 0) tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
+              if (useTracer /= 'None') tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
             else if (ailcg(i,j) > zero .and. ailcg(i,j) < lfthrs(i,j)) then
               lfstatus(i,j) = 1         ! switch to "max. growth" mode
             else if (ailcg(i,j) <= zero) then
               lfstatus(i,j) = 4         ! switch to "no leaves" mode
               pandays(i,j) = 0
-              ! flhrloss(i,j) = 0.0 ! reset to 0
-              ! flhrloss_ns(i,j) = 0.0
-              ! flhrloss_s(i,j)  = 0.0
-              ! if (useTracer > 0) tracerFlHrLoss(i,j) = 0.
             end if
 
           else if (lfstatus(i,j) == 3) then ! leaf fall
@@ -534,18 +517,10 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
             if (ailcg(i,j) <= 0.01) then ! no leaves
               lfstatus(i,j) = 4            ! go into "no leaves" mode
               pandays(i,j) = 0
-              ! flhrloss(i,j) = 0.0
-              ! flhrloss_ns(i,j) = 0.0
-              ! flhrloss_s(i,j)  = 0.0
-              ! if (useTracer > 0) tracerFlHrLoss(i,j) = 0.
             else ! still have leaves
               ! Check if conditions have improved enough to continue growth
               if ((pandays(i,j) >= dayschk(j)) .and. ((roottemp(i,j) > (roothrsh + TFREZ)) .and. &
                 (daylngth(i) > 11.0))) then
-                ! ! reset flhrloss
-                ! flhrloss(i,j) = 0.0
-                ! flhrloss_ns(i,j) = 0.0
-                ! flhrloss_s(i,j)  = 0.0
                 if (ailcg(i,j) < lfthrs(i,j)) then
                   lfstatus(i,j) = 1      ! go into "max. growth" mode
                 else
@@ -555,13 +530,6 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
             end if 
 
           else if (lfstatus(i,j) == 4) then ! no leaves
-
-            ! ! If a new PFT is ever started with lfstatus of 4, this makes sure 
-            ! ! these are correctly set.
-            ! flhrloss(i,j) = 0.0  ! reset to 0.
-            ! flhrloss_ns(i,j) = 0.0
-            ! flhrloss_s(i,j)  = 0.0
-            ! if (useTracer > 0) tracerFlHrLoss(i,j) = 0.
 
             if (pandays(i,j) >= dayschk(n) .and. roottemp(i,j) > (roothrsh + TFREZ) .or. &
                 (daylngth(i) > 11.0 .and. roottemp(i,j) > (11.15 + TFREZ))) then
@@ -590,7 +558,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
                 flhrloss(i,j) = gleafmas(i,j) * (1.0 / flhrspan(2))
                 flhrloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 / flhrspan(2))
                 flhrloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 / flhrspan(2))
-                if (useTracer > 0) tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
+                if (useTracer /= 'None') tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
               else ! conditions are good
                 if (ailcg(i,j) < lfthrs(i,j)) then ! check if LAI is below the threshold (lfthrs)
                   if (befSummerSolstice(i)) then
@@ -615,7 +583,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
               flhrloss(i,j) = gleafmas(i,j) * (1.0 / flhrspan(2))
               flhrloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 / flhrspan(2))
               flhrloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 / flhrspan(2))
-              if (useTracer > 0) tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
+              if (useTracer /= 'None') tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
             else if (ailcg(i,j) > zero .and. ailcg(i,j) < lfthrs(i,j)) then
               lfstatus(i,j) = 1         ! switch to "max. growth" mode
             else if (ailcg(i,j) <= zero) then
@@ -629,15 +597,11 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
               lfstatus(i,j) = 4            ! go into "no leaves" mode              
               pandays(i,j) = 0
 
-              ! if (useTracer > 0) tracerFlHrLoss(i,j) = 0.
             else ! still have leaves
               ! Check if conditions have improved enough to try growing
               if ((pandays(i,j) >= dayschk(j)) .and. ((roottemp(i,j) > (roothrsh + TFREZ)) .and. &
                 (daylngth(i) > 11.0))) then
-                ! ! reset flhrloss
-                ! flhrloss(i,j) = 0.0
-                ! flhrloss_ns(i,j) = 0.0
-                ! flhrloss_s(i,j)  = 0.0
+
                 if (ailcg(i,j) < lfthrs(i,j)) then
                   lfstatus(i,j) = 1      ! go into "max. growth" mode
                 else
@@ -647,13 +611,6 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
             end if 
 
           else if (lfstatus(i,j) == 4) then ! no leaves
-
-            ! ! If a new PFT is ever started with lfstatus of 4, this makes sure 
-            ! ! these are correctly set.
-            ! flhrloss(i,j) = 0.0  ! reset to 0.
-            ! flhrloss_ns(i,j) = 0.0
-            ! flhrloss_s(i,j)  = 0.0
-            ! if (useTracer > 0) tracerFlHrLoss(i,j) = 0.
 
             if (pandays(i,j) >= dayschk(n) .and. roottemp(i,j) > (roothrsh + TFREZ) .or. &
                 (daylngth(i) > 11.0 .and. roottemp(i,j) > (11.15 + TFREZ))) then
@@ -689,20 +646,16 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
               flhrloss(i,j) = gleafmas(i,j) * (1.0 / flhrspan(1))
               flhrloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 / flhrspan(1))
               flhrloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 / flhrspan(1))
-              if (useTracer > 0) tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(1))
+              if (useTracer /= 'None') tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(1))
             else if (ailcg(i,j) > zero .and. colddays_harvest(i) >= coldlmt(2)) then
               lfstatus(i,j) = 3        ! go into "harvest" mode regardless of lai
               flhrloss(i,j) = gleafmas(i,j) * (1.0 / flhrspan(1))
               flhrloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 / flhrspan(1))
               flhrloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 / flhrspan(1))
-              if (useTracer > 0) tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(1))
+              if (useTracer /= 'None') tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(1))
             else if (ailcg(i,j) <= zero) then
               lfstatus(i,j) = 4        ! switch to "no leaves" mode
               pandays(i,j) = 0
-              ! flhrloss(i,j) = 0.0
-              ! flhrloss_ns(i,j) = 0.0
-              ! flhrloss_s(i,j)  = 0.0
-              ! if (useTracer > 0) tracerFlHrLoss(i,j) = 0.
             end if
 
           else if (lfstatus(i,j) == 3) then ! harvest
@@ -710,20 +663,9 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
             if (ailcg(i,j) <= 0.01) then ! no leaves
               lfstatus(i,j) = 4            ! go into "no leaves" mode
               pandays(i,j) = 0
-              ! flhrloss(i,j) = 0.0
-              ! flhrloss_ns(i,j) = 0.0
-              ! flhrloss_s(i,j)  = 0.0
-              ! if (useTracer > 0) tracerFlHrLoss(i,j) = 0.
             end if 
 
           else if (lfstatus(i,j) == 4) then ! no leaves
-
-            ! ! If a new PFT is ever started with lfstatus of 4, this makes sure 
-            ! ! these are correctly set.
-            ! flhrloss(i,j) = 0.0  ! reset to 0.
-            ! flhrloss_ns(i,j) = 0.0
-            ! flhrloss_s(i,j)  = 0.0
-            ! if (useTracer > 0) tracerFlHrLoss(i,j) = 0.
 
             if (pandays(i,j) >= dayschk(n) .and. ta(i) > (coldthrs(2) + TFREZ)) then
               ! Ok to switch to "max. growth" mode
@@ -758,20 +700,16 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
               flhrloss(i,j) = gleafmas(i,j) * (1.0 / flhrspan(1))
               flhrloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 / flhrspan(1))
               flhrloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 / flhrspan(1))
-              if (useTracer > 0) tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(1))
+              if (useTracer /= 'None') tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(1))
             else if (ailcg(i,j) > zero .and. colddays_harvest(i) >= coldlmt(2)) then
               lfstatus(i,j) = 3        ! go into "harvest" mode regardless of lai
               flhrloss(i,j) = gleafmas(i,j) * (1.0 / flhrspan(1))
               flhrloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 / flhrspan(1))
               flhrloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 / flhrspan(1))
-              if (useTracer > 0) tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(1))
+              if (useTracer /= 'None') tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(1))
             else if (ailcg(i,j) <= zero) then
               lfstatus(i,j) = 4        ! switch to "no leaves" mode
               pandays(i,j) = 0
-              ! flhrloss(i,j) = 0.0
-              ! flhrloss_ns(i,j) = 0.0
-              ! flhrloss_s(i,j)  = 0.0
-              ! if (useTracer > 0) tracerFlHrLoss(i,j) = 0.
             end if
             
           else if (lfstatus(i,j) == 3) then ! harvest
@@ -779,20 +717,9 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
             if (ailcg(i,j) <= 0.01) then ! no leaves
               lfstatus(i,j) = 4            ! go into "no leaves" mode
               pandays(i,j) = 0
-              ! flhrloss(i,j) = 0.0
-              ! flhrloss_ns(i,j) = 0.0
-              ! flhrloss_s(i,j)  = 0.0
-              ! if (useTracer > 0) tracerFlHrLoss(i,j) = 0.
             end if 
 
           else if (lfstatus(i,j) == 4) then ! no leaves
-
-            ! ! If a new PFT is ever started with lfstatus of 4, this makes sure 
-            ! ! these are correctly set.
-            ! flhrloss(i,j) = 0.0  ! reset to 0.
-            ! flhrloss_ns(i,j) = 0.0
-            ! flhrloss_s(i,j)  = 0.0
-            ! if (useTracer > 0) tracerFlHrLoss(i,j) = 0.
 
             if (pandays(i,j) >= dayschk(n) .and. ta(i) > (coldthrs(2) + TFREZ)) then
               ! Ok to switch to "max. growth" mode
@@ -975,7 +902,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
                 flhrloss(i,j) = gleafmas(i,j) * (1.0 / flhrspan(2))
                 flhrloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 / flhrspan(2))
                 flhrloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 / flhrspan(2))
-                if (useTracer > 0) tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
+                if (useTracer /= 'None') tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
               else ! conditions are good
                 if (ailcg(i,j) < lfthrs(i,j)) then ! check if LAI is below the threshold (lfthrs)
                   if (befSummerSolstice(i)) then
@@ -997,7 +924,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
               flhrloss(i,j) = gleafmas(i,j) * (1.0 / flhrspan(2))
               flhrloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 / flhrspan(2))
               flhrloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 / flhrspan(2))
-              if (useTracer > 0) tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
+              if (useTracer /= 'None') tracerFlHrLoss(i,j) = tracerGLeafMass(i,j) * (1.0 / flhrspan(2))
             else if (ailcg(i,j) > zero .and. ailcg(i,j) < lfthrs(i,j)) then
               lfstatus(i,j) = 1         ! switch to "max. growth" mode
             else if (ailcg(i,j) <= zero) then
@@ -1010,10 +937,6 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
             if (ailcg(i,j) <= 0.01) then ! leaves are gone
               lfstatus(i,j) = 4            ! go into "no leaves" mode
               pandays(i,j) = 0
-              ! flhrloss(i,j) = 0.0
-              ! flhrloss_ns(i,j) = 0.0
-              ! flhrloss_s(i,j)  = 0.0
-              ! if (useTracer > 0) tracerFlHrLoss(i,j) = 0.
             else ! still have leaves
               if (pandays(i,j) >= dayschk(j) .and. ta(i) > (coldthrs(1) + TFREZ)) then
                 if (ailcg(i,j) < lfthrs(i,j)) then
@@ -1025,13 +948,6 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
             end if
 
           else if (lfstatus(i,j) == 4) then ! no leaves
-
-            ! ! If a new PFT is ever started with lfstatus of 4, this makes sure 
-            ! ! these are correctly set.
-            ! flhrloss(i,j) = 0.0  ! reset to 0.
-            ! flhrloss_ns(i,j) = 0.0
-            ! flhrloss_s(i,j)  = 0.0
-            ! if (useTracer > 0) tracerFlHrLoss(i,j) = 0.
 
             if (pandays(i,j) >= dayschk(n) .and. ta(i) > (coldthrs(1) + TFREZ)) then
               ! Ok to switch to "max. growth" mode
@@ -1060,13 +976,13 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
           flhrloss(i,j) = 0.
           flhrloss_ns(i,j) = 0.
           flhrloss_s(i,j) = 0.
-          if (useTracer > 0) tracerFlHrLoss(i,j) = 0.
+          if (useTracer /= 'None') tracerFlHrLoss(i,j) = 0.
         end if 
       end if 
   
       !> If in "max growth" mode (lftstatus == 1):
       !> Re-allocating non-structural carbon from stem and root ns pools (for dcd trees and grasses)
-      !! during early spring (max growth mode) in order to push out leaf faster following
+      !! during early spring (max growth mode) in order to push out leaves faster following
       !! observations. For grasses, stemmass is equal to zero thus a different loop is used.
       if (reallocateWoody(i,j)) then          
         if (stemmass(i,j) > 0.0 .and. rootmass(i,j) > 0.0) then
@@ -1168,12 +1084,14 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
           nrmlloss(i,j) = gleafmas(i,j) * (1.0 - exp( -1.0 / (lastDOY * lfespany(n))))
           nrmlloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 - exp( -1.0 / (lastDOY * lfespany(n))))
           nrmlloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 - exp( -1.0 / (lastDOY * lfespany(n))))
-          if (useTracer > 0) tracerNrmlLoss(i,j) = tracerGLeafMass(i,j) * (1.0 - exp( -1.0 / (lastDOY * lfespany(n))))
+          if (useTracer /= 'None') &
+              tracerNrmlLoss(i,j) = tracerGLeafMass(i,j) * (1.0 - exp( -1.0 / (lastDOY * lfespany(n))))
         else ! peatlands 
           nrmlloss(i,j) = gleafmas(i,j) * (1.0 - exp( -1.0 / (lastDOY * lfespany_peat(n))))
           nrmlloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 - exp( -1.0 / (lastDOY * lfespany_peat(n))))
           nrmlloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 - exp( -1.0 / (lastDOY * lfespany_peat(n))))
-          if (useTracer > 0) tracerNrmlLoss(i,j) = tracerGLeafMass(i,j) * (1.0 - exp( -1.0 / (lastDOY * lfespany_peat(n))))
+          if (useTracer /= 'None') &
+              tracerNrmlLoss(i,j) = tracerGLeafMass(i,j) * (1.0 - exp( -1.0 / (lastDOY * lfespany_peat(n))))
         end if 
       end if   ! fcancmx
     end do ! loop 430
@@ -1219,7 +1137,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
         drgtloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 - exp( - drgtlsrt(i,j)))
         drgtloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 - exp( - drgtlsrt(i,j)))
 
-        if (useTracer > 0) tracerDrgtLoss(i,j) = tracerGLeafMass(i,j) * (1.0 - exp( - drgtlsrt(i,j)))
+        if (useTracer /= 'None') tracerDrgtLoss(i,j) = tracerGLeafMass(i,j) * (1.0 - exp( - drgtlsrt(i,j)))
 
         !! We use a lower value for lwrthrsh before summer solstice which includes leafout period in spring.
         !! This helps to get a more prominent shifting of the seasonal LAI at the leafout period.
@@ -1269,7 +1187,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
         coldloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 - exp( - coldlsrt(i,j)))
         coldloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 - exp( - coldlsrt(i,j)))
 
-        if (useTracer > 0) tracerColdLoss(i,j) = tracerGLeafMass(i,j) * (1.0 - exp( - coldlsrt(i,j)))
+        if (useTracer /= 'None') tracerColdLoss(i,j) = tracerGLeafMass(i,j) * (1.0 - exp( - coldlsrt(i,j)))
 
       end if
     end do ! loop 490
@@ -1295,8 +1213,8 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
                             - coldloss_s(i,j)
           gleafmas(i,j) = gleafmas_ns(i,j) + gleafmas_s(i,j)
           
-          if (useTracer > 0) tracerGLeafMass(i,j) = tracerGLeafMass(i,j) - tracerNrmlLoss(i,j) &
-              - tracerDrgtLoss(i,j) - tracerColdLoss(i,j)
+          if (useTracer /= 'None') & ! We only track total for the tracer so use those values calculated earlier.
+              tracerGLeafMass(i,j) = tracerGLeafMass(i,j) - tracerNrmlLoss(i,j) - tracerDrgtLoss(i,j) - tracerColdLoss(i,j)
 
           if (gleafmas(i,j) < 0.0) then
 
@@ -1306,7 +1224,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
             gleafmas_ns(i,j) = 0.0
             gleafmas_s(i,j)  = 0.0
 
-            if (useTracer > 0) then
+            if (useTracer /= 'None') then
               tracerBLeafMass(i,j) = tracerBLeafMass(i,j) + tracerNrmlLoss(i,j) &
                                      + tracerDrgtLoss(i,j) &
                                      + tracerColdLoss(i,j) + tracerGLeafMass(i,j)
@@ -1316,7 +1234,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
           else
             gl2bl_grass_cflux(i,j) = nrmlloss(i,j) + drgtloss(i,j) + coldloss(i,j) 
             bleafmas(i,j) = bleafmas(i,j) + gl2bl_grass_cflux(i,j)
-            if (useTracer > 0) tracerBLeafMass(i,j) = tracerBLeafMass(i,j) + tracerNrmlLoss(i,j) &
+            if (useTracer /= 'None') tracerBLeafMass(i,j) = tracerBLeafMass(i,j) + tracerNrmlLoss(i,j) &
                 + tracerDrgtLoss(i,j) + tracerColdLoss(i,j)
           end if
           
@@ -1330,7 +1248,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
           coldloss_ns(i,j) = 0.0
           coldloss_s(i,j)  = 0.0
 
-          if (useTracer > 0) then
+          if (useTracer /= 'None') then
             tracerNrmlLoss(i,j) = 0.
             tracerDrgtLoss(i,j) = 0.
             tracerColdLoss(i,j) = 0.
@@ -1339,13 +1257,13 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
           !> we assume life span of brown grass is 10% that of green grass
           !! but this is an adjustable parameter.
           if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
-            nrmlloss(i,j) = bleafmas(i,j) * (1.0 - exp( - 1.0 / (0.10 * lastDOY * lfespany(n))))
-            if (useTracer > 0) tracerNrmlLoss(i,j) = tracerBLeafMass(i,j) &
-                       * (1.0 - exp( - 1.0 / (0.10 * lastDOY * lfespany(n))))
+            nrmlloss(i,j) = bleafmas(i,j) * (1.0 - exp( -1.0 / (0.10 * lastDOY * lfespany(n))))
+            if (useTracer /= 'None') tracerNrmlLoss(i,j) = tracerBLeafMass(i,j) &
+                       * (1.0 - exp( -1.0 / (0.10 * lastDOY * lfespany(n))))
           else ! peatlands 
-            nrmlloss(i,j) = bleafmas(i,j) * (1.0 - exp( - 1.0 / (0.10 * lastDOY * lfespany_peat(n))))
-            if (useTracer > 0) tracerNrmlLoss(i,j) = tracerBLeafMass(i,j) &
-                       * (1.0 - exp( - 1.0 / (0.10 * lastDOY * lfespany_peat(n))))
+            nrmlloss(i,j) = bleafmas(i,j) * (1.0 - exp( -1.0 / (0.10 * lastDOY * lfespany_peat(n))))
+            if (useTracer /= 'None') tracerNrmlLoss(i,j) = tracerBLeafMass(i,j) &
+                       * (1.0 - exp( -1.0 / (0.10 * lastDOY * lfespany_peat(n))))
           end if 
           bl2ltr_grass_cflux(i,j) = nrmlloss(i,j)
         end if
@@ -1376,7 +1294,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
                            + coldloss_ns(i,j) + flhrloss_ns(i,j)
         leaflitr_s(i,j) = nrmlloss_s(i,j) + drgtloss_s(i,j) &
                           + coldloss_s(i,j) + flhrloss_s(i,j)
-        if (useTracer > 0) tracerLeafLitr(i,j) = tracerNrmlLoss(i,j) &
+        if (useTracer /= 'None') tracerLeafLitr(i,j) = tracerNrmlLoss(i,j) &
             + tracerDrgtLoss(i,j) + tracerColdLoss(i,j) + tracerFlHrLoss(i,j)
 
       end if

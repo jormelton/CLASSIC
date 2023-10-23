@@ -239,11 +239,12 @@ contains
     logical, intent(in) ::  interpol  !< if todfrac & yesfrac are provided then interpol must be set to false so that
     !< this subroutine doesn't do its own interpolation using pfcancmx and nfcancmx
     !< which are year end values
-    integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-    !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-    !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-    !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-    !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+    character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                      !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                      !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                      !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                      !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                      !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     real, intent(in) :: grclarea(nilg)       !< gcm grid cell area, km2
     logical, intent(in) :: PFTCompetition   !< true if the competition subroutine is on.
     real, intent(in) :: todfrac(nilg,icc)    !< today's fractional coverage of all pfts
@@ -857,7 +858,7 @@ contains
                nrootmass(i,j) = nrootmass_ns(i,j) + nrootmass_s(i,j)
                
             end if !for Ncycle_on
-            if (useTracer > 0) then ! Now same operation for tracer
+            if (useTracer /= 'None') then ! Now same operation for tracer
               tracerGLeafMass(i,j) = tracerGLeafMass(i,j) * term
               tracerBLeafMass(i,j) = tracerBLeafMass(i,j) * term
               tracerStemMass(i,j) = tracerStemMass(i,j) * term
@@ -879,7 +880,7 @@ contains
           do k = 1,ignd
             litrmass(i,iccp1,k)=litrmass(i,iccp1,k)*term
             soilcmas(i,iccp1,k)=soilcmas(i,iccp1,k)*term
-            if (useTracer > 0) then ! Now same operation for tracer
+            if (useTracer /= 'None') then ! Now same operation for tracer
               tracerLitrMass(i,iccp1,k) = tracerLitrMass(i,iccp1,k) * term
               tracerSoilCMass(i,iccp1,k) = tracerSoilCMass(i,iccp1,k) * term
             end if
@@ -1101,7 +1102,7 @@ contains
         !!      contributions are added to the normal litter and soil C pools below.
         litrmass(i,iccp2,1)=litrmass(i,iccp2,1)+grdenpap(i)
         soilcmas(i,iccp2,1)=soilcmas(i,iccp2,1)+grdenfur(i)
-        if (useTracer > 0) then ! Now same operation for tracer
+        if (useTracer /= 'None') then ! Now same operation for tracer
           tracerLitrMass(i,iccp2,1) = tracerLitrMass(i,iccp2,1) + grdenpap(i)
           tracerSoilCMass(i,iccp2,1) = tracerSoilCMass(i,iccp2,1) + grdenfur(i)
         end if
@@ -1122,7 +1123,7 @@ contains
                 nh4_mass(i,j)  = nh4_mass(i,j)  + grdennh4(i)
                 no3_mass(i,j)  = no3_mass(i,j)  + grdenno3(i)
             end if
-            if (useTracer > 0) then ! Now same operation for tracer
+            if (useTracer /= 'None') then ! Now same operation for tracer
               tracerLitrMass(i,j,:) = tracerLitrMass(i,j,:) + grdenlit(i,:)
               tracerSoilCMass(i,j,:) = tracerSoilCMass(i,j,:) + grdensoc(i,:)
             end if
@@ -1155,7 +1156,7 @@ contains
               nh4_mass(i,j)    = 0.0
               no3_mass(i,j)    = 0.0
             end if
-            if (useTracer > 0) then ! Now same operation for tracer
+            if (useTracer /= 'None') then ! Now same operation for tracer
               tracerGLeafMass(i,j) = 0.
               tracerBLeafMass(i,j) = 0.
               tracerStemMass(i,j) = 0.
@@ -1176,7 +1177,7 @@ contains
             nh4_mass(i,iccp1)  = nh4_mass(i,iccp1)  + grdennh4(i)
             no3_mass(i,iccp1)  = no3_mass(i,iccp1)  + grdenno3(i)
           end if
-          if (useTracer > 0) then ! Now same operation for tracer
+          if (useTracer /= 'None') then ! Now same operation for tracer
             tracerLitrMass(i,iccp1,:) = tracerLitrMass(i,iccp1,:) + grdenlit(i,:)
             tracerSoilCMass(i,iccp1,:) = tracerSoilCMass(i,iccp1,:) + grdensoc(i,:)
           end if
@@ -1189,7 +1190,7 @@ contains
             nh4_mass(i,iccp1)  = 0.0
             no3_mass(i,iccp1)  = 0.0
           end if
-          if (useTracer > 0) then ! Now same operation for tracer
+          if (useTracer /= 'None') then ! Now same operation for tracer
             tracerLitrMass(i,iccp1,:) = 0.0 ! set all soil layers to 0
             tracerSoilCMass(i,iccp1,:) = 0.0
           end if

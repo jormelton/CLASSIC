@@ -123,7 +123,7 @@ contains
     logical, pointer :: fertilizeron
     logical, pointer :: depositionon
     integer, pointer :: spinfast
-    integer, pointer :: useTracer
+    character(:), pointer :: useTracer
     character(:), pointer :: tracerCO2file
     logical, pointer :: transientCO2
     character(:), pointer :: CO2File

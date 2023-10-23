@@ -670,11 +670,12 @@ contains
     ! Associate names with CTEM variables defined in derived types.
 
     spinfast          => c_switch%spinfast,             & !< integer: set this to a higher number up to 10 to spin up
-    useTracer         => c_switch%useTracer,            & !< integer: Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-                                                          !!          useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-                                                          !!          the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-                                                          !!          useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-                                                          !!          useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme. 
+    useTracer         => c_switch%useTracer,            & !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                                          !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                                          !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                                          !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                                          !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                                          !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme. 
     useStaticPeatDep  => c_switch%useStaticPeatDep,     & !< True will keep the peat depth at the sdep value. This is used for spinup to ensure
                                                           !! that the disequilibrium between the peatland and the driving climate, time period 
                                                           !! since the peatland initiation, or sub-grid heterogeneity impacts don't adversely impact the ability 
@@ -829,6 +830,7 @@ contains
     gavgltmsrow       => vrot%gavgltms,                 & !< real, dimension(:,:) : 
     gavgscmsrow       => vrot%gavgscms,                 & !< real, dimension(:,:) : 
     stmhrlosrow       => vrot%stmhrlos,                 & !< real, dimension(:,:,:) : 
+
     rmatcrow          => vrot%rmatc,                    & !< real, dimension(:,:,:,:) : 
     rmatctemrow       => vrot%rmatctem,                 & !< real, dimension(:,:,:,:) : 
     litrmassrow       => vrot%litrmass,                 & !< real, dimension(:,:,:,:) : 
@@ -1101,6 +1103,7 @@ contains
     gavgltmsgat       => vgat%gavgltms,                 & !< real, dimension(:) : 
     gavgscmsgat       => vgat%gavgscms,                 & !< real, dimension(:) : 
     stmhrlosgat       => vgat%stmhrlos,                 & !< real, dimension(:,:) : 
+    tracerStmhrlosgat => vgat%tracerStmhrlos,           & !< real, dimension(:,:) : tracer stem harvest loss for crops, \f$(kg C/m^2)\f$
     rmatcgat          => vgat%rmatc,                    & !< real, dimension(:,:,:) : 
     rmatctemgat       => vgat%rmatctem,                 & !< real, dimension(:,:,:) : 
     litrmassgat       => vgat%litrmass,                 & !< real, dimension(:,:,:) : 
@@ -1232,6 +1235,7 @@ contains
     litrfallveggat    => vgat%litrfallveg,              & !< real, dimension(:,:) : 
     reprocost         => vgat%reprocost,                & !< real, dimension(:,:) : Cost of making reproductive tissues, only non-zero when NPP is positive (\f$\mu mol CO_2 m^{-2} s^{-1}\f$) 
     rothrlosgat       => vgat%rothrlos,                 & !< real, dimension(:,:) : 
+    tracerRothrlosgat => vgat%tracerRothrlos,            & !< real, dimension(:,:) : tracer root death as crops are harvested, \f$(kg C/m^2)\f$
     pfcancmxgat       => vgat%pfcancmx,                 & !< real, dimension(:,:) : 
     nfcancmxgat       => vgat%nfcancmx,                 & !< real, dimension(:,:) : 
     alvsctmgat        => vgat%alvsctm,                  & !< real, dimension(:,:) : 
@@ -1387,7 +1391,7 @@ contains
     ! allocated with nlat, nmos, iccp2, ignd:
     tracerLitrMassrot    => tracer%litrMassrot,         & !< real, dimension(:,:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
     tracerSoilCMassrot   => tracer%soilCMassrot,        & !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerCO2rot         => tracer%tracerCO2rot,        & !< real, dimension(:,:) : Atmopspheric tracer CO2 concentration (units vary) 
+    tracerCO2rot         => tracer%tracerCO2rot,        & !< real, dimension(:,:) : Atmospheric tracer CO2 concentration (units vary) 
 
     ! allocated with ilg, ...:
     tracerMossCMassgat   => tracer%mossCMassgat,        & !< real, dimension(:) : Tracer mass in moss biomass, \f$kg C/m^2\f$ 
@@ -1965,8 +1969,9 @@ contains
                   lystmmasgat, lyrotmasgat, lmaxtgat, smaxtgat, rmaxtgat, & ! In/Out
                   lygleafmasmaxgat, lystemmassmaxgat, lyrootmassmaxgat, & ! In/Out
                   tymaxlaigat, vgbiomasgat, & ! In/Out
-                  gavgltmsgat, gavgscmsgat, stmhrlosgat, slaigat, & ! In/Out
-                  bmasveggat, cmasvegcgat, colddays_leaffallgat, colddays_harvestgat, rothrlosgat, & ! In/Out
+                  gavgltmsgat, gavgscmsgat, stmhrlosgat, tracerStmhrlosgat, slaigat, & ! In/Out
+                  bmasveggat, cmasvegcgat, colddays_leaffallgat, & ! In/Out
+                  colddays_harvestgat, rothrlosgat, tracerRothrlosgat, & ! In/Out
                   fcangat, alvsctmgat, alirctmgat, gavglaigat, &! In/Out
                   Cmossmasgat, litrmsmossgat, peatdepgat, peatSoilCgat, fcancmxgat, &! In/Out
                   geremortgat, intrmortgat, pstemmassgat, pgleafmassgat, &! In/Out
@@ -2046,7 +2051,7 @@ contains
                   fNnetlandveggat, redcoeff_vcmaxgat) ! Out
 
         ! Once a year,calculate the 14C lost to decay if using the 14C tracer.
-        if (useTracer == 2 .and. &
+        if (useTracer == '14C' .and. &
             iday == lastdoy .and. ncount == nday) call decay14C(1,nml)
 
       end if  ! if (ncount==nday)

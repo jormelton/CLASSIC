@@ -61,11 +61,12 @@ contains
     integer, intent(in) :: il2    !< il2=ilg
     integer, intent(in) :: iday   !< day of the year
     integer, intent(in) :: ipeatland(ilg) !< Peatland flag, non-peatlands are 0.
-    integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-    !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-    !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-    !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-    !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+    character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                      !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                      !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                      !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                      !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                      !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     logical, intent(in) :: leapnow   !< true if this year is a leap year. Only used if the switch 'leap' is true.
     real, intent(in) :: fcancmx(ilg,icc)  !<
     integer, intent(in) :: sort(icc) !< index for correspondence between ctem 9 pfts and size 12 of parameters vectors
@@ -237,7 +238,7 @@ contains
           glealtrm(i,j) = gleafmas(i,j) * tempVarMort
           glealtrm_ns(i,j) = gleafmas_ns(i,j) * tempVarMort
           glealtrm_s(i,j) = gleafmas_s(i,j) * tempVarMort
-          if (useTracer > 0) then
+          if (useTracer /= 'None') then
             tracerStemMort(i,j) = tracerStemMass(i,j) * tempVarMort
             tracerRootMort(i,j) = tracerRootMass(i,j) * tempVarMort
             tracerGLeafMort(i,j) = tracerGLeafMass(i,j) * tempVarMort
@@ -309,11 +310,12 @@ contains
     real, intent(in)    :: rmatctem(:,:,:) !< fraction of roots for each of ctem's 9 pfts in each soil layer
     real, intent(in) :: tracerStemMort(ilg,icc) !< Tracer stem litter from mortality \f$tracer C units/m^2\f$
     real, intent(in) :: tracerRootMort(ilg,icc) !< Tracer stem litter from mortality \f$tracer C units/m^2\f$
-    integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-    !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-    !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-    !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-    !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+    character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                      !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                      !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                      !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                      !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                      !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
 
     real, intent(inout) :: glealtrm(:,:)   !< green leaf litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(inout) :: glealtrm_ns(:,:) !< non-structural green leaf litter generated due to mortality \f$(kg C/m^2)\f$
@@ -372,7 +374,7 @@ contains
           rootmass_s(i,m) = rootmass_s(i,m) - rootltrm_s(i,m)
           rootmass(i,m) = rootmass_ns(i,m) + rootmass_s(i,m)
 
-          if (useTracer > 0) then ! Update the tracer pools if being used.
+          if (useTracer /= 'None') then ! Update the tracer pools if being used.
             tracerStemMass(i,m) = tracerStemMass(i,m) - tracerStemMort(i,m)
             tracerRootMass(i,m) = tracerRootMass(i,m) - tracerRootMort(i,m)
           end if
@@ -390,14 +392,13 @@ contains
 
           case ('NdlTr' , 'BdlTr', 'Crops', 'BdlSh')
 
-            ! gleafmas(i,m) = gleafmas(i,m) - glealtrm(i,m)
             gleafmas_ns(i,m) = gleafmas_ns(i,m) - glealtrm_ns(i,m)
             gleafmas_s(i,m) = gleafmas_s(i,m) - glealtrm_s(i,m)
 
             ! refind the total
             gleafmas(i,m) = gleafmas_ns(i,m) + gleafmas_s(i,m)
 
-            if (useTracer > 0) tracerGLeafMass(i,m) = tracerGLeafMass(i,m) - tracerGLeafMort(i,m)
+            if (useTracer /= 'None') tracerGLeafMass(i,m) = tracerGLeafMass(i,m) - tracerGLeafMort(i,m)
 
             if (Ncycle_on) then
              ngleafmas(i,m) = ngleafmas(i,m) - glealtrm_n(i,m)
@@ -407,7 +408,6 @@ contains
 
           case ('Grass')    ! grasses
 
-            !gleafmas(i,m) = gleafmas(i,m) - glealtrm(i,m)
             gleafmas_ns(i,m) = gleafmas_ns(i,m) - glealtrm_ns(i,m)
             gleafmas_s(i,m) = gleafmas_s(i,m) - glealtrm_s(i,m)
             ! refind the total
@@ -418,7 +418,7 @@ contains
             glealtrm_ns(i,m) = 0.0
             glealtrm_s(i,m) = 0.0
 
-            if (useTracer > 0) then ! Update the tracer pools if being used.
+            if (useTracer /= 'None') then ! Update the tracer pools if being used.
               tracerGLeafMass(i,m) = tracerGLeafMass(i,m) - tracerGLeafMort(i,m)
               tracerBLeafMass(i,m) = tracerBLeafMass(i,m) + tracerGLeafMort(i,m)
               tracerGLeafMort(i,m) = 0.0
@@ -449,7 +449,7 @@ contains
                                                 + rootltrm(i,m) * rmatctem(i,m,k) &
                                                 + glealtrm(i,m)
   
-              if (useTracer > 0) tracerLitrMass(i,m,k) = tracerLitrMass(i,m,k) + tracerStemMort(i,m) &
+              if (useTracer /= 'None') tracerLitrMass(i,m,k) = tracerLitrMass(i,m,k) + tracerStemMort(i,m) &
                                                 + tracerRootMort(i,m) * rmatctem(i,m,k) &
                                                 + tracerGLeafMort(i,m)
 
@@ -457,16 +457,15 @@ contains
             else
               litrmass(i,m,k) = litrmass(i,m,k) + rootltrm(i,m) * rmatctem(i,m,k)
   
-              if (useTracer > 0) tracerLitrMass(i,m,k) = tracerLitrMass(i,m,k) + tracerRootMort(i,m) * rmatctem(i,m,k)
+              if (useTracer /= 'None') tracerLitrMass(i,m,k) = tracerLitrMass(i,m,k) + tracerRootMort(i,m) * rmatctem(i,m,k)
  
             end if
           end do 
 
-          if (Ncycle_on) then
+          if (Ncycle_on) &
             nlitrmass(i,m) = nlitrmass(i,m) + stemltrm_n(i,m) &
                                             + rootltrm_n(i,m) &
                                             + glealtrm_n(i,m)
-          end if
 
         end do ! loop 840
       end do ! loop 835

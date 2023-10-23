@@ -164,7 +164,7 @@ contains
     fertilizeron            => c_switch%fertilizeron,         & !< logical: 
     depositionon            => c_switch%depositionon,         & !< logical: 
     transientOBSWETF        => c_switch%transientOBSWETF,     & !< logical: 
-    useTracer               => c_switch%useTracer,            & !< integer: 
+    useTracer               => c_switch%useTracer,            & !< character(6): 
     fixedYearLUC            => c_switch%fixedYearLUC,         & !< integer: 
     fixedYearFER            => c_switch%fixedYearFER,         & !< integer: 
     fixedYearDEP            => c_switch%fixedYearDEP,         & !< integer: 
@@ -488,7 +488,7 @@ contains
         call checkTimeUnits(ch4id,CH4File)  ! Check that the file has the expected time units      
         ch4VarName = ncGetVarName(ch4id)
       end if
-      if (useTracer > 0) then
+      if (useTracer /= 'None') then
         tracerco2id = ncOpen(tracerCO2File,nf90_nowrite)
         call checkTimeUnits(tracerco2id,tracerCO2File)  ! Check that the file has the expected time units      
         ! 14C has different values depending on latitudional bands. The expected
@@ -497,7 +497,7 @@ contains
         ! and Northern Hemisphere (30-90°N). Since at this stage of
         ! CLASSIC we don't know the latitude of the cell being simulated
         ! we need to get tracerco2VarName later for 14C simulations.
-        if (useTracer /= 2) tracerco2VarName = ncGetVarName(tracerco2id)
+        if (useTracer /= '14C') tracerco2VarName = ncGetVarName(tracerco2id)
 
       end if
       if (dofire) then
@@ -622,11 +622,12 @@ contains
     inibioclim        => c_switch%inibioclim,           & !< logical: 
     start_bare        => c_switch%start_bare,           & !< logical: 
     lnduseon          => c_switch%lnduseon,             & !< logical: 
-    useTracer         => c_switch%useTracer,            & !< integer: useTracer = 0, the tracer code is not used.
-                                                          !!          useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the
-                                                          !!                        tracer values in the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-                                                          !!          useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-                                                          !!          useTracer = 3 [Not implemented yet means the tracer is 13C and will then call a 13C fractionation scheme. 
+    useTracer         => c_switch%useTracer,            & !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                                          !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                                          !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                                          !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                                          !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                                          !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     isnoalb           => c_switch%isnoalb,              & !< integer: 
     fcancmxrow        => vrot%fcancmx,                  & !< real, dimension(:,:,:) :! 
     gleafmasrow       => vrot%gleafmas,                 & !< real, dimension(:,:,:) : Green leaf mass for each of the CTEM pfts, \f$kg c/m^2\f$ 
@@ -964,7 +965,7 @@ contains
       flhrlossrow = flhrloss_nsrow + flhrloss_srow
 
       ! If a tracer is being used, read in those values.
-      if (useTracer > 0) then
+      if (useTracer /= 'None') then
         tracerGLeafMass = ncGet3DVar(initid, 'tracerGLeafMass', start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos], format = [nlat,nmos,icc])
         tracerBLeafMass = ncGet3DVar(initid, 'tracerBLeafMass', start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos], format = [nlat,nmos,icc])
         tracerStemMass = ncGet3DVar(initid, 'tracerStemMass', start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos], format = [nlat,nmos,icc])
@@ -1038,7 +1039,7 @@ contains
 
       if (PFTCompetition .and. start_bare) then
 
-        ! If useTracer > 0 then the tracer values are left initialized at what they were read in as.
+        ! If useTracer /= 'None' then the tracer values are left initialized at what they were read in as.
         do i = 1,nlat
           do m = 1,nmos
             do j = 1,icc
@@ -1142,7 +1143,7 @@ contains
     depositionon      => c_switch%depositionon,         & !< logical: 
     PFTCompetition    => c_switch%PFTCompetition,       & !< logical: 
     lnduseon          => c_switch%lnduseon,             & !< logical: 
-    useTracer         => c_switch%useTracer,            & !< integer: 
+    useTracer         => c_switch%useTracer,            & !< character(6): 
     ipeatlandrow      => vrot%ipeatland,                & !< integer, dimension(:,:) : Peatland switch: 0 = not a peatland, 1 = bog, 2 = fen 
     fcancmxrow        => vrot%fcancmx,                  & !< real, dimension(:,:,:) :! 
     gleafmasrow       => vrot%gleafmas,                 & !< real, dimension(:,:,:) :! 
@@ -1316,7 +1317,7 @@ contains
       call ncPut2DVar(rsid, 'dmoss', dmoss,start = [lonIndex,latIndex,1], count = [1,1,nmos])
 
       ! If a tracer is being used,read in those values.
-      if (useTracer > 0) then
+      if (useTracer /= 'None') then
         call ncPut3DVar(rsid, 'tracerGLeafMass', tracerGLeafMass,start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
         call ncPut3DVar(rsid, 'tracerBLeafMass', tracerBLeafMass,start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
         call ncPut3DVar(rsid, 'tracerStemMass', tracerStemMass,start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
@@ -1437,11 +1438,12 @@ contains
     blackCtransientDep => c_switch%blackCtransientDep,  & ! logical: If true, allow time-varying black carbon deposition flux in snow processes (4-band scheme)
     fixedYearBCDep  => c_switch%fixedYearBCDep,         & ! integer: set the year to use for black carbon deposition flux if blackCtransientDep is false.
     leap            => c_switch%leap,                   & !< logical: 
-    useTracer       => c_switch%useTracer,              & !< integer: useTracer = 0, the tracer code is not used.
-                                                          !!          useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the
-                                                          !!                        tracer values in the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-                                                          !!          useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-                                                          !!          useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme. 
+    useTracer       => c_switch%useTracer,              & !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                                          !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                                          !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                                          !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                                          !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                                          !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme. 
     metLoop         => c_switch%metLoop,                & !< integer: 
     co2concrow      => vrot%co2conc,                    & !< real, dimension(:,:) : 
     tracerco2conc   => tracer%tracerCO2rot,             & !< real, dimension(:,:) : 
@@ -1516,7 +1518,7 @@ contains
 
       fileTime = ncGetTime(tracerCO2id, 'time', start = 1, count = lengthOfFile)
 
-      if (useTracer == 2) then
+      if (useTracer == '14C') then
         ! 14C has different values depending on latitudional bands. The expected
         ! input file is from CMIP6 and it splits the bands as follows:
         ! Southern Hemisphere (30-90°S), Tropics (30°S-30°N),

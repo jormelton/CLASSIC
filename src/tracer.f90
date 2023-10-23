@@ -40,7 +40,7 @@ contains
   !! run before using the tracer subroutines, in case any other model
   !! developments have not be added to the fluxes for the tracer pools but
   !! have been applied elsewhere. To do the balance check, set useTracer
-  !! to 1 (for simple tracer). This ensure not fractionation or decay is
+  !! to 1 (for simple tracer). This ensures no fractionation or decay is
   !! performed on the tracer. Ensure that the initFile tracer pool sizes
   !! are the same as the model C pools otherwise it will fail immediately.
   !! Next set checkTracerBalance to True in the prepTracer code. This
@@ -81,10 +81,13 @@ contains
     tracerSoilCMass   => tracer%soilCMassgat,           & !< real(:,:,:): Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
     tracerMossCMass   => tracer%mossCMassgat,           & !< real(:): Tracer mass in moss biomass, \f$kg C/m^2\f$ 
     tracerMossLitrMass => tracer%mossLitrMassgat,       & !< real(:): Tracer mass in moss litter, \f$kg C/m^2\f$ 
-    gleafmas          => vgat%gleafmas,                 & !< real(:,:): Green leaf mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
+    gleafmas_s        => vgat%gleafmas_s,               & !< real(:,:): Structural green leaf mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
+    gleafmas_ns       => vgat%gleafmas_ns,              & !< real(:,:): Non-structural green leaf mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
     bleafmas          => vgat%bleafmas,                 & !< real(:,:): Brown leaf mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
-    stemmass          => vgat%stemmass,                 & !< real(:,:): Stem mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
-    rootmass          => vgat%rootmass,                 & !< real(:,:): Root mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
+    stemmass_s        => vgat%stemmass_s,               & !< real(:,:): Structural stem mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
+    stemmass_ns       => vgat%stemmass_ns,              & !< real(:,:): Non-structural stem mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
+    rootmass_s        => vgat%rootmass_s,               & !< real(:,:): Structrual root mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
+    rootmass_ns       => vgat%rootmass_ns,              & !< real(:,:): Non-structural root mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
     litrmass          => vgat%litrmass,                 & !< real(:,:,:): Litter mass for each of the CTEM PFTs + bare + LUC product pools, \f$kg c/m^2\f$ 
     soilcmas          => vgat%soilcmas,                 & !< real(:,:,:): Soil carbon mass for each of the CTEM PFTs + bare + LUC product pools, \f$kg c/m^2\f$ 
     Cmossmas          => vgat%Cmossmas,                 & !< real(:): C in moss biomass, \f$kg C/m^2\f$ 
@@ -110,10 +113,10 @@ contains
     do i = il1,il2
       do j = 1,iccp2
         if (j <= icc) then ! these are just icc sized arrays.
-          if (rootmass(i,j) < zero) tracerRootMass(i,j) = 0.
-          if (stemmass(i,j) < zero) tracerStemMass(i,j) = 0.
+          if (rootmass_ns(i,j) + rootmass_s(i,j) < zero) tracerRootMass(i,j) = 0.
+          if (stemmass_ns(i,j) + stemmass_s(i,j) < zero) tracerStemMass(i,j) = 0.
           if (bleafmas(i,j) < zero) tracerBLeafMass(i,j) = 0.
-          if (gleafmas(i,j) < zero) tracerGLeafMass(i,j) = 0.
+          if (gleafmas_ns(i,j) + gleafmas_s(i,j) < zero) tracerGLeafMass(i,j) = 0.
         end if
         if (sum(litrmass(i,j,:)) < zero) tracerLitrMass(i,j,:) = 0.
         if (sum(soilcmas(i,j,:)) < zero) tracerSoilCMass(i,j,:) = 0.
@@ -201,7 +204,7 @@ contains
 
     implicit none
 
-    print * ,'fractionate13C: Not implemented yet. Usetracer cannot == 3 !'
+    print * ,'fractionate13C: Not implemented yet. Usetracer cannot == 13C !'
     call errorHandler('tracer', - 1)
   end subroutine fractionate13C
   !! @}
@@ -248,36 +251,39 @@ contains
     real, dimension(:,:), intent(in) :: tracerco2conc
 
     associate( &
-    useTracer         => c_switch%useTracer             & !< integer: useTracer = 0, the tracer code is not used.
-                                                          !!          useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the
-                                                          !!                        tracer values in the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-                                                          !!          useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-                                                          !!          useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme. 
+    useTracer         => c_switch%useTracer             & !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                                          !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                                          !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                                          !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                                          !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                                          !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     )
 
     ! ------------------------
 
-    if (useTracer == 0) then
+    select case (useTracer)
 
-      print * ,'Error,entered convertTracerUnits with a useTracer value of 0'
-      call errorHandler('tracer',1)
-
-    else if (useTracer == 1) then
+    case ('Simple') ! Simple tracer
 
       ! Simple tracer, no conversion of units needed.
       convertTracerUnits = tracerco2conc
 
-    else if (useTracer == 2) then
+    case ('14C') ! 14C
 
       ! Incoming units expected are \Delta ^{14}C so need to convert to 14C/C ratio
       convertTracerUnits = (tracerco2conc / 1000. + 1.) * 1E-12
 
-    else if (useTracer == 3) then
+    case ('13C') ! 13C
 
       print * ,'convertTracerUnits: Error, 13C not implemented (useTracer == 3 used)'
       call errorHandler('tracer', 2)
 
-    end if
+    case default
+
+      print * ,'Error,entered convertTracerUnits with a non-valid useTracer value', useTracer
+      call errorHandler('tracer',1)
+
+    end select
 
     end associate
   end function convertTracerUnits
@@ -313,24 +319,28 @@ contains
     tracerSoilCMass   => tracer%soilCMassgat,           & !< real(:,:,:): Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
     tracerMossCMass   => tracer%mossCMassgat,           & !< real(:): Tracer mass in moss biomass, \f$kg C/m^2\f$ 
     tracerMossLitrMass => tracer%mossLitrMassgat,       & !< real(:): Tracer mass in moss litter, \f$kg C/m^2\f$ 
-    gleafmas          => vgat%gleafmas,                 & !< real(:,:): Green leaf mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
+    gleafmas_s        => vgat%gleafmas_s,               & !< real(:,:): Structural green leaf mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
+    gleafmas_ns       => vgat%gleafmas_ns,              & !< real(:,:): Non-structural green leaf mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
     bleafmas          => vgat%bleafmas,                 & !< real(:,:): Brown leaf mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
-    stemmass          => vgat%stemmass,                 & !< real(:,:): Stem mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
-    rootmass          => vgat%rootmass,                 & !< real(:,:): Root mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
+    stemmass_s        => vgat%stemmass_s,               & !< real(:,:): Structural stem mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
+    stemmass_ns       => vgat%stemmass_ns,              & !< real(:,:): Non-structural stem mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
+    rootmass_s        => vgat%rootmass_s,               & !< real(:,:): Structrual root mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
+    rootmass_ns       => vgat%rootmass_ns,              & !< real(:,:): Non-structural root mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
     litrmass          => vgat%litrmass,                 & !< real(:,:,:): Litter mass for each of the CTEM PFTs + bare + LUC product pools, \f$kg c/m^2\f$ 
     soilcmas          => vgat%soilcmas,                 & !< real(:,:,:): Soil carbon mass for each of the CTEM PFTs + bare + LUC product pools, \f$kg c/m^2\f$ 
-    useTracer         => c_switch%useTracer             & !< integer: useTracer = 0, the tracer code is not used.
-                                                          !!          useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the
-                                                          !!                        tracer values in the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-                                                          !!          useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-                                                          !!          useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme. 
+    useTracer         => c_switch%useTracer             & !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                                          !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                                          !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                                          !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                                          !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                                          !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     )
 
     ! ---------
 
-    if (useTracer /= 1) then
-      print * ,'ERROR ! checkTracerBalance: useTracer must == 1 for this check, you have:',useTracer
-      print * ,'Either turn off checkTracerBalance (doTracerBalance == .false.) or set useTracer == 1'
+    if (useTracer /= 'Simple') then
+      print * ,'ERROR! checkTracerBalance: useTracer must == Simple for this check, you have:',useTracer
+      print * ,'Either turn off checkTracerBalance (doTracerBalance == .false.) or set useTracer == Simple'
       print * ,'Ending run.'
       print * ,' *** ^^^ *** ^^^ *** ^^^ *** ^^^ *** ^^^ *** ^^^ '
       call errorHandler('checkTracerBalance', 1)
@@ -341,10 +351,10 @@ contains
         if (j <= icc) then
 
           ! green leaf mass
-          if (abs(tracerGLeafMass(i,j) - gleafmas(i,j)) > tolrance) then
+          if (abs(tracerGLeafMass(i,j) - gleafmas_s(i,j) - gleafmas_ns(i,j)) > tolrance) then
             print * ,'checkTracerBalance: Tracer balance fail for green leaf mass'
             print * ,i,'PFT',j,'tracerGLeafMass',tracerGLeafMass(i,j), &
-                    'gleafmas',gleafmas(i,j)
+                    'gleafmas',gleafmas_s(i,j) + gleafmas_ns(i,j)
             call errorHandler('checkTracerBalance', - 1)
           end if
 
@@ -357,18 +367,18 @@ contains
           end if
 
           ! stem mass
-          if (abs(tracerStemMass(i,j) - stemmass(i,j)) > tolrance) then
+          if (abs(tracerStemMass(i,j) - stemmass_s(i,j) - stemmass_ns(i,j)) > tolrance) then
             print * ,'checkTracerBalance: Tracer balance fail for stem mass'
             print * ,i,'PFT',j,'tracerStemMass',tracerStemMass(i,j), &
-                    'stemmass',stemmass(i,j)
+                    'stemmass',stemmass_s(i,j) + stemmass_ns(i,j)
             call errorHandler('checkTracerBalance', - 1)
           end if
 
           ! root mass
-          if (abs(tracerRootMass(i,j) - rootmass(i,j)) > tolrance) then
+          if (abs(tracerRootMass(i,j) - rootmass_s(i,j) - rootmass_ns(i,j)) > tolrance) then
             print * ,'checkTracerBalance: Tracer balance fail for root mass'
             print * ,i,'PFT',j,'tracerRootMass',tracerRootMass(i,j), &
-                    'rootmass',rootmass(i,j)
+                    'rootmass',rootmass_s(i,j) + rootmass_ns(i,j)
             call errorHandler('checkTracerBalance', - 1)
           end if
         end if

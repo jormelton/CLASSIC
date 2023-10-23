@@ -53,11 +53,12 @@ contains
     integer, intent(in) :: sort(icc)    !< index for correspondence between 9 pfts and 12 values in the parameter vectors
     integer, intent(in) :: isand(ilg,ignd) !< flag for bedrock or ice in a soil layer
     logical, intent(in) :: leapnow        !< true if this year is a leap year. Only used if the switch 'leap' is true.
-    integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-    !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-    !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-    !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-    !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+    character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                          !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                          !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                          !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                          !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                          !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     real, intent(in) :: fcan(ilg,icc)     !< fractional coverage of ctem's 9 pfts over the given sub-area
     real, intent(in) :: fct(ilg)          !< sum of all fcan fcan & fct are not used at this time but could be used at some later stage
     real, intent(in) :: stemmass(ilg,icc) !< stem biomass for the 9 pfts in \f$kg c/m^2\f$
@@ -183,7 +184,7 @@ contains
                           * (bsrtstem(sort(j)) / 365.0)
           end if
 
-          if (useTracer > 0) then
+          if (useTracer /= 'None') then
             ! If our tracers are present then calculate the tracer flux values,
             ! include here the conversion from  kg C/m2.day -> u mol CO2/m2.sec
             if (leapnow) then
@@ -218,7 +219,7 @@ contains
           !> convert kg c/m2.day -> u mol co2/m2.sec
           rmrveg(i,j) = rmrveg(i,j) * 963.62
 
-          if (useTracer > 0) then
+          if (useTracer /= 'None') then
             ! If our tracers are present then calculate the tracer flux values
             ! include here the conversion from  kg C/m2.day -> u mol CO2/m2.sec
             if (leapnow) then
@@ -253,13 +254,14 @@ contains
     integer, intent(in) :: il2      !< il2=ilg (no. of grid cells in latitude circle)
     integer, intent(in) :: ilg      !< nlat * nmos 
     integer, intent(in) :: sort(:)  !< index for correspondence between biogeochem pfts and the number of values in parameters vectors in run params file.   
-    integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-    !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-    !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-    !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-    !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.   
+    character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                    !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                    !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                    !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                    !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                    !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.   
     real, intent(in) :: nppveg(:,:)  !< NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(in) :: tracerNPP(:,:) !< tracer NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in) :: tracerNPP(ilg,icc) !< tracer NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real, intent(out) :: tracerRG(ilg,icc)    !< Tracer growth respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real, intent(out) :: rgveg(ilg,icc)   !< PFT level growth respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     
@@ -268,13 +270,13 @@ contains
     do j = 1,icc
       do i = il1,il2
         if (nppveg(i,j) > zero) then
-          rgveg(i,j) = grescoef(sort(j)) * nppveg(i,j)
-          if (useTracer > 0) then          
-            tracerRG(i,j) = 0.
-            if (tracerNPP(i,j) > 0.) tracerRG(i,j) = grescoef(sort(j)) * tracerNPP(i,j)
-          end if 
+          rgveg(i,j) = grescoef(sort(j)) * nppveg(i,j) 
         else
           rgveg(i,j) = 0.0
+        end if
+        if (useTracer /= 'None') then          
+            tracerRG(i,j) = 0.
+            if (tracerNPP(i,j) > zero) tracerRG(i,j) = grescoef(sort(j)) * tracerNPP(i,j)
         end if
       end do 
     end do 

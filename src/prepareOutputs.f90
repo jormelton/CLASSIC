@@ -3009,12 +3009,12 @@ contains
     dopertileoutput       => c_switch%dopertileoutput,             & !< logical:
     transientOBSWETF      => c_switch%transientOBSWETF,            & !< logical:
     fixedYearOBSWETF      => c_switch%fixedYearOBSWETF,            & !< integer:
-    useTracer             => c_switch%useTracer,                   & !< integer: Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-                                                                     !!          useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-                                                                     !!                        the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-                                                                     !!          useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-                                                                     !!          useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
-
+    useTracer             => c_switch%useTracer,                   & !< character(6): Switch for use of a model tracer. If useTracer is 'None' then the
+                                                                      !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                                                      !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                                                      !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                                                      !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                                                      !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     FAREROT => class_rot%FAREROT,                                  & !< real, dimension(:,:) : Fractional coverage of mosaic tile on modelled area
 
     pftexistrow           => vrot%pftexist,                        & !< logical, dimension(:,:,:) :
@@ -4503,7 +4503,7 @@ contains
               call writeOutput1D(lonLocalIndex,latLocalIndex,'burnfrac_mo' ,timeStamp,'burntFractionAll',[burnfrac_mo(i,m,:)])
             end if
 
-            if (useTracer > 0) then
+            if (useTracer /= 'None') then
               call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerGLeafMass' ,timeStamp,'cLeafTracer',[tracerGLeafMassrot(i,m,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerStemMass' ,timeStamp,'cStemTracer',[tracerStemMassrot(i,m,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerRootMass' ,timeStamp,'cRootTracer',[tracerRootMassrot(i,m,:)])

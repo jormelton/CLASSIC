@@ -46,11 +46,11 @@ module ctemStateVars
 
     integer :: spinfast         !< set this to a number >1 (up to ~10) to spin up soil carbon pool faster, set to 1
     !< for final production simulations
-    integer :: useTracer        !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-    !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
+    character(6) :: useTracer        !< Switch for use of a model tracer. If useTracer is 'None' then the tracer code is not used.
+    !! useTracer = 'Simple' turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
     !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-    !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-    !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+    !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+    !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     character(350) :: tracerCO2file !< Tracer CO2 file, this file needs to be correctly chosen for the useTracer option. It uses the transientCO2
     !! and fixedYearCO2 switches to determine how it is read in.
     integer :: readMetStartYear !< First year of meteorological forcing to read in from the met file
@@ -623,6 +623,7 @@ module ctemStateVars
     real, dimension(ilg)   :: gavgltms   !< grid averaged litter mass, \f$kg c/m^2\f$
     real, dimension(ilg)   :: gavgscms   !< grid averaged soil c mass, \f$kg c/m^2\f$
     real, dimension(ilg,icc) :: stmhrlos   !< stem harvest loss for crops, \f$kg c/m^2\f$
+    real, dimension(ilg,icc) :: tracerStmhrlos !< tracer stem harvest loss for crops, \f$kg c/m^2\f$
     real, dimension(ilg,ican,ignd) :: rmatc    !< fraction of roots for each of class' 4 pfts in each soil layer
     real, dimension(ilg,icc,ignd) :: rmatctem !< fraction of roots for each of ctem's 9 pfts in each soil layer
     real, dimension(ilg,iccp2,ignd) :: litrmass   !< Litter mass for each of the CTEM PFTs + bare + LUC product pools, \f$kg c/m^2\f$
@@ -824,6 +825,7 @@ module ctemStateVars
     real, dimension(ilg,icc) :: reprocost   !< Cost of making reproductive tissues, only non-zero when NPP is positive (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
 
     real, dimension(ilg,icc) :: rothrlos !< root death as crops are harvested, \f$kg c/m^2\f$
+    real, dimension(ilg,icc) :: tracerRothrlos !< tracer root death as crops are harvested, \f$kg c/m^2\f$
     real, dimension(ilg,icc) :: pfcancmx !< previous year's fractional coverages of pfts
     real, dimension(ilg,icc) :: nfcancmx !< next year's fractional coverages of pfts
     real, dimension(ilg,ican) :: alvsctm  !<

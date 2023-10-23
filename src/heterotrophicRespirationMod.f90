@@ -39,11 +39,12 @@ contains
     integer, intent(in) :: il2   !< il2=ilg
     integer, intent(in) :: isand(:,:) !< flag for soil/bedrock/ice/glacier
     integer, intent(in) ::  ipeatland(:)  !< Peatland flag. 0 non-peatlands, 1 = bog, 2 = fen.
-    integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-                                  !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the 
-                                  !! tracer values in the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-                                  !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-                                  !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+    character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                      !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                      !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                      !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                      !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                      !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     real, intent(in) :: fcancmx(:,:)      !< max. fractional coverage of CTEM's pfts, but this can be
                                           !< modified by land-use change, and competition between pfts
     real, intent(in) :: litrmass(:,:,:)   !< litter mass for each of the ctem pfts + bare + LUC product pools, \f$(kg C/m^2)\f$
@@ -248,13 +249,13 @@ contains
             ltresveg(i,j,k) = ltrmoscl(i,k) * litrmass(i,j,k) * bsratelt_g  &
                               * 2.64 * q10funcLitr(i,k) * reduceatdepth(i,k)
           
-            if (useTracer > 0) ltResTracer(i,j,k) = ltrmoscl(i,k) * tracerLitrMass(i,j,k) &
+            if (useTracer /= 'None') ltResTracer(i,j,k) = ltrmoscl(i,k) * tracerLitrMass(i,j,k) &
                                                   * bsratelt_g * 2.64 * q10funcLitr(i,k) * reduceatdepth(i,k)
             
             scresveg(i,j,k) = socmoscl(i,k) * soilcmas(i,j,k) * bsratesc_g &
                               * 2.64 * q10funcSoilC(i,k) * reduceatdepth(i,k)
 
-            if (useTracer > 0) sCResTracer(i,j,k) = socmoscl(i,k) * tracerSoilCMass(i,j,k) &
+            if (useTracer /= 'None') sCResTracer(i,j,k) = socmoscl(i,k) * tracerSoilCMass(i,j,k) &
                                                   * bsratesc_g * 2.64 * q10funcSoilC(i,k) * reduceatdepth(i,k)
           end if
         end do       
@@ -293,18 +294,18 @@ contains
             ! 2.64 converts bsratelt from kg c/kg c.year to u-mol co2/kg c.s
             ltresveg(i,j,k) = ltrmoscl(i,k) * litrmass(i,j,k) * bsratelt(sort(j)) * 2.64 &
                                             * q10funcLitr(i,k) * reduceatdepth(i,k)
-            if (useTracer > 0) ltResTracer(i,j,k) = ltrmoscl(i,k) * tracerLitrMass(i,j,k)&
+            if (useTracer /= 'None') ltResTracer(i,j,k) = ltrmoscl(i,k) * tracerLitrMass(i,j,k)&
                                                     * bsratelt(sort(j)) * 2.64 * q10funcLitr(i,k) &
                                                     * reduceatdepth(i,k)
             if (ipeatland(i) == 0) then !uplands
               scresveg(i,j,k) = socmoscl(i,k) * soilcmas(i,j,k) * bsratesc(sort(j)) * 2.64 &
                               * q10funcSoilC(i,k) * reduceatdepth(i,k)
-              if (useTracer > 0) sCResTracer(i,j,k) = socmoscl(i,k) * tracerSoilCMass(i,j,k) &
+              if (useTracer /= 'None') sCResTracer(i,j,k) = socmoscl(i,k) * tracerSoilCMass(i,j,k) &
                                                   * bsratesc(sort(j)) * 2.64 * q10funcSoilC(i,k) * reduceatdepth(i,k)
             else ! peatlands
               scresveg(i,j,k) = socmoscl(i,k) * soilcmas(i,j,k) * bsratesc_peat(sort(j)) * 2.64 &
                               * q10funcSoilC(i,k) * reduceatdepth(i,k)
-              if (useTracer > 0) sCResTracer(i,j,k) = socmoscl(i,k) * tracerSoilCMass(i,j,k) &
+              if (useTracer /= 'None') sCResTracer(i,j,k) = socmoscl(i,k) * tracerSoilCMass(i,j,k) &
                                                   * bsratesc_peat(sort(j)) * 2.64 * q10funcSoilC(i,k) * reduceatdepth(i,k)
             end if
           end if
@@ -334,11 +335,12 @@ contains
     implicit none
 
     integer, intent(in) :: il1, il2, ilg
-    integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-                                    !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-                                    !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-                                    !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-                                    !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+    character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                      !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                      !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                      !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                      !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                      !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     integer, dimension(ilg,ignd), intent(in) :: isand   !<
     integer, dimension(ilg), intent(in) :: ipeatland    !< peatland flag, 0 = not peatland, 1 = bog, 2 = fen
     real, dimension(ilg), intent(in) :: peatdep         !< peat depth (m)
@@ -391,7 +393,7 @@ contains
         else if (ewtable(i) > 0.0 .and. ewtable(i) <= 0.1) then ! below ground surface but in the moss layer
           lewtable(i) = 1
         else if (ewtable(i) > 999.) then 
-          write(6,*),'Uninitialized water table detected'
+          write(6,*) 'Uninitialized water table detected'
           call errorHandler('soilCResPeat', - 8)
         else ! deeper in the soil column.
           do j = 1,ignd
@@ -576,11 +578,12 @@ contains
     integer, intent(in) ::  spinfast        !< spinup factor for soil carbon whose default value is 1. as this factor increases the
                                             !< soil c pool will come into equilibrium faster. reasonable value for spinfast is
                                             !< between 5 and 10. when spinfast/=1 then the balcar subroutine is not run.
-    integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-                                    !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-                                    !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-                                    !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-                                    !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+    character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                      !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                      !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                      !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                      !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                      !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     integer, intent(in) :: ipeatland(ilg)       !< Peatland flag: 0 = not a peatland, 1 = bog, 2 = fen
     logical, intent(in) :: leapnow            !< true if this year is a leap year. Only used if the switch 'leap' is true.
     real, intent(in) :: fcancmx(ilg,icc)      !< max. fractional coverage of CTEM's pfts, but this can be
@@ -785,7 +788,7 @@ contains
           if (soilcmas(i,j,k) < zero) soilcmas(i,j,k) = 0.0
   
           ! Now perform the same calculations to the tracer pools
-          if (useTracer > 0) then
+          if (useTracer /= 'None') then
             if (j < iccp1) then ! vegetated
               tracerLitrMass(i,j,k) = tracerLitrMass(i,j,k) - (ltResTracer(i,j,k) * deltat / 963.62 &
                                                               * (1.0 + humicfac(sort(j))))
