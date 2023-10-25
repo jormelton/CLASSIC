@@ -21,7 +21,8 @@ else
 fi
 
 # List all to plot here. Should also be in the plot_site notebook.
-vars_to_plot=('Latent_Heat' 'Sensible_Heat' 'Gross_Primary_Productivity' 'Ecosystem_Respiration' 'Net_Ecosystem_Productivity' 'Leaf_Area_Index' 'Precipitation' 'Air_Temperature')
+vars_to_plot=('Latent_Heat' 'Sensible_Heat' 'Gross_Primary_Productivity' 'Ecosystem_Respiration' 'Net_Ecosystem_Productivity')
+# vars_to_plot=('Latent_Heat' 'Sensible_Heat' 'Gross_Primary_Productivity' 'Ecosystem_Respiration' 'Net_Ecosystem_Productivity' 'Leaf_Area_Index' 'Precipitation' 'Air_Temperature')
 
 # Specify where the obs are located. It tries them in order and stops at the first place it finds the needed site file.
 obs_path="'/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/benchmark_classic/CBC/sites/daily_observations/FLUXNET2015_daily_obs_all_sites', '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/benchmark_classic/CBC/sites/daily_observations/AmeriFlux_beta_May2022_daily_obs'"
@@ -138,15 +139,15 @@ for f in ${runfolder[0]}/outputFiles/*; do
     namz="${namz:1}"
     filez="${filez:1}"
   else
-    filez=$f/csv
-    namz=$(basename ${runfolder[0]})
+    filez="'"$f/csv"'"
+    namz="'"$(basename ${runfolder[0]})"'"
   fi 
   sed -i "/model_data_path =/s|'.*'|$filez|" $ntb_current
   sed -i "/runnames =/s|'.*'|$namz|" $ntb_current
   #sed -i "/model_data_path =/s|'.*'|'$f/csv'|" $ntb_current
   #sed -i "/runnames =/s|'.*'|'$f/csv'|" $ntb_current
   sed -i "/site_name =/s|'.*'|'$current'|" $ntb_current
-  exit
+  # exit
   for v in "${vars_to_plot[@]}"; do
     sed -i "/var_to_plot =/s|'.*'|'$v'|" $ntb_current
     if [[ "$useContainer" == "true" ]]; then
@@ -162,4 +163,4 @@ if [[ "$useContainer" == "true" ]]; then
   singularity exec -B $container_root:$container_root $container tree -H "." -L 1 --noreport --charset utf-8 -P "*.html" -o $plots_dir/index.html
 else 
   tree -H "." -L 1 --noreport --charset utf-8 -o $plots_dir/index.html
-fi 
+fi

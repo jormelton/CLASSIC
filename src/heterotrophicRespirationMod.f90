@@ -219,7 +219,7 @@ contains
         !! soil microbial population dynamics, pore-scale oxygen availability, mineral sorption,
         !! priming effects, and other unrepresented processes. This is following Lawrence et al.
         !! Enviro Res Lett 2015 \cite Lawrence2015-tj. We apply this for all soils.
-        reduceatdepth(i,j) = 1.0 ! exp(-delzw(i,j) / r_depthredu) FLAG turned off for now.
+        reduceatdepth(i,j) = 1.0 ! exp(-zbotw(i,j) / r_depthredu) FLAG turned off for now.
         
       end do !il1, il2
     end do !ignd

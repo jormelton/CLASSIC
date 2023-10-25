@@ -704,8 +704,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
                  ndemandveg_s_npp, ndemandveg_r_npp, ndemandveg_wp_npp, & ! In
                  nuptakeveg_nh4, & ! In
                  nuptakeveg_no3, gleafmas, rootmass_ns, & ! In
-                 re_alloc_sr2l, c2nveg_l, c2nveg_s, & ! In
-                 c2nveg_r, leafns2s, stemns2s, rootns2s, tbar, isand, & ! In
+                 re_alloc_sr2l, leafns2s, stemns2s, rootns2s, tbar, isand, & ! In
                  ngleafmas, ngleafmas_ns, ngleafmas_s, & ! In/Out
                  nstemmass, nstemmass_ns, nstemmass_s, nrootmass, nrootmass_ns, & ! In/Out
                  nrootmass_s, nleafns2sveg, nstemns2sveg, nrootns2sveg, & ! In/Out

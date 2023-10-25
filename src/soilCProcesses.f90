@@ -60,6 +60,7 @@ contains
 
     integer :: i, l, j, k                                    !< counters
     integer :: botlyr                                   !< index of deepest permeable soil layer
+    integer :: turblyrbot                               !< index of deepest layer where turbation occurs
     real :: dzm                                         !< temp var
     real :: psoilc                                      !< total soil C mass before turbation [ \f$kg C/m^2\f$ ]
     real :: asoilc                                      !< total soil C mass after turbation [ \f$kg C/m^2\f$ ]
@@ -69,6 +70,10 @@ contains
     real :: termr                                       !< temp var
     real :: amount                                      !< temp var
     real :: botthick                                    !< temp var
+    real :: bturblyr                                    !< depth to which bioturbation is vigorous and diffusion coefficient is not reduced [m]
+    real :: kbturblyr                                   !< depth of deepest layer where bioturbation occurs [m]
+    real :: soilCchange(ilg,iccp1,ignd)
+    real :: litterchange(ilg,iccp1,ignd)
     real :: diffus                                      !< diffusion coefficient used (either cryodiffus or biodiffus)
     real :: initLitter(ilg,iccp2,ignd)                  !< Initial litter pool
     real :: initSoilC(ilg,iccp2,ignd)                   !< Initial soil C pool
@@ -145,8 +150,15 @@ contains
               !! It is assumed that there is a linear dependence on depth beyond the active layer
               !! with cryoturbation terminating about 3 times the active layer depth (so an active layer
               !! of 40 cm would have cryoturbation cease at 1.2 m.
+              !! As bioturbation captures the influence of biota (worms, bugs, macrofauna, etc.) moving through the soil and
+              !! thereby mixing it up, it only occurs at shallow depths down to around 30 cm. Thus, we reduce the diffusion
+              !! coefficient below 10 cm (bturblyr) and assume no bioturbation occurrs below 30 cm (kturblyr), similar to how
+              !! cryoturbation is treated.
 
               kactlyr = actlyr(i) * kterm
+              bturblyr = 0.1
+              kbturblyr = 0.3
+              turblyrbot = 1
 
               if (actlyr(i) <= 1.) then !> Cryoturbation is assumed to act only if the present active layer is shallower than one metre. FLAG
                 ! Cryoturbation is dominant so set the diffusion coefficient to the cryoturbation values
@@ -155,17 +167,33 @@ contains
                 diffus = biodiffus
               end if
 
-
-              do l = 1,botlyr
-                if (depthinter(l) < actlyr(i)) then ! shallow so vigorous cryoturb.
-                  effectiveD(l) = diffus * real(spinfast)
-                else if (depthinter(l) > actlyr(i) .and. depthinter(l) < kactlyr) then ! linear reduction in diffusion coef.
-                  effectiveD(l) = diffus * (1. - (depthinter(l) - actlyr(i)) &
-                                  / ((kterm - 1.) * actlyr(i))) * real(spinfast)
-                else ! too deep, no cryoturbation assumed
-                  effectiveD(l) = 0.
-                end if
-              end do
+              if (actlyr(i) <= 1.) then ! Cryoturbation is dominant
+                do l = 1,botlyr
+                  if (depthinter(l) <= actlyr(i)) then ! shallow so vigorous cryoturb.
+                    effectiveD(l) = diffus * real(spinfast)
+                    turblyrbot = l  ! deepest layer in which turbation occurs
+                  else if (depthinter(l) > actlyr(i) .and. depthinter(l) <= kactlyr) then ! linear reduction in diffusion coef.
+                    effectiveD(l) = diffus * (1. - (depthinter(l) - actlyr(i)) &
+                                    / ((kterm - 1.) * actlyr(i))) * real(spinfast)
+                    turblyrbot = l  ! deepest layer in which turbation occurs
+                  else ! too deep, no cryoturbation assumed
+                    effectiveD(l) = 0.
+                  end if
+                end do  
+              else
+                do l = 1,botlyr
+                  if (depthinter(l) <= bturblyr) then ! shallow so vigorous bioturb.
+                    effectiveD(l) = diffus * real(spinfast)
+                    turblyrbot = l  ! deepest layer in which turbation occurs
+                  else if (depthinter(l) > bturblyr .and. depthinter(l) <= kbturblyr) then ! linear reduction in diffusion coef.
+                    effectiveD(l) = diffus * (1. - (depthinter(l) - bturblyr) &
+                                    / (kbturblyr - bturblyr)) * real(spinfast)
+                    turblyrbot = l  ! deepest layer in which turbation occurs
+                  else ! too deep, no bioturbation assumed
+                    effectiveD(l) = 0.
+                  end if
+                end do  
+              end if
 
               !> Then set up the coefficients for the tridiagonal matrix solver.
               !! Derivation here: https://en.wikipedia.org/wiki/Crank%E2%80%93Nicolson_method#Example:_1D_diffusion
@@ -205,6 +233,7 @@ contains
 
               !> Next call tridiagonal solver for the litter mass:
               call tridiag(avect, bvect, cvect, rvect_lt, littinter)
+              
 
               !> Lastly, put the soil C/litter back into their arrays
               soilC(i,j,1:botlyr - 2) = soilcinter(2:botlyr - 1)
@@ -218,10 +247,10 @@ contains
 
               !> (positive amount means we lost some C, negative we gained.)
               amount = psoilc - asoilc
-              soilC(i,j,1:botlyr - 2) = soilC(i,j,1:botlyr - 2) + amount/real(botlyr - 2)
+              soilC(i,j,1:turblyrbot) = soilC(i,j,1:turblyrbot) + amount/real(turblyrbot)
 
               amount = plit - alit
-              litter(i,j,1:botlyr - 2) = litter(i,j,1:botlyr - 2) + amount/real(botlyr - 2)
+              litter(i,j,1:turblyrbot) = litter(i,j,1:turblyrbot) + amount/real(turblyrbot)
 
             end if ! test if any soil c present
           end do ! icc

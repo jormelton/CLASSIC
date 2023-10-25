@@ -49,7 +49,7 @@ contains
                    fcanmx, alvisc, alnirc, gavglai, & ! In/ Out
                    Cmossmas, litrmsmoss, peatdep, peatSoilC, fcancmx, &! In/ Out
                    geremort, intrmort, pstemmass, pgleafmass, &! In/ Out
-                   tcurm, srpcuryr, dftcuryr, lambda, &! In/ Out
+                   tcurm, srpcuryr, dftcuryr, &! In/ Out
                    tmonth, anpcpcur, anpecur, gdd5cur, &! In/ Out
                    surmncur, defmncur, srplscur, defctcur, &! In/ Out
                    aridity, srplsmon, defctmon, anndefct, &! In/ Out
@@ -114,7 +114,7 @@ contains
     use classicParams,             only : kk, pi, zero, icp1, &
                                           iccp1, ican, nlat, &
                                           ignd, icc, nmos, l2max, grescoef, &
-                                          humicfac, laimin, laimax, lambdamax, &
+                                          humicfac, laimin, laimax, &
                                           crop, repro_fraction, &
                                           rmortmoss, humicfacmoss, GRAV, RHOW, RHOICE, &
                                           Fmax_leaf, min_ns2t_l, gleafmasmax, &
@@ -309,10 +309,6 @@ contains
     real, intent(inout) :: tracerMossLitrMass(:)   !< Tracer mass in moss litter, \f$kg C/m^2\f$
     real, dimension(ilg,icc), intent(inout) :: slai           !< storage/imaginary lai for phenology purposes
     real, dimension(ilg,icc), intent(inout) :: nppveg         !< NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, dimension(ilg,icc), intent(inout) :: lambda         !< Fraction of npp that is to be used for
-    !! horizontal expansion (lambda) during the next
-    !! day (i.e. this will be determining
-    !! the colonization rate in competition)
     !
     !   outputs
     !
@@ -676,7 +672,7 @@ contains
         !! NPP estimates changes in fractional coverage of pfts
         call competition(iday, 1, il2, ilg, nppveg, dofire, leapnow, useTracer, & ! In
                          pftexist, geremort, intrmort, pgleafmass, rmatctem, & ! In
-                         grclarea, lambda, burnvegf, sort, pstemmass, & ! In
+                         grclarea, ailcg, lfstatus, burnvegf, sort, pstemmass, & ! In
                          gleafmas, gleafmas_ns, gleafmas_s, bleafmas, & ! In/Out
                          stemmass, stemmass_ns, stemmass_s, & ! In/Out
                          rootmass, rootmass_ns, rootmass_s, & ! In/Out
@@ -864,10 +860,10 @@ contains
                   isand, THFC, THLW, ipeatland, dayl, dayl_max, & ! In
                   afrleaf, afrstem, afrroot, wtstatus, ltstatus) ! In/Out
 
-    call updatePoolsAllocateRepro(il1, il2, ilg, sort, ailcg, lfstatus, nppveg, PFTCompetition, & ! In
+    call updatePoolsAllocateRepro(il1, il2, ilg, sort, ailcg, lfstatus, nppveg, & ! In
                                   pftexist, gppveg, rmsveg, rmrveg, rmlveg, fcancmx, iday, & ! In
                                   useTracer, tracerNPP, rmsTracer, rmrTracer, tracerRML, tracerGPP, leapnow, & ! In
-                                  lambda, afrleaf, afrstem, afrroot, gleafmas, gleafmas_ns, & ! In/out
+                                  afrleaf, afrstem, afrroot, gleafmas, gleafmas_ns, & ! In/out
                                   gleafmas_s, bleafmas, stemmass, stemmass_ns, stemmass_s, & ! In /Out
                                   rootmass, rootmass_ns, rootmass_s, lygleafmasmax, & ! In/Out
                                   lystemmassmax, lyrootmassmax, lmaxt, smaxt, rmaxt, leafns2s, & ! In/Out
@@ -954,7 +950,8 @@ contains
 
     !> Update leaf, stem, and root biomass pools to take into loss due to mortality, and put the
     !! litter into the litter pool. the mortality for green grasses doesn't generate litter, instead they turn brown.
-    call updatePoolsMortality(il1, il2, ilg, stemltrm, stemltrm_ns, stemltrm_s, & ! In
+    if(.not. PFTCompetition) then
+      call updatePoolsMortality(il1, il2, ilg, stemltrm, stemltrm_ns, stemltrm_s, & ! In
                               rootltrm, rootltrm_ns, rootltrm_s, & ! In
                               stemltrm_n, stemltrm_ns_n, & ! In
                               stemltrm_s_n, rootltrm_n, rootltrm_ns_n, rootltrm_s_n, & ! In
@@ -970,6 +967,30 @@ contains
                               tracerLitrMass, & ! In/Out
                               tracerStemMass, tracerRootMass, tracerGLeafMass, tracerBLeafMass) ! In/Out
 
+    else
+      do j = 1,icc
+        do i = il1,il2
+          stemltrm(i,j) = 0.0
+          stemltrm_ns(i,j) = 0.0
+          stemltrm_s(i,j) = 0.0
+          rootltrm(i,j) = 0.0
+          rootltrm_ns(i,j) = 0.0
+          rootltrm_s(i,j) = 0.0
+          glealtrm(i,j) = 0.0
+          glealtrm_ns(i,j) = 0.0
+          glealtrm_s(i,j) = 0.0
+          stemltrm_n(i,j) = 0.0
+          stemltrm_ns_n(i,j) = 0.0
+          stemltrm_s_n(i,j) = 0.0
+          rootltrm_n(i,j) = 0.0
+          rootltrm_ns_n(i,j) = 0.0
+          rootltrm_s_n(i,j) = 0.0
+          glealtrm_n(i,j) = 0.0
+          glealtrm_ns_n(i,j) = 0.0
+          glealtrm_s_n(i,j) = 0.0
+        end do
+      end do
+    end if
     !> Call the disturbance subroutine which calculates mortality due to fire and other disturbances.
     !> the primary output from from disturbance subroutine is litter generated, c emissions due to fire
     !! and area burned, which may be used to estimate change in fractional coverages.

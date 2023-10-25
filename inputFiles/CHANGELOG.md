@@ -2,6 +2,18 @@
 
 The numbering here should use the same numbering as the main code for release versions but minor increments need not match up.
 
+## 1.0.10
+
+Add new N cycle variables to init-files
+
+## 1.0.9 
+
+### Correct vegetation composition and soil textures at some sites
+
+- RU-SkP: This Larch forest site was previously set up as 100% NdlDcdTr, but has a lower stand density and a shrub understory. Now set up as 72% NdlDcdTr and 28% BdlEvgSh.
+- ES-LgS: The site was previously set up as 45% GrassC3, but it consists of both grasses and shrubs. Now set up as 22% GrassC3 and 23% BdlEvgSh.
+- IT-Noe: The soil permeable depth was increased from 0.4 to 1.0 m, DRN set to 0 and the soil texture was modified.
+- US-Whs: Modify the soil texture and set DRN = 0.
 
 ## 1.0.8
 ### Add in the Samoylov (Lena River Delta) (RU-Sam) site (Jan 13 2023)

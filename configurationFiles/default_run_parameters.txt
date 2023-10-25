@@ -73,7 +73,7 @@ TCW = 0.57,
 TCICE = 2.24,
 
 ! Thermal conductivity of sand particles  ($W m^{-1} K^{-1} $)
-TCSAND = 2.5, 
+TCSAND = 2.5,
 
 ! Thermal conductivity of fine mineral particles  ($W m^{-1} K^{-1} $)
 TCCLAY = 2.5,
@@ -117,7 +117,7 @@ SPHICE = 2.10E3,
 ! Specific heat of vegetation matter  ($J kg^{-1} K^{-1}$)
 SPHVEG = 2.70E3,
 
-! Density of water ($kg m^{-3}$) 
+! Density of water ($kg m^{-3}$)
 RHOW = 1.0E3,
 
 ! Density of ice ($kg m^{-3}$)
@@ -147,7 +147,7 @@ ZORATG = 3.0,
 ! Visible albedo of ice (-)
 ALVSI = 0.95,
 
-! Near-infrared albedo of ice (-)      
+! Near-infrared albedo of ice (-)
 ALIRI = 0.73,
 
 ! Visible albedo of organic matter (-)
@@ -175,7 +175,7 @@ GROWYR(10:18,2,2) = 0.,0.,135.,166.,196.,196.,196.,196.,196.,
 GROWYR(1:9,3,2)   = 121.,121.,121.,121.,121.,121.,0.,0.,0.,
 GROWYR(10:18,3,2) = 0.,0.,275.,244.,214.,214.,214.,214.,214.,
 GROWYR(1:9,4,2)   = 151.,151.,151.,151.,151.,151.,0.,0.,0.,
-GROWYR(10:18,4,2) = 0.,0.,305.,274.,244.,244.,244.,244.,244., 
+GROWYR(10:18,4,2) = 0.,0.,305.,274.,244.,244.,244.,244.,244.,
 
 ! The ratio of the roughness length for momentum to the roughness length for heat
 ZORAT =  1.0, 1.0, 1.0, 1.0,
@@ -193,20 +193,20 @@ RSMN=  200.00,  125.00,  85.000,  100.00,
 !resistance calculation) [W m^{-2}]  (**IGNORED if CTEM is on**)
 QA50 =  30.00,  40.00, 30.00, 30.00,
 
-! Vapour pressure deficit coefficient for vegetation category (used in stomatal 
-! resistance calculation) [ - ]  (**IGNORED if CTEM is on**)       
+! Vapour pressure deficit coefficient for vegetation category (used in stomatal
+! resistance calculation) [ - ]  (**IGNORED if CTEM is on**)
 VPDA =  0.65, 0.50, 0.50, 0.50,
 
-! Vapour pressure deficit coefficient for vegetation category (used in stomatal 
-! resistance calculation) [ - ]  (**IGNORED if CTEM is on**)       
+! Vapour pressure deficit coefficient for vegetation category (used in stomatal
+! resistance calculation) [ - ]  (**IGNORED if CTEM is on**)
 VPDB =  1.05, 0.60, 1.00, 1.00,
 
-! Soil moisture suction coefficient for vegetation category (used in stomatal 
-! resistance calculation) [ - ](**IGNORED if CTEM is on**)       
+! Soil moisture suction coefficient for vegetation category (used in stomatal
+! resistance calculation) [ - ](**IGNORED if CTEM is on**)
 PSGA = 100.00, 100.00, 100.00, 100.00 ,
 
-! Soil moisture suction coefficient for vegetation category (used in stomatal 
-! resistance calculation) [ - ](**IGNORED if CTEM is on**)       
+! Soil moisture suction coefficient for vegetation category (used in stomatal
+! resistance calculation) [ - ](**IGNORED if CTEM is on**)
 PSGB = 5.0000, 5.0000, 5.0000, 5.0000 ,
 
 ! Six hydraulic parameters associated with the three basic types of organic soils (fibric, hemic and sapric). Values are derived from the work of Letts et al. (2000)
@@ -232,23 +232,23 @@ GRKSORG = 2.8E-4, 2.0E-6, 1.0E-7,
 ! The next parameters are normally assigned in the GCM but need to be assigned here since this 
 ! is an offline run. The names used below are the same as those in the GCM.
 
-! Model physics timestep (s) 
+! Model physics timestep (s)
 DELT = 1800.0,
 
 ! CANALB parameters:
 
   ! Average background visible albedo of snow covered canopy (-)
-  ALVSWC = 0.27,     
+  ALVSWC = 0.27,
 
   ! Average background NIR albedo of snow covered canopy (-)
-  ALIRWC = 0.38,     
+  ALIRWC = 0.38,
 
   ! Effective overall exctinction coefficient given if visible transmissivity is very small
-  CXTLRG = 1.0E20,   
+  CXTLRG = 1.0E20,
 
-! CLASSB parameters: 
+! CLASSB parameters:
 
-  ! Look up tables for wet (w) and dry (d) visible (v) and NIR (n) soil albedos based on soil colour index 
+  ! Look up tables for wet (w) and dry (d) visible (v) and NIR (n) soil albedos based on soil colour index
   ALWV(1:10)  = 0.25,0.23,0.21,0.20,0.19,0.18,0.17,0.16,0.15,0.14,
   ALWV(11:20) = 0.13,0.12,0.11,0.10,0.09,0.08,0.07,0.06,0.05,0.04,
   ALWN(1:10)  = 0.50,0.46,0.42,0.40,0.38,0.36,0.34,0.32,0.30,0.28,
@@ -261,41 +261,41 @@ DELT = 1800.0,
 ! SNINFL parameters:
 
   ! Maximum water retention capacity of the snow pack (weight percentage)
-  WSNCAP = 0.04, 
+  WSNCAP = 0.04,
 
 ! calcLandSurfParams parameters:
 
   ! NOTE: If IWF > 0 in joboptions file, indicating that lateral flow of soil
   ! water is being modelled, externally derived user-specified values of the
-  ! ponding limit for the four subareas are assigned and the parameters below 
+  ! ponding limit for the four subareas are assigned and the parameters below
   ! will be ignored!
-  
+
   ! Bare soil ponding limit for rock surface or glacier (m)
   nonSoilPondLim = 0.001
 
-  ! Bare soil ponding limit for soils (m)  
+  ! Bare soil ponding limit for soils (m)
   bareSoilPondLim = 0.002
-  
-  ! Buried grass under snow ponding limit (m)  
-  buriedGrassPondLim = 0.003 
-  
-  ! Treed area ponding limit (m)  
-  treePondLim = 0.001 
-  
-  ! Grass area ponding  limit (m)  
+
+  ! Buried grass under snow ponding limit (m)
+  buriedGrassPondLim = 0.003
+
+  ! Treed area ponding limit (m)
+  treePondLim = 0.001
+
+  ! Grass area ponding  limit (m)
   grassPondLim = 0.003
 
   ! Interception capacity of canopy over bare ground for liquid water (unitless)
   ICAPCWL = 0.20
-  
+
 ! Four-band albedo parameters:
 
-  ! "climatological" snow grain size, SSA = 60 m^2/kg   
-  REFF0_LAND = 5.452563E-5, 
-  
+  ! "climatological" snow grain size, SSA = 60 m^2/kg
+  REFF0_LAND = 5.452563E-5,
+
   ZSNMIN=5.E-2,          !FLAG - JM adding in Jason Cole's Albedo.
   ZSNMAX1=10.E-2,        !FLAG - JM adding in Jason Cole's Albedo.
-  ZSNMAX2=25.E-2,        !FLAG - JM adding in Jason Cole's Albedo.                 
+  ZSNMAX2=25.E-2,        !FLAG - JM adding in Jason Cole's Albedo.
 
 ! Dry surface layer (DSL) parameters: (G. Meyer, Dec 2021)
   ! Fraction of the porosity that determines at which moisture value the DSL initiates (unitless)
@@ -314,10 +314,10 @@ DELT = 1800.0,
 ! Biogeochemical (CTEM) parameters
 
 !Canopy light/nitrogen extinction coefficient
-kn(1:3)    =0.50, 0.50, 0.00,
-kn(4:6)   =0.50, 0.50, 0.50,
-kn(7:9)  =0.40, 0.48, 0.00,
-kn(10:12)  =0.46, 0.44, 0.00,
+kn(1:3)   = 0.50, 0.50, 0.00,
+kn(4:6)   = 0.50, 0.50, 0.50,
+kn(7:9)   = 0.40, 0.48, 0.00,
+kn(10:12) = 0.46, 0.44, 0.00,
 
 !Allocation parameters:
 
@@ -375,7 +375,7 @@ kn(10:12)  =0.46, 0.44, 0.00,
     caroot(7:9)   =  0.450, 0.450, 0.000,
     caroot(10:12)   =  0.550, 0.550, 0.000,
 
-! bio2str.f parameters: ---------
+! applyAllometry parameters: ---------
 
     !> parameter determining average root profile
     abar(1:3)     =  4.70, 5.86, 0.00,
@@ -439,39 +439,39 @@ kn(10:12)  =0.46, 0.44, 0.00,
 
     !> minimum coldest month temperature for PFT to exist
     tcoldmin(1:3)     =  -999.9, -999.9,   0.0,
-    tcoldmin(4:6)     =  0.0,    -40.0,    10.0,
+    tcoldmin(4:6)     =  1.0,    -33.0,    15.0,
     tcoldmin(7:9)     =  -999.9, -999.9,   0.0,
     tcoldmin(10:12)   =  -999.9, -999.9,   0.0,
 
     !> maximum coldest month temperature for PFT to exist
-    tcoldmax(1:3)     =  -3.0,  -28.0,   0.0,
-    tcoldmax(4:6)     =  999.9,  10.0,   900.0,
+    tcoldmax(1:3)     =  -2.0,  -27.0,   0.0,
+    tcoldmax(4:6)     =  999.9,  17.0,   999.0,
     tcoldmax(7:9)     =  999.9,  999.9,  0.0,
     tcoldmax(10:12)   =  999.9,  999.9,  0.0,
 
     !> maximum warmest month temperature for PFT to exist
-    twarmmax(1:3)     =  99.9,  18.0,  0.0,
-    twarmmax(4:6)     =  99.9,  99.9,  99.9,
-    twarmmax(7:9)     =  99.9,  99.9,  0.0,
-    twarmmax(10:12)   =  99.9,  99.9,  0.0,
+    twarmmax(1:3)     =  28.0,   19.0,   0.0,
+    twarmmax(4:6)     =  999.9,  30.0,   999.9,
+    twarmmax(7:9)     =  999.9,  999.9,  0.0,
+    twarmmax(10:12)   =  999.9,  999.9,  0.0,
 
     !> minimum warmest month temperature for PFT to exist
     twarmmin(1:3)     =  99.9,  99.0,  0.0,
     twarmmin(4:6)     =  99.9,  99.9,  99.9,
     twarmmin(7:9)     =  99.9,  99.9,  0.0,
-    twarmmin(10:12)   =  99.9,  21.0,  0.0,
+    twarmmin(10:12)   =  99.9,  20.0,  0.0,
 
     !> minimum gdd above 5 c required for PFT to exist
-    gdd5lmt(1:3)     =  330.0,  210.0,  0.0,
-    gdd5lmt(4:6)     =  1120.0, 260.0,  9.9,
+    gdd5lmt(1:3)     =  370.0,  340.0,  0.0,
+    gdd5lmt(4:6)     =  1320.0, 430.0,  4920.0,
     gdd5lmt(7:9)     =  9.9,    9.9,    0.0,
     gdd5lmt(10:12)   =  9.9,    9.9,    0.0,
 
     !> aridity index minimum for PFT to exist
     aridmin(1:3)     = 9.9,  9.9,  0.0,
-    aridmin(4:6)     = 9.9,  9.9,  0.9,
+    aridmin(4:6)     = 9.9,  9.9,  0.5,
     aridmin(7:9)     = 9.9,  9.9,  0.0,
-    aridmin(10:12)   = 9.9,  0.7,  0.0,
+    aridmin(10:12)   = 9.9,  9.9,  0.0,
 
     !> aridity index maximum for PFT to exist
     aridmax(1:3)     = 8.0,  8.0,  0.0,
@@ -481,28 +481,43 @@ kn(10:12)  =0.46, 0.44, 0.00,
 
     !> minimum length of dry season for PFT to exist
     dryseasonmin(1:3)   = 99.9,  99.9,    0.0,
-    dryseasonmin(4:6)   = 99.9,  99.9,    5.5,
+    dryseasonmin(4:6)   = 99.9,  99.9,    5.0,
     dryseasonmin(7:9)   = 99.9,  99.9,    0.0,
     dryseasonmin(10:12) = 99.9,  99.9,    0.0,
 
     !> maximum length of dry season for PFT to exist
     dryseasonmax(1:3)   = 99.9,  99.9,    0.0,
-    dryseasonmax(4:6)   = 7.0,   99.9,    99.9,
+    dryseasonmax(4:6)   = 8.0,   99.9,    99.9,
     dryseasonmax(7:9)   = 99.9,  99.9,    0.0,
     dryseasonmax(10:12) = 99.9,  99.9,    0.0,
 
     !> minimum annual water surplus for PFT to exist
-    annsrplsmin(1:3)   = 200.0, 200.0,   0.0,
-    annsrplsmin(4:6)   = 200.0, 200.0,   200.0,
+    annsrplsmin(1:3)   = 150.0, 150.0,   0.0,
+    annsrplsmin(4:6)   = 150.0, 150.0,   150.0,
     annsrplsmin(7:9)   = -99.9, -99.9,   0.0,
     annsrplsmin(10:12) = -99.9, -99.9,    0.0,
 
     !> multiplying factor for converting biomass density to sapling density
     ! smaller numbers give faster colonization rates.
-    bio2sap(1:3)     = 0.30, 0.12, 0.00,
-    bio2sap(4:6)    = 0.15, 0.14, 0.25,
-    bio2sap(7:9)   = 0.00, 0.00, 0.00,
+    bio2sap(1:3)     = 0.30, 0.10, 0.00,
+    bio2sap(4:6)     = 0.10, 0.14, 0.30,
+    bio2sap(7:9)     = 0.00, 0.00, 0.00,
     bio2sap(10:12)   = 0.10, 0.10, 0.00,
+
+    !> Minimum lai below which a pft doesn't expand
+    laimin(1:3)     = 1.0, 0.25, 0.0,
+    laimin(4:6)     = 1.5, 1.5,  1.5,
+    laimin(7:9)     = 1.0, 1.0,  0.0,
+    laimin(10:12)   = 0.5, 0.5,  0.0,
+
+    !> Maximum lai above which a pft always expands and lambdamax fraction of npp is used for expansion
+    laimax(1:3)     = 4.0, 2.0, 0.0,
+    laimax(4:6)     = 6.0, 6.0, 6.0,
+    laimax(7:9)     = 8.0, 8.0, 0.0,
+    laimax(10:12)   = 3.0, 3.0, 0.0,
+
+    !< Max. fraction of npp that is allocated for reproduction/colonization
+    lambdamax      = 0.10,
 
     !< mortality rate (1/year) for pfts that no longer exist within their pre-defined bioclimatic range
     bioclimrt = 0.25,
@@ -524,21 +539,6 @@ kn(10:12)  =0.46, 0.44, 0.00,
     !> Humification factor - used for transferring carbon from litter into soil c pool. This is the
     !! value used for bare ground or LUC pools.
     humicfac_bg = 0.45,
-
-    !> Minimum lai below which a pft doesn't expand
-    laimin(1:3)     = 1.0,   0.25,  0.0,
-    laimin(4:6)    = 1.5,   1.5,  1.5,
-    laimin(7:9)   = 1.0,   1.0,  0.0,
-    laimin(10:12)   = 0.5, 0.5, 0.0,
-
-    !> Maximum lai above which a pft always expands and lambdamax fraction of npp is used for expansion
-    laimax(1:3)     = 4.0, 2.0, 0.0,
-    laimax(4:6)    = 6.0, 6.0, 6.0,
-    laimax(7:9)   = 8.0, 8.0, 0.0,
-    laimax(10:12)   = 3.0, 3.0, 0.0,
-
-    !< Max. fraction of npp that is allocated for reproduction/colonization
-    lambdamax      = 0.10,
 
     !< Fraction of NPP that is used to create reproductive tissues
     repro_fraction = 0.10,
@@ -564,22 +564,22 @@ kn(10:12)  =0.46, 0.44, 0.00,
     Fmax_root(10:12) = 70.0, 70.0, 0.0,
 
     !> Max. flux from leaf non-stuctural N pool to leaf structural N pool.
-    Fmax_leaf_N(1:3)   = 16.0, 16.0, 0.0,
-    Fmax_leaf_N(4:6)   = 16.0, 16.0, 16.0,
-    Fmax_leaf_N(7:9)   = 16.0, 16.0, 0.0,
-    Fmax_leaf_N(10:12) = 16.0, 16.0, 0.0,
+    Fmax_leaf_N(1:3)   = 70.0, 70.0, 0.0,
+    Fmax_leaf_N(4:6)   = 70.0, 70.0, 70.0,
+    Fmax_leaf_N(7:9)   = 70.0, 70.0, 0.0,
+    Fmax_leaf_N(10:12) = 70.0, 70.0, 0.0,
 
     !> Max. flux from stem non-sturctural N pool to stem structural N pool.
-    Fmax_stem_N(1:3)   = 16.0, 16.0, 0.0,
-    Fmax_stem_N(4:6)   = 16.0, 16.0, 16.0,
-    Fmax_stem_N(7:9)   = 16.0, 16.0, 0.0,
-    Fmax_stem_N(10:12) = 16.0, 16.0, 0.0,
+    Fmax_stem_N(1:3)   = 70.0, 70.0, 0.0,
+    Fmax_stem_N(4:6)   = 70.0, 70.0, 70.0,
+    Fmax_stem_N(7:9)   = 70.0, 70.0, 0.0,
+    Fmax_stem_N(10:12) = 70.0, 70.0, 0.0,
 
     !> Max. flux from root non-structural N pool to root structural N pool.
-    Fmax_root_N(1:3)   = 16.0, 16.0, 0.0,
-    Fmax_root_N(4:6)   = 16.0, 16.0, 16.0,
-    Fmax_root_N(7:9)   = 16.0, 16.0, 0.0,
-    Fmax_root_N(10:12) = 16.0, 16.0, 0.0,
+    Fmax_root_N(1:3)   = 70.0, 70.0, 0.0,
+    Fmax_root_N(4:6)   = 70.0, 70.0, 70.0,
+    Fmax_root_N(7:9)   = 70.0, 70.0, 0.0,
+    Fmax_root_N(10:12) = 70.0, 70.0, 0.0,
 
    !> Min. leaf pool's (nsc/total) ratio.
     min_ns2t_l(1:3)   = 0.06, 0.05, 0.00,
@@ -625,9 +625,9 @@ kn(10:12)  =0.46, 0.44, 0.00,
 
 ! nitrogen cycle parameters: ----------
 
-   !> resorption efficiency coeff
-   nresorp_coeff(1:3)   = 0.00, 0.54, 0.00,
-   nresorp_coeff(4:6)   = 0.00, 0.54, 0.54,
+   !> resorption efficiency coeff (Vergutz et al. 2012)
+   nresorp_coeff(1:3)   = 0.00, 0.62, 0.00,
+   nresorp_coeff(4:6)   = 0.00, 0.62, 0.62,
    nresorp_coeff(7:9)   = 0.00, 0.00, 0.00,
    nresorp_coeff(10:12) = 0.00, 0.00, 0.00,
 
@@ -658,22 +658,22 @@ kn(10:12)  =0.46, 0.44, 0.00,
     c2n_rmax(4:6)   = 62.0, 62.0, 62.0, 
     c2n_rmax(7:9)   = 62.0, 62.0, 0.00,
     c2n_rmax(10:12) = 62.0, 62.0, 0.00,
-    
+
     c2n_rmin(1:3)   = 28.2, 28.2, 0.0,
     c2n_rmin(4:6)   = 28.2, 28.2, 28.2,
     c2n_rmin(7:9)   = 28.2, 28.2, 0.00,
     c2n_rmin(10:12) = 28.2, 28.2, 0.00,
 
   !> coefficient to relate Vcmax to leaf nitrogen content
-    alpha_vcmax(1:3)      = 9.7E-6, 9.7E-6, 0.00,
-    alpha_vcmax(4:6)      = 25.9E-6, 30.4E-6, 25.9E-6,
-    alpha_vcmax(7:9)      = 41.3E-6, 41.3E-6, 0.00,
-    alpha_vcmax(10:12)    = 28.2E-6, 28.2E-6, 0.00,
+    alpha_vcmax(1:3)      = 9.7E-6,  9.7E-6,  0.00,
+    alpha_vcmax(4:6)      = 24.6E-6, 30.4E-6, 25.9E-6,
+    alpha_vcmax(7:9)      = 41.3E-6, 30.0E-6, 0.00,
+    alpha_vcmax(10:12)    = 28.2E-6, 14.1E-6, 0.00,
     
     beta_vcmax(1:3)       = 34.1E-6, 34.1E-6, 0.00,
-    beta_vcmax(4:6)       = 6.4E-6, 5.4E-6, 6.4E-6,
-    beta_vcmax(7:9)       = 23.7E-6, 23.7E-6, 0.00,
-    beta_vcmax(10:12)     = 22.2E-6, 22.2E-6, 0.00,
+    beta_vcmax(4:6)       = 6.4E-6,  30.0E-6, 20.0E-6,
+    beta_vcmax(7:9)       = 22.2E-6, 16.1E-6, 0.00,
+    beta_vcmax(10:12)     = 23.7E-6, 11.9E-6, 0.00,
 
   !< rate parameters for symbiotic BNF; \f$g N m^{-2} day{-1}\f$
     r_bnf_s(1:3)              = 0.02, 0.02,  0.,
@@ -691,7 +691,7 @@ kn(10:12)  =0.46, 0.44, 0.00,
     max_frac_bnf(4:6)              = 0.1,  0.1,  0.1,
     max_frac_bnf(7:9)              = 0.1,  0.1,  0.,
     max_frac_bnf(10:12)            = 0.1,  0.1,  0.,
-  
+
   !< coeff. for active nitrogen uptake, (\f$g N/g rootC day\f$)
     coeff_a(1:3)              = 0.25,  0.25,  0.,
     coeff_a(4:6)              = 0.25,  0.25,  0.25,
@@ -744,7 +744,7 @@ kn(10:12)  =0.46, 0.44, 0.00,
     lwrlthrs      = 0.25,
 
     !< higher cloud-to-ground lightning threshold for fire likelihood flashes/km^2.year ! FireMIP value: 1.0
-    hgrlthrs      = 10.0,
+    hgrlthrs      = 12.0,
 
     !>parameter m (mean) and b of logistic distribution used for \n
     !>**Parmlght was increased to 0.8 to make it so areas with higher amounts of
@@ -754,7 +754,7 @@ kn(10:12)  =0.46, 0.44, 0.00,
     parblght    = 0.1,    !< estimating fire likelihood due to lightning
 
     !< typical area representing ctem's fire parameterization (km2) ! FireMIP value: 300.0
-    reparea     = 500.0,
+    reparea     = 800.0,
 
     !< threshold of population density (people/km2) [Kloster et al., biogeosci. 2010]
     popdthrshld = 300.0,
@@ -990,16 +990,16 @@ kn(10:12)  =0.46, 0.44, 0.00,
 
     !< bare ground soil c respiration rates at 15 c in kg c/kg c.year
     bsratesc_g = 0.02258,
-    
+
     !< Following Lawrence et al. Environ. Res. Lett.,2015. we adopt 10.0 as our value, controls
     !!  decomposition at depth to account for observed reductions that are independent of temp and moisture.
     r_depthredu = 10.0, ! FLAG this is turned off in the code for now JM 
 
     !< Temperature below which respiration is inhibited. [ C ]
     tcrit = -1.0,
-    
+
     !< Factor to reduce respiration by for temps below tcrit
-    frozered = 0.1,   
+    frozered = 0.1,
 
 ! landuse_change_mod.f90 parameters: --------------
 ! NOTE: combust, paper, furniture ABSOLUTELY MUST add to 1.0!
@@ -1028,7 +1028,7 @@ kn(10:12)  =0.46, 0.44, 0.00,
     bsrtstem(1:3)     = 0.0900, 0.0550, 0.0000,
     bsrtstem(4:6)    = 0.0600, 0.0335, 0.0300,
     bsrtstem(7:9)   = 0.0365, 0.0365, 0.0000,
-    bsrtstem(10:12)   = 0.0000, 0.0000, 0.0000, ! no stem component for grasses
+    bsrtstem(10:12)   = 0.0000, 0.0000, 0.0000,  ! no stem component for grasses
 
     !< Base respiration rates for root in kg c/kg c.year at 15 degrees celcius (prescribed run values)
     bsrtroot(1:3)     = 0.5000, 0.2850, 0.0000,
@@ -1050,7 +1050,7 @@ kn(10:12)  =0.46, 0.44, 0.00,
         mossMinTemp = 0.5,
 
         !< Base dark respiration rate of moss umol CO2/m2/s
-        rmlmoss25 = 1.1, ! (best estimate is from fig. 6b in Williams and Flanagan (1998) seasonal variation not considered
+        rmlmoss25 = 1.1, ! best estimate is from fig. 6b in Williams and Flanagan (1998) seasonal variation not considered
 
         !< tau coefficient (rate at 25 Celcius)
         tau25m=2321.0,   ! computed on the basis of the specificity factor (102.33) times Kco2/Kh2o (28.38) to convert for value in solution to that
@@ -1074,7 +1074,7 @@ kn(10:12)  =0.46, 0.44, 0.00,
                         !! 63500 mosses and shrubs Tenhunen et al. (1994)
 
         !< Activation energy for electron transport, ($J mol^{-1}$)
-        ej=37000.0,      !! Based upon: 37000 at 25C J mol-1(Farquhar et al.(1980), 55000 J mol-1 at 311K  (Harley & Baldocchi,1995,PCE) lichis tree
+        ej=37000.0,      !! Based upon: 37000 at 25C J mol-1(Farquhar et al., 1980), 55000 J mol-1 at 311K  (Harley & Baldocchi,1995,PCE) lichis tree
 
         !< Activation energy for Ko ($J mol^{-1}$) at 25C
         eo=35000.0,      !! Based upon: 36000 Arbutus unedo (Harley et al.,1986), 14500 for deciduous forest understory (Wilson et al., 2000)
@@ -1160,10 +1160,10 @@ kn(10:12)  =0.46, 0.44, 0.00,
     drgta(10:12)   = 3.0, 3.0, 0.0,
 
     !> eta and kappa, parameters for estimating min. stem+root biomass
-    eta(1:3)     = 10.0, 30.8, 0.00,
+    eta(1:3)     = 10.0, 30.8, 0.0,
     eta(4:6)    = 31.0, 50.0, 30.0,
     eta(7:9)   = 7.0,  7.0,   0.0,
-    eta(10:12)   = 3.0,  3.0,   0.00,
+    eta(10:12)   = 3.0,  3.0, 0.0,
 
     !> required to support green leaf biomass. kappa is 1.6 for trees and crops, and 1.2 for grasses.
     kappa(1:3)     = 1.6, 1.6, 0.0,
@@ -1184,11 +1184,12 @@ kn(10:12)  =0.46, 0.44, 0.00,
     harvthrs(7:9)   = 4.5, 3.5, 0.0,
     harvthrs(10:12)   = 0.0, 0.0, 0.0,
 
-    !> CTEM can use user-specified specific leaf areas (SLA) if the following specified values are greater than zero
-    specsla(1:3)     = 0.0, 0.0, 0.0,  ! Not used, will be used if these are non-zero.
-    specsla(4:6)    = 0.0, 0.0, 0.0,
-    specsla(7:9)   = 0.0, 0.0, 0.0,
-    specsla(10:12)   = 0.0, 0.0, 0.0,
+    !>Specific leaf areas (SLA; m2/kg C). These are the defined values. An option exists to leave these 
+    ! as 0 values and then the leaf life span is used to calculate the SLA (in ctemUtilities.f90:calcSLA)
+    specsla(1:3)     = 11.18, 25.00, 0.0,   
+    specsla(4:6)    = 20.41, 20.00, 25.00,
+    specsla(7:9)   = 18.90, 18.90, 0.0,
+    specsla(10:12)   = 25.00, 25.00, 0.00,
 
     !> Percentage of max. LAI that can be supported which is used as a threshold for determining leaf phenology status
     thrprcnt(1:3)     = 40.0, 40.0,  0.0,
@@ -1232,28 +1233,23 @@ kn(10:12)  =0.46, 0.44, 0.00,
     mxmortge(10:12)   = 0.00,  0.00,  0.00,
 
     !< Maximum mortality when growth efficiency is zero (1/year) (competition run values)
-    mxmortge_compete(1:3)     = 0.005, 0.005,  0.00,
-    mxmortge_compete(4:6)    = 0.005, 0.005, 0.005,
-    mxmortge_compete(7:9)   = 0.00,  0.00,  0.00,
-    mxmortge_compete(10:12)   = 0.100,  0.100, 0.00,
+    mxmortge_compete(1:3)     = 0.005, 0.005, 0.00,
+    mxmortge_compete(4:6)     = 0.005, 0.005, 0.005,
+    mxmortge_compete(7:9)     = 0.00,  0.00,  0.00,
+    mxmortge_compete(10:12)   = 0.100, 0.100, 0.00,
 
     !< Maximum plant age. used to calculate intrinsic mortality rate. Maximum age for crops is set to zero since they will be harvested
     !< anyway. grasses are treated the same way since the turnover time for grass leaves is 1 year and for roots is 2 years.
-    maxage(1:3)     = 250.0, 400.0,   0.0,    !(prescribed run values)
+    maxage(1:3)     = 250.0, 400.0,   0.0,   !(prescribed run values)
     maxage(4:6)    = 600.0, 250.0, 500.0,
     maxage(7:9)   = 0.0,   0.0,   0.0,
     maxage(10:12)   = 0.0,   0.0,   0.0,
 
-    maxage_compete(1:3)     = 500.0, 800.0,   0.0,    !(prescribed run values)
-    maxage_compete(4:6)    = 600.0, 250.0, 250.0,
-    maxage_compete(7:9)   = 0.0,   0.0,   0.0,
-    maxage_compete(10:12)   = 0.0,   0.0,   0.0,
-
 ! phenology.f parameters: ---------
 
-    !> Leaf life span (in years) for CTEM's 9 pfts
+    !> Leaf life span (in years) for biogeochemical pfts
     lfespany(1:3)     = 5.00, 1.00, 0.00,
-    lfespany(4:6)    = 1.50, 1.00, 1.00,  !PFT 3 was 1.75 (from IBIS), 2.00 follows LPJ. JM Mar 2014.
+    lfespany(4:6)    = 1.50, 1.00, 1.00,  
     lfespany(7:9)   = 1.75, 1.75, 0.00,
     lfespany(10:12)   = 1.00, 1.00, 0.00,
 
@@ -1272,7 +1268,7 @@ kn(10:12)  =0.46, 0.44, 0.00,
     !> No. of days for which some temperature has to remain below a given threshold for initiating a process, days
     coldlmt = 7 , 5,
 
-    !>1. -5 c threshold for initiating "leaf fall" mode for ndl dcd trees \n
+    !>1. -5 c threshold for initiating "leaf fall" mode for NdlDcdTr \n
     !>2.  8 c threshold for initiating "harvest" mode for crops the array colddays(i,2) tracks days corresponding to these thresholds
     coldthrs = -5.0 , 8.0,
 
@@ -1282,33 +1278,33 @@ kn(10:12)  =0.46, 0.44, 0.00,
 ! turbation (in soilC_processes.f90) parameters: ---------------------------------
 
     !< Diffusivity (or simply the rate of the cryoturbation) \f$(m^2/d)\f$
-    !! value from \cite Koven2011-796 - 5 cm2/yr. 
+    !! value from \cite Koven2011-796 - 5 cm2/yr.
     cryodiffus = 0. ! 1.36986E-6,  FLAG turn off for now JM
 
     !< Diffusivity (or simply the rate of the bioturbation) \f$(m^2/d)\f$
-    !! value from \cite Koven2011-796 - 1 cm2/yr. 
+    !! value from \cite Koven2011-796 - 1 cm2/yr.
     biodiffus = 0. ! 2.73972E-7,   FLAG turn off for now JM
-                                                            
-    !< Constant used in determination of depth at which cryoturbation ceases                                                            
-    kterm = 3.0,       
-    
-    !< e-folding time scale for updating mean active layer depth used in determining the depth 
+
+    !< Constant used in determination of depth at which cryoturbation ceases
+    kterm = 3.0,
+
+    !< e-folding time scale for updating mean active layer depth used in determining the depth
     !! roots can penetrate. (years)
-    eftime = 10.0,        
-                                  
+    eftime = 10.0,
+
 ! soil_ch4uptake parameters: -----------------------------
 
     !< Diffusivity of CH4 in air (cm^2 s^-1) @ STP
-    D_air = 0.196        
-    
+    D_air = 0.196
+
     !< Scaling factor takes CH4_soills to mg CH4 m^-2 s^-1 (units: \f$mg CH_4 ppmv^{-1} s^{-1} m^{-2} cm{-1}\f$)
     g_0 = 6.79051E-3   ! 586.7 / 86400.
-    
+
     !< Constant derived in Curry (2007) from comparison against measurements (-)
-    betaCH4 = 0.8      
-      
+    betaCH4 = 0.8
+
     !< Base oxidation rate derived in Curry (2007) from comparison against measurements \f$(s^{-1})\f$
-    k_o = 5.03E-5        
+    k_o = 5.03E-5
 
 ! turnover.f parameters: ---------------------------------
 
@@ -1356,7 +1352,7 @@ kn(10:12)  =0.46, 0.44, 0.00,
     !< Soil wetness thresholds in the South zone
     soilw_thrshS = 0.70, 0.85,
 
- ! Photosynthesis parameters: --------------------------------------------------
+! Photosynthesis parameters: --------------------------------------------------
 
     ! lower temperature limits for photosynthesis, kelvin
      tlow(1:3)     = 268.1, 268.1, 0.000,
@@ -1416,7 +1412,7 @@ kn(10:12)  =0.46, 0.44, 0.00,
       smscale(10:12) = 0.0, 0.0, 0.0,
 
     ! max. photosynthetic rate, mol co2 m^-2 s^-1 values are mainly derived
-    ! from \cite alton2017-pd which doesn't include c4.  
+    ! from \cite alton2017-pd which doesn't include c4.
       vmax(1:3)   = 42.0e-06, 47.0e-06, 0.00e-06,
       vmax(4:6)   = 35.0e-06, 57.0e-06, 40.0e-06,
       vmax(7:9)   = 55.0e-06, 40.0e-06, 0.00e-06,
@@ -1440,7 +1436,7 @@ kn(10:12)  =0.46, 0.44, 0.00,
 
     ! leaf maintenance respiration coefficients
       rmlcoeff(1:3)   = 0.015, 0.021, 0.000,
-      rmlcoeff(4:6)   = 0.025, 0.015, 0.015,
+      rmlcoeff(4:6)   = 0.025, 0.013, 0.015,
       rmlcoeff(7:9)   = 0.015, 0.025, 0.000,
       rmlcoeff(10:12) = 0.013, 0.025, 0.000,
 

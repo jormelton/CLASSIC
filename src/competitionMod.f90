@@ -399,6 +399,7 @@ contains
         select case (ctempfts(j))
         case ('NdlEvgTr') !> needleleaf evergreen
           if (tcoldm(i) <= tcoldmax(sort(j)) .and. &
+              twarmm(i) <= twarmmax(sort(j)) .and. &
               gdd5(i) >= gdd5lmt(sort(j)) .and. &
               aridity(i) <= aridmax(sort(j)) .and. &
               annsrpls(i) >= annsrplsmin(sort(j))) pftexist(i,j) = .true.
@@ -419,6 +420,7 @@ contains
 
         case ('BdlDCoTr') !> broadleaf deciduous cold  (see note below 'BdlDDrTr' too)
           if (tcoldm(i) <= tcoldmax(sort(j)) .and. &
+              twarmm(i) <= twarmmax(sort(j)) .and. &
               gdd5(i) >= gdd5lmt(sort(j)) .and. &
               tcoldm(i) >= tcoldmin (sort(j)) .and. &
               aridity(i) <= aridmax(sort(j)) .and. &
@@ -426,6 +428,7 @@ contains
 
         case ('BdlDDrTr') !> broadleaf deciduous dry
           if (tcoldm(i) >= tcoldmin(sort(j)) .and. &
+              gdd5(i) >= gdd5lmt(sort(j)) .and. &
               aridity(i) >= aridmin(sort(j)) .and. &
               dry_season_length(i) >= dryseasonmin(sort(j)) .and. &
               aridity(i) <= aridmax(sort(j)) .and. &
@@ -474,7 +477,7 @@ contains
   !! @author V. Arora, J. Melton, Y. Peng
   subroutine competition (iday, il1, il2, nilg, nppveg, dofire, leapnow, useTracer, &! In
                           pftexist, geremort, intrmort, pgleafmass, rmatctem, &! In
-                          grclarea, lambda, burnvegf, sort, pstemmass, &! In
+                          grclarea, ailcg, lfstatus, burnvegf, sort, pstemmass, &! In
                           gleafmas, gleafmas_ns, gleafmas_s, bleafmas, & ! In/Out
                           stemmass, stemmass_ns, stemmass_s, & ! In/Out
                           rootmass, rootmass_ns, rootmass_s, & ! In/Out
@@ -557,7 +560,8 @@ contains
     !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
     real, dimension(nilg,icc), intent(in) :: geremort       !< growth related mortality (1/day)
     real, dimension(nilg,icc), intent(in) :: intrmort       !< intrinsic (age related) mortality (1/day)
-    real, dimension(nilg,icc), intent(in) :: lambda         !< fraction of npp that is used for spatial expansion
+    real, dimension(nilg,icc), intent(in) :: ailcg        !< Green LAI for ctem's pfts \f$(m^2 leaf/m^2 ground)\f$
+    integer, dimension(nilg,icc), intent(in) :: lfstatus  !< leaf phenology status
     real, dimension(nilg,icc), intent(in) :: burnvegf       !< fractional areas burned, for 9 ctem pfts
     real, dimension(nilg,icc), intent(in) :: pstemmass      !< stem mass from previous timestep, is value before fire. used by burntobare subroutine
     real, dimension(nilg,icc), intent(in) :: pgleafmass     !< root mass from previous timestep, is value before fire. used by burntobare subroutine
@@ -624,6 +628,7 @@ contains
     integer, dimension(nilg,icc - numcrops) :: useexist
     integer, dimension(nilg,icc) :: fraciord
     integer, dimension(nilg) :: bareiord
+    real, dimension(nilg,icc) :: lambda         !< fraction of npp that is used for spatial expansion
 
     real :: befrmass, aftrmass
     real :: nbefrmass, naftrmass
@@ -815,6 +820,7 @@ contains
         ownno3(i,j) = 0.0
         ownsolc(i,j) = 0.0
         ownsoln(i,j) = 0.0
+        lambda(i,j) = 0.0
       end do ! loop 160
 
       do j = 1,icc - numcrops ! loop 170
@@ -911,13 +917,15 @@ contains
       end do ! loop 180
     end do
 
+    lambda = expansion(il1,il2,nilg,sort,ailcg,lfstatus,pftexist)
+
     !> Estimate colonization and mortality rate for each PFT, except for
     !! crops whose fractional coverage is prescribed.
     do j = 1,icc ! loop 200
       if (.not. crop(j)) then  ! do not run for crops
         do i = il1,il2 ! loop 210
 
-          !> Colonization rate (1/day). the factor (deltat/963.62) converts
+          !> Colonization rate (1/day). 
           !! nppveg is converted from umol CO2/m2/s to kg C/m2/s in convertUnitsCTEM (at the end of each day). 
           !! Convert units to kg C/m2/day:
           usebmsvg(i,j) = min(5.0,max(0.25,bmasveg(i,j)))
@@ -1047,17 +1055,29 @@ contains
       end do ! loop 360
     end do ! loop 350
 
+    do j = 1,icc ! loop 600
+      do i = il1,il2 ! loop 601
+        barefrac(i) = barefrac(i) - fcancmx(i,j)
+        pbarefra(i) = pbarefra(i) - pfcancmx(i,j)
+      end do ! loop 601
+    end do ! loop 600
+
     do n = 1,icc - numcrops   ! loop 400 - n now goes from 1 to icc-numcrops
       do i = il1,il2 ! loop 410
 
-        colterm(i,n) = usec(i,n) * (usefrac(i,n) ** a) ! colonization term
+        sum1 = 0.0
+        do j = n + 1,icc - numcrops,1
+          sum1 = sum1 + usec(i,n) * usefrac(i,j)
+        end do
+        sum1 = sum1 + usec(i,n) * barefrac(i)
+        colterm(i,n) = sum1 !usec(i,n) * (usefrac(i,n) ** a) ! colonization term
 
-        sum1 = cropfrac(i)
-        do k = 1,n - 1,1
-          sum1 = sum1 + usefrac(i,k)
-        end do ! loop 420
+        ! sum1 = cropfrac(i)
+        ! do k = 1,n - 1,1
+        !   sum1 = sum1 + usefrac(i,k)
+        ! end do ! loop 420
 
-        term2(i,n) = usec(i,n) * (usefrac(i,n) ** a) * (sum1 + (usefrac(i,n) ** b)) ! self & expansion thinning
+        !term2(i,n) = usec(i,n) * (usefrac(i,n) ** a) * (sum1 + (usefrac(i,n) ** b)) ! self & expansion thinning
         term3(i,n) = usem(i,n) * usefrac(i,n) ! mortality term
 
         sum2 = 0.0
@@ -1074,7 +1094,8 @@ contains
                  / ((1. - sum4) ** g))
         end do ! loop 430
         term4(i,n) = sum2  ! invasion
-        deathterm(i,n) = term2(i,n) + term3(i,n) + term4(i,n)
+        deathterm(i,n) = term3(i,n) + term4(i,n) !term2(i,n)
+
         delfrac(i,n) = colterm(i,n) - deathterm(i,n) ! delta fraction
 
       end do ! loop 410
@@ -1153,10 +1174,12 @@ contains
     ! ---> from here on we get back to our usual icc pfts <----
 
     ! get bare fraction
+    do i = il1,il2
+      barefrac(i) = 1.0
+    end do
     do j = 1,icc ! loop 600
       do i = il1,il2 ! loop 601
         barefrac(i) = barefrac(i) - fcancmx(i,j)
-        pbarefra(i) = pbarefra(i) - pfcancmx(i,j)
       end do ! loop 601
     end do ! loop 600
 
@@ -1864,7 +1887,7 @@ contains
   !! the colonization rate in competition).
   !! @author V. Arora, J. Melton
   !!
-  function expansion (il1, il2, ilg, sort, ailcg, lfstatus, nppveg, pftexist)
+  function expansion (il1, il2, ilg, sort, ailcg, lfstatus, pftexist)
 
     use classicParams,     only : icc, crop, laimin, laimax, lambdamax, &
                                   ctempfts
@@ -1878,7 +1901,6 @@ contains
     integer, intent(in) :: sort(:)          !< Maps the CTEM PFTs to the parameter arrays.
     real, intent(in) :: ailcg(:,:)          !< Green lai for ctem's pfts
     integer, intent(in) :: lfstatus(:,:)    !< leaf phenology status
-    real, intent(in) :: nppveg(:,:)         !< npp for individual pfts, u-mol co2/m2.sec
     logical, intent(in) :: pftexist(:,:)    !< logical array indicating pfts exist (t) or not (f)
 
     real :: expansion(ilg,icc)        !< Used to determine the colonization rate
@@ -1916,7 +1938,7 @@ contains
           expansion(i,j) = max(0.0,min(lambdamax,expansion(i,j)))
 
           !> If tree and leaves still coming out, or if npp is negative, then do not expand
-          if ((lfstatus(i,j) == 1) .or. nppveg(i,j) < 0.0 .or. .not.pftexist(i,j)) then
+          if ((lfstatus(i,j) == 1) .or. .not.pftexist(i,j)) then
             select case (ctempfts(J))
             case ('NdlEvgTr' , 'NdlDcdTr', 'BdlEvgTr','BdlDCoTr', 'BdlDDrTr')
               expansion(i,j) = 0.0

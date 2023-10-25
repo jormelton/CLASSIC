@@ -538,8 +538,8 @@ contains
 
       !> New approximation of Price and Rind equation. It was developed from a more complete dataset than Prentice and Mackerras.
       !! Lightning comes in in units of \f$flashes/km^2/yr\f$ so divide by 12 to make per month.
-      ! c2glgtng(i)=lightng(i) ! FLAG FireMIP lightning is already C2G ! If using 'normal' lightning climatology use line below.
-      c2glgtng(i) = 0.219913 * exp(0.0058899 * abs(currlat(i))) * lightng(i)
+      c2glgtng(i)=lightng(i) ! FLAG FireMIP lightning is already C2G ! If using 'normal' lightning climatology use line below.
+      ! c2glgtng(i) = 0.219913 * exp(0.0058899 * abs(currlat(i))) * lightng(i)
 
       betalght(i) = min(1.0,max(0.0,(c2glgtng(i) - lwrlthrs)/(hgrlthrs - lwrlthrs)))
       y(i) = 1.0/( 1.0 + exp((parmlght - betalght(i))/parblght) )

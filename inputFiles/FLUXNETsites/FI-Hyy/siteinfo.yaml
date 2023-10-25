@@ -7,7 +7,7 @@ soilcolour: 19
 start: 1996
 end: 2014
 ZRFH: 23.3
-ZRFM: 23.3
+ZRFM: 33.3
 PFTs: "0.99 NdlEvgTr, 0.01 BdlDCoTr" # use same PFT naming convention as in run_parameters.txt/model code.
 leap: ".true." #.true. if the meteorology contains leap years
 peatland: "false"
@@ -15,6 +15,8 @@ landscape_state: "harvested"
 doi: "10.18140/FLX/1440158"
 notes: "
 Boreal Forest - Finland
+
+Original values ZRFH = 23.3 m and ZRFM = 23.3 m. ZRFM was raised to 33.3 m to account for CLASSIC growing a vegetation canopy that was taller than the measurement heights.
 
 Vegetation:
 

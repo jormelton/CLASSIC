@@ -150,6 +150,7 @@ contains
     FAREROT          => class_rot%FAREROT,              & !< real, dimension(:,:) : 
     TCANROT          => class_rot%TCANROT,              & !< real, dimension(:,:) : Vegetation canopy temperature [K]
     TAROW            => class_rot%TAROW,                & !< real, dimension(:) : Air temperature at reference height [K] 
+    BCSNROW          => class_rot%BCSNROW,              & !< real, dimension(:) : Black carbon mixing ratio [kg m-3] 
 
     ! GAT:
     ILMOS             => class_gat%ILMOS,               & !< integer, dimension(:) : Index of gridcell corresponding to current element of gathered vector of land surface variables [ ] 
@@ -214,7 +215,8 @@ contains
     call initRowVarsPhysics
     call resetAccVars(nlat, nmos)
     call resetMosaicAccum
-
+    BCSNROW(:)=0.0
+   
     !> Read in the model initial state. 
     call read_initialstate(lonIndex, latIndex)
 
