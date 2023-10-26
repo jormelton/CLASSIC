@@ -455,6 +455,8 @@ module classicParams
   real :: alpha_hetres                !< parameter for finding litter temperature as a weighted average of top soil layer temperature and root temperature
   real :: bsratelt_g                  !< bare ground litter respiration rate at 15 c in kg c/kg c.year
   real :: bsratesc_g                  !< bare ground soil c respiration rates at 15 c in kg c/kg c.year
+  real :: bsratelt_fm
+  real :: bsratesc_fm
   real :: a_hetr                      !< parameter describing exponential soil carbon profile. used for estimating temperature of the carbon pool
   real :: r_depthredu                 !< Following Lawrence et al. Environ. Res. Lett., 2015. we adopt 10.0 as our value, controls
                                       !! decomposition at depth to account for observed reductions that are independent of temp and moisture.
@@ -949,6 +951,8 @@ contains
         alpha_hetres, &
         bsratelt_g, &
         bsratesc_g, &
+        bsratelt_fm, &
+        bsratesc_fm, &
         a_hetr, &
         r_depthredu, &
         tcrit, &

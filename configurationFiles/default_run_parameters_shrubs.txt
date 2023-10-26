@@ -1129,8 +1129,14 @@ kn(13:15) = 0.50, 0.50, 0.00,
     !< bare ground litter respiration rate at 15 c in kg c/kg c.year
     bsratelt_g = 0.5605,
 
+    !< feather moss covered ground litter respiration rate at 15 c in kg c/kg c.year
+    bsratelt_fm = 0.5605,   ! Rose: PLACEHOLDER VALUE. TO TEST CODE STRUCTURE
+
     !< bare ground soil c respiration rates at 15 c in kg c/kg c.year
     bsratesc_g = 0.02258,
+
+    !< feather moss covered ground soil c respiration rates at 15 c in kg c/kg c.year
+    bsratesc_fm = 0.02258,  ! Rose: PLACEHOLDER VALUE. TO TEST CODE STRUCTURE
 
     !< Following Lawrence et al. Environ. Res. Lett.,2015. we adopt 10.0 as our value, controls
     !!  decomposition at depth to account for observed reductions that are independent of temp and moisture.

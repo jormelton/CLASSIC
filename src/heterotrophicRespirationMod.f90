@@ -30,7 +30,8 @@ contains
     use classicParams,         only : icc, ignd, zero, tanhq10, &
                                       bsratelt_g, bsratesc_g, r_depthredu, &
                                       tcrit, frozered, kk, bsratelt, bsratesc, &
-                                      tfrez, bsrateltms, iccp2, iccp1, bsratesc_peat
+                                      tfrez, bsrateltms, iccp2, iccp1, bsratesc_peat, &
+                                      bsratelt_fm, bsratesc_fm
 
     implicit none
 
@@ -243,7 +244,7 @@ contains
           ! Bare ground calculated only if there is some and it is not a 
           ! peatland tile. LUC product pools are only considered looking at mineral tiles
           ! and don't need a fractional area.
-          if ((ipeatland(i) == 0 .or. ipeatland(i) == 3) .and. (fg(i) > zero .or. j == iccp2)) then ! if (no moss OR upland moss) and (?) then
+          if ((ipeatland(i) == 0) .and. (fg(i) > zero .or. j == iccp2)) then
             ! 2.64 converts bsratelt_g from kg c/kg c.year to u-mol co2/kg c.s
             ltresveg(i,j,k) = ltrmoscl(i,k) * litrmass(i,j,k) * bsratelt_g  &
                               * 2.64 * q10funcLitr(i,k) * reduceatdepth(i,k)
@@ -256,6 +257,21 @@ contains
 
             if (useTracer > 0) sCResTracer(i,j,k) = socmoscl(i,k) * tracerSoilCMass(i,j,k) &
                                                   * bsratesc_g * 2.64 * q10funcSoilC(i,k) * reduceatdepth(i,k)
+
+          else if (ipeatland(i) == 3) then
+            ! 2.64 converts bsratelt_g from kg c/kg c.year to u-mol co2/kg c.s
+            ltresveg(i,j,k) = ltrmoscl(i,k) * litrmass(i,j,k) * bsratelt_fm  &
+                              * 2.64 * q10funcLitr(i,k) * reduceatdepth(i,k)
+          
+            if (useTracer > 0) ltResTracer(i,j,k) = ltrmoscl(i,k) * tracerLitrMass(i,j,k) &
+                                                  * bsratelt_fm * 2.64 * q10funcLitr(i,k) * reduceatdepth(i,k)
+            
+            scresveg(i,j,k) = socmoscl(i,k) * soilcmas(i,j,k) * bsratesc_fm &
+                              * 2.64 * q10funcSoilC(i,k) * reduceatdepth(i,k)
+
+            if (useTracer > 0) sCResTracer(i,j,k) = socmoscl(i,k) * tracerSoilCMass(i,j,k) &
+                                                  * bsratesc_fm * 2.64 * q10funcSoilC(i,k) * reduceatdepth(i,k)
+
           end if
         end do       
       end do 
