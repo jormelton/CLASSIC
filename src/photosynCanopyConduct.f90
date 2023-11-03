@@ -624,13 +624,13 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
           !end if
         end do ! loop 535
 
-        AVE_SM_FUNC(I,M) = AVE_SM_FUNC(I,M) / TOT_RMAT(I,M)
-
         if (TOT_RMAT(I,M) < 0.9) then
           write(6, * )'PFT = ',M,' I = ',I
           write(6, * )'RMAT ADD = ',TOT_RMAT(I,M)
           call errorHandler('PHTSYN', - 99)
         end if
+
+        AVE_SM_FUNC(I,M) = AVE_SM_FUNC(I,M) / TOT_RMAT(I,M)
 
       end do ! loop 530
     end do ! loop 525

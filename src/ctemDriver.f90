@@ -35,6 +35,7 @@ contains
                    Ncycle_on, CFLUX_GA, soilpH, & ! In
                    USTARBS_GA, nfertil, ndeposit, & !In
                    ROFB, QFC, co2conc, dayl, dayl_max, & ! In
+                   prsfireareagat, prescribedFire, & !In
                    stemmass, stemmass_ns, stemmass_s, & ! In/ Out
                    rootmass, rootmass_ns, rootmass_s, litrmass, & ! In/ Out
                    gleafmas, gleafmas_ns, gleafmas_s, & ! In/ Out
@@ -60,6 +61,7 @@ contains
                    leafns2s, stemns2s, rootns2s, &! In/Out
                    re_alloc_s2l, re_alloc_r2l, re_alloc_sr2l, &! In/Out
                    bnf_nat, bnf_ant, nstress, & ! In/Out
+                   trackTileAge, dynamicTilingOn, tileAgegat, timberharvest, timharvareagat, timharvarearow, & ! In/Out
                    npp, nep, hetrores, autores, & ! Out (Primary)
                    soilresp, rm, rg, nbp, & ! Out (Primary)
                    litres, socres, gpp, dstcemls1, & ! Out (Primary)
@@ -108,7 +110,7 @@ contains
                    nhumtrsveg, nmineralveg_litr, & ! Out
                    nmineralveg_humus, netnmineralveg, nimmobilveg_nh4, & ! Out
                    nimmobilveg_no3, nvgbiomas_veg, & ! Out
-                   fNnetlandveg, redcoeff_vcmax) ! Out
+                   fNnetlandveg, redcoeff_vcmax, faregat, nepCMIP) ! Out
 
 
     use classicParams,             only : kk, pi, zero, icp1, &
@@ -138,6 +140,8 @@ contains
     use methaneProcesses,          only : soil_ch4uptake, wetland_methane
     use soilCProcesses,            only : turbation
     use allocateCarbon,            only : allocate, updatePoolsAllocateRepro
+    use tiledDisturbance,          only : harvestTile
+    use dynamicTiling,             only : indexTileAge
 
     implicit none
 
@@ -210,6 +214,10 @@ contains
     real, dimension(ilg), intent(in) :: ROFB           !< base flow from bottom of soil column \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(ilg,ignd), intent(in) :: QFC       !< water removed from soil layers by transpiration \f$[kg m^{-2} s^{-1}]\f$
     real, dimension(ilg), intent(in) :: co2conc        !< ATMOS. CO2 CONC. IN PPM
+    real, intent(in) :: faregat(ilg)
+    real, intent(in) :: prsfireareagat(ilg)
+    logical, intent(in) :: prescribedFire
+    logical, intent(in) :: trackTileAge
 
     !
     !     updates
@@ -309,6 +317,11 @@ contains
     real, intent(inout) :: tracerMossLitrMass(:)   !< Tracer mass in moss litter, \f$kg C/m^2\f$
     real, dimension(ilg,icc), intent(inout) :: slai           !< storage/imaginary lai for phenology purposes
     real, dimension(ilg,icc), intent(inout) :: nppveg         !< NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real, intent(inout), dimension(ilg) :: timharvareagat
+    real, intent(inout), dimension(nlat,nmos) :: timharvarearow
+    real, intent(inout), dimension(ilg) :: tileAgegat            !< the age of the tile since the start of the run in months
+    logical, intent(in) :: timberHarvest
+    logical, intent(in) :: dynamicTilingOn
     !
     !   outputs
     !
@@ -487,7 +500,7 @@ contains
     real,intent(out), dimension(ilg,iccp1) :: nimmobilveg_no3   !< nitrogen immobilization from NO3- to soil, \f$g N m^{-2} day^{-1}\f$
     real,intent(out), dimension(ilg,iccp1) :: fNnetlandveg   !< net terrestrial nitrogen flux, \f$g N m^{-2} day^{-1}\f$
     real,intent(out), dimension(ilg,icc) :: redcoeff_vcmax   !< reduction coefficient of V_c,max passed to the photosynthesis subroutine
-
+    real, intent(out) :: nepCMIP(ilg)
     ! ---------------------------------------------
     ! Local variables:
 
@@ -724,6 +737,27 @@ contains
       lucsocinn = 0.
     end if ! lnduseon
 
+    ! If dynamic tiling is active or the trackTileAge flag is set (i.e. during dynamic tiling spin up)
+    ! increment tile age at the CTEM time step
+    if(dynamicTilingOn .or. trackTileAge) then
+      call indexTileAge(FAREGAT,tileAgegat, il1, il2, leapnow)
+    end if
+
+    ! If timber harvesting is used (with or without tiling)
+    if (timberHarvest) then
+      call harvestTile(Ncycle_on, il1, il2, timharvareagat, timharvarearow, tileAgegat, &
+                    gleafmas, gleafmas_ns, gleafmas_s, &
+                    bleafmas, stemmass, stemmass_ns, stemmass_s, &
+                    rootmass, rootmass_ns, rootmass_s, &
+                    litrmass, soilcmas, vgbiomas, gavgltms, &
+                    gavgscms, fcancmx, ngleafmas, ngleafmas_ns, &
+                    ngleafmas_s, nbleafmas, nstemmass, nstemmass_ns, &
+                    nstemmass_s, nrootmass, nrootmass_ns, nrootmass_s, &
+                    nlitrmass, soilnmas, &
+                    lucemcom, lucltrin, lucsocin, lucemcomn, lucltrinn, lucsocinn, faregat, rmatctem, &
+                    trackTileAge, dynamicTilingOn, lfstatus, pandays, flhrloss, flhrloss_ns, flhrloss_s) 
+    end if
+    
     !> Store green and brown leaf, stem, and root biomass, and litter and
     !! soil c pool mass in arrays. knowing initial sizes of all pools and
     !! final sizes at the end of this subroutine, we check for conservation of mass.
@@ -833,7 +867,6 @@ contains
     call calcNEP(il1, il2, ilg, nppveg, hetrsveg, fg, npp, hetrores, & ! In
                  nep, nepveg) ! Out
 
-
     if (doMethane) then 
       
       !> Find CH4 wetland area (if not prescribed) and emissions:
@@ -872,7 +905,6 @@ contains
                                   reprocost, ntchlveg, ntchsveg, ntchrveg, & ! Out
                                   repro_cost_g, tracerReproCost) ! Out
 
-
     !! The phenology subroutine determines leaf status for each pft and calculates leaf litter.
     !! the phenology subroutine uses soil temperature (tbar) and root temperature. however,
     !! since CTEM doesn't make the distinction between canopy over ground, and canopy over
@@ -892,7 +924,6 @@ contains
                    gl2bl_grass_cflux, bl2ltr_grass_cflux, & !Out
                    flhrloss, flhrloss_ns, flhrloss_s, leaflitr, leaflitr_ns, leaflitr_s, & !In/Out
                    tracerLeafLitr) ! Out
-
 
     !> While leaf litter is calculated in the phenology subroutine, stem
     !! and root turnover is calculated in the turnoverStemRoot subroutine.
@@ -999,30 +1030,31 @@ contains
     !! a given grid cell. however, when ctem is operated at a point scale then it is assumed that the
     !! spatial scale is 1 hectare = 10, 000 m2. the disturbance subroutine may be stopped from simulating
     !! any fire by specifying fire extingushing probability equal to 1.
-    call disturbance(thliq, THLW, THFC, uwind, useTracer, & ! In
-                     vwind, lightng, fcancmx, isand, & ! In
-                     rmatctem, ilg, il1, il2, sort, & ! In
-                     grclarea, thice, popdin, lucemcom, lucemcomn, & ! In
-                     dofire, currlat, iday, fsnow, & ! In
-                     stemmass, stemmass_ns, stemmass_s, & ! In/Out
-                     rootmass, rootmass_ns, rootmass_s, & ! In/Out
-                     gleafmas, gleafmas_ns, gleafmas_s, & ! In/Out
-                     bleafmas, litrmass, nstemmass, nstemmass_ns, & ! In/Out
-                     nstemmass_s, nrootmass, nrootmass_ns, nrootmass_s, & ! In/Out
-                     ngleafmas, ngleafmas_ns, ngleafmas_s, nbleafmas, & ! In/Out
-                     nlitrmass, & ! In/Out
-                     tracerStemMass, tracerRootMass, tracerGLeafMass, tracerBLeafMass, tracerLitrMass, & ! In/Ou
-                     stemltdt, rootltdt, glfltrdt, blfltrdt, & ! Out (Primary)
-                     glcaemls, rtcaemls, stcaemls, & ! Out (Primary)
-                     blcaemls, ltrcemls, burnfrac, & ! Out (Primary)
-                     nstemltdt, nrootltdt, nglfltrdt, nblfltrdt, & ! Out (Primary)
-                     glniemls, rtniemls, stniemls, & ! Out (Primary)
-                     blniemls, ltrnemls, & ! Out (Primary)
-                     pstemmass, pgleafmass, emit_co2, emit_ch4, & ! Out (Primary)
-                     emit_co, emit_nmhc, emit_h2, emit_nox, & ! Out (Secondary)
-                     emit_n2o, emit_nh3, emit_pm25, emit_tpm, emit_tc, & ! Out (Secondary)
-                     emit_oc, emit_bc, burnvegf, bterm_veg, & ! Out (Secondary)
-                     mterm_veg, lterm, smfunc_veg) ! Out (Secondary)
+    call disturbance (thliq, THLW, THFC, uwind, useTracer, & ! In
+                 vwind, lightng, fcancmx, isand, & ! In
+                 rmatctem, ilg, il1, il2, sort, & ! In
+                 grclarea, thice, popdin, lucemcom, lucemcomn, & ! In
+                 dofire, currlat, iday, fsnow, prsfireareagat, prescribedFire, & ! In
+                 stemmass, stemmass_ns, stemmass_s, & ! In/Out
+                 rootmass, rootmass_ns, rootmass_s, & ! In/Out
+                 gleafmas, gleafmas_ns, gleafmas_s, & ! In/Out
+                 bleafmas, litrmass, nstemmass, nstemmass_ns, & ! In/Out
+                 nstemmass_s, nrootmass, nrootmass_ns, nrootmass_s, & ! In/Out
+                 ngleafmas, ngleafmas_ns, ngleafmas_s, nbleafmas, & ! In/Out
+                 nlitrmass, & ! In/Out
+                 tracerStemMass, tracerRootMass, tracerGLeafMass, tracerBLeafMass, tracerLitrMass, & ! In/Ou
+                 stemltdt, rootltdt, glfltrdt, blfltrdt, & ! Out (Primary)
+                 glcaemls, rtcaemls, stcaemls, & ! Out (Primary)
+                 blcaemls, ltrcemls, burnfrac, & ! Out (Primary)
+                 nstemltdt, nrootltdt, nglfltrdt, nblfltrdt, & ! Out (Primary)
+                 glniemls, rtniemls, stniemls, & ! Out (Primary)
+                 blniemls, ltrnemls, & ! Out (Primary)
+                 pstemmass, pgleafmass, emit_co2, emit_ch4, & ! Out (Primary)
+                 emit_co, emit_nmhc, emit_h2, emit_nox, & ! Out (Secondary)
+                 emit_n2o, emit_nh3, emit_pm25, emit_tpm, emit_tc, & ! Out (Secondary)
+                 emit_oc, emit_bc, burnvegf, bterm_veg, & ! Out (Secondary)
+                 mterm_veg, lterm, smfunc_veg, & ! Out (Secondary)
+                 trackTileAge, dynamicTilingOn, tileAgegat) ! In/Out (logical flags and tile age)
 
     !> Calculate NBP (net biome production) for each pft by taking into account
     !! C emission losses. The disturbance routine produces emissions due to fire
@@ -1034,7 +1066,7 @@ contains
     call calcNBP(il1, il2, ilg, nepveg, fcancmx, & ! In
                  lucemcom, ltresveg, scresveg, nep, & ! In
                  glcaemls, blcaemls, stcaemls, rtcaemls, ltrcemls, & ! In/Out
-                 nbpveg, dstcemls1, dstcemls3, nbp) ! Out
+                 nbpveg, dstcemls1, dstcemls3, nbp, nepCMIP) ! Out
 
     !> Allow cryoturbation and bioturbation to move the soil C between
     !! layers. Since this is neither consuming nor adding C, this does not
@@ -1508,7 +1540,7 @@ contains
   subroutine calcNBP (il1, il2, ilg, nepveg, fcancmx, & ! In
                       lucemcom, ltresveg, scresveg, nep, & ! In
                       glcaemls, blcaemls, stcaemls, rtcaemls, ltrcemls, & ! In/Out
-                      nbpveg, dstcemls1, dstcemls3, nbp) ! Out
+                      nbpveg, dstcemls1, dstcemls3, nbp, nepCMIP) ! Out
 
     use classicParams, only : icc, iccp1, iccp2, deltat
 
@@ -1537,6 +1569,7 @@ contains
     real, intent(out) :: dstcemls1(ilg)    !< grid ave. carbon emission losses due to disturbance, vegetation,  \f$\mu mol CO_2 m^{-2} s^{-1}\f$
     real, intent(out) :: dstcemls3(ilg)    !< grid ave. carbon emission losses due to disturbance, litter,  \f$\mu mol CO_2 m^{-2} s^{-1}\f$
     real, intent(out) :: nbp(ilg)          !< Net biome productivity, tile average, \f$\mu mol CO_2 m^{-2} s^{-1}\f$
+    real, intent(out) :: nepCMIP(ilg)
 
     ! Local vars
     integer :: i, j
@@ -1588,6 +1621,7 @@ contains
     dstcemls3 = 0.0
     do i = il1,il2
       nbp(i) = nep(i) - dstcemls2(i) - (ltresveg(i,iccp2,1) + scresveg(i,iccp2,1)) - lucemcom(i)
+      nepCMIP(i) = nep(i) - dstcemls2(i)
       dstcemls3(i) = dstcemls2(i) - dstcemls1(i)  ! litter is total - vegetation.
     end do ! loop 105
 

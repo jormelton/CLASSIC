@@ -50,7 +50,7 @@ contains
     use ctemStateVars,      only : vrot, vgat, c_switch, ctem_tile, tracer
     use classStateVars,     only : class_gat, class_rot, initDiagnosticVars, class_out
     use generalUtils,       only : findDaylength, findLeapYears, findCloudiness
-    use classGatherScatter, only : classGather, classScatter
+    use classGatherScatter, only : classGather, classScatter, classGatherPrep
     use ctemGatherScatter,  only : ctems2, ctemg1, ctemg2
     use ctemUtilities,      only : dayEndCTEMPreparation, accumulateForCTEM, ctemInit
     use ctemDriver,         only : ctem
@@ -58,12 +58,14 @@ contains
     use applyAllometry,     only : allometry
     use snowProcesses,      only : snowProcessesDriver
     use generalUtils,       only : findPermafrostVars
+    use dynamicTiling,      only : moveSplitCopyTiles
+    use tiledDisturbance,   only : tiledDisturbancePrep
 
     implicit none
 
     ! Arguments
     integer, intent(in) :: nltest  !< Number of grid cells being modelled for this run
-    integer, intent(in) :: NML     !< Counter representing number of mosaic tiles on modelled domain that are land
+    integer, intent(inout) :: NML     !< Counter representing number of mosaic tiles on modelled domain that are land
     integer, intent(in) :: runyr   !< Year of the model run (counts up starting with readMetStartYear continously, even if metLoop > 1)
     integer, intent(in) :: NDAY    !< Number of short (physics) timesteps in one day. e.g., if physics timestep is 15 min this is 48.
     integer, intent(in) :: NCOUNT  !< Counter for daily averaging
@@ -768,6 +770,10 @@ contains
     lnduseon          => c_switch%lnduseon,             & !< logical: 
     doMethane         => c_switch%doMethane,            & !< logical: 
     inibioclim        => c_switch%inibioclim,           & !< logical: 
+    dynamicTilingOn    => c_switch%dynamicTilingOn,     & !< logical:
+    prescribedFire    => c_switch%prescribedFire,       & !< logical:
+    timberHarvest     => c_switch%timberHarvest,        & !< logical
+    trackTileAge      => c_switch%trackTileAge,         & !< logical
 
     ! ROW vars:
 
@@ -855,6 +861,7 @@ contains
     soilpHrow         => vrot%soilpH,                   & !< real, dimension(:,:) :
     nfertilrow        => vrot%nfertil,                  & !< real, dimension(:,:) :
     ndepositrow       => vrot%ndeposit,                 & !< real, dimension(:,:) :
+    timharvrow        => vrot%timharvrow,                & !< real, dimension(:) :
     vgbiomas_vegrow   => vrot%vgbiomas_veg,             & !< real, dimension(:,:,:) : 
 
     emit_co2row       => vrot%emit_co2,                 & !< real, dimension(:,:,:) : 
@@ -919,6 +926,7 @@ contains
 
     npprow            => vrot%npp,                      & !< real, dimension(:,:) : 
     neprow            => vrot%nep,                      & !< real, dimension(:,:) : 
+    nepCMIProw        => vrot%nepCMIP,                      & !< real, dimension(:,:) :
     nbprow            => vrot%nbp,                      & !< real, dimension(:,:) : 
     gpprow            => vrot%gpp,                      & !< real, dimension(:,:) : 
     hetroresrow       => vrot%hetrores,                 & !< real, dimension(:,:) : 
@@ -1040,6 +1048,14 @@ contains
     nimmobilveg_no3row => vrot%nimmobilveg_no3,         & !< real, dimension(:,:,:) :
     fNnetlandvegrow    => vrot%fNnetlandveg,            & !< real, dimension(:,:,:) :
     redcoeff_vcmaxrow  => vrot%redcoeff_vcmax,          & !< real, dimension(:,:,:) :
+
+
+    controlVector     => vrot%controlVector,            & !< integer, dimension(nlat,nmos)
+    DynTilInitializeFlag         => vrot%DynTilInitializeFlag,                & !< logical
+    timharvarearow    => vrot%timharvarearow,           & !< real(nlat,nmos)
+    prsfirearearow    => vrot%prsfirearearow,           & !< real(nlat,nmos)
+    prsfirerow    => vrot%prsfirerow,           & !< real(nlat,nmos)
+    tileAgerow        => vrot%tileAgerow,               & !< real(nlat,nmos)
 
     ! >>>>>>>>>>>>>>>>>>>>>>>>>>
 
@@ -1201,6 +1217,7 @@ contains
 
     nppgat            => vgat%npp,                      & !< real, dimension(:) : 
     nepgat            => vgat%nep,                      & !< real, dimension(:) : 
+    nepCMIPgat        => vgat%nepCMIP,                  & !< real, dimension(:) :
     nbpgat            => vgat%nbp,                      & !< real, dimension(:) : 
     gppgat            => vgat%gpp,                      & !< real, dimension(:) : 
     hetroresgat       => vgat%hetrores,                 & !< real, dimension(:) : 
@@ -1375,7 +1392,10 @@ contains
     rmlgsmoss        => vgat%rmlgsmoss,                 & !< real, dimension(:) : 
     rmlcmoss         => vgat%rmlcmoss,                  & !< real, dimension(:) : 
     rmlgmoss         => vgat%rmlgmoss,                  & !< real, dimension(:) : 
-
+    
+    tileAgegat       => vgat%tileAgegat,                & !< real(ilg)
+    timharvareagat   => vgat%timharvareagat,            & !< real(ilg)
+    prsfireareagat   => vgat%prsfireareagat,            & !< real(ilg)
 
     tracerMossCMassrot   => tracer%mossCMassrot,        & !< real, dimension(:,:) : Tracer mass in moss biomass, \f$kg C/m^2\f$ 
     tracerMossLitrMassrot => tracer%mossLitrMassrot,    & !< real, dimension(:,:) : Tracer mass in moss litter, \f$kg C/m^2\f$ 
@@ -1403,13 +1423,43 @@ contains
     ! allocated with ilg, iccp2, ignd:
     tracerLitrMassgat    => tracer%litrMassgat,         & !< real, dimension(:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
     tracerSoilCMassgat   => tracer%soilCMassgat         & !< real, dimension(:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
+    
     )
 
     !    =================================================================================
 
-    if (N == 0) then
+    ! Set the DynTilInitializeFlag to false to ensure the model isn't accidentaly re-initilized
+    ! unless called for by tiledDisturbancePrep below this flag is used to re-initialize the model 
+    ! after dynamic tiling runs
+    DynTilInitializeFlag = .False.
+
+    if (timberHarvest .or. dynamicTilingOn .or. prescribedFire) then
+      call tiledDisturbancePrep(ctem_on, lnduseon, PFTCompetition, timberHarvest, prescribedFire, &
+                            dynamicTilingOn, runyr, iday, controlVector, DynTilInitializeFlag, timharvrow, & 
+                            timharvarearow, timharvareagat, prsfirerow, prsfirearearow, prsfireareagat, &
+                            ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
+                            GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
+                            SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
+                            bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
+                            co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
+                            flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
+                            lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
+                            lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
+                            nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
+                            nstemmasssrow, pandaysrow, peatSoilCrow, rootmass_NSrow, rootmasssrow, rothrlosrow, slopefracrow, &
+                            soilcmasrow, soilnmasrow, stemmass_NSrow, stemmasssrow, stmhrlosrow, tracerBLeafMassrot, tracerGLeafMassrot, &
+                            tracerLitrMassrot, tracerMossCMassrot, tracerMossLitrMassrot, tracerRootMassrot, tracerSoilCMassrot, tracerStemMassrot, &
+                            tymaxlairow, RSMNROT, QA50ROT, VPDAROT, VPDBROT, PSGAROT, PSGBROT, ngleafmasrow, nstemmassrow, &
+                            nrootmassrow, soilpHrow, gleafmasrow, stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
+                            WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
+                            useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, tileAgegat, NDAY, NCOUNT,veghghtrow)
+    end if
+
+    if ((N == 0) .or. DynTilInitializeFlag) then
   
       ! This section should only execute the first time through the time loop.
+      ! It also gets executed after dynamic tiling runs to re-initialized the model
+      ! upon re-entry to mainCore.f90 and cut down on the number of variables that need to be transferred
   
       !> Assign soil thermal and hydraulic properties on the basis of the
       !! textural information read in for each of the soil layers.
@@ -1432,7 +1482,12 @@ contains
       !if (ctem_on) then
   
         call ctemInit(nltest, nmtest)
-  
+
+        if (DynTilInitializeFlag) then
+          call classGatherPrep(ILMOS, JLMOS, FAREROT, & ! Formerly GATPREP
+                              NML, 1, NMTEST, NMTEST, NLAT, ILG, 1, NLTEST)
+        end if
+
         ! ctemg1 converts variables from the 'row' format (nlat, nmos, ...)
         ! to the 'gat' format (ilg, ...) which is what the model calculations
         ! are performed on. The ctemg1 subroutine is used to transform the
@@ -1458,7 +1513,7 @@ contains
                    litrmsmossgat, Cmossmasgat, dmossgat, peatSoilCgat, & ! Out
                    pandaysgat, lfstatusgat, slopefracgat, pstemmassgat, & ! Out
                    pgleafmassgat,litrmassgat, soilcmasgat, grwtheffgat, & ! Out
-                   lygleafmasmaxgat, lystemmassmaxgat, lyrootmassmaxgat, & ! Out
+                   lygleafmasmaxgat, lystemmassmaxgat, lyrootmassmaxgat, tileAgegat, timharvareagat, prsfireareagat, & ! Out
                    ilmos, jlmos, nml, &! In
                    gleafmasrow,  gleafmas_NSrow, gleafmassrow, & ! In
                    stemmassrow, stemmass_NSrow, stemmasssrow, & ! In
@@ -1479,7 +1534,7 @@ contains
                    litrmsmossrow, Cmossmasrow, dmossrow, peatSoilCrow, & ! In
                    pandaysrow, lfstatusrow, slopefracrow, pstemmassrow, & ! In
                    pgleafmassrow, litrmassrow, soilcmasrow, grwtheffrow, &
-                   lygleafmasmaxrow, lystemmassmaxrow, lyrootmassmaxrow)! In
+                   lygleafmasmaxrow, lystemmassmaxrow, lyrootmassmaxrow, tileAgerow, timharvarearow, prsfirearearow)! In
   
         !> Find mosaic tile (grid) average vegetation biomass, litter mass, and soil c mass.
         !! Set growth efficiency to some large number so that no growth related mortality
@@ -1623,7 +1678,7 @@ contains
                 tymaxlaigat, vgbiomasgat, &
                 gavgltmsgat, stmhrlosgat, colddays_leaffallgat, colddays_harvestgat, &
                 rothrlosgat, gavglaigat, nppgat, &
-                nepgat, hetroresgat, autoresgat, soilcrespgat, &
+                nepgat, nepCMIPgat, hetroresgat, autoresgat, soilcrespgat, &
                 rmgat, rggat, nbpgat, litresgat, &
                 socresgat, gppgat, dstcemlsgat, litrfallgat, &
                 litrfallveggat, humiftrsgat, rmlgat, &
@@ -1686,6 +1741,7 @@ contains
                 nmineralveg_humusgat, netnmineralveg_gat, nimmobilveg_nh4gat, &
                 nimmobilveg_no3gat, &
                 fNnetlandveggat, redcoeff_vcmaxgat, &
+                tileAgegat, timharvareagat, prsfireareagat, &
                 ilmos, jlmos, &
                 nml, fcancmxrow, ailcgsrow, fcancsrow, fcancrow, &
                 co2concrow, co2i1cgrow, co2i1csrow, co2i2cgrow, &
@@ -1704,7 +1760,7 @@ contains
                 tymaxlairow, vgbiomasrow, &
                 gavgltmsrow, stmhrlosrow, colddays_leaffallrow, colddays_harvestrow, &
                 rothrlosrow, gavglairow, npprow, &
-                neprow, hetroresrow, autoresrow, soilcresprow, &
+                neprow, nepCMIProw, hetroresrow, autoresrow, soilcresprow, &
                 rmrow, rgrow, nbprow, litresrow, &
                 socresrow, gpprow, dstcemlsrow, litrfallrow, &
                 litrfallvegrow, humiftrsrow, rmlrow, &
@@ -1766,8 +1822,8 @@ contains
                 netnmineralveg_row, &
                 nimmobilveg_nh4row, &
                 nimmobilveg_no3row, &
-                fNnetlandvegrow, redcoeff_vcmaxrow)
-
+                fNnetlandvegrow, redcoeff_vcmaxrow, &
+                tileAgerow, timharvarearow, prsfirearearow)
 
     !-----------------------------------------------------------------------
     !* ALBEDO AND TRANSMISSIVITY CALCULATIONS; GENERAL VEGETATION
@@ -1950,6 +2006,7 @@ contains
                   Ncycle_on, CFLUX_GAacc_t, soilpHgat, & ! In
                   USTARBS_GAacc_t, nfertilgat, ndepositgat, & ! In
                   ROFBacc_t, QFCacc_t, co2concgat, daylgat, dayl_maxgat, & ! In
+                  prsfireareagat, prescribedFire, & ! In
                   stemmassgat, stemmassgat_ns, stemmassgat_s, & ! In/Out
                   rootmassgat, rootmassgat_ns, rootmassgat_s, litrmassgat, & ! In/Out
                   gleafmasgat, gleafmasgat_ns, gleafmasgat_s, & ! In/Out
@@ -1975,6 +2032,7 @@ contains
                   leafns2sgat, stemns2sgat, rootns2sgat, & ! In/Out
                   re_alloc_s2lgat, re_alloc_r2lgat, re_alloc_sr2lgat, & ! In/Out
                   bnfnatgat, bnfantgat, nstressgat, & ! In/Out
+                  trackTileAge, dynamicTilingOn, tileAgegat, timberharvest, timharvareagat, timharvarearow, & ! In/Out
                   nppgat, nepgat, hetroresgat, autoresgat, &! Out (Primary)
                   soilcrespgat, rmgat, rggat, nbpgat, &! Out (Primary)
                   litresgat, socresgat, gppgat, dstcemlsgat, &! Out (Primary)
@@ -2037,7 +2095,7 @@ contains
                   nmineralveg_humusgat, netnmineralveg_gat, nimmobilveg_nh4gat, &! Out
                   nimmobilveg_no3gat, &! Out
                   nvgbiomas_veggat, &! Out
-                  fNnetlandveggat, redcoeff_vcmaxgat) ! Out
+                  fNnetlandveggat, redcoeff_vcmaxgat, faregat, nepCMIPgat) ! Out
 
         ! Reset mosaic accumulator arrays. These are scattered in ctems2 so we need
         ! to reset here,prior to ctems2.
@@ -2194,7 +2252,7 @@ contains
                 gavgltmsrow, stmhrlosrow, bmasvegrow, &
                 colddays_leaffallrow, colddays_harvestrow, rothrlosrow, &
                 alvsctmrow, alirctmrow, gavglairow, npprow, &
-                neprow, hetroresrow, autoresrow, soilcresprow, &
+                neprow, nepCMIProw, hetroresrow, autoresrow, soilcresprow, &
                 rmrow, rgrow, nbprow, litresrow, &
                 socresrow, gpprow, dstcemlsrow, litrfallrow, &
                 humiftrsrow, veghghtrow, rootdpthrow, rmlrow, &
@@ -2267,6 +2325,7 @@ contains
                 nimmobilveg_nh4row, &
                 nimmobilveg_no3row, &
                 fNnetlandvegrow, redcoeff_vcmaxrow, &
+                tileAgerow, timharvarearow, & 
                 !    ----
                 ilmos, jlmos, &
                 nml, fcancmxgat, rmatcgat, zolncgat, paicgat, &
@@ -2291,7 +2350,7 @@ contains
                 gavgltmsgat, stmhrlosgat, bmasveggat, &
                 colddays_leaffallgat, colddays_harvestgat, rothrlosgat, &
                 alvsctmgat, alirctmgat, gavglaigat, nppgat, &
-                nepgat, hetroresgat, autoresgat, soilcrespgat, &
+                nepgat, nepCMIPgat, hetroresgat, autoresgat, soilcrespgat, &
                 rmgat, rggat, nbpgat, litresgat, &
                 socresgat, gppgat, dstcemlsgat, litrfallgat, &
                 humiftrsgat, veghghtgat, rootdpthgat, rmlgat, &
@@ -2363,8 +2422,9 @@ contains
                 netnmineralveg_gat, &
                 nimmobilveg_nh4gat, &
                 nimmobilveg_no3gat, &
-                fNnetlandveggat, redcoeff_vcmaxgat)
-
+                fNnetlandveggat, redcoeff_vcmaxgat, &
+                tileAgegat, timharvareagat)
+  
     end associate
   return 
 

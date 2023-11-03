@@ -94,7 +94,11 @@
               fixedYearOBSWETF = -9999 ,    ! set the year to use for observed wetland fraction if transientOBSWETF is false.
 
     !Fire switches
-        dofire = .true. ,               ! If true the fire disturbance parameterization is turned on.
+
+        ! This switch controls the prognostic fire scheme (src/disturb.f90), CLASSIC can also do prescribed fire, see `prescribedFire` in the dynamic
+        ! tiling switches below.
+
+        dofire = .false. ,               ! If true the fire disturbance parameterization is turned on.
 
             transientPOPD = .false. ,    ! Read in time varying population density from POPDFile or if set to false then use only the year of fixedYearPOPD.
             POPDFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/population/global/1deg/popd_trendy_v11_1700_2023_1deg.nc' ,
@@ -123,19 +127,34 @@
         fixedYearLUC = 1850 ,
 
     ! Nitrogen cycle switches:
-        Ncycle_on = .true. ,  !< set this to true to run all the subroutines associated with nitrogen cycle.
+        Ncycle_on = .false. ,  !< set this to true to run all the subroutines associated with nitrogen cycle.
   
        ! Fertilizer:
-          fertilizeron = .true. ,
+          fertilizeron = .false. ,
           transientFER = .false. ,  ! Read in time varying N fertilizer from FERFile or if set to false then use only the year of fixedYearFER.
           FERFile = '/space/hall5/sitestore/eccc/crd/ccrn/users/skg001/input_process/TRENDY_N_input_process/process_nfer/nfer_total_final_1deg.nc',
           fixedYearFER = 1850 ,
        
        ! Deposition:
-          depositionon = .true. ,
+          depositionon = .false. ,
           transientDEP = .false. ,  ! Read in time varying N deposition from DEPFile or if set to false then use only the year of fixedYearDEP.
           DEPFile = '/space/hall5/sitestore/eccc/crd/ccrn/users/skg001/input_process/TRENDY_N_input_process/process_ndep/ndep_total_final_1deg.nc',
           fixedYearDEP = 1850 ,
+    
+    !Dynamic tiling switches:
+        dynamicTilingOn = .false. !< set this to true to have access to dynamic tiling and tiling enabled disturbance
+
+        !tile age switches (this can be used with or without dynamic tiling, but makes more sense when dynamic tiling is on):
+            trackTileAge = .false. !< if true the model will track tile age as it runs
+            tileAgeReset = .false. !< resets the age of the tile to zero at the start of this run
+        
+        !timber harvest forcing switches (can be used with or without dynamic tiling):
+            timberHarvest = .false. , !< Simulate timber harvest
+            timberHarvestFile = "/space/hall5/sitestore/eccc/crd/ccrp/users/rsc001/sc_site_files/experimental_run_files/timber_harvest_file/harvest_constant.nc", !< Path to a file detailing the annual gridcell fraction harvested
+            
+        !fire forcing switches (can be used with or without dynamic tiling):
+            prescribedFire = .false. , !< Simulate fire with a forcing
+            prescribedFireFile = "/space/hall5/sitestore/eccc/crd/ccrp/users/rsc001/sc_site_files/experimental_run_files/prescribed_fire_file/fire_constant.nc", !< Path to a file detailing the annual gridcell fraction harvested
 
 ! Physics switches:
 
