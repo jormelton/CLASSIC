@@ -140,7 +140,7 @@ else ifeq ($(mode), serial_gnu)
 	# Library Flags.
 	LFLAGS = -lnetcdff
 else ifeq ($(mode), parallel)
-        # MPI wrapper to the default parallel Fortran compiler.
+	# MPI wrapper to the default parallel Fortran compiler.
 	COMPILER = mpif90
         # Fortran Flags. The following is specific to the gfortran compiler.
 	FFLAGS = -DPARALLEL -Dwithout_agcm_ -O3 -g $(R8) -ffree-line-length-none -fbacktrace -ffpe-trap=invalid,zero,overflow -fbounds-check -J$(ODIR)
@@ -148,9 +148,9 @@ else ifeq ($(mode), parallel)
 		FFLAGS = -DPARALLEL -Dwithout_agcm_ -O0 -g $(R8) -ffree-line-length-none -finit-real=snan -fbacktrace -ffpe-trap=invalid,zero,overflow -fbounds-check -J$(ODIR)
 	endif
         # Include Flags.
-	IFLAGS = -I/para_netcdf_hdf-4.6.3/MPI/include
+	IFLAGS = -I$(shell nf-config --includedir)
         # Library Flags.
-	LFLAGS = -L/para_netcdf_hdf-4.6.3/MPI/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5
+	LFLAGS = -L$(shell nf-config --flibs)
 else
 	# Serial gfortran compiler.
 	COMPILER = gfortran
@@ -162,9 +162,9 @@ else
 		FFLAGS = -Dwithout_agcm_ -O0 -g $(R8) -ffree-line-length-none -finit-real=snan -fbacktrace -ffpe-trap=invalid,zero,overflow -fbounds-check -J$(ODIR) #-Wall -Wextra
 	endif
 	# Include Flags.
-	IFLAGS = -I/usr/include
+	IFLAGS = -I$(shell nf-config --includedir)
 	# Library Flags.
-	LFLAGS = -lnetcdff -ldl -lz -lm
+	LFLAGS = -L$(shell nf-config --flibs)
 endif
 
 # Create required directory/.gitignore file, if missing.
