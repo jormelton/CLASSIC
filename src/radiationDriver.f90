@@ -35,9 +35,10 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
                             IDAY, ILG, IL1, IL2, NBS, &
                             JL, N, IC, ICP1, IG, IDISP, IZREF, &
                             IWF, IPAI, IHGT, IALC, IALS, IALG, &
-                            ISNOALB, ALVSCTM, ALIRCTM, ipeatland, &
+                            ISNOALB, ALVSCTM, ALIRCTM, mossPresent, &
                             DSL, LAIPAIRatio, LAISPAISRatio) 
 
+  !     * Nov  7/23 - J.Melton    Remove ipeatland and replace with mossPresent
   !     * APR  4/22 - G.Meyer     Pass additional variables to groundAlbedo for DSL
   !     *                         ground evaporation parameterization
   !     * OCT  3/16 - J.Melton    Implementing Yuanqiao Wu's peatland code, added
@@ -381,7 +382,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   integer, intent(in) :: ICTEM, NOL2PFTS(IC)
 
   logical, intent(in) :: ctem_on
-  integer, intent(in)  :: ipeatland(ilg) !< Peatland flag: 0 = not a peatland, 1 = bog, 2 = fen
+  character(8), intent(in) :: mossPresent(ilg)   !< Type of moss present (else 'None')
   !
   !     * INTERNAL WORK ARRAYS FOR THIS AND ASSOCIATED SUBROUTINES.
   !
@@ -503,7 +504,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
                           FCANCMX, ICTEM, ctem_on, RMATC, &
                           AILC, PAIC, AILCG, NOL2PFTS, &
                           AILCGS, FCANCS, FCANC, ZOLNC, CMASVEGC, SLAIC, &
-                          ipeatland, LAIPAIRatio, LAISPAISRatio)
+                          mossPresent, LAIPAIRatio, LAISPAISRatio)
   !
   !     * BARE SOIL ALBEDOS.
   !

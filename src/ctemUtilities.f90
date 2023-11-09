@@ -43,7 +43,7 @@ contains
   !> \ingroup ctemutilities_genSortIndex
   !! @{
   !> Calculates the specific leaf area based on leaf life span.
-  function calcSLA(ipeatland,sort)
+  function calcSLA(peatlandType,sort)
 
     use classicParams, only : icc, lfespany, lfespany_peat, &
                               ilg, specsla, abszero
@@ -51,7 +51,7 @@ contains
     implicit none
 
     real :: calcSLA
-    integer, intent(in) :: ipeatland !< Peatland flag, non-peatlands are 0.
+    character(8), intent(in) :: peatlandType !< Peatland type (else 'None')
     integer, intent(in) :: sort      !< index for correspondence between 9 pfts and the 12 values in parameters vectors
 
     !> The default is to use the specified SLA read in from the run parameters file. If desired that specsla
@@ -60,7 +60,7 @@ contains
     if (specsla(sort) > abszero) then
       calcSLA = specsla(sort)
     else 
-      if (ipeatland /= 1 .and. ipeatland /= 2) then ! Uplands
+      if (peatlandType == 'None') then ! Uplands
         calcSLA = 25.0 * (lfespany(sort) ** ( -0.50))
       else ! peatlands
         calcSLA = 25.0 * (lfespany_peat(sort) ** ( -0.50))
@@ -99,7 +99,7 @@ contains
     flinacc_gat       => vgat%flinacc_gat,              & !< real(:):!(ilg)     
     altotacc_gat      => vgat%altotacc_gat,             & !< real(:):!(ilg)    
     netrad_gat        => vgat%netrad_gat,               & !< real(:):!(ilg)      
-    ipeatlandgat      => vgat%ipeatland,                & !< integer(:): 
+    mossPresentgat    => vgat%mossPresent,             & !< character(8):(ilg) 
     tbaraccgat_t      => ctem_tile%tbaraccgat_t,        & !< real(:,:): 
     thliqacc_t        => ctem_tile%thliqacc_t,          & !< real(:,:): 
     thiceacc_t        => ctem_tile%thiceacc_t,          & !< real(:,:): 
@@ -157,8 +157,8 @@ contains
       !     Capitulum biomass = 0.22 kg/m2 in hummock, 0.1 kg/m2 in lawn
       !     stem biomass = 1.65 kg/m2 in hummock, 0.77 kg/m2 in lawn (Bragazza et al.2004)
       !     the ratio between stem and capitulum = 7.5 and 7.7
-      if (ipeatlandgat(i) > 0) then                               ! Rose: moss C fluxes will be different for feather mosses
-        anmossac_t(i) = anmossac_t(i)/real(nday)                  ! Rose: (where are the numbers mentioned above used??)
+      if (mossPresentgat(i) /= 'None') then                           
+        anmossac_t(i) = anmossac_t(i)/real(nday)                  
         rmlmossac_t(i) = rmlmossac_t(i)/real(nday)
         gppmossac_t(i) = gppmossac_t(i)/real(nday)
       end if
@@ -197,7 +197,7 @@ contains
     altotacc_gat      => vgat%altotacc_gat,             & !< real(:):!(ilg)    
     netrad_gat        => vgat%netrad_gat,               & !< real(:):!(ilg)      
     preacc_gat        => vgat%preacc_gat,               & !< real(:):!(ilg)      
-    ipeatlandgat      => vgat%ipeatland,                & !< integer(:): 
+    mossPresentgat    => vgat%mossPresent,              & !< character(8)(ilg)
     tbaraccgat_t      => ctem_tile%tbaraccgat_t,        & !< real(:,:): 
     thliqacc_t        => ctem_tile%thliqacc_t,          & !< real(:,:): 
     thiceacc_t        => ctem_tile%thiceacc_t,          & !< real(:,:): 
@@ -286,8 +286,8 @@ contains
         rmlcgvga_t(i,j) = rmlcgvga_t(i,j) + (1. - fsnogat(i)) * rmlcgveggat(i,j) + fsnogat(i) * rmlcsveggat(i,j)
       end do ! loop 713
 
-      !   Accumulate moss C fluxes to tile level then daily           ! Rose: feather mosses: params?? moss fluxes applies
-      if (ipeatlandgat(i) > 0) then
+      !   Accumulate moss C fluxes to tile level then daily           
+      if (mossPresentgat(i) /= 'None') then
         anmossgat(i) = fcs(i) * ancsmoss(i) + fgs(i) * angsmoss(i) + fc(i) * ancmoss(i) + fg(i) * angmoss(i)
         rmlmossgat(i) = fcs(i) * rmlcsmoss(i) + fgs(i) * rmlgsmoss(i) + fc(i) * rmlcmoss(i) + fg(i) * rmlgmoss(i)
         gppmossgat(i) = anmossgat(i) + rmlmossgat(i)
@@ -324,7 +324,8 @@ contains
     integer :: i, m, j, k
 
     associate( &
-    ipeatlandrow      => vrot%ipeatland,                & !< integer, dimension(:,:) : 
+    peatlandTyperow   => vrot%peatlandType,             & !< character(8), dimension(:,:) :
+    mossPresentrow    => vrot%mossPresent,              & !< character(8), dimension(:,:) : 
     slairow           => vrot%slai,                     & !< real, dimension(:,:,:) : 
     fsnowacc_t        => ctem_tile%fsnowacc_t,          & !< real, dimension(:) : 
     CFLUX_GAacc_t     => ctem_tile%CFLUX_GAacc_t,       & !< real, dimension(:) : 
@@ -384,7 +385,7 @@ contains
     anmossac_t        => ctem_tile%anmossac_t,          & !< real, dimension(:) : 
     rmlmossac_t       => ctem_tile%rmlmossac_t,         & !< real, dimension(:) : 
     gppmossac_t       => ctem_tile%gppmossac_t,         & !< real, dimension(:) : 
-    litrmsmossrow     => vrot%litrmsmoss,               & !< real, dimension(:,:) : 
+    litrmsmossrow     => vrot%litrmsmoss,               & !< real, dimension(:,:,:) : 
     Cmossmasrow       => vrot%Cmossmas,                 & !< real, dimension(:,:) : 
     peatSoilCrow      => vrot%peatSoilC,                & !< real, dimension(:,:) : Peat soil C pool (kgC/m2) 
     dayl_maxrow       => vrot%dayl_max,                 & !< real, dimension(:) : 
@@ -435,27 +436,32 @@ contains
                   &         soilcmasrow(i,m,j,k)
             end do ! ignd
                       
-          else ! bareground or consider peatland pools                      ! Rose: if feather mosses: moss litter mass 
-            if (ipeatlandrow(i,m) == 0) then ! NON-peatland tile            ! Rose: (not bareground)
+          else ! bareground or consider peatland pools  
+                                
+            if (peatlandTyperow(i,m) == 'None') then ! NON-peatland tile (upland)           
               ! Only add the litter and soil C since this is bareground.
               do k = 1,ignd
                 gavgltmsrow(i,m)=gavgltmsrow(i,m)+ (1.0-sum(fcanrot(i,m,:)))*litrmassrow(i,m,j,k)
                 gavgscmsrow(i,m)=gavgscmsrow(i,m)+ (1.0-sum(fcanrot(i,m,:)))*soilcmasrow(i,m,j,k)
               end do
-            else ! peatland tile so consider moss and peat soil (if fen/bog)
-              ! Add the moss litter mass.
-              gavgltmsrow(i,m) = gavgltmsrow(i,m) + litrmsmossrow(i,m)
-                            
-              if (ipeatlandrow(i,m) == 1 .or. ipeatlandrow(i,m) == 2) then
-                ! For bogs and fens find the peat depth
-                peatdeprow(i,m) = peatDepth(peatSoilCrow(i,m)) ! only bogs and fens
+            else ! peatlands
+                ! Find the peat depth
+                peatdeprow(i,m) = peatDepth(peatSoilCrow(i,m))
                 
                 gavgscmsrow(i,m) = gavgscmsrow(i,m) + peatSoilCrow(i,m)
-              end if 
-              
+
+            end if 
+            
+            if (mossPresentrow(i,m) /= 'None') then
+              ! Add the moss litter mass.
+              do k = 1, ignd
+                gavgltmsrow(i,m) = gavgltmsrow(i,m) + litrmsmossrow(i,m,k)
+              end do 
+
               ! Add the moss C mass 
               vgbiomasrow(i,m) = vgbiomasrow(i,m) + Cmossmasrow(i,m)
-            end if
+            end if   
+
           end if 
         end do ! loop 116
       end do

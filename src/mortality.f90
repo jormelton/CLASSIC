@@ -22,7 +22,7 @@ contains
                        nrootmass, nrootmass_ns, nrootmass_s, & ! In
                        ngleafmas, ngleafmas_ns, ngleafmas_s, & ! In
                        il1, il2, ilg, & ! In
-                       leapnow, iday, sort, fcancmx, ipeatland, & ! In
+                       leapnow, iday, sort, fcancmx, peatlandType, & ! In
                        useTracer, tracerStemMass, tracerRootMass, tracerGLeafMass, & ! In
                        lystmmas, lyrotmas, tymaxlai, grwtheff, & ! In/Out
                        stemltrm, stemltrm_ns, stemltrm_s, & ! Out
@@ -60,7 +60,7 @@ contains
     integer, intent(in) :: il1    !< il1=1
     integer, intent(in) :: il2    !< il2=ilg
     integer, intent(in) :: iday   !< day of the year
-    integer, intent(in) :: ipeatland(ilg) !< Peatland flag, non-peatlands are 0.
+    character(8), intent(in) :: peatlandType(ilg) !< Peatland type (else 'None')
     integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
     !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
     !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
@@ -203,7 +203,7 @@ contains
       do i = il1,il2
         if (fcancmx(i,j) > 0.0) then
           if (maxage(n) > zero) then
-            if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
+            if (peatlandType(i) == 'None') then ! Uplands
               intrmort(i,j) = 1.0 - exp( - 4.605 / maxage(n))
             else !peatlands
               intrmort(i,j) = 1.0 - exp( - 4.605 / maxage_peat(n))

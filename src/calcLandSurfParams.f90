@@ -23,7 +23,7 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
                                GROWN, GROWB, RRESID, SRESID, FRTOT, FRTOTS, FCANCMX, &
                                ICTEM, ctem_on, RMATC, AILC, PAIC, AILCG, &
                                NOL2PFTS, AILCGS, FCANCS, FCANC, ZOLNC, CMASVEGC, &
-                               SLAIC, ipeatland, &
+                               SLAIC, mossPresent, &
                                LAIPAIRatio, LAISPAISRatio)  
 
   !     * JAN 11/19 - E.Humphreys Allow 5th PFT to be buried by snow as for grasses.
@@ -240,7 +240,7 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
   !
   !     * INPUT ARRAYS.
   !
-  integer, intent(in) :: ipeatland (ilg) !< Peatland flag: 0 = not a peatland,1= bog,2 = fen
+  character(8), intent(in) :: mossPresent(ilg)   !< Type of moss present (else 'None')
   real, intent(in) :: FCANMX(ILG,ICP1) !< Maximum fractional coverage of modelled area by vegetation category [ ]
   real, intent(inout) :: ZOLN  (ILG,ICP1) !< Natural logarithm of maximum roughness length of vegetation category [ ]
   real, intent(in) :: PAIMAX(ILG,IC)   !< Maximum plant area index of vegetation category [ ]
@@ -303,9 +303,6 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
   real :: DAY, GROWG, FSUM, SNOI, ZSNADD, THSUM, THICEI, THLIQI, ZROOT, &
           ZROOTG, FCOEFF, PSII, LZ0ORO, THR_LAI, PSIRAT, buriedcrp, &
           buriedgras, buriedshb, sumfcanmx, temp1
-  !        
-  !temporary variables depending on moss type
-  real :: zolnmossTemp
   !
   !     * CTEM-RELATED FIELDS.
   !
@@ -1170,27 +1167,24 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
   !! for the ratio between the roughness lengths for momentum and heat for bare soil and snow are also
   !! passed in via common blocks. These are used to derive subarea values of \f$ln(z_{oe})\f$ from \f$ln(z_{om})\f$.
   !!
-  !! In the same loop the roughness length for peatlands is also calculated assuming
-  !! a natural log of the roughness length of the moss surface is -6.57 (parameter stored in classicParams.f90)
+  !! In the same loop the roughness length for peatlands and moss covered uplands is also calculated assuming
+  !! a natural log of the roughness length of the moss surface (zolnmoss)
   !!
   do I = IL1,IL2 ! loop 300
-
-    if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! if bog or fen then
-      zolnmossTemp = zolnmoss(1)
-    
-    else if (ipeatland(i) == 3) then ! if feather mosses then
-      zolnmossTemp = zolnmoss(2)
-    
-    end if
 
     if (FG(I) > 0.) then
       if (ISAND(I,1) /= - 4) then
         ZOMLNG(I) = ((FG(I) - FCANMX(I,ICP1) * (1.0 - FSNOW(I))) * ZOLNG + &
                     FCANMX(I,ICP1) * (1.0 - FSNOW(I)) * ZOLN(I,ICP1)) &
                     / FG(I)
-        if (ipeatland(i) > 0) then ! roughness length of moss surface in peatlands.
+        ! Find the roughness length for peatlands/moss covered uplands.
+        if (mossPresent(i) == 'Sphagnum') then 
           ZOMLNG(I) = ((FG(I) - FCANMX(I,ICP1) * (1.0 - FSNOW(I))) &
-                      * zolnmossTemp + FCANMX(I,ICP1) * (1.0 - FSNOW(I)) * &
+                      * zolnmoss(1) + FCANMX(I,ICP1) * (1.0 - FSNOW(I)) * &
+                      ZOLN(I,ICP1)) / FG(I)
+        else if (mossPresent(i) == 'Feather') then 
+          ZOMLNG(I) = ((FG(I) - FCANMX(I,ICP1) * (1.0 - FSNOW(I))) &
+                      * zolnmoss(2) + FCANMX(I,ICP1) * (1.0 - FSNOW(I)) * &
                       ZOLN(I,ICP1)) / FG(I)
         end if
       else

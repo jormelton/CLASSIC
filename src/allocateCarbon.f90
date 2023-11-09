@@ -18,7 +18,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
                      rmatctem, gleafmas, gleafmas_ns, gleafmas_s, & ! In
                      stemmass, stemmass_ns, stemmass_s, rootmass, & ! In
                      rootmass_ns, rootmass_s, radl, sort, fcancmx, & ! In
-                     isand, THFC, THLW, ipeatland, dayl, dayl_max, & ! In
+                     isand, THFC, THLW, peatlandType, dayl, dayl_max, & ! In
                      afrleaf, afrstem, afrroot, wtstatus, ltstatus) ! Out
                      
     use classicParams, only : eta, kappa, eta_peat, kappa_peat, kn, abszero, icc, &
@@ -37,7 +37,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
     integer, intent(in) :: lfstatus(ilg,icc)   !< leaf status. an integer :: indicating if leaves are
                                                !! in "max. growth", "normal growth", "fall/harvest",
                                                !! or "no leaves" mode. see phenolgy subroutine for more details.
-    integer, intent(in) :: ipeatland(ilg)      !< Peatland flag: 0 = not a peatland, 1 = bog, 2 = fen
+    character(8), intent(in) :: peatlandType(ilg) !< Peatland type (else 'None')
     integer, intent(in) :: sort(icc)           !< index for correspondence between 9 pfts and the
                                                !! 12 values in parameters vectors
     integer, intent(in) :: isand(ilg,ignd)
@@ -322,9 +322,9 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
         if (fcancmx(i,j) > 0.0) then
 
           ! Find min. stem and root biomass needed to support the green leaf biomass.
-          if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then !uplands 
+          if (peatlandType(i) == 'None') then !uplands 
             mnstrtms(i,j) = eta(n) * (gleafmas(i,j) ** kappa(n))
-          else !peatland 
+          else !peatlands 
             mnstrtms(i,j) = eta_peat(n) * (gleafmas(i,j) ** kappa_peat(n))
           end if 
           !
@@ -362,7 +362,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
       do i = il1,il2 ! loop 542
         if (fcancmx(i,j) > 0.0) then
           if ((stemmass(i,j) + gleafmas(i,j)) > 0.05) then ! only do so if have some amount of stem and green leaf
-            if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then !uplands          
+            if (peatlandType(i) == 'None') then !uplands          
               if ((rootmass(i,j) / (stemmass(i,j) + gleafmas(i,j))) < rtsrmin(n)) then
                 astem(i,j) = min(0.05,afrstem(i,j))
                 diff = afrstem(i,j) - astem(i,j)

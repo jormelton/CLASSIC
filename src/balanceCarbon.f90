@@ -31,7 +31,7 @@ contains
                      pgavscms, galtcels, repro_cost_g, autores, &
                      hetrores, gpp, litres, socres, dstcemls, &
                      litrfall, humiftrs, il1, il2, ilg, &
-                     ipeatland, Cmossmas, pCmossmas, &
+                     peatlandType, mossPresent, Cmossmas, pCmossmas, &
                      nppmosstep, litrfallmoss, litrmsmoss, &
                      plitrmsmoss, ltrestepmoss, humicmosstep, &
                      re_alloc_s2l, re_alloc_r2l, re_alloc_sr2l)
@@ -100,19 +100,23 @@ contains
     real, intent(in) :: litrfall(ilg)      !< grid averaged flux: combined (leaves, stem, and root) total litter fall rate
     real, intent(in) :: humiftrs(ilg)      !< grid averaged flux: humification
     real, intent(in) :: repro_cost(ilg,icc)!< pools (after being updated): amount of C transferred to litter due to reproductive tissues
-    integer, intent(in) ::  ipeatland (ilg)!< Peatland flag, non-peatlands = 0
+    character(8), intent(in) :: peatlandType(ilg) !< Peatland type (else 'None')
+    character(8), intent(in) :: mossPresent(ilg) !< Type of moss present (else 'None')
     real, intent(in) :: Cmossmas(ilg)      !< moss biomass C (kgC/m2)
     real, intent(in) :: pCmossmas(ilg)     !< moss biomass C at the previous time step (kgC/m2)
     real, intent(in) :: nppmosstep(ilg)    !< moss npp (kgC/m2/timestep)
     real, intent(in) :: litrfallmoss(ilg)  !< moss litter fall (kgC/m2/timestep)
-    real, intent(in) :: litrmsmoss(ilg)    !< moss litter C (kgC/m2)
+    real, intent(in) :: litrmsmoss(ilg,ignd)    !< moss litter C (kgC/m2)
     real, intent(in) :: plitrmsmoss(ilg)   !< moss litter C at the previous time step (kgC/m2)
-    real, intent(in) :: ltrestepmoss(ilg)  !< litter respiration from moss (kgC/m2/timestep)
-    real, intent(in) :: humicmosstep(ilg)  !< moss humification (kgC/m2/timestep)
+    real, intent(in) :: ltrestepmoss(ilg,ignd)  !< litter respiration from moss (kgC/m2/timestep)
+    real, intent(in) :: humicmosstep(ilg,ignd)  !< moss humification (kgC/m2/timestep)
     real, intent(in) :: galtcels(ilg)      !< grid averaged flux: carbon emission losses from litter
     real, intent(in) :: repro_cost_g(ilg)  !< grid averaged flux: amount of C used to generate reproductive tissues
     !
     real ::  soiltempor
+    real ::  mosstempor
+    real ::  ltresmosstemp
+    real ::  humicmosstemp 
     real ::  littempor
     real ::  humtrstemp
     real :: scresveg_temp
@@ -243,7 +247,7 @@ contains
     ! Litter over the bare fraction
     !
     do i = il1,il2 ! loop 280
-      if (ipeatland(i) == 0) then ! Over the non-peatland areas.        ! Rose: just ==0 ok since when ==3, it's covered in feather mosses and not bare ground
+      if (peatlandType(i) == 'None') then ! Over the non-peatland/moss covered areas. 
         littempor = 0.
         litrestemp = 0.
         humtrstemp = 0.
@@ -287,7 +291,7 @@ contains
     !
     do j = 1,icc ! loop 300
       do i = il1,il2 ! loop 310
-        if (ipeatland(i) == 0) then ! Over the non-peatland regions       ! Rose: no respiration bc bareground. so again, not for ipeatland == 3
+        if (peatlandType(i) == 'None') then ! Over the non-peatland regions       
           soiltempor = 0.
           scresveg_temp = 0.
           humtrstemp = 0.
@@ -340,7 +344,7 @@ contains
     ! Moss C balance
     !
     do i = il1,il2 ! loop 400
-      if (ipeatland(i) > 0) then ! Peatlands only             ! Rose: if related to mosses: also on upland with feather mosses
+      if (mossPresent(i) /= 'None') then ! moss covered only          
         diff1 = Cmossmas(i) - pCmossmas(i)
         diff2 = nppmosstep(i) - litrfallmoss(i)
         if ((abs(diff1 - diff2)) > tolrance) then
@@ -356,14 +360,22 @@ contains
         !
         ! Moss litter pool C balance
         !
-        diff1 = litrmsmoss(i) - plitrmsmoss(i)
-        diff2 = litrfallmoss(i) - ltrestepmoss(i) - humicmosstep(i)
+        mosstempor = 0.
+        ltresmosstemp = 0.
+        humicmosstemp = 0.
+        do k = 1,ignd
+          mosstempor = mosstempor + litrmsmoss(i,k)
+          ltresmosstemp = ltresmosstemp + ltrestepmoss(i,k)
+          humicmosstemp = humicmosstemp + humicmosstep(i,k)
+        end do 
+        diff1 = mosstempor - plitrmsmoss(i)
+        diff2 = litrfallmoss(i) - ltresmosstemp - humicmosstemp
         if ((abs(diff1 - diff2)) > tolrance) then
-          write(6,3001)'litrmsmoss(',i,') = ',litrmsmoss(i)
+          write(6,3001)'total litrmsmoss(',i,') = ',mosstempor
           write(6,3001)'plitrmsmoss(',i,') = ',plitrmsmoss(i)
           write(6,3001)'litrfallmoss(',i,') = ',litrfallmoss(i)
-          write(6,3001)' ltrestepmoss(',i,') = ',ltrestepmoss(i)
-          write(6,3001)' humicmosstep(',i,') = ',humicmosstep(i)
+          write(6,3001)'total ltrestepmoss(',i,') = ',ltresmosstemp
+          write(6,3001)'total humicmosstep(',i,') = ',humicmosstemp
           write(6,2009)i,abs(diff1 - diff2),tolrance
 2009      format('at (i) = (',i3,'),',f12.6,' is greater &
  than our tolerance of ',f12.6,' for moss litter')
@@ -447,18 +459,20 @@ contains
   !! component (leaves, stem, and root) from all causes (normal turnover, drought
   !! and cold stress for leaves, mortality, and disturbance), calculate grid-average
   !! vegetation biomass, litter mass, and soil carbon mass, and litter fall rate.
-  !! Also add the bare ground values to the grid-average. If a peatland, we assume no bareground and
-  !! add the moss values instead. Note: peatland soil C is not aggregated from plants but updated
+  !! Also add the bare ground values to the grid-average. If a peatland or moss 
+  !! covered, we assume no bareground and add the moss values instead. 
+  !! Note: peatland soil C is not aggregated from plants but updated
   !! by humification and respiration from the previous stored value
   !> @author J. Melton
 
   subroutine prepBalanceC (il1, il2, ilg, fcancmx, glealtrm, glfltrdt, & ! In
                            blfltrdt, stemltrm, stemltdt, rootltrm, rootltdt, & ! In
-                           ipeatland, pgavscms, humstepmoss, peatSoilC, & ! In
-                           ltrestepmoss, stemlitr, rootlitr, rootmass, & ! In
+                           peatlandType, mossPresent, pgavscms, peatSoilC, & ! In
+                           stemlitr, rootlitr, rootmass, & ! In
                            litrmass, soilCmas, stemmass, bleafmas, & ! In
                            gleafmas, socrestep, fg, litrfallmoss, & ! In
-                           leaflitr, Cmossmas, litrmsmoss, & ! In/Out
+                           Cmossmas, litrmsmoss, upMossSoilC, & ! In
+                           leaflitr, & ! In/Out
                            tltrleaf, tltrstem, tltrroot, vgbiomas, litrfall, & ! Out
                            gavgltms, litrfallveg, gavgscms, vgbiomas_veg)        ! Out
 
@@ -487,17 +501,17 @@ contains
     real, intent(in) :: litrmass(:,:,:) ! litter mass for each of the ctem pfts, \f$(kg C/m^2)\f$
     real, intent(in) :: soilCmas(:,:,:) ! soil C mass for each of the ctem pfts, \f$(kg C/m^2)\f$
     real, intent(in) :: socrestep(:) !< heterotrophic respiration from soil \f$(kg C/m^2/timestep)\f$
-    integer, intent(in) :: ipeatland(:) !< Peatland switch: 0 = not a peatland, 1 = bog, 2 = fen    
-    real, intent(in) :: humstepmoss(:) !< moss humification \f$(kg C/m^2/timestep)\f$
-    real, intent(in) :: ltrestepmoss(:) !< litter respiration from moss \f$(kg C/m^2/timestep)\f$
+    character(8), intent(in) :: peatlandType(ilg) !< Peatland type (else 'None')
+    character(8), intent(in) :: mossPresent(ilg) !< Type of moss present (else 'None')   
     real, intent(in) :: pgavscms(:) !<
     real, intent(in) :: fg(:) !< Fraction of grid cell that is bare ground.
     real, intent(in) :: litrfallmoss(:) !< moss litter fall \f$(kg C/m^2/timestep)\f$
     real, intent(in) :: peatSoilC(:)    !< Peat soil C pool (kgC/m2)
+    real, intent(in) :: upMossSoilC(:,:) !< Soil C from upland mosses (kgC/m2)
+    real, intent(in) :: Cmossmas(:) !< C in moss biomass, \f$kg C/m^2\f$
+    real, intent(in) :: litrmsmoss(:,:) !< moss litter mass, \f$kg C/m^2\f$
 
     real, intent(inout) :: leaflitr(:,:) !<
-    real, intent(inout) :: Cmossmas(:) !< C in moss biomass, \f$kg C/m^2\f$
-    real, intent(inout) :: litrmsmoss(:) !< moss litter mass, \f$kg C/m^2\f$
 
     real, intent(out) :: tltrleaf(ilg,icc) !< total leaf litter fall rate (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real, intent(out) :: tltrstem(ilg,icc) !< total stem litter fall rate (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
@@ -563,24 +577,38 @@ contains
       end do ! loop 1110
     end do ! loop 1100
     !
-    !> Add the bare ground values to the grid-average. If a peatland, we assume no bareground and
-    !! add the moss values instead. So here we update the vegetation biomass, the litterfall,
-    !! and the grid average litter and soil C values.
+    !> Now add bareground, moss covered, or peatland values to the grid-average.
+    !! If a peatland/moss covered, we assume no bareground and add the moss values
+    !! instead. So here we update the vegetation biomass, the litterfall, and the
+    !! grid average litter and soil C values.
     do i = il1,il2 ! loop 1020
-      if (ipeatland(i) == 0) then
-        ! Mineral soil bare ground litter and soil masses are added. Peatlands 
-        ! don't have bare ground so they are treated separately for their tiles.      ! Rose: so feather mosses same as sphagnum since no bare ground
-        do k  = 1,ignd                                                                ! Rose: but is it possible to have only fraction covered??
+
+      if (peatlandType(i) == 'None') then ! uplands
+
+        ! Mineral soil bare ground litter and soil masses are added.       
+        do k  = 1,ignd                                                                
           ! Add the bare fraction dead C
           gavgltms(i)=gavgltms(i)+ fg(i) * litrmass(i,iccp1,k)
           gavgscms(i)=gavgscms(i)+ fg(i) * soilcmas(i,iccp1,k)
         end do
-      else !peatlands 
+
+      else ! peatland
+
+        ! Peatlands and uplands with moss cover treat their soil C derived from moss differently.
+        ! The peatlands track it in the peatSoilC pool while the uplands have the upMossSoilC pool.
+          gavgscms(i) = gavgscms(i) + peatSoilC(i)
+
+      end if 
+
+      if (mossPresent(i) /= 'None') then ! moss cover
         vgbiomas(i) = vgbiomas(i) + Cmossmas(i)
         litrfall(i) = litrfall(i) + litrfallmoss(i) * (963.62 / deltat)! umolCO2/m2/s
-        gavgltms(i) = gavgltms(i) + litrmsmoss(i)
-        gavgscms(i) = gavgscms(i) + peatSoilC(i)
-      end if
+        do k = 1, ignd
+          gavgltms(i) = gavgltms(i) + litrmsmoss(i,k)
+          gavgscms(i) = gavgscms(i) + upMossSoilC(i,k)
+        end do 
+      end if 
+
     end do ! loop 1020
 
   end subroutine prepBalanceC

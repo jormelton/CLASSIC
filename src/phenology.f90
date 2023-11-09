@@ -6,7 +6,7 @@
 !!
 !> @author V. Arora, J. Melton, A. Asaadi
 subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
-                     thliq, THLW, THFC, ta, ipeatland, & ! In
+                     thliq, THLW, THFC, ta, peatlandType, & ! In
                      anveg, iday, radl, roottemp, useTracer, & ! In
                      rmatctem, sort, fcancmx, isand, dayl_max, & ! In
                      gleafmas, gleafmas_ns, gleafmas_s, & ! In/Out
@@ -79,7 +79,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
                                     !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
                                     !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
   integer, intent(in) :: sort(icc)           !< index for correspondence between 9 pfts and the 12 values in parameters vectors
-  integer, intent(in) :: ipeatland(ilg)        !< Peatland flag, non-peatlands are 0.
+  character(8), intent(in) :: peatlandType(ilg) !< Peatland type (else 'None')
   real, intent(in) :: ta(ilg)                !< air temperature, k
   real, intent(in) :: tbar(ilg,ignd)         !< soil temperature, k
   real, intent(in) :: thliq(ilg,ignd)        !< liquid soil moisture content in soil layers
@@ -260,15 +260,15 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
   do j = 1,icc
     n = sort(j)
     do i = il1,il2
-      sla(j) = calcSLA(ipeatland(i),sort(j))  !FLAG - why do this every time step when it is based upon parameters that are set at run start? JM 2022
+      sla(j) = calcSLA(peatlandType(i),sort(j))  !FLAG - why do this every time step when it is based upon parameters that are set at run start? JM 2022
       if (fcancmx(i,j) > 0.0) then
         ailcg(i,j) = sla(j) * gleafmas(i,j)
         ailcb(i,j) = sla(j) * bleafmas(i,j) * fracbofg
 
         !> Also find threshold LAI as a function of stem + root biomass
         !! which is used to determine leaf status
-        if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then !uplands      ! Rose: just like for sphagnum, processes not relevant for
-          lfthrs(i,j) = ((stemmass_s(i,j) + rootmass_s(i,j)) &            ! Rose: feather mosses?? but relevant for upland vasc plants
+        if (peatlandType(i) == 'None') then !uplands      
+          lfthrs(i,j) = ((stemmass_s(i,j) + rootmass_s(i,j)) &            
                           / eta(n)) ** (1.0 / kappa(n))
         else ! peatlands 
           lfthrs(i,j) = ((stemmass_s(i,j) + rootmass_s(i,j)) &
@@ -1164,8 +1164,8 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
     n = sort(j)
     do i = il1,il2
       if (fcancmx(i,j) > 0.0) then
-        if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands                     ! Rose: again, no "leaf loss" for mosses,
-          nrmlloss(i,j) = gleafmas(i,j) * (1.0 - exp( -1.0 / (lastDOY * lfespany(n))))    ! Rose: but for vasc plants yes
+        if (peatlandType(i) == 'None') then ! Uplands                    
+          nrmlloss(i,j) = gleafmas(i,j) * (1.0 - exp( -1.0 / (lastDOY * lfespany(n))))    
           nrmlloss_ns(i,j) = gleafmas_ns(i,j) * (1.0 - exp( -1.0 / (lastDOY * lfespany(n))))
           nrmlloss_s(i,j)  = gleafmas_s(i,j)  * (1.0 - exp( -1.0 / (lastDOY * lfespany(n))))
           if (useTracer > 0) tracerNrmlLoss(i,j) = tracerGLeafMass(i,j) * (1.0 - exp( -1.0 / (lastDOY * lfespany(n))))
@@ -1338,7 +1338,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
 
           !> we assume life span of brown grass is 10% that of green grass
           !! but this is an adjustable parameter.
-          if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands                           ! Rose: again leaf loss but for grass/sedges
+          if (peatlandType(i) == 'None') then ! Uplands                           
             nrmlloss(i,j) = bleafmas(i,j) * (1.0 - exp( - 1.0 / (0.10 * lastDOY * lfespany(n))))
             if (useTracer > 0) tracerNrmlLoss(i,j) = tracerBLeafMass(i,j) &
                        * (1.0 - exp( - 1.0 / (0.10 * lastDOY * lfespany(n))))

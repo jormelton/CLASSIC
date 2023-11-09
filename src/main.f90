@@ -131,7 +131,7 @@ contains
                                                           !!          Projected grids can only have regions referenced by the indexes,  
                                                           !!          not coordinates, when running a sub-region 
     ! ROW:
-    ipeatlandrow     => vrot%ipeatland,                 & !< integer, dimension(:,:) : This is first set in read_from_ctm. 
+    peatlandTyperow     => vrot%peatlandType,                 & !< integer, dimension(:,:) : This is first set in read_from_ctm. 
     daylrow          => vrot%dayl,                      & !< real, dimension(:) : 
     pfcancmxrow      => vrot%pfcancmx,                  & !< real, dimension(:,:,:) : 
     nfcancmxrow      => vrot%nfcancmx,                  & !< real, dimension(:,:,:) : 
@@ -364,7 +364,7 @@ contains
                 if (depositionon .and. transientDEP) call updateInput('DEP',runyr)
             end if
   
-            ! Reset the peatland degree days counter (JM:FLAG is this ok for S. Hemi to be Jan 1?)
+            ! Reset the moss degree days counter (JM:FLAG is this ok for S. Hemi to be Jan 1?)
             pddrow = 0
   
           end if
@@ -451,7 +451,7 @@ contains
             (iday   >= jdstd) .and. &
             (iday   <= jdendd)) call ctem_daily_aw(lonLocalIndex, latLocalIndex, nltest, &
                                                   nmtest, iday, ncount, nday, &
-                                                  runyr, grclarea, ipeatlandrow)
+                                                  runyr, grclarea)
 
         ! Monthly biogeochem outputs
         if (doMonthOutput .and. &

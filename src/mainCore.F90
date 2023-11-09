@@ -973,13 +973,15 @@ contains
     annpcprow            => vrot%annpcp,                & !< real, dimension(:,:) : 
     dry_season_lengthrow => vrot%dry_season_length,     & !< real, dimension(:,:) : 
 
-    ipeatlandrow     => vrot%ipeatland,                 & !< integer, dimension(:,:) :! This is first set in read_from_ctm. 
+    peatlandTyperow     => vrot%peatlandType,                 & !< character(8), dimension(:,:) : Peatland type (else 'None')
+    mossPresentrow   => vrot%mossPresent,               & !< character(8), dimension(:,:) : Type of moss present (else 'None')
     anmossrow        => vrot%anmoss,                    & !< real, dimension(:,:) : 
     rmlmossrow       => vrot%rmlmoss,                   & !< real, dimension(:,:) : 
     gppmossrow       => vrot%gppmoss,                   & !< real, dimension(:,:) : 
     nppmossrow       => vrot%nppmoss,                   & !< real, dimension(:,:) : 
     armossrow        => vrot%armoss,                    & !< real, dimension(:,:) : 
-    litrmsmossrow    => vrot%litrmsmoss,                & !< real, dimension(:,:) : 
+    litrmsmossrow    => vrot%litrmsmoss,                & !< real, dimension(:,:,:) : 
+    upMossSoilCrow   => vrot%upMossSoilC,               & !< real, dimension(:,:,:) : Moss soil C mass (non-peat), \f$kg C/m^2\f$
     Cmossmasrow      => vrot%Cmossmas,                  & !< real, dimension(:,:) : 
     dmossrow         => vrot%dmoss,                     & !< real, dimension(:,:) : 
     peatSoilCrow     => vrot%peatSoilC,                 & !< real, dimension(:,:) : 
@@ -1354,14 +1356,16 @@ contains
     rmlmossac_t       => ctem_tile%rmlmossac_t,         & !< real, dimension(:) : 
     gppmossac_t       => ctem_tile%gppmossac_t,         & !< real, dimension(:) : 
 
-    ipeatlandgat     => vgat%ipeatland,                 & !< integer, dimension(:) : 
+    peatlandTypegat  => vgat%peatlandType,              & !< character(8), dimension(:) : Peatland type (else 'None')
+    mossPresentgat   => vgat%mossPresent,               & !< character(8), dimension(:) : Type of moss present (else 'None') 
     peatdepgat       => vgat%peatdep,                   & !< real, dimension(:) : 
     anmossgat        => vgat%anmoss,                    & !< real, dimension(:) : 
     rmlmossgat       => vgat%rmlmoss,                   & !< real, dimension(:) : 
     gppmossgat       => vgat%gppmoss,                   & !< real, dimension(:) : 
     nppmossgat       => vgat%nppmoss,                   & !< real, dimension(:) : 
     armossgat        => vgat%armoss,                    & !< real, dimension(:) : 
-    litrmsmossgat    => vgat%litrmsmoss,                & !< real, dimension(:) : 
+    litrmsmossgat    => vgat%litrmsmoss,                & !< real, dimension(:,:) : 
+    upMossSoilCgat   => vgat%upMossSoilC,               & !< real, dimension(:,:) : Moss soil C mass (non-peat), \f$kg C/m^2\f$
     Cmossmasgat      => vgat%Cmossmas,                  & !< real, dimension(:) : 
     dmossgat         => vgat%dmoss,                     & !< real, dimension(:) : 
     peatSoilCgat     => vgat%peatSoilC,                 & !< real, dimension(:) :
@@ -1420,8 +1424,8 @@ contains
                           ALGWVROT, ALGWNROT, ALGDVROT, ALGDNROT, &
                           SANDROT, CLAYROT, ORGMROT, SOCIROT, DELZ, ZBOT, &
                           SDEPROT, ISNDROT, IGDRROT, &
-                          NLAT, NMOS, 1, NLTEST, NMTEST, IGND, ipeatlandrow, &
-                          KsatScalaron)
+                          NLAT, NMOS, 1, NLTEST, NMTEST, IGND, peatlandTyperow, &
+                          mossPresentrow, KsatScalaron)
 
 #if !defined without_agcm_
     if (N == 0) then
@@ -1433,7 +1437,7 @@ contains
   
       ! ctem initializations. FLAG: EC - CLASS only runs won't work properly w/o 
       !                             at least some of what is included in the if-block.
-      !                             E.g. ipeatlandgat is used in CLASS routines.
+      !                             E.g. peatlandTypegat is used in CLASS routines.
       !                             Should review what can be skipped when running CLASS only.
       !if (ctem_on) then
   
@@ -1454,14 +1458,14 @@ contains
                    rmatctemgat, slaigat, bmasveggat, cmasvegcgat, & ! Out
                    veghghtgat, rootdpthgat, alvsctmgat, alirctmgat, & ! Out
                    paicgat, slaicgat, faregat, & ! Out
-                   ipeatlandgat, maxAnnualActLyrGAT, & ! Out
+                   peatlandTypegat, mossPresentgat, maxAnnualActLyrGAT, & ! Out
                    tracergLeafMassgat, tracerBLeafMassgat, tracerStemMassgat, & ! Out
                    tracerRootMassgat, tracerLitrMassgat, tracerSoilCMassgat, & ! Out
                    tracerMossCMassgat, tracerMossLitrMassgat, & ! Out                     
                    twarmmgat, tcoldmgat, gdd5gat, & ! Out
                    ariditygat, srplsmongat, defctmongat, anndefctgat, & ! Out
                    annsrplsgat, annpcpgat, dry_season_lengthgat, & ! Out
-                   litrmsmossgat, Cmossmasgat, dmossgat, peatSoilCgat, & ! Out
+                   litrmsmossgat, Cmossmasgat, dmossgat, peatSoilCgat, upMossSoilCgat, & ! Out
                    pandaysgat, lfstatusgat, slopefracgat, pstemmassgat, & ! Out
                    pgleafmassgat,litrmassgat, soilcmasgat, grwtheffgat, & ! Out
                    lygleafmasmaxgat, lystemmassmaxgat, lyrootmassmaxgat, & ! Out
@@ -1475,14 +1479,14 @@ contains
                    rmatcrow, rmatctemrow, slairow, bmasvegrow, &! In
                    cmasvegcrow, veghghtrow, rootdpthrow, alvsctmrow, &! In
                    alirctmrow, paicrow, slaicrow, FAREROT, &! In
-                   ipeatlandrow, maxAnnualActLyrROT, &! In
+                   peatlandTyperow, mossPresentrow, maxAnnualActLyrROT, &! In
                    tracergLeafMassrot, tracerBLeafMassrot, tracerStemMassrot, &! In
                    tracerRootMassrot, tracerLitrMassrot, tracerSoilCMassrot, &! In
                    tracerMossCMassrot, tracerMossLitrMassrot, & ! In
                    twarmmrow, tcoldmrow, gdd5row, & ! In
                    aridityrow, srplsmonrow, defctmonrow, anndefctrow, & ! In
                    annsrplsrow, annpcprow, dry_season_lengthrow, & ! In
-                   litrmsmossrow, Cmossmasrow, dmossrow, peatSoilCrow, & ! In
+                   litrmsmossrow, Cmossmasrow, dmossrow, peatSoilCrow, upMossSoilCrow, & ! In
                    pandaysrow, lfstatusrow, slopefracrow, pstemmassrow, & ! In
                    pgleafmassrow, litrmassrow, soilcmasrow, grwtheffrow, &
                    lygleafmasmaxrow, lystemmassmaxrow, lyrootmassmaxrow)! In
@@ -1498,7 +1502,7 @@ contains
                        stemmassgat_s, rootmassgat, rootmassgat_ns, & ! In
                        rootmassgat_s, 1, nml, ilg, zbtwgat, & !
                        sdepgat, fcancmxgat, & ! In
-                       ipeatlandgat, maxAnnualActLyrGAT, & ! In
+                       peatlandTypegat, maxAnnualActLyrGAT, & ! In
                        ailcggat, ailcbgat, ailcgat, zolncgat, & ! Out
                        rmatcgat, rmatctemgat, slaigat, bmasveggat, & ! Out
                        cmasvegcgat, veghghtgat, rootdpthgat, alvsctmgat, & ! Out
@@ -1652,7 +1656,7 @@ contains
                 leafns2sgat, stemns2sgat, rootns2sgat, &
                 re_alloc_s2lgat, re_alloc_r2lgat, re_alloc_sr2lgat, &
                 anmossgat, rmlmossgat, gppmossgat, armossgat, nppmossgat, &
-                litrmsmossgat, peatdepgat, Cmossmasgat, dmossgat, &
+                peatdepgat, Cmossmasgat, dmossgat, &
                 peatSoilCgat, pddgat, tracerCO2gat, &
                 bnffreegat, bnfnatgat, bnfantgat, bnftotgat, nstressgat, &
                 soilpHgat, nfertilgat, ndepositgat, nh4_massgat, &
@@ -1733,7 +1737,7 @@ contains
                 leafns2srow, stemns2srow,  rootns2srow, &
                 re_alloc_s2lrow, re_alloc_r2lrow, re_alloc_sr2lrow, &
                 anmossrow, rmlmossrow, gppmossrow, armossrow, nppmossrow, &
-                litrmsmossrow, peatdeprow, Cmossmasrow, dmossrow, &
+                peatdeprow, Cmossmasrow, dmossrow, &
                 peatSoilCrow, pddrow, tracerCO2rot, &
                 bnffreerow, bnfnatrow, &
                 bnfantrow, bnftotrow, nstressrow, &
@@ -1780,7 +1784,7 @@ contains
     !* CHARACTERISTICS.
 
     !     * ADAPTED TO COUPLING OF CLASS3.6 AND CTEM by including: zolnc,
-    !     * cmasvegc, alvsctm, alirctm, ipeatlandgat in the arguments.
+    !     * cmasvegc, alvsctm, alirctm, peatlandTypegat in the arguments.
 
     !> radiationDriver manages the calculation of albedos and other surface parameters
 
@@ -1816,7 +1820,7 @@ contains
                          IDAY, ILG, 1, NML, NBS, &
                          JLAT, N, ICAN, ICAN + 1, IGND, IDISP, IZREF, &
                          IWF, IPAI, IHGT, IALC, IALS, IALG, &
-                         ISNOALB, alvsctmgat, alirctmgat, ipeatlandgat, &
+                         ISNOALB, alvsctmgat, alirctmgat, mossPresentgat, &
                          DSL, LAIPAIRatio, LAISPAISRatio)
 
     !-----------------------------------------------------------------------
@@ -1863,7 +1867,7 @@ contains
                             TCSNOW, GSNOW, ITC, ITCG, ITG, ILG, 1, NML, JLAT, N, ICAN, &
                             IGND, IZREF, ISLFD, NLANDCS, NLANDGS, NLANDC, NLANDG, NLANDI, &
                             NBS, ISNOALB, daylgat, dayl_maxgat, &
-                            ipeatlandgat, ancsmoss, angsmoss, ancmoss, angmoss, &
+                            peatlandTypegat, ancsmoss, angsmoss, ancmoss, angmoss, &
                             rmlcsmoss, rmlgsmoss, rmlcmoss, rmlgmoss, &
                             Cmossmasgat, dmossgat, iday, pddgat, redcoeff_vcmaxgat, &
                             GLEAFMASGAT, NGLEAFMASGAT, Ncycle_on, vcmax0gat, PSISGAT, BIGAT, &
@@ -1948,7 +1952,7 @@ contains
                   wetfrac_presgat, slopefracgat, BIGAT, &! In
                   THPGAT, DLATGAT, ch4concgat, &! In
                   THFCGAT, THLWGAT, thliqacc_t, thiceacc_t, &! In
-                  ipeatlandgat, anmossac_t, rmlmossac_t, gppmossac_t, &! In
+                  peatlandTypegat,mossPresentgat, anmossac_t, rmlmossac_t, gppmossac_t, &! In
                   wtablegat, maxAnnualActLyrGAT, & ! In
                   PFTCompetition, dofire, lnduseon, inibioclim, & ! In
                   leapnow, useTracer, tracerCO2gat, useStaticPeatDep, &! In
@@ -1968,7 +1972,7 @@ contains
                   gavgltmsgat, gavgscmsgat, stmhrlosgat, slaigat, & ! In/Out
                   bmasveggat, cmasvegcgat, colddays_leaffallgat, colddays_harvestgat, rothrlosgat, & ! In/Out
                   fcangat, alvsctmgat, alirctmgat, gavglaigat, &! In/Out
-                  Cmossmasgat, litrmsmossgat, peatdepgat, peatSoilCgat, fcancmxgat, &! In/Out
+                  Cmossmasgat, litrmsmossgat, upMossSoilCgat, peatdepgat, peatSoilCgat, fcancmxgat, &! In/Out
                   geremortgat, intrmortgat, pstemmassgat, pgleafmassgat, &! In/Out
                   tcurm, srpcuryr, dftcuryr, &! In/Out
                   tmonth, anpcpcur, anpecur, gdd5cur, &! In/Out
@@ -2218,7 +2222,7 @@ contains
                 leafns2srow, stemns2srow, rootns2srow, &
                 re_alloc_s2lrow, re_alloc_r2lrow, re_alloc_sr2lrow, &
                 anmossrow, rmlmossrow, gppmossrow, armossrow, nppmossrow, &
-                peatdeprow, litrmsmossrow, Cmossmasrow, dmossrow, &
+                peatdeprow, litrmsmossrow, upMossSoilCrow, Cmossmasrow, dmossrow, &
                 peatSoilCrow, pddrow, wetfrac_presrow, &
                 tracergLeafMassrot, tracerBLeafMassrot, tracerStemMassrot, &
                 tracerRootMassrot, tracerLitrMassrot, tracerSoilCMassrot, &
@@ -2315,7 +2319,7 @@ contains
                 leafns2sgat, stemns2sgat, rootns2sgat, &
                 re_alloc_s2lgat, re_alloc_r2lgat, re_alloc_sr2lgat, &
                 anmossgat, rmlmossgat, gppmossgat, armossgat, nppmossgat, &
-                peatdepgat, litrmsmossgat, Cmossmasgat, dmossgat, &
+                peatdepgat, litrmsmossgat, upMossSoilCgat, Cmossmasgat, dmossgat, &
                 peatSoilCgat, pddgat, wetfrac_presgat, &
                 tracergLeafMassgat, tracerBLeafMassgat, tracerStemMassgat, &
                 tracerRootMassgat, tracerLitrMassgat, tracerSoilCMassgat, &

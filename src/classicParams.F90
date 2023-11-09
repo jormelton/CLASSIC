@@ -455,8 +455,6 @@ module classicParams
   real :: alpha_hetres                !< parameter for finding litter temperature as a weighted average of top soil layer temperature and root temperature
   real :: bsratelt_g                  !< bare ground litter respiration rate at 15 c in kg c/kg c.year
   real :: bsratesc_g                  !< bare ground soil c respiration rates at 15 c in kg c/kg c.year
-  real :: bsratelt_fm
-  real :: bsratesc_fm
   real :: a_hetr                      !< parameter describing exponential soil carbon profile. used for estimating temperature of the carbon pool
   real :: r_depthredu                 !< Following Lawrence et al. Environ. Res. Lett., 2015. we adopt 10.0 as our value, controls
                                       !! decomposition at depth to account for observed reductions that are independent of temp and moisture.
@@ -482,7 +480,8 @@ module classicParams
   real, dimension(kk) :: bsrtroot     !< Base respiration rates for root in kg c/kg c.year at 15 degrees celcius (values differ if using prescribed vs. competition run)
   real :: minlvfr                     !< Minimum live wood fraction
 
-  ! peatlandsMod.f90 parameters:
+  ! moss and peatland parameters:
+  ! These parameters are used for both upland mosses and peatlands. 
 
   ! mossPht subroutine parameters
   
@@ -502,13 +501,12 @@ module classicParams
   real :: hj                          !< Constant affecting J at high temperature (\f$J mol^{-1}\f$) at 25C
   real, dimension(2) :: alpha_moss                  !< Efficiency of conversion of incident photons into electrons(mol electron/mol photon),
 
-  ! decp subroutine parameters:
+  ! decp (peatland) subroutine parameters:
 
   real ::     dctmin                   !< minimum temperature of soil respiration, K (peatland soils)
   real ::     dcbaset                  !< base temperature for Q10, K (peatland soils)
-  real ::     bsrateltms               !< heterotrophic respiration base rate for peatlands (yr-1)
-
-  ! peatland parameters used in other subroutines:
+  
+  ! moss parameters used in other subroutines:
 
   real, dimension(2) :: zolnmoss                    !< natual logarithm of roughness length of moss surface.
   real, dimension(2) :: thpmoss                     !< pore volume of moss (\f$m^3/m^3\f$)
@@ -518,6 +516,8 @@ module classicParams
   real, dimension(2) :: psismoss                    !< Soil moisure suction at saturation of moss (m)
   real, dimension(2) :: grksmoss                    !< Saturated hydrualic conductivity of moss (m)
   real, dimension(2) :: hcpmoss                     !< Volumetric heat capacity of moss (\f$J m^{-3} K^{-1}\f$)
+  real, dimension(2) :: bsratelt_moss               !< moss-derived litter base respiration rate in kg C/kg C.year
+  real, dimension(2) :: bsratesc_moss               !< moss-derived soil C respiration base rate in kg C/kg C.year
 
   ! real :: sphms = 2.70E3      !< Specific heat of moss layer (\f$J m^{-2} K^{-1}\f$) ! FLAG NOT USED also check units - written as J/kg/K. JM Sep 26 2016
   !! same as that specific heat for vegetation
@@ -951,8 +951,8 @@ contains
         alpha_hetres, &
         bsratelt_g, &
         bsratesc_g, &
-        bsratelt_fm, &
-        bsratesc_fm, &
+        bsratelt_moss, &
+        bsratesc_moss, &
         a_hetr, &
         r_depthredu, &
         tcrit, &
@@ -980,7 +980,6 @@ contains
         alpha_moss, &
         dctmin, &
         dcbaset, &
-        bsrateltms, &
         zolnmoss, &
         thpmoss, &
         thrmoss, &

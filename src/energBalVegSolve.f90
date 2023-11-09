@@ -27,7 +27,7 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
                              XDIFFUS, ICTEM, IC, CO2I1, CO2I2, &
                              ctem_on, SLAI, FCANCMX, L2MAX, &
                              NOL2PFTS, CFLUXV, ANVEG, RMLVEG, &
-                             DAYL, DAYL_MAX, ipeatland, Cmossmas, dmoss, &
+                             DAYL, DAYL_MAX, peatlandType, mossPresent, Cmossmas, dmoss, &
                              anmoss, rmlmoss, iday, pdd, REDCOEFF_VCMAX, GLEAFMAS, &
                              NGLEAFMAS, Ncycle_on, VCMAX0, &
                              CEVAPC, RSOILC) 
@@ -153,7 +153,7 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
   !     *                         FOR VEGETATION CANOPY AND UNDERLYING
   !     *                         SURFACE.
   !
-  use peatlandsMod,        only : mossPht
+  use mossMod,        only : mossPht
   use classicParams,       only : DELT, TFREZ, GRAV, SBC, SPHW, SPHICE, &
                                   SPHVEG, SPHAIR, RHOW, CLHMLT, &
                                   CLHVAP, DELTA, BETA
@@ -279,7 +279,8 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
   integer, intent(in) :: IWATER(ILG) !< Flag indicating condition of surface (dry, water-covered or snow-covered)
   integer, intent(inout) :: IEVAP (ILG) !< Flag indicating whether surface evaporation is occurring or not output variable
   integer, intent(inout) :: ITERCT(ILG,6,50) !< Counter of number of iterations required to solve energy balance for four subareas
-  integer, intent(in)  :: ipeatland(ilg)!<
+  character(8), intent(in) :: peatlandType(ilg) !< Peatland type (else 'None')
+  character(8), intent(in) :: mossPresent(ilg)   !< Type of moss present (else 'None')
   integer :: ievapmoss(ilg)!<
   integer, intent(in) :: iday          !<
   real :: thmin(ilg,ig)    !<
@@ -329,7 +330,8 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
   !
   !     * LOCAL WORK ARRAYS FOR CTEM.
   !
-  real :: RCPHTSYN(ILG), QSWNVC(ILG)
+  real :: RCPHTSYN(ILG)
+  real ::  QSWNVC(ILG)  !< Absorbed visible part of shortwave radiation, \f$W/m^2\f$
   !
   !     * GENERAL INTERNAL WORK ARRAYS.
   !
@@ -351,10 +353,12 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
   integer, intent(inout) :: ITER(ILG), NITER(ILG), IEVAPC(ILG), &
                             KF1(ILG), KF2(ILG)
   !
-  !     * TEMPORARY VARIABLES.
+  !     * Local VARIABLES.
   !
-  real :: qswnvg(ilg), &
-          QSWNIG, QSWNIC, HFREZ, HCONV, &
+  real :: qswnvg(ilg)   !< Visible shortwave radiation on the ground , \f$W/m^2\f$
+  real :: QSWNIG        !< NIR on the ground , \f$W/m^2\f$
+  real :: QSWNIC        !< Absorbed NIR part of shortwave radiation, \f$W/m^2\f$
+  real :: HFREZ, HCONV, &
           RCONV, HCOOL, HMELT, SCONV, HWARM, WCAN, DQ0DT, &
           DRDT0, QEVAPT, BOWEN, DCFLUX, DXEVAP, TCANT, QEVAPCT, &
           TZEROT, YEVAP, RAGCO, EZERO, WTRANSP, WTEST
@@ -372,10 +376,7 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
   !
   do I = 1,ILG
     QSWNVC(I) = 0.0
-    !    initialize QSWNVG to be used in mossPht.f90 ---
-    if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then !FLAG, why is this needed only for peatlands? JM   ! Rose: (would be initialized for uplands too?)
-      qswnvg(i) = 0.0                                                       ! Rose: for now, changed  >0 for ==1 or 2.
-    end if
+    qswnvg(i) = 0.0
   end do
 
   if (ITCG < 2) then
@@ -489,7 +490,7 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
       QTRANS(I) = QSWNG(I) * TRTOP(I)
       QSWNG(I) = QSWNG(I) - QTRANS(I)
       QSWNVC(I) = QSWINV(I) * (1.0 - ALVISC(I)) - qswnvg(i)
-      !    QSWNVG is changed to qswnvg(i) YW March 20, 2015 -----------------/
+
       QSWNIC = QSWINI(I) * (1.0 - ALNIRC(I)) - QSWNIG
       QSWNC(I) = QSWNVC(I) + QSWNIC
       if (ABS(TCAN(I)) < 1.0E-3)        TCAN(I) = TPOTA(I)
@@ -552,7 +553,7 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
                                IL1, IL2, IG, ICTEM, ISNOW, SLAI, & ! In
                                THFC, THLW, FCANCMX, L2MAX, NOL2PFTS, & ! In
                                REDCOEFF_VCMAX, GLEAFMAS, NGLEAFMAS, Ncycle_on, & ! In
-                               DAYL, DAYL_MAX, ipeatland, & ! In 
+                               DAYL, DAYL_MAX, peatlandType, & ! In 
                                VCMAX0, CO2I1, CO2I2, & ! In/Out
                                RCPHTSYN, ANVEG, RMLVEG) ! Out
     !
@@ -568,7 +569,7 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
   !    Do moss photosynthesis:
   call  mossPht(il1, il2, iday, qswnvg, thliq, co2conc, tgnd, zsnow, &
                 pressg, Cmossmas, dmoss, anmoss, rmlmoss, &
-                cevapmoss, ievapmoss, ipeatland, DAYL, pdd)
+                cevapmoss, ievapmoss, mossPresent, DAYL, pdd)
 
   !
   !     * ITERATION FOR SURFACE TEMPERATURE OF GROUND UNDER CANOPY.
@@ -698,15 +699,17 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
         EVBETA(I) = 1.0
         QZERO(I) = Q0SAT(I)
       else
-        !    evaporation coefficient is moss-controlled for peatland--      ! Rose: also moss controlled for upland mosses??
-        if (ipeatland(i) == 0) then                                         ! Rose: otherwise, upland like non peatlands??
+        ! The evaporation coefficient is calculated for non-moss covered areas.
+        ! if there is moss cover, it is replaced by the moss values calculated in
+        ! mossPht.     
+        if (mossPresent(i) == 'None') then                                         
           ! modify EVBETA to use CEVAP calculated for DSL (G. Meyer, Sept2020)
           EVBETA(I) = MIN(1 / (MAX(CFLUX(I),0.) * RSOILC(I) + 1), CEVAPC(I))
         else
           ievap(i) = ievapmoss(i)
           evbeta(i) = cevapmoss(i)
-          !if (ipeatland(i) > 2) print*,'Warning: energBalVegSolve - check if correctly setup for ipeatland > 2' ! Rose: verify
         end if
+        
         QZERO(I) = EVBETA(I) * Q0SAT(I) + (1.0 - EVBETA(I)) * QAC(I)
         if (QZERO(I) > QAC(I) .and. IEVAP(I) == 0) then
           EVBETA(I) = 0.0

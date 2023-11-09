@@ -41,7 +41,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                                ITC, ITCG, ITG, ILG, IL1, IL2, JL, N, IC, &
                                IG, IZREF, ISLFD, NLANDCS, NLANDGS, NLANDC, NLANDG, NLANDI, &
                                NBS, ISNOALB, DAYL, DAYL_MAX, &
-                               ipeatland, ancsmoss, angsmoss, ancmoss, angmoss, &
+                               peatlandType, mossPresent, ancsmoss, angsmoss, ancmoss, angmoss, &
                                rmlcsmoss, rmlgsmoss, rmlcmoss, rmlgmoss, Cmossmas, dmoss, &
                                iday, pdd, REDCOEFF_VCMAX, GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_GA, &
                                PSISAT, BI, DSL, DSLC, RB)  
@@ -538,8 +538,9 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
               KF    (ILG), KF1   (ILG), KF2   (ILG), &
               IEVAPC(ILG)
   !
-  !    Peatland variables
-  integer, intent(in) :: ipeatland(ilg)  !< Peatland flag: 0 = not a peatland, 1 = bog, 2 = fen
+  !    Peatland/moss variables
+  character(8), intent(in) :: peatlandType(ilg) !< Peatland type (else 'None')
+  character(8), intent(in) :: mossPresent(ilg)   !< Type of moss present (else 'None')
   integer, intent(in) :: iday
   real, intent(in) :: Cmossmas(ilg), dmoss(ilg), pdd(ilg)
   real, intent(inout) :: ancsmoss(ilg), angsmoss(ilg), &
@@ -883,7 +884,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                          THPOR, THLMIN, THLRET, THFC, HCPS, TCS, &
                          TA, RHOSNO, TSNOW, ZSNOW, WSNOW, TCAN, &
                          FC, FCS, DELZ, DELZW, ZBOTW, &
-                         ISAND, ipeatland, ILG, IL1, IL2, JL, IG, &
+                         ISAND, peatlandType, ILG, IL1, IL2, JL, IG, &
                          FVEG, TCSATU, TCSATF, FTEMP, FTEMPX, FVAP, &
                          FVAPX, RIB, RIBX, &
                          CFLUX, PSISAT, BI, DSL, DSLC, CEVAPC, TAU, &  
@@ -982,7 +983,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                           XDIFFUS, ICTEM, IC, CO2I1CS, CO2I2CS, &
                           ctem_on, SLAI, FCANCMX, L2MAX, &
                           NOL2PFTS, CFLUXCS, ANCSVEG, RMLCSVEG, &
-                          DAYL, DAYL_MAX, ipeatland, Cmossmas, dmoss, &
+                          DAYL, DAYL_MAX, peatlandType, mossPresent, Cmossmas, dmoss, &
                           ancsmoss, rmlcsmoss, iday, pdd, REDCOEFF_VCMAX, &
                           GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_CS, &
                           CEVAPC, RSOILC)	
@@ -1159,7 +1160,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                             TSTEP, TVIRTS, EVBETA, Q0SAT, RESID, &
                             DCFLXM, CFLUXM, WZERO, TRTOPG, AC, BC, &
                             LZZ0, LZZ0T, FM, FH, ITER, NITER, JEVAP, KF, &
-                            ipeatland, co2conc, pressg, coszs, Cmossmas, dmoss, &
+                            mossPresent, co2conc, pressg, coszs, Cmossmas, dmoss, &
                             angsmoss, rmlgsmoss, iday, DAYL, pdd, RSOIL)
     !
     call snowTempUpdate(GSNOWG, TSNOGS, WSNOGS, RHOSGS, QMELTG, & ! Formerly TSPOST
@@ -1342,7 +1343,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                           XDIFFUS, ICTEM, IC, CO2I1CG, CO2I2CG, &
                           ctem_on, SLAI, FCANCMX, L2MAX, &
                           NOL2PFTS, CFLUXCG, ANCGVEG, RMLCGVEG, &
-                          DAYL, DAYL_MAX, ipeatland, Cmossmas, dmoss, &
+                          DAYL, DAYL_MAX, peatlandType, mossPresent, Cmossmas, dmoss, &
                           ancmoss, rmlcmoss, iday, pdd, REDCOEFF_VCMAX, &
                           GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_CG, &
                           CEVAPC, RSOILC)
@@ -1518,7 +1519,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                             TSTEP, TVIRTS, EVBETA, Q0SAT, RESID, &
                             DCFLXM, CFLUXM, WZERO, TRTOPG, AC, BC, &
                             LZZ0, LZZ0T, FM, FH, ITER, NITER, JEVAP, KF, &
-                            ipeatland, co2conc, pressg, coszs, Cmossmas, dmoss, &
+                            mossPresent, co2conc, pressg, coszs, Cmossmas, dmoss, &
                             angmoss, rmlgmoss, iday, DAYL, pdd, RSOIL)
     !
     call soilHeatFluxCleanup(TBARG, G12G, G23G, TPONDG, GZEROG, QFREZG, GCONST, & ! Formerly TNPOST

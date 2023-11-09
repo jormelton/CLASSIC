@@ -1,4 +1,4 @@
-!> \file                                                                                ! Rose: changes to be made feather mosses
+!> \file                                                                              
 !> Central driver to read in, and write out all model state variables (replacing INI and CTM files)
 !! as well as the model inputs such as MET, population density, land use change, CO2 etc.
 !> @author J. Melton, A. Asaadi
@@ -607,6 +607,9 @@ contains
 
     integer :: i, m, j, n
     real :: bots
+    integer :: imoss(nlat,nmos)   ! temp variable of the moss presence (0 = None, 1 = Sphagnum, 2 = Feather)
+    integer :: ipeatland(nlat,nmos)  !< temp variable for peatland type: (0 = None, not a peatland, 1 = Bog, 2 = Fen) 
+
     ! integer :: ipnt !, albdim
     ! integer :: isalb, ismu, isgs, iswe, ibc
     ! real, dimension(:,:,:), allocatable :: tmpalb
@@ -662,9 +665,11 @@ contains
     slopefrac         => vrot%slopefrac,                & !< real, dimension(:,:,:) : 
     lfstatusrow       => vrot%lfstatus,                 & !< integer, dimension(:,:,:) : 
     pandaysrow        => vrot%pandays,                  & !< integer, dimension(:,:,:) : 
-    ipeatlandrow      => vrot%ipeatland,                & !< integer, dimension(:,:) : Peatland switch: 0 = not a peatland, 1 = bog, 2 = fen 
+    peatlandTyperow   => vrot%peatlandType,             & !< character(8), dimension(:,:) : Peatland type: 0 = None- not a peatland, 1 = Bog, 2 = Fen 
+    mossPresentrow    => vrot%mossPresent,              & !< character(8), dimension(:,:) :  Type of moss present (else 'None')
     Cmossmas          => vrot%Cmossmas,                 & !< real, dimension(:,:) : Carbon in moss biomass, \f$kg C/m^2\f$ 
-    litrmsmoss        => vrot%litrmsmoss,               & !< real, dimension(:,:) : moss litter mass, \f$kg C/m^2\f$ 
+    litrmsmoss        => vrot%litrmsmoss,               & !< real, dimension(:,:,:) : moss litter mass, \f$kg C/m^2\f$ 
+    upMossSoilC       => vrot%upMossSoilC,              & !< real, dimension(:,:,:) : Moss soil C mass (non-peat), \f$kg C/m^2\f$
     dmoss             => vrot%dmoss,                    & !< real, dimension(:,:) : depth of living moss (m) 
     peatSoilC         => vrot%peatSoilC,                & !< real, dimension(:,:) : peat soil C mass, \f$kg C/m^2\f$ 
     nh4_massrow       => vrot%nh4_mass,                 & !< real, dimension(:,:,:) :ammonium mass (\f$g N/m^2\f$) 
@@ -831,7 +836,8 @@ contains
     TBARROT = ncGet3DVar(initid, 'TBAR', start = [lonIndex,latIndex,1,1], count = [1,1,ignd,nmos], format = [nlat,nmos,ignd])
     THLQROT = ncGet3DVar(initid, 'THLQ', start = [lonIndex,latIndex,1,1], count = [1,1,ignd,nmos], format = [nlat,nmos,ignd])
     THICROT = ncGet3DVar(initid, 'THIC', start = [lonIndex,latIndex,1,1], count = [1,1,ignd,nmos], format = [nlat,nmos,ignd])
-    ipeatlandrow = ncGet2DVar(initid, 'ipeatland', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
+    ipeatland = ncGet2DVar(initid, 'ipeatland', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
+    imoss = ncGet2DVar(initid, 'imoss', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
     DELZ = ncGet1DVar(initid, 'DELZ', start = [1], count = [ignd])
 
     ! From DELZ we can find ZBOT as:
@@ -915,6 +921,30 @@ contains
           THLQROT(i,j,:) = 0.
           THICROT(i,j,:) = 0.
         end if 
+
+        ! Assign the character mossPresent from the temporary integer read in
+        if (imoss(i,j) == 0) then
+          mossPresentrow(i,j) = 'None'
+        else if (imoss(i,j) == 1) then
+          mossPresentrow(i,j) = 'Sphagnum'
+        else if (imoss(i,j) == 2) then
+          mossPresentrow(i,j) = 'Feather'
+        else 
+          print*,'Unknown moss type: ',imoss(i,j)
+          call errorHandler('read_initialstate', - 2)
+        end if 
+
+        ! Assign the character peatlandType from the temporary integer read in
+        if (ipeatland(i,j) == 0) then
+          peatlandTyperow(i,j) = 'None'
+        else if (ipeatland(i,j) == 1) then
+          peatlandTyperow(i,j) = 'Bog'
+        else if (ipeatland(i,j) == 2) then
+          peatlandTyperow(i,j) = 'Fen'
+        else 
+          print*,'Unknown peatland type: ',ipeatland(i,j)
+          call errorHandler('read_initialstate', - 3)
+        end if
       end do
      end do
 
@@ -924,7 +954,8 @@ contains
 
       slopefrac = ncGet3DVar(initid, 'slopefrac', start = [lonIndex,latIndex,1,1], count = [1,1,8,nmos], format = [nlat,nmos,8])
       Cmossmas = ncGet2DVar(initid, 'Cmossmas', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
-      litrmsmoss = ncGet2DVar(initid, 'litrmsmoss', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
+      litrmsmoss = ncGet3DVar(initid, 'litrmsmoss', start = [lonIndex,latIndex,1,1], count = [1,1,ignd,nmos], format = [nlat,nmos,ignd])
+      upMossSoilC = ncGet3DVar(initid, 'upMossSoilC', start = [lonIndex,latIndex,1,1], count = [1,1,ignd,nmos], format = [nlat,nmos,ignd])
       dmoss = ncGet2DVar(initid, 'dmoss', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
       peatSoilC = ncGet2DVar(initid, 'peatSoilC', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
       fcancmxrow = ncGet3DVar(initid, 'fcancmx', start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos], format = [nlat,nmos,icc])
@@ -1143,7 +1174,7 @@ contains
     PFTCompetition    => c_switch%PFTCompetition,       & !< logical: 
     lnduseon          => c_switch%lnduseon,             & !< logical: 
     useTracer         => c_switch%useTracer,            & !< integer: 
-    ipeatlandrow      => vrot%ipeatland,                & !< integer, dimension(:,:) : Peatland switch: 0 = not a peatland, 1 = bog, 2 = fen 
+    peatlandTyperow   => vrot%peatlandType,             & !< character(8), dimension(:,:) : Peatland type (else 'None')
     fcancmxrow        => vrot%fcancmx,                  & !< real, dimension(:,:,:) :! 
     gleafmasrow       => vrot%gleafmas,                 & !< real, dimension(:,:,:) :! 
     gleafmas_NSrow    => vrot%gleafmas_ns,             & !< real, dimension(:,:,:) :! 
@@ -1193,7 +1224,8 @@ contains
     lfstatusrow       => vrot%lfstatus,                 & !< integer, dimension(:,:,:) : 
     pandaysrow        => vrot%pandays,                  & !< integer, dimension(:,:,:) : 
     Cmossmas          => vrot%Cmossmas,                 & !< real, dimension(:,:) : C in moss biomass, \f$kg C/m^2\f$ 
-    litrmsmoss        => vrot%litrmsmoss,               & !< real, dimension(:,:) : moss litter mass, \f$kg C/m^2\f$ 
+    litrmsmoss        => vrot%litrmsmoss,               & !< real, dimension(:,:,:) : moss litter mass, \f$kg C/m^2\f$ 
+    upMossSoilC       => vrot%upMossSoilC,              & !< real, dimension(:,:,:) : Moss soil C mass (non-peat), \f$kg C/m^2\f$
     dmoss             => vrot%dmoss,                    & !< real, dimension(:,:) : depth of living moss (m) 
     peatSoilC         => vrot%peatSoilC,                & !< real, dimension(:,:) : peat soil C mass, \f$kg C/m^2\f$ 
     tracerGLeafMass   => tracer%gLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
@@ -1264,8 +1296,8 @@ contains
 
     ! If the peatland module is on for bogs or fens, the SDEP reflects the peat depth so can change throughout a run. 
     ! as a result, the SDEP needs to be written back to the restart file. If this is the case, for simplicity,
-    ! write the SDEP for all tiles in the grid cell.                                                            ! Rose: ipeatland = 3? (see if peat accum.)
-    if (any(ipeatlandrow == 1 .or. ipeatlandrow == 2)) call ncPut2DVar(rsid, 'SDEP', SDEPROT,start = [lonIndex,latIndex,1], count = [1,1,nmos])
+    ! write the SDEP for all tiles in the grid cell.                                                            
+    if (any(peatlandTyperow /= 'None')) call ncPut2DVar(rsid, 'SDEP', SDEPROT,start = [lonIndex,latIndex,1], count = [1,1,nmos])
     
     if (ctem_on) then
       call ncPut3DVar(rsid, 'fcancmx', fcancmxrow,start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
@@ -1310,7 +1342,8 @@ contains
       call ncPut3DVar(rsid, 'lfstatus', real(lfstatusrow),start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
       call ncPut3DVar(rsid, 'pandays', real(pandaysrow),start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
       call ncPut2DVar(rsid, 'Cmossmas', Cmossmas,start = [lonIndex,latIndex,1], count = [1,1,nmos])
-      call ncPut2DVar(rsid, 'litrmsmoss', litrmsmoss,start = [lonIndex,latIndex,1], count = [1,1,nmos])
+      call ncPut3DVar(rsid, 'litrmsmoss', litrmsmoss,start = [lonIndex,latIndex,1,1], count = [1,1,ignd,nmos])
+      call ncPut3DVar(rsid, 'upMossSoilC', upMossSoilC,start = [lonIndex,latIndex,1,1], count = [1,1,ignd,nmos])
       
       call ncPut2DVar(rsid, 'peatSoilC', peatSoilC,start = [lonIndex,latIndex,1], count = [1,1,nmos])
       call ncPut2DVar(rsid, 'dmoss', dmoss,start = [lonIndex,latIndex,1], count = [1,1,nmos])

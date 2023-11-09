@@ -1830,7 +1830,7 @@ contains
   !> Accumulate and write the daily biogeochemical outputs
   !! @author J. Melton
 
-  subroutine ctem_daily_aw (lonLocalIndex, latLocalIndex, nltest, nmtest, iday, ncount, nday, realyr, grclarea, ipeatlandrow)
+  subroutine ctem_daily_aw (lonLocalIndex, latLocalIndex, nltest, nmtest, iday, ncount, nday, realyr, grclarea)
 
     ! J. Melton Feb 2016.
 
@@ -1850,7 +1850,6 @@ contains
     integer, intent(in) :: nday
     integer, intent(in) :: realyr
     real, intent(in), dimension(:) :: grclarea ! use pointer FLAG
-    integer, intent(in), dimension(:,:) :: ipeatlandrow ! use pointer FLAG
 
     ! local vars
     real, dimension(nltest) :: gpp_g      !<
