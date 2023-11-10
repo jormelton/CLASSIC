@@ -609,6 +609,7 @@ contains
        soilnmas_g(i) = 0.0
        nh4_mass_g(i) = 0.0
        no3_mass_g(i) = 0.0
+       plitrmsmoss(i) = 0.0
        do j = 1,icc
            vgbiomas_veg(i,j) = 0.0
            nvgbiomas_veg(i,j) = 0.0
