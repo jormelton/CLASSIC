@@ -106,9 +106,9 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
   real,intent(in), dimension(ilg,icc) :: rootns2s       !< carbon flux from non-structural to structural root carbon, \f$umol CO2 m^{-2} sec^{-1}\f$
   real,intent(in), dimension(ilg,icc) :: gl2bl_grass_cflux  !< carbon flux from green to brown leaf carbon, \f$kg C m^{-2} day^{-1}\f$ 
   real,intent(in), dimension(ilg,icc) :: bl2ltr_grass_cflux !< carbon flux from brown leaf carbon to detritus carbon, \f$kg C m^{-2} day^{-1}\f$
-  real,intent(in), dimension(ilg,iccp2) :: humtrsvg     !< carbon flux from detritus to SOM for individual PFTs + bare soil + LUC product, \f$umol CO2 m^{-2} sec^{-1}\f$
-  real,intent(in), dimension(ilg,iccp2) :: ltresveg     !< detritus carbon respiration rate + LUC product, \f$kg C m^{-2} day^{-1}\f$
-  real,intent(in), dimension(ilg,iccp2) :: scresveg     !< SOM carbon respiration rate + LUC product, \f$kg C m^{-2} day^{-1}\f$
+  real,intent(in), dimension(ilg,iccp2,ignd) :: humtrsvg     !< carbon flux from detritus to SOM for individual PFTs + bare soil + LUC product, \f$umol CO2 m^{-2} sec^{-1}\f$
+  real,intent(in), dimension(ilg,iccp2,ignd) :: ltresveg     !< detritus carbon respiration rate + LUC product, \f$kg C m^{-2} day^{-1}\f$
+  real,intent(in), dimension(ilg,iccp2,ignd) :: scresveg     !< SOM carbon respiration rate + LUC product, \f$kg C m^{-2} day^{-1}\f$
   real,intent(in), dimension(ilg) :: co2conc            !< atmospheric CO2 concentration, ppm
 
   real,intent(out), dimension(ilg,iccp1) :: bnf_tot        !< total biological nitrogen fixation for PFTs + bare soil, \f$g N m^{-2} day^{-1}\f$
@@ -191,6 +191,9 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
   real :: ns2t_nroot_ratio  !< ratio of non-structural to total root nitrogen for each PFT
   real,dimension(ilg,iccp2) :: soilcmas_bulk    !< SOM carbon for each PFT + bare soil + LUC product, \f$kg C m^{-2}\f$
   real,dimension(ilg,iccp2) :: litrmass_bulk    !< detritus carbon for each PFT + bare soil + LUC product, \f$kg C m^{-2}\f$
+  real,dimension(ilg,iccp2) :: humtrsvg_bulk    !< carbon flux from detritus to SOM for individual PFTs + bare soil + LUC product, \f$umol CO2 m^{-2} sec^{-1}\f$
+  real,dimension(ilg,iccp2) :: ltresveg_bulk    !< detritus carbon respiration rate + LUC product, \f$kg C m^{-2} day^{-1}\f$
+  real,dimension(ilg,iccp2) :: scresveg_bulk    !< SOM carbon respiration rate + LUC product, \f$kg C m^{-2} day^{-1}\f$
   real,dimension(ilg) :: litrmass_bulk_g        !< grid avg. detritus carbon, \f$kg C m^{-2}\f$
   real,dimension(ilg) :: soilcmas_bulk_g        !< grid avg. SOM carbon, \f$kg C m^{-2}\f$
   real,dimension(ilg,iccp1) :: pno3_mass        !< previous NO3-, \f$g N m^{-2}\f$
@@ -315,6 +318,15 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
   litrmass_bulk(:,:)=0.0 
   litrmass_bulk=sum(litrmass,dim=3)  ! add over all ignd soil layers
 
+  humtrsvg_bulk(:,:)=0.0 
+  humtrsvg_bulk=sum(humtrsvg,dim=3)  ! sum over all soil layers
+
+  ltresveg_bulk(:,:)=0.0 
+  ltresveg_bulk=sum(ltresveg,dim=3)  ! sum over all soil layers
+
+  scresveg_bulk(:,:)=0.0 
+  scresveg_bulk=sum(scresveg,dim=3)  ! sum over all soil layers
+
   !> **A.** Initialize all variables 
   temp = 0.0
   temp1 = 0.0
@@ -416,8 +428,8 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
         no_nitdenitveg(i,j) = 0.0
         n2o_nitdenitveg(i,j) = 0.0
         !! Convert u mol co2/m2.sec -> \f$kg c/m^2\f$ respired over the model time step
-        ltrestep(i,j) = ltresveg(i,j) * (deltat/963.62)
-        screstep(i,j) = scresveg(i,j) * (deltat/963.62)
+        ltrestep(i,j) = ltresveg_bulk(i,j) * (deltat/963.62)
+        screstep(i,j) = scresveg_bulk(i,j) * (deltat/963.62)
         bnf_free(i,j) = 0.0
         bnf_tot(i,j) = 0.0
         if (j <= icc) then
@@ -722,7 +734,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
                gl2bl_grass_nflux, nlitrveg_l, nlitrveg_s, nlitrveg_r) !Out
 
   !> **M.** Call the N humification subroutine
-  call nhumific(il1, il2, sort, fcancmx, spinfast, humtrsvg, c2nveg_litr, & ! In
+  call nhumific(il1, il2, sort, fcancmx, spinfast, humtrsvg_bulk, c2nveg_litr, & ! In
                 nlitrmass, soilnmas, & ! In/Out
                 nhumtrsveg) ! Out
 
