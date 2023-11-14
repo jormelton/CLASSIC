@@ -1665,8 +1665,8 @@ kn(13:15) = 0.50, 0.50, 0.00,
       gamma_m = 0.95,
 
     ! the number of small tiles to preserve
-      nTilepres = 4,
+      nTilepres = 0,
     
     ! the height cutoff for tiling as a percentage
-      percentthreshold = 0.04, 
+      percentthreshold = 0.0, 
 /
