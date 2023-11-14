@@ -127,7 +127,7 @@ contains
     WSNOGAT=> class_gat%WSNOGAT,                        & !< real, dimension(:) : Liquid water content of snow pack \f$[kg m^{-2} ]\f$ 
     ZPNDGAT=> class_gat%ZPNDGAT,                        & !< real, dimension(:) : Depth of ponded water on surface [m] 
     REFGAT=> class_gat%REFGAT,                          & !< real, dimension(:) : Snow grain size (for ISNOALB=1 option)  [m] 
-    BCSNGAT => class_gat%BCSNGAT,                       & !< real, dimension(:) : 
+    BCSNGAT => class_gat%BCSNGAT,                       & !< real, dimension(:) : Black carbon mixing ratio in snow \f$[kg m^{-3} ]\f$ 
     AGIDGAT => class_gat%AGIDGAT,                       & !< real, dimension(:) : Optional user-specified value of ground near-infrared albedo to override CLASS-calculated value [ ] 
     AGVDGAT => class_gat%AGVDGAT,                       & !< real, dimension(:) : Optional user-specified value of ground visible albedo to override CLASS-calculated value [ ] 
     ALGDGAT => class_gat%ALGDGAT,                       & !< real, dimension(:) : Reference albedo for dry soil [ ] 
@@ -496,7 +496,7 @@ contains
     FLGROL => class_rot%FLGROL,                         & !< real, dimension(:) : 
     GUSTROL => class_rot%GUSTROL,                       & !< real, dimension(:) : 
     DEPBROW => class_rot%DEPBROW,                       & !< real, dimension(:) : Black carbon deposition flux \f$[kg m^{-2} s^{-1} ]\f$
-
+    BCSNROW => class_rot%BCSNROW,                       & !< real, dimension(:) : Black carbon mixing ratio in snow \f$[kg m^{-3} ]\f$ 
     ! These are allocated the dimension: 'nlat,nmos'
 
     IGDRROT => class_rot%IGDRROT,                       & !< integer, dimension(:,:) : 
@@ -516,7 +516,6 @@ contains
     WSNOROT => class_rot%WSNOROT,                       & !< real, dimension(:,:) : 
     ZPNDROT => class_rot%ZPNDROT,                       & !< real, dimension(:,:) : 
     REFROT => class_rot%REFROT,                         & !< real, dimension(:,:) : Snow grain size (for ISNOALB=1 option)  [m] 
-    BCSNROT => class_rot%BCSNROT,                       & !< real, dimension(:,:) : 
     AGIDROT => class_rot%AGIDROT,                       & !< real, dimension(:,:) : 
     AGVDROT => class_rot%AGVDROT,                       & !< real, dimension(:,:) : 
     ALGDROT => class_rot%ALGDROT,                       & !< real, dimension(:,:) : 
@@ -751,6 +750,7 @@ contains
     isnoalb           => c_switch%isnoalb,              & !< integer: if isnoalb is set to 0, the original two-band snow albedo algorithms are used.
                                                           !!          if it is set to 1, the new four-band routines are used.
     blackCdepon       => c_switch%blackCdepon,          & !< logical: If true, include consideration of black carbon deposition in snow processes (4-band scheme)  
+    KsatScalaron      => c_switch%KsatScalaron,         & !< logical: If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT)
     todfrac           => vgat%todfrac,                  & !< real, dimension(:,:)  :!(ilg,icc) 
     netrad_gat        => vgat%netrad_gat,               & !< real, dimension(:)    :!(ilg) 
     preacc_gat        => vgat%preacc_gat,               & !< real, dimension(:)    :!(ilg) 
@@ -784,7 +784,6 @@ contains
     colddays_harvestrow  => vrot%colddays_harvest,      & !< integer, dimension(:,:) : 
     lfstatusrow       => vrot%lfstatus,                 & !< integer, dimension(:,:,:) : 
     pandaysrow        => vrot%pandays,                  & !< integer, dimension(:,:,:) : 
-    tbaraccrow_m      => class_rot%tbaraccrow_m,        & !< real, dimension(:,:,:) : 
 
     gleafmasrow       => vrot%gleafmas,                 & !< real, dimension(:,:,:) :! 
     gleafmas_NSrow    => vrot%gleafmas_ns,              & !< real, dimension(:,:,:) :
@@ -1454,8 +1453,9 @@ contains
                             WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
                             useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, tileAgegat, NDAY, NCOUNT,veghghtrow)
     end if
-
+#if defined without_agcm_
     if ((N == 0) .or. DynTilInitializeFlag) then
+#endif
   
       ! This section should only execute the first time through the time loop.
       ! It also gets executed after dynamic tiling runs to re-initialized the model
@@ -1469,7 +1469,12 @@ contains
                           ALGWVROT, ALGWNROT, ALGDVROT, ALGDNROT, &
                           SANDROT, CLAYROT, ORGMROT, SOCIROT, DELZ, ZBOT, &
                           SDEPROT, ISNDROT, IGDRROT, &
-                          NLAT, NMOS, 1, NLTEST, NMTEST, IGND, ipeatlandrow)
+                          NLAT, NMOS, 1, NLTEST, NMTEST, IGND, ipeatlandrow, &
+                          KsatScalaron)
+
+#if !defined without_agcm_
+    if (N == 0) then
+#endif
                           
       ! Determine the active layer depth and depth to the frozen water table.
       ! Occurs once per day, usually, but need a value to start off run with.
@@ -1618,7 +1623,7 @@ contains
                      TAROW, QAROW, PRESROW, PREROW, PADRROW, &
                      VPDROW, TADPROW, RHOAROW, RPCPROW, TRPCROW, &
                      SPCPROW, TSPCROW, RHSIROW, FCLOROW, DLONROW, &
-                     GGEOROW, GUSTROL, REFROT, BCSNROT, DEPBROW, &
+                     GGEOROW, GUSTROL, REFROT, BCSNROW, DEPBROW, &
                      DLATROW, maxAnnualActLyrROT)
 
     ! Calculate snow fall flux in kg/m2/s. This is used by the CanESM snow processes subroutines.
@@ -1666,7 +1671,7 @@ contains
                 cfluxcsgat, ancsveggat, ancgveggat, rmlcsveggat, &
                 rmlcgveggat, canresgat, sdepgat, ch4concgat, &
                 sandgat, claygat, orgmgat, &
-                anveggat, rmlveggat, tbaraccgat_t, prbfrhucgat, &
+                anveggat, rmlveggat, prbfrhucgat, &
                 extnprobgat, pfcancmxgat, nfcancmxgat, &
                 stemmassgat, stemmassgat_ns, stemmassgat_s, &
                 rootmassgat, rootmassgat_ns, rootmassgat_s, &
@@ -1749,7 +1754,7 @@ contains
                 cfluxcsrow, ancsvegrow, ancgvegrow, rmlcsvegrow, &
                 rmlcgvegrow, canresrow, SDEPROT, ch4concrow, &
                 SANDROT, CLAYROT, ORGMROT, &
-                anvegrow, rmlvegrow, tbaraccrow_m, prbfrhucrow, &
+                anvegrow, rmlvegrow, prbfrhucrow, &
                 extnprobrow, pfcancmxrow, nfcancmxrow, &
                 stemmassrow, stemmass_NSrow, stemmasssrow, rootmassrow, &
                 rootmass_NSrow, rootmasssrow, litrmassrow, gleafmasrow, &
@@ -2097,16 +2102,6 @@ contains
                   nvgbiomas_veggat, &! Out
                   fNnetlandveggat, redcoeff_vcmaxgat, faregat, nepCMIPgat) ! Out
 
-        ! Reset mosaic accumulator arrays. These are scattered in ctems2 so we need
-        ! to reset here,prior to ctems2.
-        do i = 1,nml
-          vvaccgat_t(i) = 0.0  !
-          uvaccgat_t(i) = 0.0  !
-          do j = 1,ignd
-            tbaraccgat_t(i,j) = 0.0 !
-          end do
-        end do
-
         ! Once a year,calculate the 14C lost to decay if using the 14C tracer.
         if (useTracer == 2 .and. &
             iday == lastdoy .and. ncount == nday) call decay14C(1,nml)
@@ -2129,7 +2124,7 @@ contains
                       ZPNDROT, TBASROT, ALBSROT, TSNOROT, RHOSROT, &
                       SNOROT, GTROT, TCANROT, RCANROT, SCANROT, &
                       GROROT, CMAIROT, TACROT, QACROT, WSNOROT, &
-                      REFROT, BCSNROT, EMISROT, SALBROT, CSALROT, &
+                      REFROT, BCSNROW, EMISROT, SALBROT, CSALROT, &
                       groundHeatFluxROT, &
                       ILMOS, JLMOS, NML, NLAT, NTLD, NMOS, &
                       ILG, IGND, ICAN, ICAN + 1, NBS, &
@@ -2239,7 +2234,7 @@ contains
                 cfluxcsrow, ancsvegrow, ancgvegrow, rmlcsvegrow, &
                 rmlcgvegrow, canresrow, SDEPROT, ch4concrow, &
                 SANDROT, CLAYROT, ORGMROT, &
-                anvegrow, rmlvegrow, tbaraccrow_m, prbfrhucrow, &
+                anvegrow, rmlvegrow, prbfrhucrow, &
                 extnprobrow, pfcancmxrow, nfcancmxrow, &
                 stemmassrow, stemmass_NSrow, stemmasssrow, rootmassrow, &
                 rootmass_NSrow, rootmasssrow, litrmassrow, gleafmasrow, &
@@ -2336,7 +2331,7 @@ contains
                 cfluxcsgat, ancsveggat, ancgveggat, rmlcsveggat, &
                 rmlcgveggat, canresgat, sdepgat, ch4concgat, &
                 sandgat, claygat, orgmgat, &
-                anveggat, rmlveggat, tbaraccgat_t, prbfrhucgat, &
+                anveggat, rmlveggat, prbfrhucgat, &
                 extnprobgat, pfcancmxgat, nfcancmxgat, &
                 stemmassgat, stemmassgat_ns, stemmassgat_s, &
                 rootmassgat, rootmassgat_ns, rootmassgat_s, &

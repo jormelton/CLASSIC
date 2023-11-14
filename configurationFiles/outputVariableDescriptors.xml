@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<variableSet type="CLASS" version="1.2" created="2023/6/16">
+<variableSet type="CLASS" version="1.3" created="2023/9/11">
     <group type="class">
         <variable id="0" includeBareGround="false" dormant="false">
             <standardName>Net Shortwave Surface Radiation</standardName>
@@ -171,7 +171,7 @@
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>tile</outputForm>
-                <nameInCode>sno_hh</nameInCode>
+                <nameInCode>sno_hh_t</nameInCode>
                 <units>kg/m$^2$</units>
             </variant>
         </variable>
@@ -201,7 +201,7 @@
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>tile</outputForm>
-                <nameInCode>wsno_hh_t</nameInCode>
+                <nameInCode>wsnoacc_hh_t</nameInCode>
                 <units>kg/m$^2$</units>
             </variant>
         </variable>
@@ -209,156 +209,156 @@
             <standardName>Total Run-off</standardName>
             <longName>The total run-off (including drainage through the base of the soil model) per unit area leaving the land portion of the grid cell.</longName>
             <shortName>mrro</shortName>
-            <defaultUnits>[kg m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rofacc_yr</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rofacc_mo</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rofacc_d</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rof_hh</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>rof_hh_t</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="7" includeBareGround="false" dormant="false">
             <standardName>Precipitation</standardName>
-            <longName>Preciptiation, includes both solid and liquid phases</longName>
+            <longName>Precipitation, includes both solid and liquid phases</longName>
             <shortName>pr</shortName>
-            <defaultUnits>[kg m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>preacc_yr</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>preacc_mo</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>preacc_d</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>pre_hh</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="8" includeBareGround="false" dormant="false">
             <standardName>Evaporation Including Sublimation and Transpiration</standardName>
             <longName>Evaporation at surface (also known as evapotranspiration): flux of water into the atmosphere due to conversion of both liquid and solid phases to vapor (from underlying surface and vegetation)</longName>
             <shortName>evspsbl</shortName>
-            <defaultUnits>[kg m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>evapacc_yr</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>evspsbl_mo</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>evspsbl_d</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>evspsbl_hh_t</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="9" includeBareGround="false" dormant="false">
             <standardName>Water Evaporation from Soil</standardName>
             <longName>Water evaporation from soil (including sublimation)</longName>
             <shortName>evspsblsoi</shortName>
-            <defaultUnits>[kg m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>groundevap</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>groundevap_d</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="10" includeBareGround="false" dormant="false">
             <standardName>Water Evaporation from Canopy</standardName>
             <longName>The canopy evaporation and sublimation; may include dew formation as a negative flux.</longName>
             <shortName>evspsblveg</shortName>
-            <defaultUnits>[kg m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>canopyevap</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>canopyevap_d</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="11" includeBareGround="false" dormant="false">
             <standardName>Transpiration</standardName>
             <longName>Transpiration</longName>
             <shortName>tran</shortName>
-            <defaultUnits>[kg m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>transpacc_yr</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>transpacc_mo</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>transpacc_d</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="12" includeBareGround="false" dormant="false">
@@ -546,6 +546,12 @@
                 <nameInCode>actlyr_mo</nameInCode>
                 <units>m</units>
             </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>actlyr_d</nameInCode>
+                <units>m</units>
+            </variant>
         </variable>
         <variable id="18" includeBareGround="false" dormant="false">
             <standardName>Maximum Active Layer Depth</standardName>
@@ -641,24 +647,24 @@
             <standardName>Snow melt heat flux</standardName>
             <longName>Energy associated with phase change of water in snow pack</longName>
             <shortName>snm</shortName>
-            <defaultUnits>[W m$^{-2}$ ]</defaultUnits>
+            <defaultUnits>W m$^{-2}$</defaultUnits>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>snm_d</nameInCode>
-                <units>[W m$^{-2}$ ]</units>
+                <units>W m$^{-2}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>snm_hh</nameInCode>
-                <units>[W m$^{-2}$ ]</units>
+                <units>W m$^{-2}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>snm_hh_t</nameInCode>
-                <units>[W m$^{-2}$ ]</units>
+                <units>W m$^{-2}$</units>
             </variant>
         </variable>
         <variable id="24" includeBareGround="false" dormant="false">
@@ -670,6 +676,12 @@
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>snd_mo</nameInCode>
+                <units>m</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>snd_d</nameInCode>
                 <units>m</units>
             </variant>
             <variant>
@@ -690,6 +702,18 @@
             <longName>Vegetation Canopy Temperature</longName>
             <shortName>tcs</shortName>
             <defaultUnits>$^\circ$C</defaultUnits>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>tcanacc_mo</nameInCode>
+                <units>$^\circ$C</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>tcanacc_d</nameInCode>
+                <units>$^\circ$C</units>
+            </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
@@ -775,6 +799,18 @@
             <shortName>ts</shortName>
             <defaultUnits>K</defaultUnits>
             <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>tsurf_mo</nameInCode>
+                <units>K</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>tsurfacc_d</nameInCode>
+                <units>K</units>
+            </variant>
+            <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>tsurf_hh</nameInCode>
@@ -785,36 +821,36 @@
             <standardName>Snow on canopy</standardName>
             <longName>Intercepted frozen water stored on canopy</longName>
             <shortName>scanopy</shortName>
-            <defaultUnits>[kg m$^{-2}$ ]</defaultUnits>
+            <defaultUnits>kg m$^{-2}$</defaultUnits>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>scan_hh</nameInCode>
-                <units>[kg m$^{-2}$ ]</units>
+                <units>kg m$^{-2}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>scan_hh_t</nameInCode>
-                <units>[kg m$^{-2}$ ]</units>
+                <units>kg m$^{-2}$</units>
             </variant>
         </variable>
         <variable id="33" includeBareGround="false" dormant="false">
             <standardName>Rain on canopy</standardName>
             <longName>Intercepted liquid water stored on canopy</longName>
             <shortName>rcanopy</shortName>
-            <defaultUnits>[kg m$^{-2}$ ]</defaultUnits>
+            <defaultUnits>kg m$^{-2}$</defaultUnits>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rcan_hh</nameInCode>
-                <units>[kg m$^{-2}$ ]</units>
+                <units>kg m$^{-2}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>rcan_hh_t</nameInCode>
-                <units>[kg m$^{-2}$ ]</units>
+                <units>kg m$^{-2}$</units>
             </variant>
         </variable>
         <variable id="34" includeBareGround="false" dormant="false">
@@ -905,96 +941,108 @@
             <standardName>Snow density</standardName>
             <longName>Density of snow pack</longName>
             <shortName>snwdens</shortName>
-            <defaultUnits>[kg m$^{-3}$]</defaultUnits>
+            <defaultUnits>kg m$^{-3}$</defaultUnits>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rhosacc_d</nameInCode>
-                <units>[kg m$^{-3}$]</units>
+                <units>kg m$^{-3}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>snodens_hh</nameInCode>
-                <units>[kg m$^{-3}$]</units>
+                <units>kg m$^{-3}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>snodens_hh_t</nameInCode>
-                <units>[kg m$^{-3}$]</units>
+                <units>kg m$^{-3}$</units>
             </variant>
         </variable>
         <variable id="39" includeBareGround="false" dormant="false">
             <standardName>Surface Run off</standardName>
             <longName>The total surface run off leaving the land portion of the grid cell (excluding drainage through the base of the soil model).</longName>
             <shortName>mrros</shortName>
-            <defaultUnits>[kg m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>ovracc_mo</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>ovracc_d</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rofo_hh</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>rofo_hh_t</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="40" includeBareGround="false" dormant="false">
             <standardName>Interflow runoff</standardName>
             <longName>Interflow runoff, not including baseflow or overland flow</longName>
             <shortName>mrroi</shortName>
-            <defaultUnits>[kg m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rofsacc_d</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rofs_hh</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>rofs_hh_t</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="41" includeBareGround="false" dormant="false">
             <standardName>Subsurface runoff</standardName>
             <longName>Subsurface runoff (baseflow, not including interflow)</longName>
             <shortName>mrrob</shortName>
-            <defaultUnits>[kg m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>rofbacc_mo</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rofbacc_d</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rofb_hh</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>rofb_hh_t</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="42" includeBareGround="false" dormant="false">
@@ -1037,18 +1085,18 @@
             <standardName>Heat conduction between soil layers</standardName>
             <longName>Heat conduction between soil layers</longName>
             <shortName>gflx</shortName>
-            <defaultUnits>[W m$^{-2}$ ]</defaultUnits>
+            <defaultUnits>W m$^{-2}$</defaultUnits>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>gflx_hh</nameInCode>
-                <units>[W m$^{-2}$ ]</units>
+                <units>W m$^{-2}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>gflx_hh_t</nameInCode>
-                <units>[W m$^{-2}$ ]</units>
+                <units>W m$^{-2}$</units>
             </variant>
         </variable>
         <variable id="45" includeBareGround="false" dormant="false">
@@ -1133,24 +1181,24 @@
             <standardName>Runoff from vegetation</standardName>
             <longName>Liquid/frozen water runoff from vegetation</longName>
             <shortName>mrroc</shortName>
-            <defaultUnits>[kg m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rofcacc_d</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="52" includeBareGround="false" dormant="false">
             <standardName>Runoff from snowpack</standardName>
             <longName>Liquid water runoff from snowpack</longName>
             <shortName>mrron</shortName>
-            <defaultUnits>[kg m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rofnacc_d</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="53" includeBareGround="false" dormant="false">
@@ -1177,30 +1225,54 @@
                 <units>m</units>
             </variant>
         </variable>
+        <variable id="55" includeBareGround="false" dormant="false">
+            <standardName>surface snow area fraction</standardName>
+            <longName>fractional snow cover on the land portion of the grid cell</longName>
+            <shortName>snc</shortName>
+            <defaultUnits>fraction</defaultUnits>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>fsnoacc_mo</nameInCode>
+                <units>fraction</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>fsnoacc_d</nameInCode>
+                <units>fraction</units>
+            </variant>
+            <variant>
+                <timeFrequency>halfhourly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>fsno_hh</nameInCode>
+                <units>fraction</units>
+            </variant>
+        </variable>
     </group>
     <group type="ctem">
         <variable id="55" includeBareGround="false" dormant="false">
             <standardName>Leaf maintenance respiration</standardName>
             <longName>Leaf maintenance respiration, does not include growth respiration</longName>
             <shortName>rmLeaf</shortName>
-            <defaultUnits>[kg m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rml_hh_g</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>pft</outputForm>
                 <nameInCode>rml_hh</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>rml_hh_t</nameInCode>
-                <units>[kg m$^{-2}$ s$^{-1}$ ]</units>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="56" includeBareGround="false" dormant="false">
@@ -1378,6 +1450,12 @@
             </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>gleafmas_NS_yr</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>gleafmas_NS_yr_t</nameInCode>
                 <units>kg/m$^2$</units>
@@ -1444,12 +1522,6 @@
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
-                <outputForm>pft</outputForm>
-                <nameInCode>gleafmass_d</nameInCode>
-                <units>kg/m$^2$</units>
-            </variant>
-            <variant>
-                <timeFrequency>daily</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>gleafmass_d_t</nameInCode>
                 <units>kg/m$^2$</units>
@@ -1459,288 +1531,264 @@
             <standardName>Carbon flux from non-structural to structural Leaf pool</standardName>
             <longName>Leafns2s Flux</longName>
             <shortName>leafns2s</shortName>
-            <defaultUnits>[g m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>g m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>leafns2s_yr_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>leafns2s_yr_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>leafns2s_mo_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>leafns2s_mo_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>leafns2s_d_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
-            </variant>
-            <variant>
-                <timeFrequency>daily</timeFrequency>
-                <outputForm>pft</outputForm>
-                <nameInCode>leafns2s_d</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>tile</outputForm>
-                <nameInCode>leafns2s_d_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <nameInCode>leafns2s_t</nameInCode>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="62" includeBareGround="false" dormant="true">
             <standardName>Carbon flux from non-structural to structural Stem pool</standardName>
             <longName>Stemns2s Flux</longName>
             <shortName>stemns2s</shortName>
-            <defaultUnits>[g m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>g m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>stemns2s_yr_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>stemns2s_yr_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>stemns2s_mo_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>stemns2s_mo_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>stemns2s_d_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
-            </variant>
-            <variant>
-                <timeFrequency>daily</timeFrequency>
-                <outputForm>pft</outputForm>
-                <nameInCode>stemns2s_d</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>tile</outputForm>
-                <nameInCode>stemns2s_d_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <nameInCode>stemns2s_t</nameInCode>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="63" includeBareGround="false" dormant="true">
             <standardName>Carbon flux from non-structural to structural Root pool</standardName>
             <longName>Rootns2s Flux</longName>
             <shortName>rootns2s</shortName>
-            <defaultUnits>[g m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>g m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rootns2s_yr_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>rootns2s_yr_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rootns2s_mo_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>rootns2s_mo_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rootns2s_d_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
-            </variant>
-            <variant>
-                <timeFrequency>daily</timeFrequency>
-                <outputForm>pft</outputForm>
-                <nameInCode>rootns2s_d</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>tile</outputForm>
-                <nameInCode>rootns2s_d_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <nameInCode>rootns2s_t</nameInCode>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="64" includeBareGround="false" dormant="true">
             <standardName>Reallocated non-structural carbon from stem to leaves during leafout period</standardName>
             <longName>reallocation_s2l flux</longName>
             <shortName>realloc_s2l</shortName>
-            <defaultUnits>[g m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>g m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>re_alloc_s2l_yr_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>re_alloc_s2l_yr</nameInCode>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>re_alloc_s2l_yr_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>re_alloc_s2l_mo_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>re_alloc_s2l_mo_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>re_alloc_s2l_d_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
-            </variant>
-            <variant>
-                <timeFrequency>daily</timeFrequency>
-                <outputForm>pft</outputForm>
-                <nameInCode>re_alloc_s2l_d</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>tile</outputForm>
-                <nameInCode>re_alloc_s2l_d_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <nameInCode>re_alloc_s2l_t</nameInCode>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="65" includeBareGround="false" dormant="true">
             <standardName>Reallocated non-structural carbon from root to leaves during leafout period</standardName>
             <longName>reallocation_r2l flux</longName>
             <shortName>realloc_r2l</shortName>
-            <defaultUnits>[g m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>g m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>re_alloc_r2l_yr_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>re_alloc_r2l_yr</nameInCode>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>re_alloc_r2l_yr_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>re_alloc_r2l_mo_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>re_alloc_r2l_mo_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>re_alloc_r2l_d_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
-            </variant>
-            <variant>
-                <timeFrequency>daily</timeFrequency>
-                <outputForm>pft</outputForm>
-                <nameInCode>re_alloc_r2l_d</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>tile</outputForm>
-                <nameInCode>re_alloc_r2l_d_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <nameInCode>re_alloc_r2l_t</nameInCode>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="66" includeBareGround="false" dormant="true">
             <standardName>Reallocated non-structural carbon from stem and root to leaves during leafout period</standardName>
             <longName>reallocation_sr2l flux</longName>
             <shortName>realloc_sr2l</shortName>
-            <defaultUnits>[g m$^{-2}$ s$^{-1}$ ]</defaultUnits>
+            <defaultUnits>g m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>re_alloc_sr2l_yr_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>re_alloc_sr2l_yr_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>re_alloc_sr2l_mo_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>re_alloc_sr2l_mo_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>re_alloc_sr2l_d_g</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
-            </variant>
-            <variant>
-                <timeFrequency>daily</timeFrequency>
-                <outputForm>pft</outputForm>
-                <nameInCode>re_alloc_sr2l_d</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>tile</outputForm>
-                <nameInCode>re_alloc_sr2l_d_t</nameInCode>
-                <units>[g m$^{-2}$ s$^{-1}$ ]</units>
+                <nameInCode>re_alloc_sr2l_t</nameInCode>
+                <units>g m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="67" includeBareGround="false" dormant="false">
@@ -1816,6 +1864,12 @@
             </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>stemmass_NS_yr</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>stemmass_NS_yr_t</nameInCode>
                 <units>kg/m$^2$</units>
@@ -1878,12 +1932,6 @@
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>stemmasss_d_g</nameInCode>
-                <units>kg/m$^2$</units>
-            </variant>
-            <variant>
-                <timeFrequency>daily</timeFrequency>
-                <outputForm>pft</outputForm>
-                <nameInCode>stemmasss_d</nameInCode>
                 <units>kg/m$^2$</units>
             </variant>
             <variant>
@@ -1966,6 +2014,12 @@
             </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>rootmass_NS_yr</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>rootmass_NS_yr_t</nameInCode>
                 <units>kg/m$^2$</units>
@@ -2028,12 +2082,6 @@
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>rootmasss_d_g</nameInCode>
-                <units>kg/m$^2$</units>
-            </variant>
-            <variant>
-                <timeFrequency>daily</timeFrequency>
-                <outputForm>pft</outputForm>
-                <nameInCode>rootmasss_d</nameInCode>
                 <units>kg/m$^2$</units>
             </variant>
             <variant>
@@ -2131,6 +2179,12 @@
                 <outputForm>grid</outputForm>
                 <nameInCode>nep_d_g</nameInCode>
                 <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>litrmass_mo_t</nameInCode>
+                <units>kg/m$^2$</units>
             </variant>
         </variable>
         <variable id="73" includeBareGround="true" dormant="false">
@@ -2271,15 +2325,9 @@
                 <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
-                <timeFrequency>halfhourly</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>npp_hh</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>halfhourly</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>npp_hh_t</nameInCode>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>npp_d</nameInCode>
                 <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
@@ -2708,6 +2756,12 @@
                 <nameInCode>litrfall_mo_t</nameInCode>
                 <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>litrfall_d</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
         </variable>
         <variable id="85" includeBareGround="true" dormant="false">
             <standardName>Total Carbon Mass Flux from Litter to Soil</standardName>
@@ -2793,7 +2847,7 @@
                 <units>kg/m$^2$​</units>
             </variant>
         </variable>
-        <variable id="90" includeBareGround="false" dormant="false">
+        <variable id="96" includeBareGround="false" dormant="false">
             <standardName>soil respiration</standardName>
             <longName>Total soil respiration (sum of heterotrophic respiration plus root contributions of autotrophic - maintenance and growth - respiration)</longName>
             <shortName>rSoil</shortName>
@@ -2817,7 +2871,7 @@
                 <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="91" includeBareGround="false" dormant="false">
+        <variable id="97" includeBareGround="false" dormant="false">
             <standardName>max photosynthetic rate</standardName>
             <longName>max photosynthetic rate at the top of canopy</longName>
             <shortName>vcmax0</shortName>
@@ -2859,7 +2913,7 @@
                 <units>mol CO$_2$ m$^{-2} s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="92" includeBareGround="false" dormant="false">
+        <variable id="98" includeBareGround="false" dormant="false">
             <standardName>Root depth</standardName>
             <longName>Root depth</longName>
             <shortName>rootdpth</shortName>
@@ -2871,16 +2925,136 @@
                 <units>m</units>
             </variant>
         </variable>
-        <variable id="93" includeBareGround="false" dormant="false">
+        <variable id="99" includeBareGround="false" dormant="false">
             <standardName>Carbon mass in brown leaves</standardName>
             <longName>Carbon mass in brown leaves</longName>
             <shortName>bleafmas</shortName>
             <defaultUnits>kg m${-2}$</defaultUnits>
             <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>bleafmas_d_g</nameInCode>
+                <units>kg m${-2}$</units>
+            </variant>
+        </variable>
+        <variable id="100" includeBareGround="false" dormant="false">
+            <standardName>Total Carbon Mass Flux from Leaf to Litter</standardName>
+            <longName>Total Carbon Mass Flux from Leaf to Litter</longName>
+            <shortName>fLeafLitter</shortName>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>leaflitr_mo_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>pft</outputForm>
-                <nameInCode>rootdpth_mo</nameInCode>
-                <units>m</units>
+                <nameInCode>leaflitr_mo</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>leaflitr_mo_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>leaflitr_d</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+        </variable>
+        <variable id="101" includeBareGround="false" dormant="false">
+            <standardName>Total Carbon Mass Flux from Stem to Litter</standardName>
+            <longName>Total Carbon Mass Flux from Stem to Litter</longName>
+            <shortName>fStemLitter</shortName>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>stemlitr_mo_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>stemlitr_mo</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>stemlitr_mo_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>stemlitr_d</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+        </variable>
+        <variable id="102" includeBareGround="false" dormant="false">
+            <standardName>Total Carbon Mass Flux from Root to Litter</standardName>
+            <longName>Total Carbon Mass Flux from Root to Litter</longName>
+            <shortName>fRootLitter</shortName>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>rootlitr_mo_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>rootlitr_mo</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>rootlitr_mo_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>rootlitr_d</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+        </variable>
+        <variable id="103" includeBareGround="false" dormant="false">
+            <standardName>Root maintenance respiration</standardName>
+            <longName>Root maintenance respiration</longName>
+            <shortName>rmrveg</shortName>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>rmrveg_yr_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>rmrveg_yr_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+        </variable>
+        <variable id="104" includeBareGround="false" dormant="false">
+            <standardName>Leaf status or mode</standardName>
+            <longName>Leaf status (1-max. growth, 2-normal growth, 3-fall for deciduous species or harvest for crops, 4-no leaves/dormant)</longName>
+            <shortName>lfstatus</shortName>
+            <defaultUnits>-</defaultUnits>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>lfstatus_d</nameInCode>
+                <units>-</units>
             </variant>
         </variable>
         <variable id="188" includeBareGround="true" dormant="true">
@@ -2981,7 +3155,7 @@
                 <units>fraction</units>
             </variant>
         </variable>
-        <variable id="96" includeBareGround="false" dormant="false">
+        <variable id="112" includeBareGround="false" dormant="false">
             <standardName>Carbon Mass Flux into Atmosphere due to CH4 Emission from Fire</standardName>
             <longName>CH4 emissions (expressed as a CH4 mass flux per unit area) from natural fires and human ignition fires as calculated by the    fire module of the dynamic vegetation model (includes LUC fires)</longName>
             <shortName>fFireCH4</shortName>
@@ -3029,7 +3203,7 @@
                 <units>kg CH$_4$ m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="97" includeBareGround="false" dormant="true">
+        <variable id="113" includeBareGround="false" dormant="false">
             <standardName>CO Flux into Atmosphere due to Fire</standardName>
             <longName>CO emissions (expressed as a CO mass flux per unit area) from natural fires and human ignition fires as calculated by the fire module of the dynamic vegetation model (includes LUC fires)</longName>
             <shortName>fFireCO</shortName>
@@ -3041,7 +3215,7 @@
                 <units>kg CO m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="98" includeBareGround="false" dormant="true">
+        <variable id="114" includeBareGround="false" dormant="false">
             <standardName>BC Flux into Atmosphere due to Fire</standardName>
             <longName>Black carbon emissions (expressed as a BC mass flux per unit area) from natural fires and human ignition fires as calculated by the fire module of the dynamic vegetation model (includes LUC fires)</longName>
             <shortName>fFireBC</shortName>
@@ -3053,7 +3227,7 @@
                 <units>kg BC m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="99" includeBareGround="false" dormant="true">
+        <variable id="115" includeBareGround="false" dormant="false">
             <standardName>OC Flux into Atmosphere due to Fire</standardName>
             <longName>Organic carbon emissions (expressed as a OC mass flux per unit area) from natural fires and human ignition fires as calculated by the fire module of the dynamic vegetation model (includes LUC fires)</longName>
             <shortName>fFireOC</shortName>
@@ -3065,7 +3239,7 @@
                 <units>kg OC m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="100" includeBareGround="false" dormant="true">
+        <variable id="116" includeBareGround="false" dormant="false">
             <standardName>NOx Flux into Atmosphere due to Fire</standardName>
             <longName>NOx emissions (expressed as a NOx mass flux per unit area) from natural fires and human ignition fires as calculated by the fire module of the dynamic vegetation model (includes LUC fires)</longName>
             <shortName>fFireNOX</shortName>
@@ -3083,7 +3257,7 @@
                 <units>kg NOx m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="101" includeBareGround="false" dormant="true">
+        <variable id="117" includeBareGround="false" dormant="false">
             <standardName>N2O Flux into Atmosphere due to Fire</standardName>
             <longName>N2O emissions (expressed as a N2O mass flux per unit area) from natural fires and human ignition fires as calculated by the fire module of the dynamic vegetation model (includes LUC fires)</longName>
             <shortName>fFireN2O</shortName>
@@ -3101,11 +3275,11 @@
                 <units>kg N2O m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="102" includeBareGround="false" dormant="false">
-            <standardName>Deforested biomass that goes into atmosphere as a result of anthropogenic land use change</standardName>
-            <longName>When land use change results in deforestation of natural vegetation (trees or grasslands) then natural biomass is removed.</longName>
-            <shortName>fDeforestToAtmos</shortName>
-            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
+        <variable id="118" includeBareGround="false" dormant="false">
+            <standardName>NH3 Flux into Atmosphere due to Fire</standardName>
+            <longName>NH3 emissions (expressed as a NH3 mass flux per unit area) from natural fires and human ignition fires as calculated by the fire module of the dynamic vegetation model (includes LUC fires)</longName>
+            <shortName>fFireNH3</shortName>
+            <defaultUnits>kg NH3 m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
@@ -3131,23 +3305,11 @@
                 <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="103" includeBareGround="false" dormant="false">
-            <standardName>Deforested biomass that goes into litter as a result of anthropogenic land use change</standardName>
-            <longName>When land use change results in deforestation of natural vegetation (trees or grasslands) then natural biomass is removed and    some transferred to litter.</longName>
-            <shortName>fDeforestToLitter</shortName>
-            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>lucltrin_yr_g</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>lucltrin_yr_t</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
+        <variable id="119" includeBareGround="false" dormant="false">
+            <standardName>NMHC Flux into Atmosphere due to Fire</standardName>
+            <longName>Non-methane hydrocarbon emissions (expressed as a NMHC mass flux per unit area) from natural fires and human ignition fires as calculated by the fire module of the dynamic vegetation model (includes LUC fires)</longName>
+            <shortName>fFireNMHC</shortName>
+            <defaultUnits>kg NMHC m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
@@ -3161,18 +3323,90 @@
                 <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
+        <variable id="120" includeBareGround="false" dormant="false">
+            <standardName>bterm</standardName>
+            <longName>biomass fire probability term</longName>
+            <shortName>bterm</shortName>
+            <defaultUnits>-</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>bterm_yr_g</nameInCode>
+                <units>-</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>bterm_mo_g</nameInCode>
+                <units>-</units>
+            </variant>
+        </variable>
+        <variable id="121" includeBareGround="false" dormant="false">
+            <standardName>mterm</standardName>
+            <longName>moisture fire probability term</longName>
+            <shortName>mterm</shortName>
+            <defaultUnits>-</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>mterm_yr_g</nameInCode>
+                <units>-</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>mterm_mo_g</nameInCode>
+                <units>-</units>
+            </variant>
+        </variable>
+        <variable id="122" includeBareGround="false" dormant="false">
+            <standardName>lterm</standardName>
+            <longName>lightning fire probability term</longName>
+            <shortName>lterm</shortName>
+            <defaultUnits>-</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lterm_yr_g</nameInCode>
+                <units>-</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lterm_mo_g</nameInCode>
+                <units>-</units>
+            </variant>
+        </variable>
+        <variable id="123" includeBareGround="false" dormant="false">
+            <standardName>smfuncveg</standardName>
+            <longName>soil moisture dependence on fire spread rate</longName>
+            <shortName>smfuncveg</shortName>
+            <defaultUnits>-</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>smfuncveg_yr_g</nameInCode>
+                <units>-</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>smfuncveg_mo_g</nameInCode>
+                <units>-</units>
+            </variant>
+        </variable>
     </group>
     <group type="land">
-        <variable id="104" includeBareGround="false" dormant="false">
+        <variable id="130" includeBareGround="false" dormant="false">
             <standardName>Carbon Mass in Products of Land-Use Change</standardName>
             <longName>Carbon mass per unit area in that has been removed from the environment through land use change.</longName>
             <shortName>cProduct</shortName>
-            <defaultUnits>kg m$^{-2}$</defaultUnits>
+            <defaultUnits>kg C m$^{-2}$</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>cProduct_yr_g</nameInCode>
-                <units>kg m$^{-2}$</units>
+                <units>kg C m$^{-2}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
@@ -3181,7 +3415,7 @@
                 <units>kg C m$^{-2}$</units>
             </variant>
         </variable>
-        <variable id="105" includeBareGround="false" dormant="false">
+        <variable id="131" includeBareGround="false" dormant="false">
             <standardName>Deforested biomass that goes into atmosphere as a result of anthropogenic land use change</standardName>
             <longName>When land use change results in deforestation of natural vegetation (trees or grasslands) then natural biomass is removed.</longName>
             <shortName>fDeforestToAtmos</shortName>
@@ -3211,7 +3445,7 @@
                 <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="106" includeBareGround="false" dormant="false">
+        <variable id="132" includeBareGround="false" dormant="false">
             <standardName>Deforested biomass that goes into litter as a result of anthropogenic land use change</standardName>
             <longName>When land use change results in deforestation of natural vegetation (trees or grasslands) then natural biomass is removed and    some transferred to litter.</longName>
             <shortName>fDeforestToLitter</shortName>
@@ -3241,7 +3475,7 @@
                 <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="107" includeBareGround="false" dormant="false">
+        <variable id="133" includeBareGround="false" dormant="false">
             <standardName>Deforested biomass that goes into soil as a result of anthropogenic land use change</standardName>
             <longName>When land use change results in deforestation of natural vegetation (trees or grasslands) then natural biomass is removed and    some transferred to soil.</longName>
             <shortName>fDeforestToSoil</shortName>
@@ -3271,7 +3505,7 @@
                 <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="108" includeBareGround="false" dormant="false">
+        <variable id="134" includeBareGround="false" dormant="false">
             <standardName>Sum of fDeforestToAtmo,  fDeforestToLitter, fDeforestToSoil</standardName>
             <longName>When land use change results in deforestation of natural vegetation (trees or grasslands) then natural biomass is removed. This is the total amount of C</longName>
             <shortName>fDeforestTotal</shortName>
@@ -3303,7 +3537,7 @@
         </variable>
     </group>
     <group type="PFTCompetition">
-        <variable id="109" includeBareGround="false" dormant="false">
+        <variable id="150" includeBareGround="false" dormant="false">
             <standardName>Boolean for existance of Vegetation/Land Cover Category based on bioclimatic indices (1 is exist, 0 is not)</standardName>
             <longName>Boolean for existance of Vegetation/Land Cover Category based on bioclimatic indices</longName>
             <shortName>landCoverExist</shortName>
@@ -3321,35 +3555,181 @@
                 <units>T/F</units>
             </variant>
         </variable>
-        <variable id="110" includeBareGround="true" dormant="true">
+        <variable id="151" includeBareGround="false" dormant="false">
+            <standardName>temperature of the warmest month</standardName>
+            <longName>temperature of the warmest month</longName>
+            <shortName>twarmm</shortName>
+            <defaultUnits>$^\circ$C</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>twarmm_yr_g</nameInCode>
+                <units>$^\circ$C</units>
+            </variant>
+        </variable>
+        <variable id="152" includeBareGround="false" dormant="false">
+            <standardName>temperature of the coldest month</standardName>
+            <longName>temperature of the coldest month</longName>
+            <shortName>tcoldm</shortName>
+            <defaultUnits>$^\circ$C</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>tcoldm_yr_g</nameInCode>
+                <units>$^\circ$C</units>
+            </variant>
+        </variable>
+        <variable id="153" includeBareGround="false" dormant="false">
+            <standardName>growing degree days above 5 $^\circ$C</standardName>
+            <longName>growing degree days above 5 $^\circ$C</longName>
+            <shortName>gdd5</shortName>
+            <defaultUnits>$^\circ$C</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>gdd5_yr_g</nameInCode>
+                <units>$^\circ$C</units>
+            </variant>
+        </variable>
+        <variable id="154" includeBareGround="false" dormant="false">
+            <standardName>aridity index, ratio of potential evaporation to precipitation</standardName>
+            <longName>aridity index, ratio of potential evaporation to precipitation</longName>
+            <shortName>aridity</shortName>
+            <defaultUnits>ratio</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>aridity_yr_g</nameInCode>
+                <units>ratio</units>
+            </variant>
+        </variable>
+        <variable id="155" includeBareGround="false" dormant="false">
+            <standardName>number of months in a year with surplus water</standardName>
+            <longName>number of months in a year with surplus water</longName>
+            <shortName>srplsmon</shortName>
+            <defaultUnits>month</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>srplsmon_yr_g</nameInCode>
+                <units>month</units>
+            </variant>
+        </variable>
+        <variable id="156" includeBareGround="false" dormant="false">
+            <standardName>number of months in a year with water deficit</standardName>
+            <longName>number of months in a year with water deficit</longName>
+            <shortName>defctmon</shortName>
+            <defaultUnits>month</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>defctmon_yr_g</nameInCode>
+                <units>month</units>
+            </variant>
+        </variable>
+        <variable id="157" includeBareGround="false" dormant="false">
+            <standardName>annual water deficit (mm)</standardName>
+            <longName>annual water deficit (mm)</longName>
+            <shortName>anndefct</shortName>
+            <defaultUnits>mm</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>anndefct_yr_g</nameInCode>
+                <units>mm</units>
+            </variant>
+        </variable>
+        <variable id="158" includeBareGround="false" dormant="false">
+            <standardName>annual water surplus (mm)</standardName>
+            <longName>annual water surplus (mm)</longName>
+            <shortName>annsrpls</shortName>
+            <defaultUnits>mm</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>annsrpls_yr_g</nameInCode>
+                <units>mm</units>
+            </variant>
+        </variable>
+        <variable id="159" includeBareGround="false" dormant="false">
+            <standardName>annual precipitation (mm)</standardName>
+            <longName>annual precipitation (mm)</longName>
+            <shortName>annpcp</shortName>
+            <defaultUnits>mm</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>annpcp_yr_g</nameInCode>
+                <units>mm</units>
+            </variant>
+        </variable>
+        <variable id="160" includeBareGround="false" dormant="false">
+            <standardName>annual maximum dry month length (months)</standardName>
+            <longName>annual maximum dry month length (months)</longName>
+            <shortName>dry_season_length</shortName>
+            <defaultUnits>month</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>dry_season_length_yr_g</nameInCode>
+                <units>month</units>
+            </variant>
+        </variable>
+        <variable id="161" includeBareGround="false" dormant="false">
+            <standardName>mortality rate</standardName>
+            <longName>mortality rate</longName>
+            <shortName>mm</shortName>
+            <defaultUnits>day$^{-1}$</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>mm_yr</nameInCode>
+                <units>day$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>mm_mo</nameInCode>
+                <units>day$^{-1}$</units>
+            </variant>       
+        </variable>
+        <variable id="162" includeBareGround="false" dormant="false">
+            <standardName>colonization rate</standardName>
+            <longName>colonization rate</longName>
+            <shortName>cc</shortName>
+            <defaultUnits>day$^{-1}$</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>cc_yr</nameInCode>
+                <units>day$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>cc_mo</nameInCode>
+                <units>day$^{-1}$</units>
+            </variant>
+        </variable>
+    </group>
+    <group type="tracer">
+        <variable id="170" includeBareGround="false" dormant="true">
+            <standardName>Tracer of leaf carbon</standardName>
+            <longName>Tracer of leaf carbon (can be simple tracer, 13C or 14C)</longName>
+            <shortName>cLeafTracer</shortName>
+            <defaultUnits>Depends on tracer</defaultUnits>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>tracerGLeafMass</nameInCode>
+                <units>Depends on tracer</units>
+            </variant>
+        </variable>
+        <variable id="171" includeBareGround="true" dormant="true">
             <standardName>Tracer of soil C</standardName>
             <longName>Tracer of soil carbon (can be simple tracer, 14C or 13C)</longName>
             <shortName>cSoilTracer</shortName>
             <defaultUnits>Depends on tracer</defaultUnits>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>lucsocinn_yr_g</nameInCode>
-                <units>kg N m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>lucsocinn_yr_t</nameInCode>
-                <units>kg N m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>lucsocinn_mo_g</nameInCode>
-                <units>kg N m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>lucsocinn_mo_t</nameInCode>
-                <units>kg N m$^{-2}$ s$^{-1}$</units>
-            </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>layer</outputForm>
@@ -3357,7 +3737,7 @@
                 <units>Depends on tracer</units>
             </variant>
         </variable>
-        <variable id="111" includeBareGround="true" dormant="true">
+        <variable id="172" includeBareGround="true" dormant="true">
             <standardName>Tracer of litter C</standardName>
             <longName>Tracer of litter carbon (can be simple tracer, 14C or 13C)</longName>
             <shortName>cLitterTracer</shortName>
@@ -3369,7 +3749,7 @@
                 <units>Depends on tracer</units>
             </variant>
         </variable>
-        <variable id="112" includeBareGround="false" dormant="true">
+        <variable id="173" includeBareGround="false" dormant="true">
             <standardName>Tracer of stem C</standardName>
             <longName>Tracer of stem carbon (can be simple tracer, 14C or 13C)</longName>
             <shortName>cStemTracer</shortName>
@@ -3381,7 +3761,7 @@
                 <units>Depends on tracer</units>
             </variant>
         </variable>
-        <variable id="113" includeBareGround="false" dormant="true">
+        <variable id="174" includeBareGround="false" dormant="true">
             <standardName>Tracer of root C</standardName>
             <longName>Tracer of root carbon (can be simple tracer, 14C or 13C)</longName>
             <shortName>cRootTracer</shortName>
@@ -3395,7 +3775,7 @@
         </variable>
     </group>
     <group type="methane">
-        <variable id="114" includeBareGround="false" dormant="false">
+        <variable id="190" includeBareGround="false" dormant="false">
             <standardName>Methane emissions from wetlands</standardName>
             <longName>Methane emissions from specified wetland areas based on heterotrophic respiration</longName>
             <shortName>wetlandCH4spec</shortName>
@@ -3431,7 +3811,7 @@
                 <units>kg CH$_4$ m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="115" includeBareGround="false" dormant="false">
+        <variable id="191" includeBareGround="false" dormant="false">
             <standardName>Methane emissions from wetlands</standardName>
             <longName>Methane emissions from dynamically determined wetland areas based on heterotrophic respiration</longName>
             <shortName>wetlandCH4dyn</shortName>
@@ -3467,7 +3847,7 @@
                 <units>kg CH$_4$ m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="116" includeBareGround="false" dormant="false">
+        <variable id="192" includeBareGround="false" dormant="false">
             <standardName>Methane uptake (methanotrophy) by oxic soils</standardName>
             <longName>Methane uptake (methanotrophy) by oxic soils</longName>
             <shortName>soilCH4cons</shortName>
@@ -3497,7 +3877,7 @@
                 <units>kg CH$_4$ m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="117" includeBareGround="false" dormant="false">
+        <variable id="193" includeBareGround="false" dormant="false">
             <standardName>Fraction of a grid cell covered by wetland</standardName>
             <longName>Fraction of a grid cell covered by wetland. Prognostically determined.</longName>
             <shortName>wetlandFrac</shortName>
@@ -3527,7 +3907,7 @@
                 <units>Fraction</units>
             </variant>
         </variable>
-        <variable id="118" includeBareGround="false" dormant="false">
+        <variable id="194" includeBareGround="false" dormant="false">
             <standardName>Prescribed wetland fraction</standardName>
             <longName>Wetland fraction prescribed from an external input file</longName>
             <shortName>wetlandFracPresc</shortName>
@@ -5005,7 +5385,7 @@
                 <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="152" includeBareGround="false" dormant="true">
+        <variable id="238" includeBareGround="false" dormant="false">
             <standardName>resorped N from leaves allocated to stem</standardName>
             <longName>resorped N from leaves allocated to stem</longName>
             <shortName>nresorped_s</shortName>
@@ -5053,7 +5433,7 @@
                 <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="153" includeBareGround="false" dormant="true">
+        <variable id="239" includeBareGround="false" dormant="false">
             <standardName>resorped N from leaves allocated to root</standardName>
             <longName>resorped N from leaves allocated to root</longName>
             <shortName>nresorped_r</shortName>
@@ -5101,7 +5481,7 @@
                 <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="154" includeBareGround="false" dormant="true">
+        <variable id="240" includeBareGround="false" dormant="false">
             <standardName>reallocated N from S to L</standardName>
             <longName>reallocated N from S to L during leaf out period</longName>
             <shortName>nre_alloc_s2l</shortName>
@@ -5110,6 +5490,12 @@
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>nre_alloc_s2l_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nre_alloc_s2l_yr</nameInCode>
                 <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
@@ -5143,7 +5529,7 @@
                 <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="155" includeBareGround="false" dormant="true">
+        <variable id="241" includeBareGround="false" dormant="false">
             <standardName>reallocated N from R to L</standardName>
             <longName>reallocated N from R to L during leaf out period</longName>
             <shortName>nre_alloc_r2l</shortName>
@@ -5152,6 +5538,12 @@
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>nre_alloc_r2l_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nre_alloc_r2l_yr</nameInCode>
                 <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
@@ -5320,6 +5712,12 @@
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>nlitr_l_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nlitr_l_yr</nameInCode>
                 <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
@@ -6154,6 +6552,12 @@
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>nlitr_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nlitr_yr</nameInCode>
                 <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>

@@ -356,7 +356,7 @@ contains
                      cfluxcsrow, ancsvegrow, ancgvegrow, rmlcsvegrow, &
                      rmlcgvegrow, canresrow, sdeprow, ch4concrow, &
                      sandrow, clayrow, orgmrow, &
-                     anvegrow, rmlvegrow, tbaraccrow_m, prbfrhucgrd, &
+                     anvegrow, rmlvegrow, prbfrhucgrd, &
                      extnprobgrd, pfcancmxrow, nfcancmxrow, &
                      stemmassrow, stemmass_NSrow, stemmasssrow, rootmassrow, &
                      rootmass_NSrow, rootmasssrow, litrmassrow, gleafmasrow, &
@@ -452,7 +452,7 @@ contains
                      cfluxcsgat, ancsveggat, ancgveggat, rmlcsveggat, &
                      rmlcgveggat, canresgat, sdepgat, ch4concgat, &
                      sandgat, claygat, orgmgat, &
-                     anveggat, rmlveggat, tbaraccgat_m, prbfrhucgat, &
+                     anveggat, rmlveggat, prbfrhucgat, &
                      extnprobgat, pfcancmxgat, nfcancmxgat, &
                      stemmassgat, stemmassgat_ns, stemmassgat_s, &
                      rootmassgat, rootmassgat_ns, rootmassgat_s, &
@@ -569,7 +569,6 @@ contains
     real, intent(out) :: anvegrow(nlat,nmos,icc), rmlvegrow(nlat,nmos,icc)
     !
     real, intent(out) :: prbfrhucgrd(nlat), extnprobgrd(nlat), &
-                         tbaraccrow_m(nlat,nmos,ignd), &
                          pfcancmxrow(nlat,nmos,icc), nfcancmxrow(nlat,nmos,icc), &
                          stemmassrow(nlat,nmos,icc), stemmass_NSrow(nlat,nmos,icc), &
                          stemmasssrow(nlat,nmos,icc), rootmassrow(nlat,nmos,icc), &
@@ -679,7 +678,6 @@ contains
     real, intent(in) :: anveggat(ilg,icc), rmlveggat(ilg,icc)
     !
     real, intent(in) :: prbfrhucgat(ilg), extnprobgat(ilg), &
-                        tbaraccgat_m(ilg,ignd), &
                         pfcancmxgat(ilg,icc), nfcancmxgat(ilg,icc), &
                         stemmassgat(ilg,icc), stemmassgat_ns(ilg,icc), &
                         stemmassgat_s(ilg,icc), rootmassgat(ilg,icc), &
@@ -1213,9 +1211,6 @@ contains
         sandrow(ilmos(k),jlmos(k),l)     = sandgat(k,l)
         clayrow(ilmos(k),jlmos(k),l)     = claygat(k,l)
         orgmrow(ilmos(k),jlmos(k),l)     = orgmgat(k,l)
-        tbaraccrow_m(ilmos(k),jlmos(k),l) = tbaraccgat_m(k,l)
-        ! thlqaccrow_m(ilmos(k),jlmos(k),l)= thlqaccgat_m(k,l)
-        ! thicaccrow_m(ilmos(k),jlmos(k),l)= thicaccgat_m(k,l)
       end do
     end do ! loop 250
     !
@@ -1286,7 +1281,7 @@ contains
                      cfluxcsgat, ancsveggat, ancgveggat, rmlcsveggat, &
                      rmlcgveggat, canresgat, sdepgat, ch4concgat, &
                      sandgat, claygat, orgmgat, &
-                     anveggat, rmlveggat, tbaraccgat_m, prbfrhucgat, &
+                     anveggat, rmlveggat, prbfrhucgat, &
                      extnprobgat, pfcancmxgat, nfcancmxgat, &
                      stemmassgat, stemmassgat_ns, stemmassgat_s, &
                      rootmassgat, rootmassgat_ns, rootmassgat_s, &
@@ -1369,7 +1364,7 @@ contains
                      cfluxcsrow, ancsvegrow, ancgvegrow, rmlcsvegrow, &
                      rmlcgvegrow, canresrow, sdeprow, ch4concrow, &
                      sandrow, clayrow, orgmrow, &
-                     anvegrow, rmlvegrow, tbaraccrow_m, prbfrhucrow, &
+                     anvegrow, rmlvegrow, prbfrhucrow, &
                      extnprobrow, pfcancmxrow, nfcancmxrow, &
                      stemmassrow, stemmassnsrow, stemmasssrow, rootmassrow, &
                      rootmassnsrow, rootmasssrow, litrmassrow, gleafmasrow, &
@@ -1490,7 +1485,6 @@ contains
     !
     real, intent(out) :: prbfrhucgat(ilg), extnprobgat(ilg), &
                          daylgat(ilg), dayl_maxgat(ilg), &
-                         tbaraccgat_m(ilg,ignd), &
                          pfcancmxgat(ilg,icc), nfcancmxgat(ilg,icc), &
                          stemmassgat(ilg,icc), stemmassgat_ns(ilg,icc), &
                          stemmassgat_s(ilg,icc), rootmassgat(ilg,icc), &
@@ -1589,7 +1583,6 @@ contains
     !
     real, intent(in) :: prbfrhucrow(nlat,nmos), extnprobrow(nlat,nmos), &
                         daylrow(nlat), dayl_maxrow(nlat), &
-                        tbaraccrow_m(nlat,nmos,ignd), &
                         pfcancmxrow(nlat,nmos,icc), nfcancmxrow(nlat,nmos,icc), &
                         stemmassrow(nlat,nmos,icc), stemmassnsrow(nlat,nmos,icc), &
                         stemmasssrow(nlat,nmos,icc), rootmassrow(nlat,nmos,icc), &
@@ -2051,7 +2044,6 @@ contains
         sandgat(k,l) = sandrow(ilmos(k),jlmos(k),l)
         claygat(k,l) = clayrow(ilmos(k),jlmos(k),l)
         orgmgat(k,l) = orgmrow(ilmos(k),jlmos(k),l)
-        tbaraccgat_m(k,l) = tbaraccrow_m(ilmos(k),jlmos(k),l)
       end do
     end do ! loop 250
     !

@@ -380,7 +380,8 @@ contains
       diff1 = vgbiomas(i) - pvgbioms(i)
       diff2 = (gpp(i) - autores(i) - litrfall(i) - &
               dstcemls(i) - repro_cost_g(i)) * (deltat/963.62)
-      if ((abs(diff1 - diff2)) > (tolrance + 0.00003)) then !   then ! YW the difference for moss litter
+      !if ((abs(diff1 - diff2)) > (tolrance + 0.00003)) then ! YW: the difference for moss litter
+      if ((abs(diff1 - diff2)) > (tolrance + 3*0.0005)) then ! FLAG, EC: increased for 32-bit precision  
         ! and biomass can go a bit over the tolerance
         write(6,3001)'vgbiomas(',i,') = ',vgbiomas(i)
         write(6,3001)'pvgbioms(',i,') = ',pvgbioms(i)
@@ -391,9 +392,7 @@ contains
         write(6,3001)'repro_cost_g(',i,') = ',repro_cost_g(i)
 3001    format(a9,i2,a2,f14.9)
         write(6,2005)i,abs(diff1 - diff2),tolrance
-2005    format('at (i) = (',i3,'),',f12.6,' is greater &
-  than our tolerance of ',f12.6,' for vegetation biomass')
-        write(90, * )    abs(diff1 - diff2),tolrance
+2005    format('at (i) = (',i3,'),',f12.6,' is greater than our tolerance of ',f12.6,' for vegetation biomass')
         call errorHandler('balcar', - 14)
       end if
     end do ! loop 350

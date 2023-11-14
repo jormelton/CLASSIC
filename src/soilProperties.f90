@@ -8,7 +8,12 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
                            THLRAT, HCPS, TCS, THFC, THLW, PSIWLT, &
                            DELZW, ZBOTW, ALGWV, ALGWN, ALGDV, ALGDN, &
                            SAND, CLAY, ORGM, SOCI, DELZ, ZBOT, SDEPTH, &
-                           ISAND, IGDR, NL, NM, IL1, IL2, IM, IG, ipeatland)
+                           ISAND, IGDR, NL, NM, IL1, IL2, IM, IG, ipeatland, &
+                           KsatScalaron)
+  !
+  !     * JULY 07/23 - G.MEYER.   Include a switch (KsatScalaron) for an exponential function scalar  
+  !     *                         reducing saturated soil hydraulic conductivity with depth that
+  !     *                         Vivek determined for CanESM (loop 300). 
   !
   use classicParams, only : thpmoss, thrmoss, thmmoss, bmoss, psismoss, &
                              grksmoss, hcpmoss, THPORG, THRORG, THMORG, BORG, &
@@ -57,10 +62,12 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
   real, intent(in) :: ZBOT  (IG)       !< Depth of bottom of soil layer [m]
   real, intent(in) :: SDEPTH(NL,NM)    !< Permeable depth of soil column (depth to bedrock) [m] \f$(z_b)\f$
   real, intent(in) :: SOCI  (NL,NM)    !< Soil colour index
+  logical, intent(in) :: KsatScalaron   !< If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT)
   !
   !     * TEMPORARY VARIABLES.
   !
   real :: VSAND, VORG, VFINE, VTOT, AEXP, ABC, THSAND, THFINE, THORG
+  real :: SCALAR
   !
   !---------------------------------------------------------------------
   !
@@ -304,7 +311,18 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
           THLMIN(I,M,J) = 0.04
           BI    (I,M,J) = 0.159 * CLAY(I,M,J) + 2.91
           PSISAT(I,M,J) = 0.01 * EXP( - 0.0302 * SAND(I,M,J) + 4.33)
-          GRKSAT(I,M,J) = 7.0556E-6 * (EXP(0.0352 * SAND(I,M,J) - 2.035))
+          if (KsatScalaron) then
+            !This is a newer exp. dist. with a scalar of 0.01 below about 1m
+
+            ! Exp dist Ksat
+            ! x =  max(0.01,exp(3.5(y+0.2)))
+
+            SCALAR = MAX(0.01, EXP((((ZBOTW(I,M,J) - (DELZW(I,M,J) * 0.5)) * (-1.0)) + 0.2) * 3.5))
+            ! SCALAR = MAX(0.05, EXP((((ZBOTW(I,M,J) - (DELZW(I,M,J) * 0.5)) * (-1.0)) + 0.2) * 1.5)) ! test a modified scalar (G.M.)
+            GRKSAT(I,M,J) = 7.0556E-6 * (EXP(0.0352 * SAND(I,M,J) - 2.035)) * SCALAR
+          else
+            GRKSAT(I,M,J) = 7.0556E-6 * (EXP(0.0352 * SAND(I,M,J) - 2.035))
+          end if
           THLRAT(I,M,J) = 0.5 ** (1.0 / (2.0 * BI(I,M,J) + 3.0))
           VSAND = SAND(I,M,J) / (RHOSOL * 100.0)
           VORG = ORGM(I,M,J) / (RHOOM * 100.0)

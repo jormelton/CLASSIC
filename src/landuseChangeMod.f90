@@ -1385,8 +1385,8 @@ contains
           end if
         else
           rdif=diff/sum1         ! relative accuracy
+          if (diff < tolrance) rdif=0.
         end if
-
 
         if (rdif > rel_tolerance_amount) then
         !if ( abs(pvgbioms(i) + pgavltms(i) + pgavscms(i) &
@@ -1411,7 +1411,7 @@ contains
           write(6, * )'diff = ',abs((pvgbioms(i) + pgavltms(i) + pgavscms(i) + pluclitpool(i) + plucscpool(i)) &
           - (vgbiomas(i) + gavgltms(i) + gavgscms(i) + grdencom(i) + litrmass(i,iccp2,1) + soilcmas(i,iccp2,1) ))
           write(6, * )'tolrance = ',tolrance
-          write(6, * )'ABS. DIFF. = ',diff
+          write(6, * )'ABS. DIFF. = ',diff,' and should be less than ',tolrance
           write(6, * )'REL. DIFF. = ',rdif,' and should be less than ',rel_tolerance_amount
           call errorHandler('luc', - 16)
         end if

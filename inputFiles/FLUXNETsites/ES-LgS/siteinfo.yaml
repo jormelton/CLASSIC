@@ -8,7 +8,7 @@ start: 2007
 end: 2009
 ZRFH: 2.25
 ZRFM: 2.25
-PFTs: "0.45 GrassC3" # use same PFT naming convention as in run_parameters.txt/model code.
+PFTs: "0.22 GrassC3, 0.23 BdlEvgSh" # use same PFT naming convention as in run_parameters.txt/model code.
 leap: ".true." #.true. if the meteorology contains leap years
 peatland: "false"
 landscape_state: "undisturbed"
@@ -26,14 +26,14 @@ Vegetation:
 
 - presence of other plant species intermittent thorught the years and very sparse
 
-- average LAI: 1.23m2/m2, approximately constant over the seasons
+- average LAI: 1.23 m2/m2, approximately constant over the seasons
 
 
 Climate:
 
 - mean annual precipitation: 800 mm
 
-- mean annual temperature: 5.5
+- mean annual temperature: 5.5 deg C
 
 - snow covered from December to March
 

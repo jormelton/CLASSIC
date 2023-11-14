@@ -26,6 +26,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
                              epsilons, epsilonr, caleaf, castem, &
                              caroot, consallo, rtsrmin, rtsrmin_peat, aldrlfon, &
                              classpfts, nol2pfts, reindexPFTs, pi, ctempfts
+    use generalUtils,   only : findDaylength            
     implicit none
 
     integer, intent(in) :: ilg                 !< nlat * nmos
@@ -74,6 +75,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
              aleaf(ilg,icc), astem(ilg,icc), aroot(ilg,icc), &
              tot_rmat_ctem(ilg,icc)
     character(8) :: pftkind
+    real  :: dayl45, dayl_max45 !< daylength and maximum daylength at 45 degrees latitude 
 
     ! --------------
     ! initialize required arrays to 0
@@ -379,8 +381,12 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
       end do ! loop 542
     end do ! loop 541
     !>
-    !> Reducing allocation fraction to leaf after summer solstice for 
-    !! ndl-dcd, bdl-dcd-cold, and c3 grasses.
+    !> Reducing allocation fraction to leaves after summer solstice for 
+    !! ndl-dcd, bdl-dcd-cold, C3 grasses and sedges.
+
+    !> Determine daylength and maximum daylength at 45 degrees latitude
+    dayl_max45 = findDaylength(172.0,45.0 * pi/180.0)
+    dayl45 = findDaylength(real(iday), 45.0 * pi/180.0)
 
     do i = il1,il2 ! loop 543
       do j = 1, icc ! loop 544
@@ -397,9 +403,15 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
                  ((iday >= 356 .or. iday <= 172) .and. radl(i) < 0.) .and. &  ! S. Hemi past summer solstice
                  lfstatus(i,j) /= 4 ) then
 
-                afrleaf_redu(i) = min(1.0, (dayl(i)/(dayl(i) + &
+                ! Limit the reduction to what it would be at 45 deg latitude, when actual latitude is higher 
+                if (abs(radl(i)) <= 45.0 * pi/180.0) then
+                  afrleaf_redu(i) = min(1.0, (dayl(i)/(dayl(i) + &
                                      (dayl_max(i) - dayl(i)) * 0.5 * &
                                      (tanh(20.*(abs(radl(i)) - 0.698131)) + 1.)))**20)
+                else
+                  afrleaf_redu(i) = min(1.0, (dayl45/(dayl45 + (dayl_max45 - dayl45) * 0.5 * &
+                                     (tanh(20.*((45.0 * pi/180.0) - 0.698131)) + 1.)))**20)
+                end if                                        
                 aleaf(i,j) = afrleaf(i,j) * afrleaf_redu(i)
 
              end if !N/S solstice

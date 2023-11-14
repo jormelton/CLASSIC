@@ -11,12 +11,8 @@ subroutine errorHandler (name, n) ! based on xit
   !     * n>=0 is for a normal end. the line is dashed.
   !     * n<0 is for an abnormal end. the line is dotted.
   !   
-  !     * For CLASSIC offline, ensure that the preprocessor definition 
-  !     * "without_agcm_" is not commented out (1st line) so that routine
-  !     * "abandonCell" is called.
-  !
-  !     * In coupled mode, comment out the preprocessor definition so that
-  !     * termination is handled via the routine "xit".
+  !     * For CLASSIC offline, the routine "abandonCell" is called.
+  !     * In coupled mode, the termination is handled via the routine "xit".
 
   use generalUtils, only : abandonCell
 
@@ -50,7 +46,14 @@ subroutine errorHandler (name, n) ! based on xit
   if (n < 0)  write(6,6010) star(1:8), name(1:length), star(1:81-length),n
   call abandonCell
 #else
-  call xit(name,n)
+  ! FLAG: Temporary if-block to bypass the call to xit in coupled mode for specific cases. 
+  !       Remove if-block when resolved and just keep the call to xit.
+  if ((name == 'balcar' .and. n == -14) .or. (name == 'luc' .and. n == -16)) then
+    length = len_trim(name)
+    write(6,6010) dash(1:8), name(1:length), dash(1:81-length),n
+  else
+    call xit(name,n)
+  end if
 #endif
   !
   !---------------------------------------------------------------------

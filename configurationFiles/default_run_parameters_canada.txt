@@ -621,6 +621,27 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     Fmax_root(13:16) = 70.0, 70.0, 70.0, 0.0,
     Fmax_root(17:20) = 70.0, 70.0, 0.0, 0.0,
 
+    !> Max. flux from leaf non-stuctural N pool to leaf structural N pool.
+    Fmax_leaf_N(1:4)   = 70.0, 70.0, 70.0, 70.0,
+    Fmax_leaf_N(5:8)   = 70.0, 70.0, 70.0, 70.0,
+    Fmax_leaf_N(9:12)   = 70.0, 70.0, 0.0, 0.0,
+    Fmax_leaf_N(13:16) = 70.0, 70.0, 70.0, 0.0,
+    Fmax_leaf_N(17:20) = 70.0, 70.0, 0.0, 0.0,
+
+    !> Max. flux from stem non-sturctural N pool to stem structural N pool.
+    Fmax_stem_N(1:4)   = 70.0, 70.0, 70.0, 70.0,
+    Fmax_stem_N(5:8)   = 70.0, 70.0, 70.0, 70.0,
+    Fmax_stem_N(9:12)   = 70.0, 70.0, 0.0, 0.0,
+    Fmax_stem_N(13:16) = 70.0, 70.0, 70.0, 0.0,
+    Fmax_stem_N(17:20) = 70.0, 70.0, 0.0, 0.0,
+
+    !> Max. flux from root non-structural N pool to root structural N pool.
+    Fmax_root_N(1:4)   = 70.0, 70.0, 70.0, 70.0,
+    Fmax_root_N(5:8)   = 70.0, 70.0, 70.0, 70.0,
+    Fmax_root_N(9:12)   = 70.0, 70.0, 0.0, 0.0,
+    Fmax_root_N(13:16) = 70.0, 70.0, 70.0, 0.0,
+    Fmax_root_N(17:20) = 70.0, 70.0, 0.0, 0.0,
+    
    !> Min. leaf pool's (nsc/total) ratio.
     min_ns2t_l(1:4)   = 0.06, 0.05, 0.06, 0.06,
     min_ns2t_l(5:8)   = 0.05, 0.05, 0.05, 0.05,
@@ -673,11 +694,11 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
 ! nitrogen cycle parameters: ----------
 
    !> resorption efficiency coeff
-   nresorp_coeff(1:4)   = 0.00, 0.54, 0.00, 0.00,
-   nresorp_coeff(5:8)   = 0.00, 0.54, 0.54, 0.54,
+   nresorp_coeff(1:4)   = 0.00, 0.62, 0.00, 0.00,
+   nresorp_coeff(5:8)   = 0.00, 0.62, 0.62, 0.62,
    nresorp_coeff(9:12)   = 0.00, 0.00, 0.00, 0.00,
    nresorp_coeff(13:16) = 0.00, 0.00, 0.00, 0.00, !FLAG - sedge values are not set!
-   nresorp_coeff(17:20) = 0.00, 0.54, 0.00, 0.00, !FLAG - shrub values are not set!
+   nresorp_coeff(17:20) = 0.00, 0.62, 0.00, 0.00, !FLAG - shrub values are not set!
 
   !> leaf max & min C:N ratios
     c2n_lmax(1:4)   = 85.0, 70.0, 85.0, 85.0,
@@ -721,16 +742,16 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
   !> coefficient to relate Vcmax to leaf nitrogen content
 
     alpha_vcmax(1:4)      = 9.7E-6,  9.7E-6, 9.7E-6, 9.7E-6,
-    alpha_vcmax(5:8)      = 25.9E-6, 30.4E-6, 25.9E-6, 30.4E-6,
-    alpha_vcmax(9:12)     = 41.3E-6, 41.3E-6, 0.00, 0.00,
-    alpha_vcmax(13:16)    = 28.2E-6, 28.2E-6, 28.2E-6, 0.00, !FLAG - sedge values are not set!
+    alpha_vcmax(5:8)      = 24.6E-6, 30.4E-6, 25.9E-6, 30.4E-6,
+    alpha_vcmax(9:12)     = 41.3E-6, 30.0E-6, 0.00, 0.00,
+    alpha_vcmax(13:16)    = 28.2E-6, 14.1E-6, 28.2E-6, 0.00, !FLAG - sedge values are not set!
     alpha_vcmax(17:20)    = 30.4E-6, 30.4E-6, 0.00, 0.00, !FLAG - shrub values are not set!
 
     beta_vcmax(1:4)     = 34.1E-6, 34.1E-6, 34.1E-6, 34.1E-6,
-    beta_vcmax(5:8)     = 6.4E-6,  5.4E-6, 6.4E-6, 5.4E-6,
-    beta_vcmax(9:12)    = 23.7E-6, 23.7E-6, 0.00, 0.00,
-    beta_vcmax(13:16)   = 22.2E-6, 22.2E-6, 22.2E-6, 0.00, !FLAG - sedge values are not set!
-    beta_vcmax(17:20)   = 5.4E-6,  5.4E-6,  0.00,  0.00, !FLAG - shrub values are not set!
+    beta_vcmax(5:8)     = 6.4E-6,  30.0E-6, 20.0E-6, 30.0E-6,
+    beta_vcmax(9:12)    = 22.2E-6, 22.2E-6, 0.00, 0.00,
+    beta_vcmax(13:16)   = 23.7E-6, 11.9E-6, 23.7E-6, 0.00, !FLAG - sedge values are not set!
+    beta_vcmax(17:20)   = 30.0E-6, 30.0E-6,  0.00,  0.00, !FLAG - shrub values are not set!
 
   !< rate parameters for symbiotic BNF; \f$g N m^{-2} day{-1}\f$
     r_bnf_s(1:4)              = 0.02, 0.02,  0.02, 0.02,
