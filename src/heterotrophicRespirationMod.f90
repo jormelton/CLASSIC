@@ -287,6 +287,9 @@ contains
       end if 
       
       ! Vegetated areas on both mineral and peatland tiles. 
+      !
+      ! Note/FLAG: upland C in peatlands has to be dealt with. Vascular vegetation could be added to the peat
+      ! C pool in addition to C originating from moss.
       do j = 1,icc
         do k= 1,ignd
           if (fcancmx(i,j) > 0.) then
