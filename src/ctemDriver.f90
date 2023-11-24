@@ -542,7 +542,7 @@ contains
     real :: dscemlv2(ilg,icc)  !<
     real :: add2allo(ilg,icc)  !<
     real :: repro_cost_g(ilg)  !< Tile-level cost of making reproductive tissues, only non-zero when NPP is positive (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real :: litresmoss(ilg)    !< moss litter respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real :: litresmoss(ilg,ignd)  !< moss litter respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real :: socres_peat(ilg)   !< heterotrophic repsiration from peat soil (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real :: socres_moss(ilg,ignd) !< heterotrophic repsiration from moss-derived soil C (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real :: resoxic(ilg)       !< oxic respiration from peat soil (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
