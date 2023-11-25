@@ -238,7 +238,7 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
         end if 
 
         ! Another couple checks, ISAND, moss, and peatland options should correspond.
-        if (ISAND(I,M,J) /= -2 .and. peatlandType(i,m) /= 'None') then 
+        if (ISAND(I,M,J) > -2 .and. peatlandType(i,m) /= 'None') then 
           print*,'Error: soilProperties - peatland type:',peatlandType(i,m),' but ISAND /= -2',ISAND(I,M,J)
           call errorHandler('soilProperties', -3)
         else if (j == 1 .and. ISAND(I,M,J) /= -2 .and. mossPresent(i,m) /= 'None') then 
@@ -288,6 +288,12 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
           HCPS(I,M,J) = HCPOM
           TCS(I,M,J) = TCOM
 
+          ! based on the newly defined values, find thfc, thlw, and psiwlt:
+          THFC(I,M,J) = THLRET(I,M,J)
+          THLW(I,M,J) = THLMIN(I,M,J)
+          PSIWLT(I,M,J) = PSISAT(I,M,J) * (THLMIN(I,M,J) / &
+                          THPOR(I,M,J)) ** ( - BI(I,M,J))
+
         ! Next is explicit peatland simulation. This presently includes a moss
         ! representation as our peatlands are high-latitude (not tropical)
         ! The moss representation is assumed to be Sphagnum and the peatlands are bogs or fens. 
@@ -300,39 +306,46 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
         else if (ISAND(I,M,J) == -2 .and. &
                 (peatlandType(i,m) == 'Bog' .or. peatlandType(i,m) == 'Fen') .and. &
                 mossPresent(i,m) == 'Sphagnum') then  
+
+          ! First set the thlrat, which is the same for each layer
+          thlrat(i,m,j) = 0.5 ** (1.0 / (2.0 * bi(i,m,j) + 3.0))
+
+          ! Then set the volumetric heat capacity and thermal conductivity. These
+          ! are overwritten for the moss layer (below)
+          HCPS(I,M,J) = HCPOM
+          TCS(I,M,J) = TCOM
           if (j == 1) then ! First layer is Sphagnum moss                            
-              thpor(i,m,j)  = thpmoss(1)
-              thlret(i,m,j) = thrmoss(1)
-              thlmin(i,m,j) = thmmoss(1)
-              bi(i,m,j)     = bmoss(1)
-              psisat(i,m,j) = psismoss(1)
-              grksat(i,m,j) = grksmoss(1)
-              hcps(i,m,j) = hcpmoss(1)
-              tcs(i,m,j) = tcom
-            if (j == 2) then ! Next treated as fibric peat
-              thpor(i,m,j)  = thporg(1)
-              thlret(i,m,j) = throrg(1)
-              thlmin(i,m,j) = thmorg(1)
-              bi(i,m,j)     = borg(1)
-              psisat(i,m,j) = psisorg(1)
-              grksat(i,m,j) = grksorg(1)
-            else if (j >= 3 .and. j <= 5) then ! hemic peat
-              thpor(i,m,j)  = thporg(2)
-              thlret(i,m,j) = throrg(2)
-              thlmin(i,m,j) = thmorg(2)
-              bi(i,m,j)     = borg(2)
-              psisat(i,m,j) = psisorg(2)
-              grksat(i,m,j) = grksorg(2)
-            else ! Remainder are sapric peat
-              thpor(i,m,j)  = thporg(3)
-              thlret(i,m,j) = throrg(3)
-              thlmin(i,m,j) = thmorg(3)
-              bi(i,m,j)     = borg(3)
-              psisat(i,m,j) = psisorg(3)
-              grksat(i,m,j) = grksorg(3)
-            end if
-            thlrat(i,m,j) = 0.5 ** (1.0 / (2.0 * bi(i,m,j) + 3.0))
+            thpor(i,m,j)  = thpmoss(1)
+            thlret(i,m,j) = thrmoss(1)
+            thlmin(i,m,j) = thmmoss(1)
+            bi(i,m,j)     = bmoss(1)
+            psisat(i,m,j) = psismoss(1)
+            grksat(i,m,j) = grksmoss(1)
+            hcps(i,m,j) = hcpmoss(1)
+            tcs(i,m,j) = tcom
+          else if (j == 2) then ! Next treated as fibric peat
+            thpor(i,m,j)  = thporg(1)
+            thlret(i,m,j) = throrg(1)
+            thlmin(i,m,j) = thmorg(1)
+            bi(i,m,j)     = borg(1)
+            psisat(i,m,j) = psisorg(1)
+            grksat(i,m,j) = grksorg(1)
+          else if (j >= 3 .and. j <= 5) then ! hemic peat
+            thlret(i,m,j) = throrg(2)
+            thlmin(i,m,j) = thmorg(2)
+            bi(i,m,j)     = borg(2)
+            psisat(i,m,j) = psisorg(2)
+            grksat(i,m,j) = grksorg(2)
+            thpor(i,m,j)  = thporg(2)
+          else ! Remainder are sapric peat
+            thlret(i,m,j) = throrg(3)
+            thlmin(i,m,j) = thmorg(3)
+            bi(i,m,j)     = borg(3)
+            psisat(i,m,j) = psisorg(3)
+            grksat(i,m,j) = grksorg(3)
+            thpor(i,m,j)  = thporg(3)
           end if
+          
           THFC(I,M,J) = THLRET(I,M,J)
           THLW(I,M,J) = THLMIN(I,M,J)
           PSIWLT(I,M,J) = PSISAT(I,M,J) * (THLMIN(I,M,J) / &
@@ -353,6 +366,11 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
               grksat(i,m,j) = grksmoss(2)
               hcps(i,m,j) = hcpmoss(2)
               tcs(i,m,j) = tcom
+              thlrat(i,m,j) = 0.5 ** (1.0 / (2.0 * bi(i,m,j) + 3.0))
+              THFC(I,M,J) = THLRET(I,M,J)
+              THLW(I,M,J) = THLMIN(I,M,J)
+              PSIWLT(I,M,J) = PSISAT(I,M,J) * (THLMIN(I,M,J) / &
+                          THPOR(I,M,J)) ** ( - BI(I,M,J))
           else if (j > 1) then 
             print*, 'FLAG COMBAK - upland moss on organic soil'
           end if 

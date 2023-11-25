@@ -438,6 +438,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   FDUMMY = 0.
   WMOVE = 0.
   ZMAT = 0.
+  WADD = 0.
 
 
   !>
