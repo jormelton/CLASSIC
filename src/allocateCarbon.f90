@@ -108,7 +108,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
 
     !> Calculate liquid soil moisture content, and wilting and field capacity
     !! soil moisture contents averaged over the root zone. note that while
-    !! the soil moisture content is same under the entire gcm grid cell,
+    !! the soil moisture content is same under the entire tile,
     !! soil moisture averaged over the rooting depth is different for each
     !! pft because of different fraction of roots present in each soil layer.
     do j = 1,icc ! loop 200
@@ -148,8 +148,8 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
       end do ! loop 240
     end do ! loop 230
 
-    !> Calculate light status as a function of lai and light extinction
-    !! parameter. for now set nitrogen status equal to 1, which means
+    !> Calculate light status as a function of LAI and light extinction
+    !! parameter. For now set nitrogen status equal to 1, which means
     !! nitrogen is non-limiting.
     do j = 1,ican ! loop 250
       do m = reindexPFTs(j,1),reindexPFTs(j,2) ! loop 255
@@ -599,6 +599,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
     real :: leafns2s_stp(ilg,icc)  !< carbon flux from non-structural to structural leaf pool, (\f$mu mol CO_2 m^{-2} s^{-1}\f)$
     real :: stemns2s_stp(ilg,icc)  !< carbon flux from non-structural to structural leaf pool, (\f$mu mol CO_2 m^{-2} s^{-1}\f)$
     real :: rootns2s_stp(ilg,icc)  !< carbon flux from non-structural to structural leaf pool, (\f$mu mol CO_2 m^{-2} s^{-1}\f)$
+    real :: oldvalleaf, oldvalstem, oldvalroot, temp, chg !< Temp variables used to keep track of biomass prior to updates.
 
     !> initialize required arrays to zero
     leafns2s_stp(:,:) = 0.0 
@@ -666,6 +667,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
             end if
 
           end if
+          
         else  !> i.e. if lfstatus == 4 (no leaves)
 
           !> And since we do not have any real leaves on then we do not take into
@@ -689,7 +691,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
           afrroot(i,j) = 0.0
 
         end if
-
+        
         !> Ratio of the non-structural leaf pool to its approximate maximum during
         !! normal growth mode         
         if ((.not. leapnow .and. iday == 365) .or. (leapnow .and. iday == 366)) then ! at the begining of each year
@@ -748,17 +750,11 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
         stemns2s(i,j) = stemns2s_stp(i,j) * (1. / convertUnits)
         rootns2s(i,j) = rootns2s_stp(i,j) * (1. / convertUnits)
         
-        ! updating pools
-        !gleafmas(i,j) = gleafmas(i,j) + ntchlveg(i,j)
-        !stemmass(i,j) = stemmass(i,j) + ntchsveg(i,j)
-        !rootmass(i,j) = rootmass(i,j) + ntchrveg(i,j)
-
         if (useTracer /= 'None') then
-          tracerGLeafMass(i,j) = tracerGLeafMass(i,j) + ntchlTracer
-          tracerStemMass(i,j) = tracerStemMass(i,j) + ntchsTracer
-          tracerRootMass(i,j) = tracerRootMass(i,j) + ntchrTracer
+          oldvalleaf = gleafmas(i,j)    
+          oldvalstem = stemmass(i,j)
+          oldvalroot = rootmass(i,j)
         end if
-
         !> Preventing negative pools for two situations that happens during positive
         !! and negative net change. This does not happen very frequently.
 
@@ -771,6 +767,10 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
            else if ((gleafmas_s(i,j) + ntchlveg(i,j)) < 0.0 .and. abs(ntchlveg(i,j)) < zero) then
               gleafmas(i,j)    = gleafmas(i,j) - ntchlveg(i,j)
               ntchlveg(i,j)    = 0.0
+              if (useTracer /= 'None') then 
+                tracerGLeafMass(i,j) = tracerGLeafMass(i,j) - ntchlTracer
+                ntchlTracer = 0.
+              end if
              ! gleafmas_ns(i,j) = gleafmas_ns(i,j)
              ! gleafmas_s(i,j)  = gleafmas_s(i,j)
            end if
@@ -778,11 +778,11 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
         else if (gleafmas_ns(i,j) - leafns2s_stp(i,j) + ntchlveg(i,j) < 0. .and. &
            leafns2s_stp(i,j) > zero .and. ntchlveg(i,j) > 0.) then
            leafns2s_stp(i,j)= ntchlveg(i,j)
-           gleafmas_ns(i,j) = gleafmas_ns(i,j)- leafns2s_stp(i,j) + ntchlveg(i,j)
+           gleafmas_ns(i,j) = gleafmas_ns(i,j) - leafns2s_stp(i,j) + ntchlveg(i,j)
            gleafmas_s(i,j)  = gleafmas_s(i,j) + leafns2s_stp(i,j)
         !C) normal situation: net change will be subtracted out from non-structural pool
         else
-           gleafmas_ns(i,j) = gleafmas_ns(i,j)- leafns2s_stp(i,j) + ntchlveg(i,j)
+           gleafmas_ns(i,j) = gleafmas_ns(i,j) - leafns2s_stp(i,j) + ntchlveg(i,j)
            gleafmas_s(i,j)  = gleafmas_s(i,j) + leafns2s_stp(i,j)
         end if
         !
@@ -797,8 +797,12 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
            else if ((stemmass_s(i,j) + ntchsveg(i,j)) < 0.0 .and. abs(ntchsveg(i,j)) < zero) then
               stemmass(i,j)    = stemmass(i,j) - ntchsveg(i,j)
               ntchsveg(i,j)    = 0.0
-              stemmass_ns(i,j) = stemmass_ns(i,j)
-              stemmass_s(i,j)  = stemmass_s(i,j)
+              !stemmass_ns(i,j) = stemmass_ns(i,j)
+              !stemmass_s(i,j)  = stemmass_s(i,j)
+              if (useTracer /= 'None') then 
+                tracerStemMass(i,j) = tracerStemMass(i,j) - ntchsTracer
+                ntchsTracer = 0.
+              end if
            end if
         else if (stemmass_ns(i,j) - stemns2s_stp(i,j) + ntchsveg(i,j) < 0.0 .and. &
            stemns2s_stp(i,j) > 0.0 .and. ntchsveg(i,j) > 0.0 ) then
@@ -821,8 +825,12 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
            else if ((rootmass_s(i,j)+ntchrveg(i,j)) < 0.0 .and. abs(ntchrveg(i,j)) < zero) then
               rootmass(i,j)    = rootmass(i,j)- ntchrveg(i,j)
               ntchrveg(i,j)    = 0.0
-              rootmass_ns(i,j) = rootmass_ns(i,j)
-              rootmass_s(i,j)  = rootmass_s(i,j)
+              !rootmass_ns(i,j) = rootmass_ns(i,j)
+              !rootmass_s(i,j)  = rootmass_s(i,j)
+              if (useTracer /= 'None') then 
+                tracerRootMass(i,j) = tracerRootMass(i,j) - ntchrTracer
+                ntchrTracer = 0.
+              end if
            end if
         else if(rootmass_ns(i,j) - rootns2s_stp(i,j) + ntchrveg(i,j) < 0.0 .and. &
            rootns2s_stp(i,j) > 0.0 .and. ntchrveg(i,j) > 0.0 ) then
@@ -841,7 +849,6 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
            leafns2s(i,j) = leafns2s_stp(i,j) * 963.62
            stemns2s(i,j) = stemns2s_stp(i,j) * 963.62
            rootns2s(i,j) = rootns2s_stp(i,j) * 963.62
-
 
         if (gleafmas(i,j) < 0.0 .or. gleafmas_ns(i,j) < 0.0 .or. gleafmas_s(i,j) < 0.0) then
           write(6,1900)'gleafmas < zero at i = ',i,' for pft = ',j,''
@@ -890,7 +897,11 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
         !! To avoid over/underflow problems set gleafmas, stemmass, and
         !! rootmass to zero if they get too small
         !!
-        if (bleafmas(i,j) < zero) bleafmas(i,j) = 0.0
+        if (bleafmas(i,j) < zero) then
+          bleafmas(i,j) = 0.0
+          if (useTracer /= 'None') tracerBLeafMass(i,j) = 0.0
+        end if 
+
         ! green leaf
         if (gleafmas_ns(i,j) < zero) then 
           gleafmas(i,j) = gleafmas(i,j) - gleafmas_ns(i,j)
@@ -902,6 +913,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
         end if       
         if (gleafmas(i,j) < zero) then 
           gleafmas(i,j) = 0.0 ; gleafmas_ns(i,j) = 0.0 ; gleafmas_s(i,j) = 0.0
+          if (useTracer /= 'None') tracerGLeafMass(i,j) = 0.0
         end if 
         ! stem
         if (stemmass_ns(i,j) < zero) then 
@@ -914,6 +926,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
         end if       
         if (stemmass(i,j) < zero) then 
           stemmass(i,j) = 0.0 ; stemmass_ns(i,j) = 0.0 ; stemmass_s(i,j) = 0.0
+          if (useTracer /= 'None') tracerStemMass(i,j) = 0.0
         end if 
         ! root
         if (rootmass_ns(i,j) < zero) then 
@@ -926,14 +939,59 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
         end if       
         if (rootmass(i,j) < zero) then 
           rootmass(i,j) = 0.0 ; rootmass_ns(i,j) = 0.0 ; rootmass_s(i,j) = 0.0
+          if (useTracer /= 'None') tracerRootMass(i,j) = 0.0
         end if 
 
+        ! To ensure the tracer can balance, adjust it by how much the total
+        ! gleafmas, stemmass, and rootmass pools have changed.
         if (useTracer /= 'None') then
-          if (bleafmas(i,j) < zero) tracerBLeafMass(i,j) = 0.0
-          if (gleafmas(i,j) < zero) tracerGLeafMass(i,j) = 0.0
-          if (stemmass(i,j) < zero) tracerStemMass(i,j) = 0.0
-          if (rootmass(i,j) < zero) tracerRootMass(i,j) = 0.0
-        end if
+          if (gleafmas(i,j) > zero) then
+            temp = tracerGLeafMass(i,j) ! save old value for check.
+            tracerGLeafMass(i,j) = tracerGLeafMass(i,j) + ntchlTracer
+
+            !Check if the nonstructural/structural changes caused the change in the 
+            ! normal pools to be much different, and if so, correct.
+            chg = (temp / tracerGLeafMass(i,j)) - (oldvalleaf / gleafmas(i,j))
+            if (chg > zero) then 
+              ! The non-structural/structural shuffles have impacted the allocation. We
+              ! don't want to have to deal with NS/S with tracer so just adjust by the 
+              ! same proportional change.
+              tracerGLeafMass(i,j) = (tracerGLeafMass(i,j) - ntchlTracer) *  gleafmas(i,j) / oldvalleaf
+            end if 
+          else 
+            tracerGLeafMass(i,j) = 0.
+          end if 
+
+          if (rootmass(i,j) > zero) then   
+            temp = tracerRootMass(i,j) ! save old value for check     
+            tracerRootMass(i,j) = tracerRootMass(i,j) + ntchrTracer
+
+            !Check is the nonstructural/structural changes caused the change in the 
+            ! normal pools to be much different, and if so, correct.
+            chg = (temp / tracerRootMass(i,j)) - (oldvalroot / rootmass(i,j))
+            
+            if (chg > zero) then 
+              tracerRootMass(i,j) = (tracerRootMass(i,j) - ntchrTracer) *  rootmass(i,j) / oldvalroot
+            end if
+          else
+            tracerRootMass(i,j) = 0.
+          end if 
+          
+          if (stemmass(i,j) > zero) then 
+            temp = tracerStemMass(i,j) !save old value for check
+            tracerStemMass(i,j) = tracerStemMass(i,j) + ntchsTracer
+
+            !Check is the nonstructural/structural changes caused the change in the 
+            ! normal pools to be much different, and if so, correct.
+            chg = (temp / tracerStemMass(i,j)) - (oldvalstem / stemmass(i,j))
+
+            if (chg > zero) then 
+              tracerStemMass(i,j) = (tracerStemMass(i,j) - ntchsTracer) *  stemmass(i,j) / oldvalstem
+            end if
+          else 
+            tracerStemMass(i,j) = 0.
+          end if 
+        end if 
 
       end do ! loop 610
     end do ! loop 600
