@@ -40,7 +40,7 @@ contains
                    gleafmas, gleafmas_ns, gleafmas_s, & ! In/ Out
                    bleafmas, soilcmas, ailcg, ailc, & ! In/ Out
                    zolnc, rmatctem, rmatc, ailcb, & ! In/ Out
-                   flhrloss, flhrloss_ns, flhrloss_s, pandays, lfstatus, grwtheff, & ! In/ Out
+                   flhrloss, flhrloss_ns, flhrloss_s, tracerFlHrLoss, pandays, lfstatus, grwtheff, & ! In/ Out
                    lystmmas, lyrotmas, lmaxt, smaxt, rmaxt, & ! In/ Out
                    lygleafmasmax, lystemmassmax, lyrootmassmax, & ! In/ Out
                    tymaxlai, vgbiomas, & ! In/ Out
@@ -285,10 +285,7 @@ contains
     real, dimension(ilg,icc), intent(inout) :: flhrloss     !< fall or harvest loss for deciduous trees and crops, respectively \f$(kg C/m^2)\f$
     real, dimension(ilg,icc), intent(inout) :: flhrloss_ns  !< fall or harvest loss for deciduous trees and crops, respectively, non-structural \f$(kg C/m^2)\f$
     real, dimension(ilg,icc), intent(inout) :: flhrloss_s   !< fall or harvest loss for deciduous trees and crops, respectively, structural \f$(kg C/m^2)\f$
-    real, dimension(ilg,icc), intent(inout) :: stmhrlos     !< stem harvest loss for crops, \f$(kg C/m^2)\f$
-    real, dimension(ilg,icc), intent(inout) :: rothrlos     !< root death as crops are harvested, \f$(kg C/m^2)\f$
-    real, dimension(ilg,icc), intent(inout) :: tracerStmhrlos !< tracer stem harvest loss for crops, \f$(kg C/m^2)\f$
-    real, dimension(ilg,icc), intent(inout) :: tracerRothrlos !< tracer root death as crops are harvested, \f$(kg C/m^2)\f$
+    real, dimension(ilg,icc), intent(inout) :: tracerFlHrLoss !< Tracer fall & harvest loss for bdl dcd plants and crops, respectively, \f$tracer units/m^2/d\f$.
     real, dimension(ilg,icc), intent(inout) :: grwtheff     !< growth efficiency. change in biomass per year per unit max. lai (\f$(kg C/m^2)\f$)/(m2/m2),
     !< for use in mortality subroutine
     real, dimension(ilg,icc), intent(inout) :: lystmmas     !< stem mass at the end of last year
@@ -888,13 +885,13 @@ contains
                    pheanveg, iday, radj, roottemp, useTracer, &! In
                    rmatctem, sort, fcancmx, isand, dayl_max, &! In
                    gleafmas, gleafmas_ns, gleafmas_s, & ! In/Out
-                   bleafmas, stemmass, stemmass_ns, stemmass_s, &! In/Out
-                   rootmass, rootmass_ns, rootmass_s, &! In/Out
+                   bleafmas, stemmass, stemmass_ns, stemmass_s, tracerStemMass, &! In/Out
+                   rootmass, rootmass_ns, rootmass_s, tracerRootMass, &! In/Out
                    lfstatus, pandays, colddays_leaffall, colddays_harvest, lfthrs, & ! In/Out
                    tracerGLeafMass, tracerBLeafMass, & ! In/Out
                    re_alloc_s2l, re_alloc_r2l, re_alloc_sr2l, & !Out
                    gl2bl_grass_cflux, bl2ltr_grass_cflux, & !Out
-                   flhrloss, flhrloss_ns, flhrloss_s, leaflitr, leaflitr_ns, leaflitr_s, & !In/Out
+                   flhrloss, flhrloss_ns, flhrloss_s, tracerFlHrLoss,leaflitr, leaflitr_ns, leaflitr_s, & !In/Out
                    tracerLeafLitr) ! Out
 
     !> While leaf litter is calculated in the phenology subroutine, stem
@@ -1309,12 +1306,12 @@ contains
 
     ! Local
     integer :: j,i
-    real :: anveg(ilg,icc)    !<
+    real :: anveg(ilg,icc)       !<
     real :: term                 !<
     real :: rgmoss(ilg)          !< moss growth respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real :: rmveg(ilg,icc)       !<
     real :: frac                 !< temp var.
-    real :: tracerRG(ilg,icc)    !< Tracer growth respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real :: tracerRG             !< Tracer growth respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real :: tracerRM             !<  Tracer total maintenance respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
 
     !--------
@@ -1375,30 +1372,24 @@ contains
 
         ! Remove C cost of BNF:
         if(rootmass_ns(i,j) > 0.0 .and. Ncycle_on) then
-          rmrveg(i,j) = rmrveg(i,j) + (bnf_nat(i,j) + bnf_ant(i,j))*(C_cost_bnf_s/1000*963.62)
+          rmrveg(i,j) = rmrveg(i,j) + (bnf_nat(i,j) + bnf_ant(i,j))*(C_cost_bnf_s/1000.*963.62)
         end if
 
         rmveg(i,j)  = rmlveg(i,j) + rmrveg(i,j) + rmsveg(i,j)
         nppveg(i,j) = gppveg(i,j) - rmveg(i,j)
 
-        !> Now that we know maintenance respiration from leaf, stem, and root
-        !! and gpp, we can find growth respiration for each vegetation type
-        call growthRespiration(il1,il2,ilg,sort,useTracer,nppveg,tracerNPP,&
-                              rgveg,tracerRG)
-
-        nppveg(i,j) = nppveg(i,j) - rgveg(i,j)
-        
         if (useTracer /= 'None') then
           !> Determine the NPP for the tracer. To find the value of rml for the tracer
           !! we need to scale the 'normal' rml value by the proportion of tracer to
           !! 12C. Because the calculation of rml does not include leaf mass (only fpar
           !! so by extention LAI), there is no simple means to calculate tracerRML.
-          if (gleafmas(i,j) > 0.) then
-            frac = tracerGLeafMass(i,j) / gleafmas(i,j)
-          else
-            frac = 0.
-          end if
-          tracerRML(i,j) = rmlveg(i,j) * frac
+          ! if (gleafmas(i,j) > 0.) then
+          !   frac = tracerGLeafMass(i,j) / gleafmas(i,j)
+          ! else
+          !   frac = 0.
+          ! end if
+ 
+          tracerRML(i,j) = rmlveg(i,j) * tracerValue(i) !  * frac  !FLAG Chceck on this idea.
 
           tracerRM = tracerRML(i,j) + rmrTracer(i,j) + rmsTracer(i,j)
 
@@ -1407,9 +1398,18 @@ contains
           tracerGPP(i,j) = gppveg(i,j) * tracerValue(i)
 
           !> And from that calculate the tracerNPP, which is what we are needing.
-          tracerNPP(i,j) = tracerGPP(i,j) - tracerRM - tracerRG(i,j)
+          tracerNPP(i,j) = tracerGPP(i,j) - tracerRM
 
         end if
+
+        !> Now that we know maintenance respiration from leaf, stem, and root
+        !! and gpp, we can find growth respiration for each vegetation type
+        call growthRespiration(i,j,sort,useTracer,nppveg(i,j),tracerNPP(i,j),&
+                              rgveg(i,j),tracerRG)
+
+        nppveg(i,j) = nppveg(i,j) - rgveg(i,j)
+
+        if (useTracer /= 'None') tracerNPP(i,j) = nppveg(i,j) * tracerValue(i) ! FLAG!!! ! tracerGPP(i,j) - tracerRG
 
         !> Calculate grid/tile-averaged rates of rm, rg, npp, and gpp
         rml(i) = rml(i) + fcancmx(i,j) * rmlveg(i,j)

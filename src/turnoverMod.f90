@@ -75,12 +75,12 @@ contains
     real, intent(in) :: fcancmx(ilg,icc)      !< max. fractional coverage of CTEM pfts, but this can be modified by
                                               !! land-use change,and competition between pfts
     real, intent(inout) :: rothrlos(ilg,icc)  !< root death for crops. when in "harvest" mode for crops, root is assumed
-                                              !! to die in a similar way as stem is harvested.
-    real, intent(inout) :: tracerRothrlos(ilg,icc)   !< tracer structural root death for crops. When in "harvest" mode for crops, root is assumed
-                                              !! to die in a similar way as stem is harvested.
+                                              !! to die in a similar way as stem is harvested. (1/day)
+    real, intent(inout) :: tracerRothrlos(ilg,icc)   !< tracer root death for crops. When in "harvest" mode for crops, root is assumed
+                                              !! to die in a similar way as stem is harvested. (1/day)
     real, intent(inout) :: stmhrlos(ilg,icc)  !< stem harvest loss for crops. when in "harvest" mode for crops, stem is
-                                              !! also assumed to be harvested and this generates litter.
-    real, intent(inout) :: tracerStmhrlos(ilg,icc)   !< tracer structural stem harvest loss for crops.
+                                              !! also assumed to be harvested and this generates litter. (1/day)
+    real, intent(inout) :: tracerStmhrlos(ilg,icc)   !< tracer stem harvest loss for crops. (1/day)
     real, intent(out) :: stemlitr(ilg,icc)    !< stem litter \f$(kg C/m^2)\f$
     real, intent(out) :: stemlitr_ns(ilg,icc) !< non-structural stem litter \f$(kg C/m^2)\f$
     real, intent(out) :: stemlitr_s(ilg,icc)  !< structural stem litter \f$(kg C/m^2)\f$
@@ -98,11 +98,12 @@ contains
     real :: nrmlrtlr_ns(ilg,icc)      !< non-structural root litter from normal turnover
     real :: nrmlrtlr_s(ilg,icc)       !< structural root litter from normal turnover
     real :: tracerNrmlrtlr(ilg, icc)  !< root litter from normal turnover
-    real :: stmhrlos_ns(ilg,icc)      !< non-structural stem harvest loss for crops.
-    real :: stmhrlos_s(ilg,icc)       !< structural stem harvest loss for crops.
-    real :: rothrlos_ns(ilg,icc)      !< non-structural root death for crops.
-    real :: rothrlos_s(ilg,icc)       !< structural root death for crops.
-    real :: term !< temp. var.
+    real :: stmhrlos_ns(ilg,icc)      !< non-structural stem harvest loss for crops. (1/day)
+    real :: stmhrlos_s(ilg,icc)       !< structural stem harvest loss for crops. (1/day)
+    real :: rothrlos_ns(ilg,icc)      !< non-structural root death for crops. (1/day)
+    real :: rothrlos_s(ilg,icc)       !< structural root death for crops. (1/day)
+    real :: term                      !< temp. var.
+    real :: ldoy                      !< last doy
 
     ! Initialize required arrays to zero
     stemlitr = 0.0
@@ -119,16 +120,19 @@ contains
     nrmlrtlr_ns = 0.0
     nrmlrtlr_s  = 0.0
     tracerNrmlrtlr = 0.0
-    tracerStmhrlos = 0.0
     stmhrlos_ns = 0.0
     stmhrlos_s  = 0.0
-    tracerRothrlos = 0.0
     rothrlos_ns = 0.0
     rothrlos_s  = 0.0
 
 
     !------------------------------------------------------------------
-
+    if (leapnow) then
+      ldoy = 366.
+    else 
+      ldoy = 365.
+    end if 
+    
     !> Calculate normal stem and root litter using the amount of stem and
     !! root biomass and their turnover time scales.
     do j = 1,icc
@@ -137,22 +141,14 @@ contains
         if (fcancmx(i,j) > 0.0) then
 
           if (stemlife(n) > zero) then
-            if (leapnow) then
-              term = 1.0 - exp( - 1.0 / (366.0 * stemlife(n)))
-            else 
-              term = 1.0 - exp( - 1.0 / (365.0 * stemlife(n)))
-            end if
+            term = 1.0 - exp( - 1.0 / (ldoy * stemlife(n)))
             nrmlsmlr_ns(i,j) = stemmass_ns(i,j) * term
             nrmlsmlr_s(i,j)  = stemmass_s(i,j)  * term
             if (useTracer /= 'None') tracerNrmlsmlr(i,j) = tracerStemMass(i,j) * term
           end if
 
           if (rootlife(n) > zero) then
-            if (leapnow) then
-              term = 1.0 - exp( - 1.0 / (366.0 * rootlife(n)))
-            else
-              term = 1.0 - exp( - 1.0 / (365.0 * rootlife(n)))
-            end if 
+            term = 1.0 - exp( - 1.0 / (ldoy * rootlife(n)))
             nrmlrtlr_ns(i,j) = rootmass_ns(i,j) * term
             nrmlrtlr_s(i,j)  = rootmass_s(i,j)  * term
             if (useTracer /= 'None') tracerNrmlrtlr(i,j) = tracerRootMass(i,j) * term
@@ -187,15 +183,14 @@ contains
                 end if 
               end if
 
+              !> Next figure out how much stmhrlos is structural vs. non.
               if (stemmass(i,m) > zero) then
                 stmhrlos_ns(i,m) = stmhrlos(i,m) * (stemmass_ns(i,m)/stemmass(i,m))
                 stmhrlos_s(i,m)  = stmhrlos(i,m) * (stemmass_s(i,m)/stemmass(i,m))
-                if (useTracer /= 'None') tracerStmhrlos(i,m) = tracerStmhrlos(i,m) * tracerStemMass(i,m) 
               end if
               if (rootmass(i,m) > zero) then
                 rothrlos_ns(i,m) = rothrlos(i,m) * (rootmass_ns(i,m)/rootmass(i,m))
                 rothrlos_s(i,m)  = rothrlos(i,m) * (rootmass_s(i,m)/rootmass(i,m))
-                if (useTracer /= 'None') tracerRothrlos(i,m) = tracerRothrlos(i,m) * tracerRootMass(i,m) 
               end if
               if (stemmass(i,m) <= zero .or. lfstatus(i,m) == 1 .or. lfstatus(i,m) == 2) then
                 ! reset the stmhrlos variables to 0.
@@ -211,7 +206,7 @@ contains
                 rothrlos_s(i,m)  = 0.0
                 if (useTracer /= 'None') tracerRothrlos(i,m) = 0.0
               end if
-
+              
             case default
 
               print * ,'Unknown CLASS PFT in turnoverStemRoot ',classpfts(j)
@@ -232,7 +227,6 @@ contains
           stemlitr_ns(i,j) = nrmlsmlr_ns(i,j) + stmhrlos_ns(i,j)
           stemlitr_s(i,j)  = nrmlsmlr_s(i,j)  + stmhrlos_s(i,j)
           stemlitr(i,j) = stemlitr_ns(i,j) + stemlitr_s(i,j)
-          
           if (useTracer /= 'None') tracerStemLitr(i,j) = tracerNrmlsmlr(i,j) + tracerStmhrlos(i,j)
           !rootlitr(i,j) = nrmlrtlr(i,j) + rothrlos(i,j)
           rootlitr_ns(i,j) = nrmlrtlr_ns(i,j) + rothrlos_ns(i,j)

@@ -703,14 +703,17 @@ contains
     co2i2cgrow        => vrot%co2i2cg,                  & !< real, dimension(:,:,:) :
     co2i2csrow        => vrot%co2i2cs,                  & !< real, dimension(:,:,:) :
 
-    tracerGLeafMass   => tracer%gLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerBLeafMass   => tracer%bLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerStemMass    => tracer%stemMassrot,            & !< real, dimension(:,:,:) : Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerRootMass    => tracer%rootMassrot,            & !< real, dimension(:,:,:) : Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerLitrMass    => tracer%litrMassrot,            & !< real, dimension(:,:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerSoilCMass   => tracer%soilCMassrot,           & !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerMossCMass   => tracer%mossCMassrot,           & !< real, dimension(:,:) : Tracer mass in moss biomass, \f$kg C/m^2\f$ 
-    tracerMossLitrMass => tracer%mossLitrMassrot,       & !< real, dimension(:,:) : Tracer mass in moss litter, \f$kg C/m^2\f$ 
+    tracerGLeafMass   => tracer%gLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, \f$tracer units/m^2\f$ 
+    tracerBLeafMass   => tracer%bLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$tracer units/m^2\f$ 
+    tracerStemMass    => tracer%stemMassrot,            & !< real, dimension(:,:,:) : Tracer mass in the stem for each of the CTEM pfts, \f$tracer units/m^2\f$ 
+    tracerRootMass    => tracer%rootMassrot,            & !< real, dimension(:,:,:) : Tracer mass in the roots for each of the CTEM pfts, \f$tracer units/m^2\f$ 
+    tracerLitrMass    => tracer%litrMassrot,            & !< real, dimension(:,:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$tracer units/m^2\f$ 
+    tracerSoilCMass   => tracer%soilCMassrot,           & !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$tracer units/m^2\f$ 
+    tracerMossCMass   => tracer%mossCMassrot,           & !< real, dimension(:,:) : Tracer mass in moss biomass, \f$tracer units/m^2\f$ 
+    tracerMossLitrMass => tracer%mossLitrMassrot,       & !< real, dimension(:,:) : Tracer mass in moss litter, \f$tracer units/m^2\f$ 
+    tracerStmhrlos    => tracer%stmhrlosrot,            & !< real, dimension(:,:) : Tracer stem harvest loss for crops, \f$tracer units/m^2/d\f$
+    tracerRothrlos    => tracer%rothrlosrot,            & !< real, dimension(:,:) : Tracer root death for crops, \f$tracer units/m^2/d\f$
+    tracerFlHrloss    => tracer%FlHrLossrot,            & !< real, dimension(:,:) : Tracer fall & harvest loss for bdl dcd plants and crops, respectively, \f$tracer units/m^2/d\f$.          
     FCANROT           => class_rot%FCANROT,             & !< real, dimension(:,:,:) : Maximum fractional coverage of modelled 
     FAREROT           => class_rot%FAREROT,             & !< real, dimension(:,:)   :
     RSMNROT           => class_rot%RSMNROT,             & !< real, dimension(:,:,:) : 
@@ -974,6 +977,9 @@ contains
         tracerSoilCMass = ncGet4DVar(initid, 'tracerSoilCMass', start = [lonIndex,latIndex,1,1,1], count = [1,1,iccp2,ignd,nmos], format = [nlat,nmos,iccp2,ignd])
         tracerMossCMass = ncGet2DVar(initid, 'tracerMossCMass', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
         tracerMossLitrMass = ncGet2DVar(initid, 'tracerMossLitrMass', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
+        tracerStmhrlos = ncGet3DVar(initid, 'tracerStmhrlos', start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos], format = [nlat,nmos,icc])
+        tracerRothrlos = ncGet3DVar(initid, 'tracerRothrlos', start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos], format = [nlat,nmos,icc])
+        tracerFlHrloss = ncGet3DVar(initid, 'tracerFlHrloss', start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos], format = [nlat,nmos,icc])
       end if
 
       lfstatusrow = ncGet3DVar(initid, 'lfstatus', start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos], format = [nlat,nmos,icc])
@@ -1143,7 +1149,12 @@ contains
     depositionon      => c_switch%depositionon,         & !< logical: 
     PFTCompetition    => c_switch%PFTCompetition,       & !< logical: 
     lnduseon          => c_switch%lnduseon,             & !< logical: 
-    useTracer         => c_switch%useTracer,            & !< character(6): 
+    useTracer         => c_switch%useTracer,            & !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                                          !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                                          !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                                          !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                                          !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                                          !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     ipeatlandrow      => vrot%ipeatland,                & !< integer, dimension(:,:) : Peatland switch: 0 = not a peatland, 1 = bog, 2 = fen 
     fcancmxrow        => vrot%fcancmx,                  & !< real, dimension(:,:,:) :! 
     gleafmasrow       => vrot%gleafmas,                 & !< real, dimension(:,:,:) :! 
@@ -1197,14 +1208,17 @@ contains
     litrmsmoss        => vrot%litrmsmoss,               & !< real, dimension(:,:) : moss litter mass, \f$kg C/m^2\f$ 
     dmoss             => vrot%dmoss,                    & !< real, dimension(:,:) : depth of living moss (m) 
     peatSoilC         => vrot%peatSoilC,                & !< real, dimension(:,:) : peat soil C mass, \f$kg C/m^2\f$ 
-    tracerGLeafMass   => tracer%gLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerBLeafMass   => tracer%bLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerStemMass    => tracer%stemMassrot,            & !< real, dimension(:,:,:) : Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerRootMass    => tracer%rootMassrot,            & !< real, dimension(:,:,:) : Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerLitrMass    => tracer%litrMassrot,            & !< real, dimension(:,:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerSoilCMass   => tracer%soilCMassrot,           & !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerMossCMass   => tracer%mossCMassrot,           & !< real, dimension(:,:) : Tracer mass in moss biomass, \f$kg C/m^2\f$ 
-    tracerMossLitrMass => tracer%mossLitrMassrot,       & !< real, dimension(:,:) : Tracer mass in moss litter, \f$kg C/m^2\f$ 
+    tracerGLeafMass   => tracer%gLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, \f$tracer units/m^2\f$ 
+    tracerBLeafMass   => tracer%bLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$tracer units/m^2\f$ 
+    tracerStemMass    => tracer%stemMassrot,            & !< real, dimension(:,:,:) : Tracer mass in the stem for each of the CTEM pfts, \f$tracer units/m^2\f$ 
+    tracerRootMass    => tracer%rootMassrot,            & !< real, dimension(:,:,:) : Tracer mass in the roots for each of the CTEM pfts, \f$tracer units/m^2\f$ 
+    tracerLitrMass    => tracer%litrMassrot,            & !< real, dimension(:,:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$tracer units/m^2\f$ 
+    tracerSoilCMass   => tracer%soilCMassrot,           & !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$tracer units/m^2\f$ 
+    tracerMossCMass   => tracer%mossCMassrot,           & !< real, dimension(:,:) : Tracer mass in moss biomass, \f$tracer units/m^2\f$ 
+    tracerMossLitrMass => tracer%mossLitrMassrot,       & !< real, dimension(:,:) : Tracer mass in moss litter, \f$tracer units/m^2\f$ 
+    tracerStmhrlos    => tracer%stmhrlosrot,            & !< real, dimension(:,:) : Tracer stem harvest loss for crops. \f$tracer units/m^2/d\f$ 
+    tracerRothrlos    => tracer%rothrlosrot,            & !< real, dimension(:,:) : Tracer root death for crops. \f$tracer units/m^2/d\f$ 
+    tracerFlHrloss    => tracer%FlHrLossrot,            & !< real, dimension(:,:) : Tracer fall & harvest loss for bdl dcd plants and crops, respectively, \f$tracer units/m^2/d\f$.          
     nh4_massrow       => vrot%nh4_mass,                 & !< real, dimension(:,:,:) : ammonium mass (\f$g N/m^2\f$) 
     no3_massrow       => vrot%no3_mass,                 & !< real, dimension(:,:,:) : nitrate mass (\f$g N/m^2\f$) 
     ngleafmasrow      => vrot%ngleafmas,                & !< real, dimension(:,:,:) : 
@@ -1316,7 +1330,7 @@ contains
       call ncPut2DVar(rsid, 'peatSoilC', peatSoilC,start = [lonIndex,latIndex,1], count = [1,1,nmos])
       call ncPut2DVar(rsid, 'dmoss', dmoss,start = [lonIndex,latIndex,1], count = [1,1,nmos])
 
-      ! If a tracer is being used,read in those values.
+      ! If a tracer is being used,write out those values.
       if (useTracer /= 'None') then
         call ncPut3DVar(rsid, 'tracerGLeafMass', tracerGLeafMass,start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
         call ncPut3DVar(rsid, 'tracerBLeafMass', tracerBLeafMass,start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
@@ -1330,6 +1344,9 @@ contains
         end do
         call ncPut2DVar(rsid, 'tracerMossCMass', tracerMossCMass,start = [lonIndex,latIndex,1], count = [1,1,nmos])
         call ncPut2DVar(rsid, 'tracerMossLitrMass', tracerMossLitrMass,start = [lonIndex,latIndex,1], count = [1,1,nmos])
+        call ncPut3DVar(rsid, 'tracerStmhrlos', tracerStmhrlos,start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
+        call ncPut3DVar(rsid, 'tracerRothrlos', tracerRothrlos,start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
+        call ncPut3DVar(rsid, 'tracerFlHrloss', tracerFlHrloss,start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
       end if
 
       if (Ncycle_on) then

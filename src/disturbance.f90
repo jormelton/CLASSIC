@@ -979,11 +979,6 @@ contains
       end do ! loop 630
     end do ! loop 620
 
-    ! FLAG for the optimization of popd effect on fire I am taking the lterm out as the 'temp' var. So I have made tmp be dimension
-    ! ilg and I overwrite the lterm (which is written to an output file) here in its place.
-
-    lterm = temp
-
     end associate
   end subroutine disturbance
   !> @}

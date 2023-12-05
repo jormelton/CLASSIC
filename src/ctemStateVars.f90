@@ -623,7 +623,6 @@ module ctemStateVars
     real, dimension(ilg)   :: gavgltms   !< grid averaged litter mass, \f$kg c/m^2\f$
     real, dimension(ilg)   :: gavgscms   !< grid averaged soil c mass, \f$kg c/m^2\f$
     real, dimension(ilg,icc) :: stmhrlos   !< stem harvest loss for crops, \f$kg c/m^2\f$
-    real, dimension(ilg,icc) :: tracerStmhrlos !< tracer stem harvest loss for crops, \f$kg c/m^2\f$
     real, dimension(ilg,ican,ignd) :: rmatc    !< fraction of roots for each of class' 4 pfts in each soil layer
     real, dimension(ilg,icc,ignd) :: rmatctem !< fraction of roots for each of ctem's 9 pfts in each soil layer
     real, dimension(ilg,iccp2,ignd) :: litrmass   !< Litter mass for each of the CTEM PFTs + bare + LUC product pools, \f$kg c/m^2\f$
@@ -824,8 +823,7 @@ module ctemStateVars
     real, dimension(ilg,icc) :: litrfallveg !< litter fall for each pft (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real, dimension(ilg,icc) :: reprocost   !< Cost of making reproductive tissues, only non-zero when NPP is positive (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
 
-    real, dimension(ilg,icc) :: rothrlos !< root death as crops are harvested, \f$kg c/m^2\f$
-    real, dimension(ilg,icc) :: tracerRothrlos !< tracer root death as crops are harvested, \f$kg c/m^2\f$
+    real, dimension(ilg,icc) :: rothrlos !< root death as crops are harvested, \f$kg c/m^2/d\f$
     real, dimension(ilg,icc) :: pfcancmx !< previous year's fractional coverages of pfts
     real, dimension(ilg,icc) :: nfcancmx !< next year's fractional coverages of pfts
     real, dimension(ilg,ican) :: alvsctm  !<
@@ -911,37 +909,46 @@ module ctemStateVars
 
   !=================================================================================
   type tracersType
-    !   Simple tracer variables. Only written to if useTracer > 0.
+    !   Simple tracer variables. Only written to if useTracer /= 'None'
 
     ! NOTE: Units may vary depending on the tracer used, see convertTracerUnits in tracer.f90
 
     ! Pools:
     ! allocated with nlat, nmos, ...:
-    real, dimension(nlat,nmos) :: mossCMassrot      !< Tracer mass in moss biomass, \f$kg C/m^2\f$
-    real, dimension(nlat,nmos) :: mossLitrMassrot   !< Tracer mass in moss litter, \f$kg C/m^2\f$
+    real, dimension(nlat,nmos) :: mossCMassrot      !< Tracer mass in moss biomass, \f$tracer units/m^2\f$
+    real, dimension(nlat,nmos) :: mossLitrMassrot   !< Tracer mass in moss litter, \f$tracer units/m^2\f$
     real, dimension(nlat,nmos) :: tracerCO2rot     !< Atmopspheric tracer CO2 concentration (units vary)
 
     ! allocated with nlat, nmos, icc:
-    real, dimension(nlat,nmos,icc) :: gLeafMassrot      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg C/m^2\f$
-    real, dimension(nlat,nmos,icc) :: bLeafMassrot      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg C/m^2\f$
-    real, dimension(nlat,nmos,icc) :: stemMassrot       !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, dimension(nlat,nmos,icc) :: rootMassrot       !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
+    real, dimension(nlat,nmos,icc) :: gLeafMassrot      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$tracer units/m^2\f$
+    real, dimension(nlat,nmos,icc) :: bLeafMassrot      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$tracer units/m^2\f$
+    real, dimension(nlat,nmos,icc) :: stemMassrot       !< Tracer mass in the stem for each of the CTEM pfts, \f$tracer units/m^2\f$
+    real, dimension(nlat,nmos,icc) :: rootMassrot       !< Tracer mass in the roots for each of the CTEM pfts, \f$tracer units/m^2\f$
+    real, dimension(nlat,nmos,icc) :: rothrlosrot       !< Tracer root death as crops are harvested, \f$(tracer units/m^2/d)\f$
+    real, dimension(nlat,nmos,icc) :: stmhrlosrot       !< Tracer stem harvest loss as crops are harvested, \f$(tracer units/m^2/d)\f$
+    real, dimension(nlat,nmos,icc) :: FlHrLossrot       !< Tracer fall & harvest loss for bdl dcd plants and crops, respectively, \f$tracer units/m^2/d\f$.
+    
     ! allocated with nlat, nmos, iccp2, ignd:
-    real, dimension(nlat,nmos,iccp2,ignd) :: litrMassrot       !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-    real, dimension(nlat,nmos,iccp2,ignd) :: soilCMassrot      !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
+    real, dimension(nlat,nmos,iccp2,ignd) :: litrMassrot       !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$tracer units/m^2\f$
+    real, dimension(nlat,nmos,iccp2,ignd) :: soilCMassrot      !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$tracer units/m^2\f$
 
     ! allocated with ilg, ...:
-    real, dimension(ilg) :: mossCMassgat      !< Tracer mass in moss biomass, \f$kg C/m^2\f$
-    real, dimension(ilg) :: mossLitrMassgat   !< Tracer mass in moss litter, \f$kg C/m^2\f$
+    real, dimension(ilg) :: mossCMassgat      !< Tracer mass in moss biomass, \f$tracer units/m^2\f$
+    real, dimension(ilg) :: mossLitrMassgat   !< Tracer mass in moss litter, \f$tracer units/m^2\f$
     real, dimension(ilg) :: tracerCO2gat     !< Atmopspheric tracer CO2 concentration (units vary)
+
     ! allocated with nlat, nmos, icc:
-    real, dimension(ilg,icc) :: gLeafMassgat      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, dimension(ilg,icc) :: bLeafMassgat      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, dimension(ilg,icc) :: stemMassgat       !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, dimension(ilg,icc) :: rootMassgat       !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
+    real, dimension(ilg,icc) :: gLeafMassgat      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$tracer unitsc/m^2\f$
+    real, dimension(ilg,icc) :: bLeafMassgat      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$tracer units/m^2\f$
+    real, dimension(ilg,icc) :: stemMassgat       !< Tracer mass in the stem for each of the CTEM pfts, \f$tracer units/m^2\f$
+    real, dimension(ilg,icc) :: rootMassgat       !< Tracer mass in the roots for each of the CTEM pfts, \f$tracer units/m^2\f$
+    real, dimension(ilg,icc) :: rothrlosgat       !< Tracer root death as crops are harvested, \f$(tracer units/m^2/d)\f$
+    real, dimension(ilg,icc) :: stmhrlosgat       !< Tracer stem harvest loss as crops are harvested, \f$(tracer units/m^2/d)\f$
+    real, dimension(ilg,icc) :: FlHrLossgat       !< Tracer fall & harvest loss for bdl dcd plants and crops, respectively, \f$tracer units/m^2/d\f$.
+
     ! allocated with nlat, nmos, iccp2, ignd:
-    real, dimension(ilg,iccp2,ignd) :: litrMassgat       !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-    real, dimension(ilg,iccp2,ignd) :: soilCMassgat      !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
+    real, dimension(ilg,iccp2,ignd) :: litrMassgat       !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$tracer units/m^2\f$
+    real, dimension(ilg,iccp2,ignd) :: soilCMassgat      !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$tracer units/m^2\f$
 
   end type tracersType
 
@@ -3733,24 +3740,28 @@ contains
     print *, 'smaxt ', vgat%smaxt
     print *, 'rmaxt ', vgat%rmaxt
 
-    print *, 'mossCMassrot ', tracer%mossCMassrot
-    print *, 'mossLitrMassrot ', tracer%mossLitrMassrot
-    print *, 'tracerCO2rot ', tracer%tracerCO2rot
-    print *, 'gLeafMassrot ', tracer%gLeafMassrot
-    print *, 'bLeafMassrot ', tracer%bLeafMassrot
-    print *, 'stemMassrot ', tracer%stemMassrot
-    print *, 'rootMassrot ', tracer%rootMassrot
-    print *, 'litrMassrot ', tracer%litrMassrot
-    print *, 'soilCMassrot ', tracer%soilCMassrot
-    print *, 'mossCMassgat ', tracer%mossCMassgat
-    print *, 'mossLitrMassgat ', tracer%mossLitrMassgat
+    print *, 'tracer mossCMassrot ', tracer%mossCMassrot
+    print *, 'tracer mossLitrMassrot ', tracer%mossLitrMassrot
+    print *, 'tracer tracerCO2rot ', tracer%tracerCO2rot
+    print *, 'tracer gLeafMassrot ', tracer%gLeafMassrot
+    print *, 'tracer bLeafMassrot ', tracer%bLeafMassrot
+    print *, 'tracer stemMassrot ', tracer%stemMassrot
+    print *, 'tracer rootMassrot ', tracer%rootMassrot
+    print *, 'tracer litrMassrot ', tracer%litrMassrot
+    print *, 'tracer soilCMassrot ', tracer%soilCMassrot
+    print *, 'tracer rothrlosrot ', tracer%rothrlosrot
+    print *, 'tracer stmhrlosrot ', tracer%stmhrlosrot
+    print *, 'tracer mossCMassgat ', tracer%mossCMassgat
+    print *, 'tracer mossLitrMassgat ', tracer%mossLitrMassgat
     print *, 'tracerCO2gat ', tracer%tracerCO2gat
-    print *, 'gLeafMassgat ', tracer%gLeafMassgat
-    print *, 'bLeafMassgat ', tracer%bLeafMassgat
-    print *, 'stemMassgat ', tracer%stemMassgat
-    print *, 'rootMassgat ', tracer%rootMassgat
-    print *, 'litrMassgat ', tracer%litrMassgat
-    print *, 'soilCMassgat ', tracer%soilCMassgat
+    print *, 'tracer gLeafMassgat ', tracer%gLeafMassgat
+    print *, 'tracer bLeafMassgat ', tracer%bLeafMassgat
+    print *, 'tracer stemMassgat ', tracer%stemMassgat
+    print *, 'tracer rootMassgat ', tracer%rootMassgat
+    print *, 'tracer litrMassgat ', tracer%litrMassgat
+    print *, 'tracer soilCMassgat ', tracer%soilCMassgat
+    print *, 'tracer rothrlosgat ', tracer%rothrlosgat
+    print *, 'tracer stmhrlosgat ', tracer%stmhrlosgat
 
     print *, 'taaccgat_t ', ctem_tile%taaccgat_t
     print *, 'uvaccgat_t ', ctem_tile%uvaccgat_t
