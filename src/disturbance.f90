@@ -148,11 +148,11 @@ contains
     real, intent(inout) :: nlitrmass(ilg,iccp1)    !< N litter mass for individual PFTs + bare (\f$g N/m^2\f$)
     real, intent(inout) :: litrmass(:,:,:)!< litter mass for each of the CTEM pfts
 
-    real, intent(inout) :: tracerGLeafMass(:,:)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerBLeafMass(:,:)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerStemMass(:,:)       !< Tracer mass in the stem for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerRootMass(:,:)       !< Tracer mass in the roots for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerLitrMass(:,:,:)     !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$tracer C units/m^2\f$
+    real, intent(inout) :: tracerGLeafMass(:,:)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerBLeafMass(:,:)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerStemMass(:,:)       !< Tracer mass in the stem for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerRootMass(:,:)       !< Tracer mass in the roots for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerLitrMass(:,:,:)     !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$
 
     real, intent(out) :: stemltdt(ilg,icc) !< stem litter generated due to disturbance \f$(kg c/m^2)\f$
     real, intent(out) :: nstemltdt(ilg,icc) !< stem nitrogen litter generated due to disturbance \f$(g N/m^2)\f$
@@ -1048,12 +1048,12 @@ contains
     real, dimension(nilg,icc), intent(inout) :: nppveg      !< npp for individual pfts,  \f$u-mol co_2/m^2.sec\f$
     real, dimension(nilg,iccp2,ignd), intent(inout) :: soilcmas  !< soil carbon mass for each of the 9 ctem pfts + bare, \f$kg c/m^2\f$
     real, dimension(nilg,iccp2,ignd), intent(inout) :: litrmass  !< litter carbon mass for each of the 9 ctem pfts + bare, \f$kg c/m^2\f$
-    real, intent(inout) :: tracerGLeafMass(:,:)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerBLeafMass(:,:)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerStemMass(:,:)       !< Tracer mass in the stem for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerRootMass(:,:)       !< Tracer mass in the roots for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerLitrMass(:,:,:)     !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerSoilCMass(:,:,:)    !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
+    real, intent(inout) :: tracerGLeafMass(:,:)      !< Tracer mass in the green leaf pool for each of the CTEM pfts,14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerBLeafMass(:,:)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts,14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerStemMass(:,:)       !< Tracer mass in the stem for each of the CTEM pfts,14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerRootMass(:,:)       !< Tracer mass in the roots for each of the CTEM pfts,14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerLitrMass(:,:,:)     !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products,14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerSoilCMass(:,:,:)    !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products,14C: \f$ng ^{14}C/m^2\f$
 
     logical, dimension(nilg) :: shifts_occur      !< true if any fractions changed
     integer :: i, j, n, k
@@ -1067,8 +1067,8 @@ contains
     real, dimension(nilg) :: no3_lost           !< no3 that is transferred to bare
     real, dimension(nilg,ignd) :: litr_lost            !< litter that is transferred to bare
     real, dimension(nilg,ignd) :: soilc_lost           !< soilc that is transferred to bare
-    real :: tracerLitrLost(nilg,ignd)       !< tracer litter that is transferred to bare
-    real :: tracerSoilCLost(nilg,ignd)      !< tracer soilc that is transferred to bare
+    real :: tracerLitrLost(nilg,ignd)       !< tracer litter that is transferred to bare, 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracerSoilCLost(nilg,ignd)      !< tracer soilc that is transferred to bare, 14C: \f$ng ^{14}C/m^2\f$
     real, dimension(nilg) :: vgbiomas_temp        !< grid averaged vegetation biomass for internal checks, \f$kg c/m^2\f$
     real, dimension(nilg) :: nvgbiomas_temp       !< grid averaged vegetation N biomass for internal checks (\f$g N/m^2\f$)
     real, dimension(nilg) :: gavgltms_temp        !< grid averaged litter mass for internal checks, \f$kg c/m^2\f$

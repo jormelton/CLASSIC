@@ -88,9 +88,9 @@ contains
     real, intent(in) :: nrootmass(ilg,icc)      !< N root mass for individual PFTs (\f$g N/m^2\f$)
     real, intent(in) :: nrootmass_ns(ilg,icc)   !< N non-structural root mass for individual PFTs (\f$g N/m^2\f$)
     real, intent(in) :: nrootmass_s(ilg,icc)    !< N structural root mass for individual PFTs (\f$g N/m^2\f)
-    real, intent(in) :: tracerStemMass(:,:)  !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(in) :: tracerRootMass(:,:)  !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(in) :: tracerGLeafMass(:,:) !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
+    real, intent(in) :: tracerStemMass(:,:)  !< Tracer mass in the stem for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(in) :: tracerRootMass(:,:)  !< Tracer mass in the roots for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(in) :: tracerGLeafMass(:,:) !< Tracer mass in the green leaf pool for each of the CTEM pfts,14C: \f$ng ^{14}C/m^2\f$
     real, intent(in) :: ailcg(ilg,icc)    !< green or live lai
     real, intent(inout) :: grwtheff(ilg,icc) !< growth efficiency. change in biomass per year per unit max. lai (g c/m2)/(m2/m2)
     real, intent(inout) :: lystmmas(ilg,icc) !< stem mass at the end of last year
@@ -116,9 +116,9 @@ contains
     real, intent(out) :: glealtrm_s_n(ilg,icc)  !< N structural green leaf litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(out) :: geremort(ilg,icc) !< growth efficiency related mortality (1/day)
     real, intent(out) :: intrmort(ilg,icc) !< intrinsic mortality (1/day)
-    real, intent(out) :: tracerStemMort(ilg,icc) !< Tracer stem litter from mortality \f$tracer C units/m^2\f$
-    real, intent(out) :: tracerRootMort(ilg,icc) !< Tracer stem litter from mortality \f$tracer C units/m^2\f$
-    real, intent(out) :: tracerGLeafMort(ilg,icc) !< Tracer stem litter from mortality \f$tracer C units/m^2\f$
+    real, intent(out) :: tracerStemMort(ilg,icc) !< Tracer stem litter from mortality, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(out) :: tracerRootMort(ilg,icc) !< Tracer stem litter from mortality, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(out) :: tracerGLeafMort(ilg,icc) !< Tracer stem litter from mortality, 14C: \f$ng ^{14}C/m^2\f$
 
 
     integer :: i, j, k, n
@@ -308,8 +308,8 @@ contains
     real, intent(in)    :: rootltrm_ns_n(ilg,icc) !< N non-structural root litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(in)    :: rootltrm_s_n(ilg,icc)  !< N structural root litter generated due to mortality \f$(kg C/m^2)\f$
     real, intent(in)    :: rmatctem(:,:,:) !< fraction of roots for each of ctem's 9 pfts in each soil layer
-    real, intent(in) :: tracerStemMort(ilg,icc) !< Tracer stem litter from mortality \f$tracer C units/m^2\f$
-    real, intent(in) :: tracerRootMort(ilg,icc) !< Tracer stem litter from mortality \f$tracer C units/m^2\f$
+    real, intent(in) :: tracerStemMort(ilg,icc) !< Tracer stem litter from mortality14C: \f$ng ^{14}C/m^2\f$
+    real, intent(in) :: tracerRootMort(ilg,icc) !< Tracer stem litter from mortality14C: \f$ng ^{14}C/m^2\f$
     character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
                                       !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
                                       !! pools and fluxes. The simple tracer then requires that the tracer values in
@@ -345,12 +345,12 @@ contains
     real, intent(inout) :: ngleafmas_ns(:,:) !< N non-structural green leaf mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
     real, intent(inout) :: ngleafmas_s(:,:)  !< N structural green leaf mass for each of the 9 ctem pfts, \f$kg c/m^2\f$ 
     real, intent(inout) :: nbleafmas(:,:)   !< N brown leaf mass for each of the ctem pfts, \f$(kg C/m^2)\f$
-    real, intent(inout) :: tracerStemMass(:,:)  !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(inout) :: tracerRootMass(:,:)  !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(inout) :: tracerGLeafMass(:,:) !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerBLeafMass(:,:) !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerLitrMass(:,:,:)     !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-    real, intent(inout) :: tracerGLeafMort(ilg,icc) !< Tracer stem litter from mortality \f$tracer C units/m^2\f$
+    real, intent(inout) :: tracerStemMass(:,:)  !< Tracer mass in the stem for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerRootMass(:,:)  !< Tracer mass in the roots for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerGLeafMass(:,:) !< Tracer mass in the green leaf pool for each of the CTEM pfts,14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerBLeafMass(:,:) !< Tracer mass in the brown leaf pool for each of the CTEM pfts,14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerLitrMass(:,:,:)     !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerGLeafMort(ilg,icc) !< Tracer stem litter from mortality14C: \f$ng ^{14}C/m^2\f$
 
     integer :: k1, j, m, k2, i, k
 

@@ -107,17 +107,17 @@ contains
     real, intent(out) :: slaicgat(ilg,ican)
     real, intent(out) :: maxAnnualActLyrGAT(ilg)
     integer, intent(out) :: ipeatlandgat(ilg)
-    real, intent(out) :: tracermossCMassgat(ilg)      !< Tracer mass in moss biomass, \f$kg C/m^2\f$
-    real, intent(out) :: tracermossLitrMassgat(ilg)   !< Tracer mass in moss litter, \f$kg C/m^2\f$
-    real, intent(out) :: tracergLeafMassgat(ilg,icc)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(out) :: tracerbLeafMassgat(ilg,icc)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(out) :: tracerstemMassgat(ilg,icc)       !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(out) :: tracerrootMassgat(ilg,icc)       !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(out) :: tracerlitrMassgat(ilg,iccp2,ignd)       !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-    real, intent(out) :: tracersoilCMassgat(ilg,iccp2,ignd)      !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-    real, intent(out) :: tracerrothrlosgat(ilg,icc)      !< Tracer root death as crops are harvested, \f$(kg C/m^2)\f$
-    real, intent(out) :: tracerstmhrlosgat(ilg,icc)      !< Tracer stem harvest loss as crops are harvested, \f$(kg C/m^2)\f$
-    real, intent(out) :: tracerFlHrlossgat(ilg,icc)      !< Tracer fall & harvest loss for bdl dcd plants and crops, respectively, \f$tracer units/m^2/d\f$.
+    real, intent(out) :: tracermossCMassgat(ilg)      
+    real, intent(out) :: tracermossLitrMassgat(ilg)   
+    real, intent(out) :: tracergLeafMassgat(ilg,icc)  
+    real, intent(out) :: tracerbLeafMassgat(ilg,icc)  
+    real, intent(out) :: tracerstemMassgat(ilg,icc)   
+    real, intent(out) :: tracerrootMassgat(ilg,icc)   
+    real, intent(out) :: tracerlitrMassgat(ilg,iccp2,ignd)    
+    real, intent(out) :: tracersoilCMassgat(ilg,iccp2,ignd)   
+    real, intent(out) :: tracerrothrlosgat(ilg,icc)    
+    real, intent(out) :: tracerstmhrlosgat(ilg,icc)    
+    real, intent(out) :: tracerFlHrlossgat(ilg,icc)    
     real, intent(out) :: twarmmgat(ilg)
     real, intent(out) :: tcoldmgat(ilg)
     real, intent(out) :: gdd5gat(ilg)
@@ -179,17 +179,17 @@ contains
     real, intent(in) :: slaicrow(nlat,nmos,ican)
     real, intent(in) :: maxAnnualActLyrROT(nlat,nmos)
     integer, intent(in) ::  ipeatlandrow(nlat,nmos)
-    real, intent(in) :: tracermossCMassrot(nlat,nmos)     !< Tracer mass in moss biomass, \f$kg C/m^2\f$
-    real, intent(in) :: tracermossLitrMassrot(nlat,nmos)   !< Tracer mass in moss litter, \f$kg C/m^2\f$
-    real, intent(in) :: tracergLeafMassrot(nlat,nmos,icc)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(in) :: tracerbLeafMassrot(nlat,nmos,icc)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(in) :: tracerstemMassrot(nlat,nmos,icc)       !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(in) :: tracerrootMassrot(nlat,nmos,icc)       !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(in) :: tracerlitrMassrot(nlat,nmos,iccp2,ignd)       !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-    real, intent(in) :: tracersoilCMassrot(nlat,nmos,iccp2,ignd)      !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-    real, intent(in) :: tracerrothrlosrot(nlat,nmos,icc)      !< Tracer root death as crops are harvested, \f$(kg C/m^2)\f$
-    real, intent(in) :: tracerstmhrlosrot(nlat,nmos,icc)      !< Tracer stem harvest loss as crops are harvested, \f$(kg C/m^2)\f$
-    real, intent(in) :: tracerFlHrlossrot(nlat,nmos,icc)      !< Tracer fall & harvest loss for bdl dcd plants and crops, respectively, \f$tracer units/m^2/d\f$.
+    real, intent(in) :: tracermossCMassrot(nlat,nmos)    
+    real, intent(in) :: tracermossLitrMassrot(nlat,nmos) 
+    real, intent(in) :: tracergLeafMassrot(nlat,nmos,icc)
+    real, intent(in) :: tracerbLeafMassrot(nlat,nmos,icc)
+    real, intent(in) :: tracerstemMassrot(nlat,nmos,icc) 
+    real, intent(in) :: tracerrootMassrot(nlat,nmos,icc) 
+    real, intent(in) :: tracerlitrMassrot(nlat,nmos,iccp2,ignd) 
+    real, intent(in) :: tracersoilCMassrot(nlat,nmos,iccp2,ignd)
+    real, intent(in) :: tracerrothrlosrot(nlat,nmos,icc)     
+    real, intent(in) :: tracerstmhrlosrot(nlat,nmos,icc)     
+    real, intent(in) :: tracerFlHrlossrot(nlat,nmos,icc)     
     real, intent(in)  :: twarmmrow(nlat)
     real, intent(in)  :: tcoldmrow(nlat)
     real, intent(in)  :: gdd5row(nlat)
@@ -790,23 +790,23 @@ contains
                         peatSoilCgat(ilg), pddgat(ilg)
 
     ! allocated with nlat,nmos,...:
-    real, intent(out) :: tracermossCMassrot(nlat,nmos)     !< Tracer mass in moss biomass, \f$kg C/m^2\f$
-    real, intent(out) :: tracermossLitrMassrot(nlat,nmos)   !< Tracer mass in moss litter, \f$kg C/m^2\f$
-    real, intent(out) :: tracergLeafMassrot(nlat,nmos,icc)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(out) :: tracerbLeafMassrot(nlat,nmos,icc)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(out) :: tracerstemMassrot(nlat,nmos,icc)       !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(out) :: tracerrootMassrot(nlat,nmos,icc)       !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(out) :: tracerlitrMassrot(nlat,nmos,iccp2,ignd)       !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-    real, intent(out) :: tracersoilCMassrot(nlat,nmos,iccp2,ignd)      !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
+    real, intent(out) :: tracermossCMassrot(nlat,nmos)    
+    real, intent(out) :: tracermossLitrMassrot(nlat,nmos) 
+    real, intent(out) :: tracergLeafMassrot(nlat,nmos,icc)
+    real, intent(out) :: tracerbLeafMassrot(nlat,nmos,icc)
+    real, intent(out) :: tracerstemMassrot(nlat,nmos,icc) 
+    real, intent(out) :: tracerrootMassrot(nlat,nmos,icc) 
+    real, intent(out) :: tracerlitrMassrot(nlat,nmos,iccp2,ignd)
+    real, intent(out) :: tracersoilCMassrot(nlat,nmos,iccp2,ignd)
 
-    real, intent(in) :: tracermossCMassgat(ilg)      !< Tracer mass in moss biomass, \f$kg C/m^2\f$
-    real, intent(in) :: tracermossLitrMassgat(ilg)   !< Tracer mass in moss litter, \f$kg C/m^2\f$
-    real, intent(in) :: tracergLeafMassgat(ilg,icc)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(in) :: tracerbLeafMassgat(ilg,icc)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(in) :: tracerstemMassgat(ilg,icc)       !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(in) :: tracerrootMassgat(ilg,icc)       !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(in) :: tracerlitrMassgat(ilg,iccp2,ignd)       !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-    real, intent(in) :: tracersoilCMassgat(ilg,iccp2,ignd)      !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
+    real, intent(in) :: tracermossCMassgat(ilg)    
+    real, intent(in) :: tracermossLitrMassgat(ilg) 
+    real, intent(in) :: tracergLeafMassgat(ilg,icc)
+    real, intent(in) :: tracerbLeafMassgat(ilg,icc)
+    real, intent(in) :: tracerstemMassgat(ilg,icc) 
+    real, intent(in) :: tracerrootMassgat(ilg,icc) 
+    real, intent(in) :: tracerlitrMassgat(ilg,iccp2,ignd)   
+    real, intent(in) :: tracersoilCMassgat(ilg,iccp2,ignd)  
 
     integer, intent(in) :: nml
     integer, intent(in)  :: ilmos(ilg), jlmos(ilg) !     gather-scatter index arrays.

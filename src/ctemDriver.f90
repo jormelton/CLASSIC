@@ -285,11 +285,11 @@ contains
     real, dimension(ilg,icc), intent(inout) :: flhrloss     !< fall or harvest loss for deciduous trees and crops, respectively \f$(kg C/m^2)\f$
     real, dimension(ilg,icc), intent(inout) :: flhrloss_ns  !< fall or harvest loss for deciduous trees and crops, respectively, non-structural \f$(kg C/m^2)\f$
     real, dimension(ilg,icc), intent(inout) :: flhrloss_s   !< fall or harvest loss for deciduous trees and crops, respectively, structural \f$(kg C/m^2)\f$
-    real, dimension(ilg,icc), intent(inout) :: tracerFlHrLoss !< Tracer fall & harvest loss for bdl dcd plants and crops, respectively, \f$tracer units/m^2/d\f$.
+    real, dimension(ilg,icc), intent(inout) :: tracerFlHrLoss !< Tracer fall & harvest loss for bdl dcd plants and crops, respectively, 14C: \f$ng ^{14}C/m^2/d\f$.
     real, dimension(ilg,icc), intent(inout) :: stmhrlos     !< stem harvest loss for crops, \f$(kg C/m^2/d)\f$
     real, dimension(ilg,icc), intent(inout) :: rothrlos     !< root death as crops are harvested, \f$(kg C/m^2/d)\f$
-    real, dimension(ilg,icc), intent(inout) :: tracerStmhrlos !< tracer stem harvest loss for crops, \f$(tracer units/m^2/d)\f$
-    real, dimension(ilg,icc), intent(inout) :: tracerRothrlos !< tracer root death as crops are harvested, \f$(tracer units/m^2/d)\f$
+    real, dimension(ilg,icc), intent(inout) :: tracerStmhrlos !< tracer stem harvest loss for crops, 14C: \f$ng ^{14}C/m^2/d\f$
+    real, dimension(ilg,icc), intent(inout) :: tracerRothrlos !< tracer root death as crops are harvested, 14C: \f$ng ^{14}C/m^2/d\f$
     real, dimension(ilg,icc), intent(inout) :: grwtheff     !< growth efficiency. change in biomass per year per unit max. lai (\f$(kg C/m^2)\f$)/(m2/m2),
     !< for use in mortality subroutine
     real, dimension(ilg,icc), intent(inout) :: lystmmas     !< stem mass at the end of last year
@@ -304,14 +304,14 @@ contains
     real, dimension(ilg), intent(inout) :: peatdep          !< peat depth (m)
     real, intent(inout) :: peatSoilC(ilg)              !< Peat soil C pool (kgC/m2)
 
-    real, intent(inout) :: tracerGLeafMass(:,:)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerBLeafMass(:,:)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerStemMass(:,:)       !< Tracer mass in the stem for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerRootMass(:,:)       !< Tracer mass in the roots for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerLitrMass(:,:,:)     !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerSoilCMass(:,:,:)    !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-    real, intent(inout) :: tracerMossCMass(:)      !< Tracer mass in moss biomass, \f$kg C/m^2\f$
-    real, intent(inout) :: tracerMossLitrMass(:)   !< Tracer mass in moss litter, \f$kg C/m^2\f$
+    real, intent(inout) :: tracerGLeafMass(:,:)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerBLeafMass(:,:)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerStemMass(:,:)       !< Tracer mass in the stem for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerRootMass(:,:)       !< Tracer mass in the roots for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerLitrMass(:,:,:)     !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerSoilCMass(:,:,:)    !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerMossCMass(:)      !< Tracer mass in moss biomass, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerMossLitrMass(:)   !< Tracer mass in moss litter, 14C: \f$ng ^{14}C/m^2\f$
     real, dimension(ilg,icc), intent(inout) :: slai           !< storage/imaginary lai for phenology purposes
     real, dimension(ilg,icc), intent(inout) :: nppveg         !< NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     !
@@ -567,25 +567,25 @@ contains
     real :: ccost_nuptake(ilg,icc)!< carbon cost associated to active nitrogen uptake (\f$kg C/m^2\f$)
     real :: lfthrs(ilg,icc)       !< threshold lai for finding leaf status
 
-    real :: rmsTracer(ilg,icc)                !< Tracer maintenance respiration for stem for the CTEM pfts (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real :: rmrTracer(ilg,icc)                !< Tracer maintenance respiration for root for the CTEM pfts both (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real :: ltResTracer(ilg,iccp2,ignd)       !< Tracer fluxes for each pft: litter respiration for each pft + bare fraction
-    real :: sCResTracer(ilg,iccp2,ignd)       !< Tracer soil carbon respiration for the given sub-area in umol co2/m2.s, for ctem's pfts
-    real :: litResMossTracer(ilg)             !< Tracer moss litter respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real :: soCResPeatTracer(ilg)             !< Tracer heterotrophic repsiration from peat soil (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real :: tracerNPP(ilg,icc)                !< tracer NPP for individual pfts, (\f$tracer C units m^{-2} s^{-1}\f$)
+    real :: rmsTracer(ilg,icc)                !< Tracer maintenance respiration for stem (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real :: rmrTracer(ilg,icc)                !< Tracer maintenance respiration for root (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real :: ltResTracer(ilg,iccp2,ignd)       !< Tracer litter respiration for each pft + bare fraction (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real :: sCResTracer(ilg,iccp2,ignd)       !< Tracer soil carbon respiration for the given sub-area, 14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$
+    real :: litResMossTracer(ilg)             !< Tracer moss litter respiration (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real :: soCResPeatTracer(ilg)             !< Tracer heterotrophic repsiration from peat soil (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real :: tracerNPP(ilg,icc)                !< tracer NPP for individual pfts, (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
     real :: tracerLeafLitr(ilg,icc)           !< Tracer leaf litter generated by normal turnover, cold
-                                              !! and drought stress,and leaf fall/harvest, \f$tracer C units/m^2\f$
-    real :: tracerStemLitr(ilg,icc)           !< Tracer stem litter \f$tracer C units/m^2\f$
-    real :: tracerRootLitr(ilg,icc)           !< Tracer root litter \f$tracer C units/m^2\f$
+                                              !! and drought stress,and leaf fall/harvest,14C:  \f$ng ^{14}C/m^2\f$
+    real :: tracerStemLitr(ilg,icc)           !< Tracer stem litter14C:  \f$ng ^{14}C/m^2\f$
+    real :: tracerRootLitr(ilg,icc)           !< Tracer root litter14C:  \f$ng ^{14}C/m^2\f$
     real :: tracerReproCost(ilg,icc)          !< Tracer cost of making reproductive tissues, only non-zero when
-                                              !! NPP is positive (\f$tracer C units m^{-2} s^{-1}\f$)
-    real :: tracerStemMort(ilg,icc)           !< Tracer stem litter from mortality \f$tracer C units/m^2\f$
-    real :: tracerRootMort(ilg,icc)           !< Tracer stem litter from mortality \f$tracer C units/m^2\f$
-    real :: tracerGLeafMort(ilg,icc)          !< Tracer stem litter from mortality \f$tracer C units/m^2\f$
-    real :: tracerValue(ilg)                  !< Tracer CO2 value updated from the prepTracer subroutine, units vary (simple: ppm, 14C \f$\Delta ^{14}C\f$)
-    real :: tracerRML(ilg,icc)                !< Tracer leaf maintenance respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real :: tracerGPP(ilg,icc)                !< Tracer GPP (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+                                              !! NPP is positive (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real :: tracerStemMort(ilg,icc)           !< Tracer stem litter from mortality, 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracerRootMort(ilg,icc)           !< Tracer stem litter from mortality, 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracerGLeafMort(ilg,icc)          !< Tracer stem litter from mortality, 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracerValue(ilg)                  !< Tracer CO2 value updated from the prepTracer subroutine, (14C: 1E12* 14C/C ratio)
+    real :: tracerRML(ilg,icc)                !< Tracer leaf maintenance respiration (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real :: tracerGPP(ilg,icc)                !< Tracer GPP (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
     real :: glniemls(ilg,icc)                 !< green leaf nitrogen emission disturbance losses, \f$g N/m^2\f$
     real :: rtniemls(ilg,icc)                 !< root nitrogen emission disturbance losses, \f$g N/m^2\f$
     real :: stniemls(ilg,icc)                 !< stem nitrogen emission disturbance losses, \f$g N/m^2\f$
@@ -781,7 +781,7 @@ contains
     !!
     !! Find stem and root maintenance respiration in umol co2/m2/sec
     !! If the tracer is being calculated then we also determine the
-    !! tracer flux.
+    !! tracer flux (14C units are amol 14CO2/m2/s).
 
     call mainres(fcancmx, fc, stemmass, rootmass, & ! In
                  il1, il2, ilg, leapnow, & ! In
@@ -805,7 +805,7 @@ contains
                  gppveg, nppmosstep, nppveg, tracerNPP, tracerRML, tracerGPP) ! Out
 
     !! Find heterotrophic respiration rates (umol co2/m2/sec)
-    ! If tracer is being used then calculate the tracer fluxes.
+    ! If tracer is being used then calculate the tracer fluxes (14C: amol 14CO2/m2/s).
     call heterotrophicRespiration(il1, il2, ilg, ipeatland, fcancmx, & ! In
                                   litrmass, soilcmas, delzw, thpor, tbar, & ! In
                                   psisat, thliq, sort, bi, isand, thice, & ! In
@@ -823,6 +823,7 @@ contains
     !! Soil respiration is estimated as the sum of heterotrophic respiration and root maintenance respiration.
     !! For peatlands, we additionally add moss values to the grid (litter respiration
     !! and moss root respiration).
+
     call updatePoolsHetResp(il1, il2, ilg, fcancmx, ltresveg, scresveg, & ! In
                             ipeatland, fg, litresmoss, socres_peat, & ! In
                             sort, spinfast, rmrveg, rmr, leapnow, & ! In
@@ -832,7 +833,7 @@ contains
                             hetrsveg, litres, socres, hetrores, humtrsvg, soilresp, & ! Out
                             humiftrs, litrfallmoss, ltrestepmoss, &
                             humstepmoss, socrestep) ! Out
-                          
+
     !> Calculate NEP (net ecosystem productivity), difference between NPP and
     !! heterotrophic respiration, for each pft and tile
     call calcNEP(il1, il2, ilg, nppveg, hetrsveg, fg, npp, hetrores, & ! In
@@ -864,7 +865,7 @@ contains
                   radj, sort, fcancmx, & ! In
                   isand, THFC, THLW, ipeatland, dayl, dayl_max, & ! In
                   afrleaf, afrstem, afrroot, wtstatus, ltstatus) ! In/Out
-
+ 
     call updatePoolsAllocateRepro(il1, il2, ilg, sort, ailcg, lfstatus, nppveg, & ! In
                                   pftexist, gppveg, rmsveg, rmrveg, rmlveg, fcancmx, iday, & ! In
                                   useTracer, tracerNPP, rmsTracer, rmrTracer, tracerRML, tracerGPP, leapnow, & ! In
@@ -876,7 +877,7 @@ contains
                                   tracerRootMass, tracerBLeafMass, & ! In/Out
                                   reprocost, ntchlveg, ntchsveg, ntchrveg, & ! Out
                                   repro_cost_g, tracerReproCost) ! Out
-    
+ 
     !! The phenology subroutine determines leaf status for each pft and calculates leaf litter.
     !! the phenology subroutine uses soil temperature (tbar) and root temperature. however,
     !! since CTEM doesn't make the distinction between canopy over ground, and canopy over
@@ -927,7 +928,7 @@ contains
                              tracerGLeafMass, tracerBLeafMass, tracerLitrMass, & ! In/Out
                              tracerRootMass, tracerStemMass, & ! In/Out
                              tracerLeafLitr, tracerStemLitr, tracerRootLitr) ! In/Out 
-
+    
     !> Call the mortality subroutine which calculates mortality due to reduced growth and aging.
     !! Exogenous mortality due to fire and other disturbances and the subsequent litter
     !! that is generated is calculated in the disturb subroutine.
@@ -1097,7 +1098,8 @@ contains
                    re_alloc_s2l, re_alloc_r2l, re_alloc_sr2l)
 
       !> Check for mass balance for the tracer if the simple tracer is being used and
-      !! doTracerBalance is true.
+      !! doTracerBalance is true. If you are going to use the tracer, it is recommended
+      !! that you perform this check prior to any simulations with other tracers (14C, 13C)
       if (useTracer == 'Simple' .and. doTracerBalance) call checkTracerBalance(il1, il2)
 
     end if
@@ -1250,10 +1252,10 @@ contains
     real, intent(in) :: rmlmoss(:)        !< moss maintainance respiration -daily averaged C fluxes rates (umol/m2/s)
     real, intent(in) :: gppmoss(:)        !< moss GPP -daily averaged C fluxes rates (umol/m2/s)
     real, intent(in) :: gleafmas(:,:)     !< green leaf mass for each of the ctem pfts, \f$(kg C/m^2)\f$
-    real, intent(in) :: tracerGLeafMass(:,:) !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(in) :: tracerValue(:)       !< Tracer CO2 value read in from tracerCO2File, units vary (simple: ppm, 14C \f$\Delta ^{14}C\f$)
-    real, intent(in) :: rmsTracer(:,:)   !< Tracer maintenance respiration for stem for the CTEM pfts (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(in) :: rmrTracer(:,:)   !< Tracer maintenance respiration for root for the CTEM pfts both (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in) :: tracerGLeafMass(:,:) !< Tracer mass in the green leaf pool, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(in) :: tracerValue(:)       !< Tracer CO2 value read in from tracerCO2File, units vary (14C: 1E12* 14C/C ratio)
+    real, intent(in) :: rmsTracer(:,:)   !< Tracer maintenance respiration for stem for the CTEM pfts (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in) :: rmrTracer(:,:)   !< Tracer maintenance respiration for root for the CTEM pfts both (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
     real, intent(in) :: bnf_nat(ilg,icc) !< natural symbiotic biological nitrogen fixation for PFTs + bare soil, \f$g N m^{-2} day^{-1}\f$
     real, intent(in) :: bnf_ant(ilg,icc) !< anthropogenic symbiotic biological nitrogen fixation for PFTs + bare soil, \f$g N m^{-2} day^{-1}\f$
     real, intent(in) :: rootmass_ns(ilg,icc)  !< non-structural root mass for each of the ctem pfts, \f$(kg C/m^2)\f$
@@ -1275,9 +1277,9 @@ contains
     real, intent(out) :: armoss(ilg)      !< autotrophic respiration of moss (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real, intent(out) :: nppmosstep(ilg)  !< moss NPP (kgC/m2/timestep)
     real, intent(out) :: nppveg(ilg,icc)  !< NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(out) :: tracerNPP(ilg,icc) !< tracer NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(out) :: tracerRML(ilg,icc) !< Tracer leaf maintenance respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(out) :: tracerGPP(ilg,icc) !< Tracer GPP (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real, intent(out) :: tracerNPP(ilg,icc) !< tracer NPP for individual pfts, (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real, intent(out) :: tracerRML(ilg,icc) !< Tracer leaf maintenance respiration (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real, intent(out) :: tracerGPP(ilg,icc) !< Tracer GPP (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
 
     ! Local
     integer :: j,i
@@ -1286,8 +1288,8 @@ contains
     real :: rgmoss(ilg)          !< moss growth respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real :: rmveg(ilg,icc)       !<
     real :: frac                 !< temp var.
-    real :: tracerRG             !< Tracer growth respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real :: tracerRM             !<  Tracer total maintenance respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real :: tracerRG             !< Tracer growth respiration (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real :: tracerRM             !<  Tracer total maintenance respiration (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
 
     !--------
 
@@ -1356,25 +1358,19 @@ contains
         if (useTracer /= 'None') then
           !> Determine the NPP for the tracer. To find the value of rml for the tracer
           !! we need to scale the 'normal' rml value by the proportion of tracer to
-          !! 12C. Because the calculation of rml does not include leaf mass (only fpar
-          !! so by extention LAI), there is no simple means to calculate tracerRML.
-          ! if (gleafmas(i,j) > 0.) then
-          !   frac = tracerGLeafMass(i,j) / gleafmas(i,j)
-          ! else
-          !   frac = 0.
-          ! end if
- 
-          tracerRML(i,j) = rmlveg(i,j) * tracerValue(i) !  * frac  !FLAG Chceck on this idea.
+          !! 12C, if 14C it is in units of 1E12*14C/C ratio which gives the RML in
+          !! the amount of 14C. 
+          tracerRML(i,j) = rmlveg(i,j) * tracerValue(i) 
 
           tracerRM = tracerRML(i,j) + rmrTracer(i,j) + rmsTracer(i,j)
-
+        
           !> Now we can find the tracerGPP by multiplying the gppveg value by the
           !! tracerValue.
           tracerGPP(i,j) = gppveg(i,j) * tracerValue(i)
-
+          
           !> And from that calculate the tracerNPP, which is what we are needing.
           tracerNPP(i,j) = tracerGPP(i,j) - tracerRM
-
+          
         end if
 
         !> Now that we know maintenance respiration from leaf, stem, and root
@@ -1384,8 +1380,8 @@ contains
 
         nppveg(i,j) = nppveg(i,j) - rgveg(i,j)
 
-        if (useTracer /= 'None') tracerNPP(i,j) = nppveg(i,j) * tracerValue(i) ! FLAG!!! ! tracerGPP(i,j) - tracerRG
-
+        if (useTracer /= 'None') tracerNPP(i,j) =  tracerGPP(i,j) - tracerRG  
+        
         !> Calculate grid/tile-averaged rates of rm, rg, npp, and gpp
         rml(i) = rml(i) + fcancmx(i,j) * rmlveg(i,j)
         rms(i) = rms(i) + fcancmx(i,j) * rmsveg(i,j)

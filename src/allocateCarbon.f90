@@ -534,11 +534,11 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
     real, intent(in)    :: rmlveg(ilg,icc)    !< Leaf maintenance respiration per PFT (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real, dimension(ilg,icc), intent(in) :: fcancmx      !< max. fractional coverage of CTEM's pfts, but this can be
     !! modified by land-use change,and competition between pfts
-    real, intent(in) :: tracerNPP(ilg,icc)    !< tracer NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(in) :: tracerRMS(:,:)        !< Tracer maintenance respiration for stem for the CTEM pfts (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(in) :: tracerRMR(:,:)        !< Tracer maintenance respiration for root for the CTEM pfts both (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(in) :: tracerRML(:,:)        !< Tracer leaf maintenance respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(in) :: tracerGPP(ilg,icc)    !< Tracer GPP (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in) :: tracerNPP(ilg,icc)    !< tracer NPP for individual pfts, (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in) :: tracerRMS(:,:)        !< Tracer maintenance respiration for stem for the CTEM pfts (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in) :: tracerRMR(:,:)        !< Tracer maintenance respiration for root for the CTEM pfts both (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in) :: tracerRML(:,:)        !< Tracer leaf maintenance respiration (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in) :: tracerGPP(ilg,icc)    !< Tracer GPP (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
 
     real, intent(inout) :: lygleafmasmax(ilg,icc)  !< last year maximum of the gleafmas
     real, intent(inout) :: lystemmassmax(ilg,icc)  !< last year maximum of the stemmass
@@ -563,10 +563,10 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
     real, intent(inout) :: leafns2s(ilg,icc)     !< carbon flux from non-structural to structural leaf pool, \f$(kg C/m^2.day)\f$
     real, intent(inout) :: stemns2s(ilg,icc)     !< carbon flux from non-structural to structural stem pool, \f$(kg C/m^2.day)\f$
     real, intent(inout) :: rootns2s(ilg,icc)     !< carbon flux from non-structural to structural root pool, \f$(kg C/m^2.day)\f$
-    real, intent(inout) :: tracerStemMass(ilg,icc) !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(inout) :: tracerRootMass(ilg,icc) !< Tracer mass in the root for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(inout) :: tracerGLeafMass(ilg,icc) !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(inout) :: tracerBLeafMass(ilg,icc) !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
+    real, intent(inout) :: tracerStemMass(ilg,icc) !< Tracer mass in the stem for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerRootMass(ilg,icc) !< Tracer mass in the root for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerGLeafMass(ilg,icc) !< Tracer mass in the green leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerBLeafMass(ilg,icc) !< Tracer mass in the brown leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
 
     real, intent(out) :: reprocost(ilg,icc) !< Cost of making reproductive tissues, only non-zero when NPP is positive (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real, intent(out) :: ntchlveg(ilg,icc)  !< fluxes for each pft: Net change in leaf biomass, u-mol CO2/m2.sec
@@ -575,7 +575,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
     !! the net change is the difference between allocation and
     !! autotrophic respiratory fluxes,u-mol CO2/m2.sec
     real, intent(out) :: repro_cost_g(ilg)  !< Tile-level cost of making reproductive tissues, only non-zero when NPP is positive (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(out) :: tracerReproCost(ilg,icc)   !< Tracer cost of making reproductive tissues, only non-zero when NPP is positive
+    real, intent(out) :: tracerReproCost(ilg,icc)   !< Tracer cost of making reproductive tissues, only non-zero when NPP is positive (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
 
     ! Local
     integer :: i, j
@@ -585,13 +585,13 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
     real :: rmlvgstp(ilg,icc) !< Leaf maintenance respiration converted to units of \f$(kg C/m^2)\f$
     real :: rmsvgstp(ilg,icc) !< Stem maintenance respiration converted to units of \f$(kg C/m^2)\f$
     real :: rmrvgstp(ilg,icc) !< Root maintenance respiration converted to units of \f$(kg C/m^2)\f$
-    real :: tracerNPPstp      !< Tracer NPP converted to units of \f$(kg C/m^2)\f$
-    real :: tracerRMLstp      !< Tracer leaf maintenance respiration converted to units of \f$(kg C/m^2)\f$
-    real :: tracerRMSstp      !< Tracer stem maintenance respiration converted to units of \f$(kg C/m^2)\f$
-    real :: tracerRMRstp      !< Tracer root maintenance respiration converted to units of \f$(kg C/m^2)\f$
-    real :: ntchlTracer       !< tracer fluxes for each pft: Net change in leaf biomass, u-mol CO2/m2.sec
-    real :: ntchsTracer       !< tracer fluxes for each pft: Net change in stem biomass, u-mol CO2/m2.sec
-    real :: ntchrTracer       !< tracer fluxes for each pft: Net change in root biomass, u-mol CO2/m2.sec
+    real :: tracerNPPstp      !< Tracer NPP converted to units of, 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracerRMLstp      !< Tracer leaf maintenance respiration converted to units of 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracerRMSstp      !< Tracer stem maintenance respiration converted to units of 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracerRMRstp      !< Tracer root maintenance respiration converted to units of 14C: \f$ng ^{14}C/m^2\f$
+    real :: ntchlTracer       !< tracer fluxes for each pft: Net change in leaf biomass, amol 14CO2/m2.sec
+    real :: ntchsTracer       !< tracer fluxes for each pft: Net change in stem biomass, amol 14CO2/m2.sec
+    real :: ntchrTracer       !< tracer fluxes for each pft: Net change in root biomass, amol 14CO2/m2.sec
     real :: convertUnits      !< This converts the units from u-mol CO2/m2.sec to kg C/m^2
     real :: ns2t_l_ratio      !< ratio of non-structural to total C leaf pools
     real :: ns2t_s_ratio      !< ratio of non-structural to total C stem pools
@@ -635,7 +635,8 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
         rmrvgstp(i,j) = rmrveg(i,j) * convertUnits
 
         ! If a tracer is being used then also find the reprocost and
-        ! remove that from NPP. Convert units of respiration.
+        ! remove that from NPP. Convert units of respiration from amol 14CO2/m2/s
+        ! to nkg 14C/m2
         if (useTracer /= 'None') then
           tracerReproCost(i,j) = max(0., tracerNPP(i,j) * repro_fraction)
           tracerNPPstp = (tracerNPP(i,j) - tracerReproCost(i,j)) * convertUnits
@@ -823,7 +824,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
               rootmass_ns(i,j) = rootmass_ns(i,j)
               rootmass_s(i,j)  = rootmass_s(i,j) + ntchrveg(i,j)
            else if ((rootmass_s(i,j)+ntchrveg(i,j)) < 0.0 .and. abs(ntchrveg(i,j)) < zero) then
-              rootmass(i,j)    = rootmass(i,j)- ntchrveg(i,j)
+              rootmass(i,j)    = rootmass(i,j) - ntchrveg(i,j)
               ntchrveg(i,j)    = 0.0
               !rootmass_ns(i,j) = rootmass_ns(i,j)
               !rootmass_s(i,j)  = rootmass_s(i,j)
@@ -951,12 +952,16 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
 
             !Check if the nonstructural/structural changes caused the change in the 
             ! normal pools to be much different, and if so, correct.
-            chg = (temp / tracerGLeafMass(i,j)) - (oldvalleaf / gleafmas(i,j))
-            if (chg > zero) then 
-              ! The non-structural/structural shuffles have impacted the allocation. We
-              ! don't want to have to deal with NS/S with tracer so just adjust by the 
-              ! same proportional change.
-              tracerGLeafMass(i,j) = (tracerGLeafMass(i,j) - ntchlTracer) *  gleafmas(i,j) / oldvalleaf
+            if (tracerGLeafMass(i,j) > 0.) then 
+              chg = abs((temp / tracerGLeafMass(i,j)) - (oldvalleaf / gleafmas(i,j)))
+              if (chg > zero) then 
+                ! The non-structural/structural shuffles have impacted the allocation. We
+                ! don't want to have to deal with NS/S with tracer so just adjust by the 
+                ! same proportional change.
+                tracerGLeafMass(i,j) = (tracerGLeafMass(i,j) - ntchlTracer) *  gleafmas(i,j) / oldvalleaf
+              end if 
+            else 
+              tracerGLeafMass(i,j) = 0.
             end if 
           else 
             tracerGLeafMass(i,j) = 0.
@@ -968,11 +973,15 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
 
             !Check is the nonstructural/structural changes caused the change in the 
             ! normal pools to be much different, and if so, correct.
-            chg = (temp / tracerRootMass(i,j)) - (oldvalroot / rootmass(i,j))
-            
-            if (chg > zero) then 
-              tracerRootMass(i,j) = (tracerRootMass(i,j) - ntchrTracer) *  rootmass(i,j) / oldvalroot
-            end if
+            if (tracerRootMass(i,j) > 0.) then 
+              chg = abs((temp / tracerRootMass(i,j)) - (oldvalroot / rootmass(i,j)))
+              
+              if (chg > zero) then 
+                tracerRootMass(i,j) = (tracerRootMass(i,j) - ntchrTracer) *  rootmass(i,j) / oldvalroot
+              end if
+            else 
+              tracerRootMass(i,j) = 0.
+            end if 
           else
             tracerRootMass(i,j) = 0.
           end if 
@@ -983,11 +992,15 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
 
             !Check is the nonstructural/structural changes caused the change in the 
             ! normal pools to be much different, and if so, correct.
-            chg = (temp / tracerStemMass(i,j)) - (oldvalstem / stemmass(i,j))
+            if (tracerStemMass(i,j) > 0.) then
+              chg = abs((temp / tracerStemMass(i,j)) - (oldvalstem / stemmass(i,j)))
 
-            if (chg > zero) then 
-              tracerStemMass(i,j) = (tracerStemMass(i,j) - ntchsTracer) *  stemmass(i,j) / oldvalstem
-            end if
+              if (chg > zero) then 
+                tracerStemMass(i,j) = (tracerStemMass(i,j) - ntchsTracer) *  stemmass(i,j) / oldvalstem
+              end if
+            else 
+              tracerStemMass(i,j) = 0.
+            end if 
           else 
             tracerStemMass(i,j) = 0.
           end if 

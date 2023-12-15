@@ -12,12 +12,13 @@ module tracerModule
   public :: decay14C
   public :: fractionate13C
   public :: convertTracerUnits
+  public :: convertTracerOutput
   public :: checkTracerBalance
 
   ! Set to true if you want to check for tracer balance.
   ! NOTE: See the comments in the prepTracer header for how to set
   ! up run for this check.
-  logical :: doTracerBalance  = .true. !< Logical to determine if the tracer pool balance check is performed.
+  logical :: doTracerBalance  = .false. !< Logical to determine if the tracer pool balance check is performed.
 
 contains
 
@@ -65,22 +66,22 @@ contains
     integer, intent(in) :: il2 !< other variables: il2=ilg
     integer, intent(in) :: ilg !< number of grid cells in this latitude band.
 
-    real, intent(out) :: tracerValue(ilg) !< Temporary variable containing the tracer CO2 value to be used. Units vary.
-    real, intent(in) :: tracerCO2(:)      !< Tracer CO2 value read in from tracerCO2File, units vary (simple: ppm, 14C \f$\Delta ^{14}C\f$)
+    real, intent(out) :: tracerValue(ilg) !< Temporary variable containing the tracer CO2 value to be used. (14C: $f1E12 ^{14}C/C\$f)
+    real, intent(in) :: tracerCO2(:)      !< Tracer CO2 value read in from tracerCO2File, (simple: ppm, 14C: $f\Delta ^{14}C\$f)
 
     ! Local
     integer :: i, j, k
 
     ! Associate names with variables defined in derived types.
     associate( &
-    tracerGLeafMass   => tracer%gLeafMassgat,           & !< real(:,:): Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerBLeafMass   => tracer%bLeafMassgat,           & !< real(:,:): Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerStemMass    => tracer%stemMassgat,            & !< real(:,:): Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerRootMass    => tracer%rootMassgat,            & !< real(:,:): Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerLitrMass    => tracer%litrMassgat,            & !< real(:,:,:): Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerSoilCMass   => tracer%soilCMassgat,           & !< real(:,:,:): Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerMossCMass   => tracer%mossCMassgat,           & !< real(:): Tracer mass in moss biomass, \f$kg C/m^2\f$ 
-    tracerMossLitrMass => tracer%mossLitrMassgat,       & !< real(:): Tracer mass in moss litter, \f$kg C/m^2\f$ 
+    tracerGLeafMass   => tracer%gLeafMassgat,           & !< real(:,:): Tracer mass in the green leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerBLeafMass   => tracer%bLeafMassgat,           & !< real(:,:): Tracer mass in the brown leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerStemMass    => tracer%stemMassgat,            & !< real(:,:): Tracer mass in the stem for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerRootMass    => tracer%rootMassgat,            & !< real(:,:): Tracer mass in the roots for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerLitrMass    => tracer%litrMassgat,            & !< real(:,:,:): Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerSoilCMass   => tracer%soilCMassgat,           & !< real(:,:,:): Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerMossCMass   => tracer%mossCMassgat,           & !< real(:): Tracer mass in moss biomass, 14C:\f$ng ^14C/m^2\f$ 
+    tracerMossLitrMass => tracer%mossLitrMassgat,       & !< real(:): Tracer mass in moss litter, 14C:\f$ng ^14C/m^2\f$ 
     gleafmas_s        => vgat%gleafmas_s,               & !< real(:,:): Structural green leaf mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
     gleafmas_ns       => vgat%gleafmas_ns,              & !< real(:,:): Non-structural green leaf mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
     bleafmas          => vgat%bleafmas,                 & !< real(:,:): Brown leaf mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
@@ -135,38 +136,36 @@ contains
   !> Calculates the decay of \f$^{14}C\f$ in the tracer pools.
   !!
   !! Once a year we calculate the decay of \f$^{14}C\f$ in the tracer pools.
-  !! This calculation is only called if useTracer == 2.
+  !! This calculation is only called if useTracer == '14C'.
   !! If using spinfast to equilibrate the model we need to
   !! adjust the decay of 14C in the model soil C pool. Since
   !! spinfast increases the turnover time of soil C by the factor
   !! 1/spinfast, the 14C in the soils generated with a spinfast > 1
-  !! will be too young by the same factor. Following Koven et al .2013
-  !! \cite Koven2013-dd we adjust for that faster equilbration by
-  !! increasing the decay in the soil C tracer pool by spinfast.
+  !! will be too young by the same factor so we increase the decay proportionally
   !> @author Joe Melton
   subroutine decay14C (il1, il2)
 
-    use ctemStateVars, only : c_switch, iccp2, icc, tracer, ignd
-    use classicParams, only : lambda14C
+    use ctemStateVars, only : c_switch, iccp2, icc, tracer, ignd, vgat
+    use classicParams, only : lambda14C, zero
 
     implicit none
 
     integer, intent(in) :: il1 !< other variables: il1=1
     integer, intent(in) :: il2 !< other variables: il2=ilg
 
-    integer  :: i, j, k    ! counters
+    integer  :: i, j, k, l    ! counters
     real :: dfac    !< decay constant. \f$y^{-1}\f$
 
     ! Associate names with variables defined in derived types.
     associate( &
-    tracerGLeafMass   => tracer%gLeafMassgat,           & !< real(:,:): Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerBLeafMass   => tracer%bLeafMassgat,           & !< real(:,:): Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerStemMass    => tracer%stemMassgat,            & !< real(:,:): Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerRootMass    => tracer%rootMassgat,            & !< real(:,:): Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerLitrMass    => tracer%litrMassgat,            & !< real(:,:,:): Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerSoilCMass   => tracer%soilCMassgat,           & !< real(:,:,:): Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerMossCMass   => tracer%mossCMassgat,           & !< real(:): Tracer mass in moss biomass, \f$kg C/m^2\f$ 
-    tracerMossLitrMass => tracer%mossLitrMassgat,       & !< real(:): Tracer mass in moss litter, \f$kg C/m^2\f$ 
+    tracerGLeafMass   => tracer%gLeafMassgat,           & !< real(:,:): Tracer mass in the green leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$  
+    tracerBLeafMass   => tracer%bLeafMassgat,           & !< real(:,:): Tracer mass in the brown leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$  
+    tracerStemMass    => tracer%stemMassgat,            & !< real(:,:): Tracer mass in the stem for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$  
+    tracerRootMass    => tracer%rootMassgat,            & !< real(:,:): Tracer mass in the roots for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$  
+    tracerLitrMass    => tracer%litrMassgat,            & !< real(:,:,:): Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$  
+    tracerSoilCMass   => tracer%soilCMassgat,           & !< real(:,:,:): Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$  
+    tracerMossCMass   => tracer%mossCMassgat,           & !< real(:): Tracer mass in moss biomass, 14C: \f$ng ^{14}C/m^2\f$  
+    tracerMossLitrMass => tracer%mossLitrMassgat,       & !< real(:): Tracer mass in moss litter, 14C: \f$ng ^{14}C/m^2\f$  
     spinfast          => c_switch%spinfast              & !< integer: Set this to a higher number up to 10 to spin up 
                                                           !! soil carbon pool faster
     )
@@ -176,18 +175,59 @@ contains
     dfac = exp( - 1. / lambda14C)
 
     do i = il1,il2
-      tracerMossCMass = ((tracerMossCMass(i) + 1.) * dfac) - 1.
-      tracerMossLitrMass = ((tracerMossLitrMass(i) + 1.) * dfac) - 1.
+      if (tracerMossCMass(i) > zero) then
+        tracerMossCMass(i) = ((tracerMossCMass(i) + 1.) * dfac) - 1.
+      else 
+        tracerMossCMass(i) = 0.
+      end if 
+
+      if (tracerMossLitrMass(i) > zero) then 
+        tracerMossLitrMass(i) = ((tracerMossLitrMass(i) + 1.) * dfac) - 1.
+      else 
+        tracerMossLitrMass(i) = 0.
+      end if 
+
       do j = 1,iccp2
         if (j <= icc) then
-          tracerGLeafMass(i,j) = ((tracerGLeafMass(i,j) + 1.) * dfac) - 1.
-          tracerBLeafMass(i,j) = ((tracerBLeafMass(i,j) + 1.) * dfac) - 1.
-          tracerStemMass(i,j) = ((tracerStemMass(i,j) + 1.) * dfac) - 1.
-          tracerRootMass(i,j) = ((tracerRootMass(i,j) + 1.) * dfac) - 1.
+
+          if (tracerGLeafMass(i,j) > zero) then
+            tracerGLeafMass(i,j) = ((tracerGLeafMass(i,j) + 1.) * dfac) - 1.
+          else 
+            tracerGLeafMass(i,j) = 0.
+          end if 
+
+          if (tracerBLeafMass(i,j) > zero) then 
+            tracerBLeafMass(i,j) = ((tracerBLeafMass(i,j) + 1.) * dfac) - 1.
+          else 
+            tracerBLeafMass(i,j) = 0.
+          end if 
+
+          if (tracerStemMass(i,j) > zero) then
+            tracerStemMass(i,j) = ((tracerStemMass(i,j) + 1.) * dfac) - 1.
+          else 
+            tracerStemMass(i,j) = 0.
+          end if 
+
+          if (tracerRootMass(i,j) > zero) then
+            tracerRootMass(i,j) = ((tracerRootMass(i,j) + 1.) * dfac) - 1.
+          else 
+            tracerRootMass(i,j) = 0.
+          end if 
         end if
         do k = 1,ignd
-          tracerLitrMass(i,j,k) = ((tracerLitrMass(i,j,k) + 1.) * dfac) - 1.
-          tracerSoilCMass(i,j,k) = ((tracerSoilCMass(i,j,k) + 1.) * dfac * spinfast) - 1.
+          if (tracerLitrMass(i,j,k) > zero) then
+            tracerLitrMass(i,j,k) = ((tracerLitrMass(i,j,k) + 1.) * dfac) - 1.
+          else 
+            tracerLitrMass(i,j,k) = 0.
+          end if 
+
+          if (tracerSoilCMass(i,j,k) > zero) then
+            do l = 1,spinfast 
+              tracerSoilCMass(i,j,k) = ((tracerSoilCMass(i,j,k) + 1.) * dfac) - 1.
+            end do
+          else 
+            tracerSoilCMass(i,j,k) = 0.
+          end if 
         end do
       end do
     end do
@@ -239,6 +279,10 @@ contains
   !! The \f$^{14}C/C\f$ ratio, or \f$A_s\f$ can then be solved to be:
   !!
   !! \f$ A_s = 10^{-12}\left( \frac{\Delta ^{14}C}{1000} + 1 \right)\f$
+  !! 
+  !! However, to avoid issues due to numerical precision, we remove the \f$10^{-12}\f$ and
+  !! thus use \f$10^{12}^{14}C/C\f$ for all model calculations. This results in most quantities
+  !! being tracked in units of \f$ng ^{14}C m^{-2}\f$ and \f$amol ^{14}CO_{2} m^{-2} s^{-1}\f$.
   !!
   !! @author Joe Melton
   function convertTracerUnits (tracerco2conc)
@@ -266,12 +310,14 @@ contains
     case ('Simple') ! Simple tracer
 
       ! Simple tracer, no conversion of units needed.
-      convertTracerUnits = tracerco2conc
+      convertTracerUnits = tracerco2conc  
 
     case ('14C') ! 14C
 
       ! Incoming units expected are \Delta ^{14}C so need to convert to 14C/C ratio
-      convertTracerUnits = (tracerco2conc / 1000. + 1.) * 1E-12
+      ! We exclude the multiplication by 1E-12 for numerical precision and thus produce
+      ! 1E12 * 14C/C as our final units.
+      convertTracerUnits = (tracerco2conc / 1000. + 1.) !* 1E-12 <- this factor is purposefully left out.
 
     case ('13C') ! 13C
 
@@ -287,6 +333,72 @@ contains
 
     end associate
   end function convertTracerUnits
+  !! @}
+  ! -------------------------------------------------------
+  !> \ingroup tracermodule
+  !! @{
+  !> Converts the units of the tracers, depending on the tracer
+  !! being simulated, for writing to output files.
+  !!
+  !! If the tracer is a simple tracer, no conversion of units is needed.
+  !! If the tracer is \f$^{14}C\f$ then we undo the conversion from convertTracerUnits.
+  !!
+  !! @author Joe Melton
+  function convertTracerOutput (tracerVal,cPoolVal)
+
+    use ctemStateVars, only : c_switch, tracer
+
+    implicit none
+
+    real, allocatable       :: convertTracerOutput(:)
+    real, dimension(:), intent(in) :: tracerVal
+    real, dimension(:), intent(in) :: cPoolVal
+    integer :: counter, k
+
+    associate( &
+    useTracer         => c_switch%useTracer             & !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                                          !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                                          !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                                          !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                                          !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                                          !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
+    )
+
+    ! ------------------------
+
+    allocate(convertTracerOutput(size(tracerVal)))
+    counter = size(tracerVal)
+
+    select case (useTracer)
+
+    case ('Simple') ! Simple tracer
+
+      ! Simple tracer, no conversion of units needed.
+      convertTracerOutput = tracerVal  
+
+    case ('14C') ! 14C
+
+      ! Incoming units are 1E12 * 14C/C ratio so convert back to \Delta ^{14}C
+      do k = 1, counter
+        if (tracerVal(k) > 0. .and. cPoolVal(k) > 0.) then 
+          convertTracerOutput(k) = ((tracerVal(k) / cPoolVal(k)) - 1.) * 1000. 
+        end if 
+      end do
+
+    case ('13C') ! 13C
+
+      print * ,'convertTracerSoilOutput: Error, 13C not implemented (useTracer == 13C used)'
+      call errorHandler('tracer', 2)
+
+    case default
+
+      print * ,'Error,entered convertTracerSoilOutput with a non-valid useTracer value', useTracer
+      call errorHandler('tracer',1)
+
+    end select
+
+    end associate
+  end function convertTracerOutput
   !! @}
   ! -------------------------------------------------------
   !> \ingroup tracermodule
@@ -311,14 +423,14 @@ contains
     integer :: i, j, k
 
     associate( &
-    tracerGLeafMass   => tracer%gLeafMassgat,           & !< real(:,:): Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerBLeafMass   => tracer%bLeafMassgat,           & !< real(:,:): Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerStemMass    => tracer%stemMassgat,            & !< real(:,:): Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerRootMass    => tracer%rootMassgat,            & !< real(:,:): Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerLitrMass    => tracer%litrMassgat,            & !< real(:,:,:): Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerSoilCMass   => tracer%soilCMassgat,           & !< real(:,:,:): Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerMossCMass   => tracer%mossCMassgat,           & !< real(:): Tracer mass in moss biomass, \f$kg C/m^2\f$ 
-    tracerMossLitrMass => tracer%mossLitrMassgat,       & !< real(:): Tracer mass in moss litter, \f$kg C/m^2\f$ 
+    tracerGLeafMass   => tracer%gLeafMassgat,           & !< real(:,:): Tracer mass in the green leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$  
+    tracerBLeafMass   => tracer%bLeafMassgat,           & !< real(:,:): Tracer mass in the brown leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$  
+    tracerStemMass    => tracer%stemMassgat,            & !< real(:,:): Tracer mass in the stem for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$  
+    tracerRootMass    => tracer%rootMassgat,            & !< real(:,:): Tracer mass in the roots for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$  
+    tracerLitrMass    => tracer%litrMassgat,            & !< real(:,:,:): Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$  
+    tracerSoilCMass   => tracer%soilCMassgat,           & !< real(:,:,:): Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$  
+    tracerMossCMass   => tracer%mossCMassgat,           & !< real(:): Tracer mass in moss biomass, 14C: \f$ng ^{14}C/m^2\f$  
+    tracerMossLitrMass => tracer%mossLitrMassgat,       & !< real(:): Tracer mass in moss litter, 14C: \f$ng ^{14}C/m^2\f$  
     gleafmas_s        => vgat%gleafmas_s,               & !< real(:,:): Structural green leaf mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
     gleafmas_ns       => vgat%gleafmas_ns,              & !< real(:,:): Non-structural green leaf mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 
     bleafmas          => vgat%bleafmas,                 & !< real(:,:): Brown leaf mass for each of the CTEM PFTs, \f$kg c/m^2\f$ 

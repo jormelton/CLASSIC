@@ -60,9 +60,9 @@ contains
     real, intent(in) :: bi(:,:)            !< Brooks and Corey/Clapp and Hornberger b term
     real, intent(in) :: thice(:,:)         !< frozen moisture content of soil layers
     real, intent(in) :: fg(:)              !< fraction of bare ground []  
-    real, intent(in) :: tracerLitrMass(:,:,:)     !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-    real, intent(in) :: tracerSoilCMass(:,:,:)    !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$    
-    real, intent(in) :: tracerMossLitrMass(:)   !< Tracer mass in moss litter, \f$kg C/m^2\f$
+    real, intent(in) :: tracerLitrMass(:,:,:)     !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products,14C: \f$ng ^{14}C/m^2\f$
+    real, intent(in) :: tracerSoilCMass(:,:,:)    !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$   
+    real, intent(in) :: tracerMossLitrMass(:)   !< Tracer mass in moss litter, 14C: \f$ng ^{14}C/m^2\f$
     real, intent(in) :: wtable(:)          !< water table (m)
     real, intent(in) :: zbotw(:,:)         !< bottom of soil layers
     real, intent(in) :: peatdep(:)         !< peat depth (m)
@@ -74,10 +74,10 @@ contains
     real, intent(out) :: socres_peat(ilg)   !< heterotrophic repsiration from peat soil (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real, intent(out) :: resoxic(ilg)       !< oxic respiration from peat soil (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real, intent(out) :: resanoxic(ilg)     !< anoxic respiration from peat soil (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(out) :: ltResTracer(ilg,iccp2,ignd)  !< Tracer litter respiration over the given unvegetated sub-area in umol co2/m2.s TODO: Units 
-    real, intent(out) :: sCResTracer(ilg,iccp2,ignd)  !< Tracer soil C respiration over the given unvegetated sub-area in umol co2/m2.s TODO: Units
-    real, intent(out) :: litResMossTracer(ilg)    !< Tracer moss litter respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$) TODO: Units
-    real, intent(out) :: soCResPeatTracer(ilg)    !< Tracer heterotrophic repsiration from peat soil (\f$\mu mol CO_2 m^{-2} s^{-1}\f$) TODO: Units
+    real, intent(out) :: ltResTracer(ilg,iccp2,ignd)  !< Tracer litter respiration over the given unvegetated sub-area, 14C: \f$amol ^{14}CO2 m^{-2} s^{-1}\f$
+    real, intent(out) :: sCResTracer(ilg,iccp2,ignd)  !< Tracer soil C respiration over the given unvegetated sub-area, 14C: \f$amol ^{14}CO2 m^{-2} s^{-1}\f$
+    real, intent(out) :: litResMossTracer(ilg)    !< Tracer moss litter respiration, 14C: \f$amol ^{14}CO2 m^{-2} s^{-1}\f$
+    real, intent(out) :: soCResPeatTracer(ilg)    !< Tracer heterotrophic repsiration from peat soil, 14C: \f$amol ^{14}CO2 m^{-2} s^{-1}\f$
 
     ! Local
     real :: litrq10               !<
@@ -220,7 +220,7 @@ contains
         !! soil microbial population dynamics, pore-scale oxygen availability, mineral sorption,
         !! priming effects, and other unrepresented processes. This is following Lawrence et al.
         !! Enviro Res Lett 2015 \cite Lawrence2015-tj. We apply this for all soils.
-        reduceatdepth(i,j) = 1.0 ! exp(-zbotw(i,j) / r_depthredu) FLAG turned off for now.
+        reduceatdepth(i,j) = exp(-zbotw(i,j) / r_depthredu) 
         
       end do !il1, il2
     end do !ignd
@@ -351,14 +351,14 @@ contains
     real, dimension(ilg), intent(inout) :: socres_peat         !< soil C respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real, dimension(ilg), intent(out) :: resoxic         !< respiration rate of the oxic compartment (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real, dimension(ilg), intent(out) :: resanoxic       !< respiration rate of the oxic compartment (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(out) :: soCResPeatTracer(ilg)           !< Tracer heterotrophic repsiration from peat soil (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real, intent(out) :: soCResPeatTracer(ilg)           !< Tracer heterotrophic repsiration from peat soil (\f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
 
     !     internal variables
     integer :: i,j
     real :: Cso (ilg)            !< carbon mass in the oxic compartment (\f$kg C m^{-2}\f$)
     real :: Csa (ilg)            !< carbon mass in the anxic compartment (\f$kg C m^{-2}\f$)
-    ! real :: tracerCso (ilg)      !< Tracer carbon mass in the oxic compartment (\f$kg C m^{-2}\f$)
-    ! real :: tracerCsa (ilg)      !< Tracer carbon mass in the anxic compartment (\f$kg C m^{-2}\f$)
+    ! real :: tracerCso (ilg)      !< Tracer carbon mass in the oxic compartment (14C: \f$ng ^{14}C m^{-2}\f$)
+    ! real :: tracerCsa (ilg)      !< Tracer carbon mass in the anxic compartment (14C: \f$ng ^{14}C m^{-2}\f$)
     real :: fto(ilg)             !< temperature factor of the oxic soil respiration
     real :: fta(ilg)             !< temperature factor of the anoxic soil respiration
     real :: tsoilo(ilg)          !< average temperature in the oxic compartment(C)
@@ -596,10 +596,10 @@ contains
     real, intent(in) :: socres_peat(ilg)   !< heterotrophic repsiration from peat soil (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real, intent(in) :: rmrveg(ilg,icc)    !< Maintenance respiration for root for the CTEM pfts in u mol co2/m2. sec
     real, intent(in) :: rmr(ilg)           !< Root maintenance respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(in) :: ltResTracer(ilg,iccp2,ignd)  !< Tracer fluxes for each pft: litter respiration for each pft + bare fraction
-    real, intent(in) :: sCResTracer(ilg,iccp2,ignd)  !< Tracer soil carbon respiration for the given sub-area in umol co2/m2.s,for ctem's pfts
-    real, intent(in) :: litResMossTracer(ilg)    !< Tracer moss litter respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$) TODO: Units
-    real, intent(in) :: soCResPeatTracer(ilg)    !< Tracer heterotrophic repsiration from peat soil (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in) :: ltResTracer(ilg,iccp2,ignd)  !< Tracer litter respiration for each pft + bare fraction (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in) :: sCResTracer(ilg,iccp2,ignd)  !< Tracer soil carbon respiration for the given sub-area (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in) :: litResMossTracer(ilg)    !< Tracer moss litter respiration (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in) :: soCResPeatTracer(ilg)    !< Tracer heterotrophic repsiration from peat soil (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
 
     ! Updates
     real, intent(inout) :: litrmass (ilg,iccp2,ignd)  !< Litter mass for each of the CTEM pfts + bare + LUC product pools, \f$(kg C/m^2)\f$
@@ -607,9 +607,9 @@ contains
     real, intent(inout) :: Cmossmas(ilg)              !< Moss biomass C pool (kgC/m2)
     real, intent(inout) :: litrmsmoss(ilg)           !< Moss litter C (kgC/m2)
     real, intent(inout) :: peatSoilC(ilg)              !< Peat soil C pool (kgC/m2)
-    real, intent(inout) :: tracerLitrMass(:,:,:)     !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-    real, intent(inout) :: tracerSoilCMass(:,:,:)    !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-    real, intent(inout) :: tracerMossCMass(:)      !< Tracer mass in moss biomass, \f$kg C/m^2\f$
+    real, intent(inout) :: tracerLitrMass(:,:,:)     !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerSoilCMass(:,:,:)    !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerMossCMass(:)      !< Tracer mass in moss biomass, 14C: \f$ng ^{14}C/m^2\f$
 
     ! Outputs
     real, intent(out) :: litrfallmoss(ilg)  !< moss litter fall (kgC/m2/timestep)
@@ -803,9 +803,10 @@ contains
   
             tracerSoilCMass(i,j,k) = tracerSoilCMass(i,j,k) + real(spinfast) &
                                             * (tracerhutrstep -  sCResTracer(i,j,k) * deltat / 963.62)
-  
-            if (litrmass(i,j,k) < zero) tracerLitrMass(i,j,k) = 0.0
-            if (soilcmas(i,j,k) < zero) tracerSoilCMass(i,j,k) = 0.0
+            
+            if (litrmass(i,j,k) < zero .or. tracerLitrMass(i,j,k) < zero) tracerLitrMass(i,j,k) = 0.0
+            if (soilcmas(i,j,k) < zero .or. tracerSoilCMass(i,j,k) < zero) tracerSoilCMass(i,j,k) = 0.0
+
           end if
         end do
       end do ! loop 430

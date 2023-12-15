@@ -581,12 +581,12 @@ contains
     real, dimension(nilg,icc), intent(inout) :: rootmass_s  !< root mass for each of the 9 ctem pfts, kg c/m2
     real, dimension(nilg,iccp2,ignd), intent(inout) :: litrmass  !< litter mass for each of the 9 ctem pfts + bare, kg c/m2 
     real, dimension(nilg,iccp2,ignd), intent(inout) :: soilcmas  !< soil carbon mass for each of the 9 ctem pfts + bare, kg c/m2 
-    real, intent(inout) :: tracerGLeafMass(:,:)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerBLeafMass(:,:)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerStemMass(:,:)       !< Tracer mass in the stem for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerRootMass(:,:)       !< Tracer mass in the roots for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerLitrMass(:,:,:)     !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerSoilCMass(:,:,:)    !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
+    real, intent(inout) :: tracerGLeafMass(:,:)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, 14C: \f$nkg ^{14}C/m^2\f$
+    real, intent(inout) :: tracerBLeafMass(:,:)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, 14C: \f$nkg ^{14}C/m^2\f$
+    real, intent(inout) :: tracerStemMass(:,:)       !< Tracer mass in the stem for each of the CTEM pfts, 14C: \f$nkg ^{14}C/m^2\f$
+    real, intent(inout) :: tracerRootMass(:,:)       !< Tracer mass in the roots for each of the CTEM pfts, 14C: \f$nkg ^{14}C/m^2\f$
+    real, intent(inout) :: tracerLitrMass(:,:,:)     !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$nkg ^{14}C/m^2\f$
+    real, intent(inout) :: tracerSoilCMass(:,:,:)    !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$nkg ^{14}C/m^2\f$
     real, dimension(nilg,icc), intent(inout) :: fcancmx     !< fractional coverage of ctem's 9 pfts
     real, dimension(nilg,icp1), intent(inout)  :: fcanmx    !< fractional coverage of class' 4 pfts
     real, dimension(nilg), intent(inout) :: vgbiomas    !< grid averaged vegetation biomass, kg c/m2
@@ -696,10 +696,10 @@ contains
     real, dimension(nilg) :: gavgputa
     real, dimension(nilg) :: gavgnpp
     real, dimension(nilg) :: pbarefra
-    real :: tracerGrSumLit(nilg,ignd)
-    real :: tracerGrSumSOC(nilg,ignd)
-    real :: tracerIncrLitr(nilg,iccp1,ignd)
-    real :: tracerIncrSolC(nilg,iccp1,ignd)
+    real :: tracerGrSumLit(nilg,ignd)  !14C: \f$nkg ^{14}C/m^2\f$
+    real :: tracerGrSumSOC(nilg,ignd)  !14C: \f$nkg ^{14}C/m^2\f$
+    real :: tracerIncrLitr(nilg,iccp1,ignd) !14C: \f$nkg ^{14}C/m^2\f$
+    real :: tracerIncrSolC(nilg,iccp1,ignd) !14C: \f$nkg ^{14}C/m^2\f$
 
     ! Model switches:
 
@@ -1276,10 +1276,10 @@ contains
                 tracerLitrMass(i,j,k) = tracerLitrMass(i,j,k) * term
                 tracerSoilCMass(i,j,k) = tracerSoilCMass(i,j,k) * term
               end if
-              if (useTracer /= 'None') then ! Now same operation for tracer
-                tracerIncrLitr(i,j,k) = 0.
-                tracerGrSumLit(i,k) = tracerGrSumLit(i,k) + tracerIncrLitr(i,j,k)
-              end if
+              ! if (useTracer /= 'None') then ! Now same operation for tracer
+              !   tracerIncrLitr(i,j,k) = 0.
+              !   tracerGrSumLit(i,k) = tracerGrSumLit(i,k) + tracerIncrLitr(i,j,k)
+              ! end if
             end do
             add2allo(i,j) = 0.
 

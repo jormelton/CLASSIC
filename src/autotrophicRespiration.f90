@@ -71,10 +71,10 @@ contains
     real, intent(inout) :: rmsveg(ilg,icc)   !< Maintenance respiration for stem for the CTEM pfts (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real, intent(inout) :: rmrveg(ilg,icc)   !< Maintenance respiration for root for the CTEM pfts (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
 
-    real, intent(in) :: tracerStemMass(:,:)  !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(in) :: tracerRootMass(:,:)  !< Tracer mass in the root for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(out) :: rmsTracer(ilg,icc)  !< Tracer maintenance respiration for stem for the CTEM pfts (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(out) :: rmrTracer(ilg,icc)  !< Tracer maintenance respiration for root for the CTEM pfts both (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in) :: tracerStemMass(:,:)  !< Tracer mass in the stem for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(in) :: tracerRootMass(:,:)  !< Tracer mass in the root for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(out) :: rmsTracer(ilg,icc)  !< Tracer maintenance respiration for stem for the CTEM pfts (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real, intent(out) :: rmrTracer(ilg,icc)  !< Tracer maintenance respiration for root for the CTEM pfts both (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
 
     real :: tempq10r(ilg,icc)
     real :: tempq10s(ilg)
@@ -190,7 +190,7 @@ contains
 
           if (useTracer /= 'None') then
             ! If our tracers are present then calculate the tracer flux values,
-            ! include here the conversion from  kg C/m2.day -> u mol CO2/m2.sec
+            ! include here the conversion from  ng 14C/m2.day -> amol 14CO2/m2.sec
             rmsTracer(i,j) = tracerStemMass(i,j) * livstmfr(i,j) * q10funcStem &
                               * (bsrtstem(sort(j)) / ldoy) * 963.62
 
@@ -217,7 +217,7 @@ contains
 
           if (useTracer /= 'None') then
             ! If our tracers are present then calculate the tracer flux values
-            ! include here the conversion from  kg C/m2.day -> u mol CO2/m2.sec
+            ! include here the conversion from  ng 14C/m2.day -> amol 14CO2/m2.sec
             rmrTracer(i,j) = tracerRootMass(i,j) * livrotfr(i,j) * q10funcRoot &
                               * (bsrtroot(sort(j))/ldoy) * 963.62
           end if
@@ -250,8 +250,8 @@ contains
                                     !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
                                     !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.   
     real, intent(in) :: nppveg      !< NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(in) :: tracerNPP   !< tracer NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(out) :: tracerRG   !< Tracer growth respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in) :: tracerNPP   !< tracer NPP for individual pfts, (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real, intent(out) :: tracerRG   !< Tracer growth respiration (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
     real, intent(out) :: rgveg      !< PFT level growth respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
   
     if (nppveg > zero) then

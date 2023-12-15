@@ -61,13 +61,13 @@
                                 ! the model responding to the newly dynamic peat depth.
                                 
     ! Model tracer 
-        useTracer = 0 ,     ! **NOT OPERATIONAL -> keep useTracer = 0.
-                            ! useTracer = 0, the tracer code is not used. 
-                            ! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the 
+        useTracer = 'None' ,! Options:
+                            ! useTracer = 'None', the tracer code is not used. 
+                            ! useTracer = 'Simple' turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the 
                             !               tracer values in the init_file and the tracerCO2file are set to meaningful values for the experiment being run.                         
-                            ! useTracer = 2 [Not implemented yet] means the tracer is 14C and will then call a 14C decay scheme. 
-                            ! useTracer = 3 [Not implemented yet] means the tracer is 13C and will then call a 13C fractionation scheme. 
-        tracerCO2file = ''  ! Tracer CO2 file, this file needs to be correctly chosen for the useTracer option. It uses the transientCO2 
+                            ! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme. 
+                            ! useTracer = '13C' [Not implemented yet] means the tracer is 13C and will then call a 13C fractionation scheme. 
+        tracerCO2file = '/space/hall5/sitestore/eccc/crd/ccrp/users/rjm001/projects/permafrostC/newInputs/processedDelta14CO2inAir.nc'  ! Tracer CO2 file, this file needs to be correctly chosen for the useTracer option. It uses the transientCO2 
                             ! and fixedYearCO2 switches to determine how it is read in.
 
     !CO2 switches:

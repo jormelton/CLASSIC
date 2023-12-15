@@ -2961,6 +2961,7 @@ contains
                                resetMonthEnd, ctem_mo, tracer
     use classicParams,  only : icc, iccp1, nmon, mmday, monthend, monthdays, iccp2, ignd, convertkgN, convertg2kg, convertkgC
     use outputManager,  only : writeOutput1D, consecDays
+    use tracerModule, only : convertTracerOutput
 
     implicit none
 
@@ -3376,14 +3377,14 @@ contains
     tltrstemrow       => vrot%tltrstem,                            & !< real, dimension(:,:,:) :
     tltrrootrow       => vrot%tltrroot,                            & !< real, dimension(:,:,:) :
 
-    tracerGLeafMassrot   => tracer%gLeafMassrot,                   & !< real, dimension(:,:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    tracerBLeafMassrot   => tracer%bLeafMassrot,                   & !< real, dimension(:,:,:) : Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    tracerStemMassrot    => tracer%stemMassrot,                    & !< real, dimension(:,:,:) : Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
-    tracerRootMassrot    => tracer%rootMassrot,                    & !< real, dimension(:,:,:) : Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
-    tracerLitrMassrot    => tracer%litrMassrot,                    & !< real, dimension(:,:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-    tracerSoilCMassrot   => tracer%soilCMassrot,                   & !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-    tracerMossCMassrot   => tracer%mossCMassrot,                   & !< real, dimension(:,:) : Tracer mass in moss biomass, \f$kg C/m^2\f$
-    tracerMossLitrMassrot => tracer%mossLitrMassrot,               & !< real, dimension(:,:) : Tracer mass in moss litter, \f$kg C/m^2\f$
+    tracerGLeafMassrot   => tracer%gLeafMassrot,                   & !< real, dimension(:,:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, 14C:\f$ng ^{14}C/m^2\f$
+    tracerBLeafMassrot   => tracer%bLeafMassrot,                   & !< real, dimension(:,:,:) : Tracer mass in the brown leaf pool for each of the CTEM pfts, 14C:\f$ng ^{14}C/m^2\f$
+    tracerStemMassrot    => tracer%stemMassrot,                    & !< real, dimension(:,:,:) : Tracer mass in the stem for each of the CTEM pfts, 14C:\f$ng ^{14}C/m^2\f$
+    tracerRootMassrot    => tracer%rootMassrot,                    & !< real, dimension(:,:,:) : Tracer mass in the roots for each of the CTEM pfts, 14C:\f$ng ^{14}C/m^2\f$
+    tracerLitrMassrot    => tracer%litrMassrot,                    & !< real, dimension(:,:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, 14C:\f$ng ^{14}C/m^2\f$
+    tracerSoilCMassrot   => tracer%soilCMassrot,                   & !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, 14C:\f$ng ^{14}C/m^2\f$
+    tracerMossCMassrot   => tracer%mossCMassrot,                   & !< real, dimension(:,:) : Tracer mass in moss biomass, 14C:\f$ng ^{14}C/m^2\f$
+    tracerMossLitrMassrot => tracer%mossLitrMassrot,               & !< real, dimension(:,:) : Tracer mass in moss litter, 14C:\f$ng ^{14}C/m^2\f$
 
     bnftotrow        => vrot%bnf_tot,                           & !< real, dimension(:,:,:)   :
     bnffreerow       => vrot%bnf_free,                          & !< real, dimension(:,:,:)   :
@@ -4504,11 +4505,10 @@ contains
             end if
 
             if (useTracer /= 'None') then
-              call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerGLeafMass' ,timeStamp,'cLeafTracer',[tracerGLeafMassrot(i,m,:)])
-              call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerStemMass' ,timeStamp,'cStemTracer',[tracerStemMassrot(i,m,:)])
-              call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerRootMass' ,timeStamp,'cRootTracer',[tracerRootMassrot(i,m,:)])
-              ! call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerLitrMass' ,timeStamp,'cLitterTracer',[tracerLitrMassrot(i,m,:)])
-              ! call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerSoilCMass' ,timeStamp,'cSoilTracer',[tracerSoilCMassrot(i,m,:)])
+              ! The tracer values are converted, if necessary, to units that are more comparable to observations.
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerGLeafMass' ,timeStamp,'cLeafTracer',[convertTracerOutput(tracerGLeafMassrot(i,m,:),gleafmas_mo(i,m,:))])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerStemMass' ,timeStamp,'cStemTracer',[convertTracerOutput(tracerStemMassrot(i,m,:),stemmass_mo(i,m,:))])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerRootMass' ,timeStamp,'cRootTracer',[convertTracerOutput(tracerRootMassrot(i,m,:),rootmass_mo(i,m,:))])
             end if
 
           end if
@@ -4685,9 +4685,10 @@ contains
 
     use classStateVars, only : class_rot
     use ctemStateVars,  only : ctem_tile_yr, vrot, ctem_grd_yr, c_switch, ctem_yr, &
-                               resetYearEnd, vgat
+                               resetYearEnd, vgat, tracer
     use classicParams,  only : icc, iccp1, iccp2, ignd, nlat, nmos, convertkgN, convertg2kg
     use outputManager,  only : writeOutput1D, consecDays
+    use tracerModule, only : convertTracerOutput
 
     implicit none
 
@@ -4737,7 +4738,13 @@ contains
     transientOBSWETF      => c_switch%transientOBSWETF,            & !< logical:
     fixedYearOBSWETF      => c_switch%fixedYearOBSWETF,            & !< integer:
     Ncycle_on             => c_switch%Ncycle_on,                   & !< logical:
-
+    useTracer             => c_switch%useTracer,                   & !< character(6): Switch for use of a model tracer. If useTracer is 'None' then the
+                                                                      !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                                                      !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                                                      !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                                                      !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                                                      !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
+    
     FAREROT => class_rot%FAREROT,                                  & !< real, dimension(:,:) : Fractional coverage of mosaic tile on modelled area
 
     laimaxg_yr          =>ctem_yr%laimaxg_yr,                      & !< real, dimension(:,:,:) :
@@ -4858,6 +4865,9 @@ contains
     nimmobil_nh4_yr     =>ctem_yr%nimmobil_nh4_yr,                 & !< real, dimension(:,:,:) :
     nimmobil_no3_yr     =>ctem_yr%nimmobil_no3_yr,                 & !< real, dimension(:,:,:) :
     fNnetland_yr        =>ctem_yr%fNnetland_yr,                    & !< real, dimension(:,:,:) :
+    tracerLitrMass_yr   => ctem_yr%tracerLitrMass_yr,              & !< real, dimension(:,:,:,:) : Tracer mass in the litter pool , 14C:\f$ng ^{14}C/m^2\f$
+    tracerSoilCMass_yr  => ctem_yr%tracerSoilCMass_yr,             & !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool, 14C:\f$ng ^{14}C/m^2\f$
+
 
     laimaxg_yr_t          =>ctem_tile_yr%laimaxg_yr_t,             & !< real, dimension(:,:) :
     c2n_l_yr_t            =>ctem_tile_yr%c2n_l_yr_t,               & !< real, dimension(:,:) :
@@ -4990,6 +5000,8 @@ contains
     nimmobil_nh4_yr_t   =>ctem_tile_yr%nimmobil_nh4_yr_t,          & !< real, dimension(:,:) :
     nimmobil_no3_yr_t   =>ctem_tile_yr%nimmobil_no3_yr_t,          & !< real, dimension(:,:) :
     fNnetland_yr_t      =>ctem_tile_yr%fNnetland_yr_t,             & !< real, dimension(:,:) :
+    tracerLitrMass_yr_t  => ctem_tile_yr%tracerLitrMass_yr_t,     & !< real, dimension(:,:,:) : Tracer mass in the litter pool ,14C:\f$ng ^{14}C/m^2\f$
+    tracerSoilCMass_yr_t => ctem_tile_yr%tracerSoilCMass_yr_t,    & !< real, dimension(:,:,:) : Tracer mass in the soil carbon pool, 14C:\f$ng ^{14}C/m^2\f$
 
     pftexistrow       => vrot%pftexist,                            & !< logical, dimension(:,:,:) :
     ccrow       => vrot%cc,                            & !< real, dimension(:,:,:) :
@@ -5086,6 +5098,15 @@ contains
     veghghtrow        => vrot%veghght,                             & !< real, dimension(:,:,:) :
     peatdeprow        => vrot%peatdep,                             & !< real, dimension(:,:) :
     peatSoilC        => vrot%peatSoilC,                            & !< real, dimension(:,:) :
+
+    tracerGLeafMassrot   => tracer%gLeafMassrot,                   & !< real, dimension(:,:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, 14C:\f$ng ^{14}C/m^2\f$
+    tracerBLeafMassrot   => tracer%bLeafMassrot,                   & !< real, dimension(:,:,:) : Tracer mass in the brown leaf pool for each of the CTEM pfts, 14C:\f$ng ^{14}C/m^2\f$
+    tracerStemMassrot    => tracer%stemMassrot,                    & !< real, dimension(:,:,:) : Tracer mass in the stem for each of the CTEM pfts, 14C:\f$ng ^{14}C/m^2\f$
+    tracerRootMassrot    => tracer%rootMassrot,                    & !< real, dimension(:,:,:) : Tracer mass in the roots for each of the CTEM pfts, 14C:\f$ng ^{14}C/m^2\f$
+    tracerLitrMassrot    => tracer%litrMassrot,                    & !< real, dimension(:,:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, 14C:\f$ng ^{14}C/m^2\f$
+    tracerSoilCMassrot   => tracer%soilCMassrot,                   & !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, 14C:\f$ng ^{14}C/m^2\f$
+    tracerMossCMassrot   => tracer%mossCMassrot,                   & !< real, dimension(:,:) : Tracer mass in moss biomass, 14C:\f$ng ^{14}C/m^2\f$
+    tracerMossLitrMassrot => tracer%mossLitrMassrot,               & !< real, dimension(:,:) : Tracer mass in moss litter, 14C:\f$ng ^{14}C/m^2\f$
 
     bnftotrow        => vrot%bnf_tot,                           & !< real, dimension(:,:,:)   :
     bnffreerow       => vrot%bnf_free,                          & !< real, dimension(:,:,:)   :
@@ -5271,7 +5292,10 @@ contains
     nimmobil_nh4_yr_g     =>ctem_grd_yr%nimmobil_nh4_yr_g,         & !< real, dimension(:) :
     nimmobil_no3_yr_g     =>ctem_grd_yr%nimmobil_no3_yr_g,         & !< real, dimension(:) :
     nvgbiomas_yr_g        =>ctem_grd_yr%nvgbiomas_yr_g,            & !< real, dimension(:) :
-    fNnetland_yr_g        =>ctem_grd_yr%fNnetland_yr_g             & !< real, dimension(:) :
+    fNnetland_yr_g        =>ctem_grd_yr%fNnetland_yr_g,            & !< real, dimension(:) :
+    tracerLitrMass_yr_g    => ctem_grd_yr%tracerLitrMass_yr_g,     & !< real, dimension(:,:) : Tracer mass in the litter pool, 14C:\f$ng ^{14}C/m^2\f$
+    tracerSoilCMass_yr_g   => ctem_grd_yr%tracerSoilCMass_yr_g     & !< real, dimension(:,:) : Tracer mass in the soil carbon pool, 14C:\f$ng ^{14}C/m^2\f$
+
     )
 
     !------------
@@ -5471,6 +5495,10 @@ contains
             soilcmas_yr(i,m,j,k) = soilcmasrow(i,m,j,k)
             totcmass_yr(i,m,j) = totcmass_yr(i,m,j) + litrmass_yr(i,m,j,k) &
                                                     + soilcmas_yr(i,m,j,k)
+            if (useTracer /= 'None') then
+              tracerLitrMass_yr(i,m,j,k) = tracerLitrMass_yr(i,m,j,k) + tracerLitrMassrot(i,m,j,k) 
+              tracerSoilCMass_yr(i,m,j,k) = tracerSoilCMass_yr(i,m,j,k) + tracerSoilCMassrot(i,m,j,k) 
+            end if
           end do
 
           if (Ncycle_on) then
@@ -5508,6 +5536,10 @@ contains
           litrmass_yr(i,m,iccp1,k) = litrmassrow(i,m,iccp1,k)
           soilcmas_yr(i,m,iccp1,k) = soilcmasrow(i,m,iccp1,k)
           totcmass_yr(i,m,iccp1) = totcmass_yr(i,m,iccp1) + litrmassrow(i,m,iccp1,k) + soilcmasrow(i,m,iccp1,k)
+          if (useTracer /= 'None') then
+            tracerLitrMass_yr(i,m,iccp1,k) = tracerLitrMass_yr(i,m,iccp1,k) + tracerLitrMassrot(i,m,iccp1,k)
+            tracerSoilCMass_yr(i,m,iccp1,k) = tracerSoilCMass_yr(i,m,iccp1,k) + tracerSoilCMassrot(i,m,iccp1,k) 
+          end if
         end do
         barefrac = 1.0
         if (Ncycle_on) then
@@ -5658,6 +5690,10 @@ contains
             soilcmas_yr_t(i,m,k) = soilcmas_yr_t(i,m,k) + soilcmas_yr(i,m,j,k) * fcancmxrow(i,m,j)
             litres_yr_t(i,m,k) = litres_yr_t(i,m,k) + litres_yr(i,m,j,k) * fcancmxrow(i,m,j)
             soilcres_yr_t(i,m,k) = soilcres_yr_t(i,m,k) + soilcres_yr(i,m,j,k) * fcancmxrow(i,m,j)
+            if (useTracer /= 'None') then
+              tracerLitrMass_yr_t(i,m,k) = tracerLitrMass_yr_t(i,m,k) + tracerLitrMass_yr(i,m,j,k) * fcancmxrow(i,m,j)
+              tracerSoilCMass_yr_t(i,m,k) = tracerSoilCMass_yr_t(i,m,k) + tracerSoilCMass_yr(i,m,j,k) * fcancmxrow(i,m,j)
+            end if
           end do
 
         end do ! j
@@ -5676,8 +5712,12 @@ contains
           soilcmas_yr_t(i,m,k) = soilcmas_yr_t(i,m,k) + soilcmas_yr(i,m,iccp1,k) * barefrac
           litres_yr_t(i,m,k) = litres_yr_t(i,m,k) + litres_yr(i,m,iccp1,k) * barefrac
           soilcres_yr_t(i,m,k) = soilcres_yr_t(i,m,k) + soilcres_yr(i,m,iccp1,k) * barefrac
-        totcmass_yr_t(i,m) = totcmass_yr_t(i,m) &
+          totcmass_yr_t(i,m) = totcmass_yr_t(i,m) &
                             + (litrmass_yr(i,m,iccp1,k) + soilcmas_yr(i,m,iccp1,k)) * barefrac
+          if (useTracer /= 'None') then
+            tracerLitrMass_yr_t(i,m,k) = tracerLitrMass_yr_t(i,m,k) + tracerLitrMass_yr(i,m,iccp1,k) * barefrac
+            tracerSoilCMass_yr_t(i,m,k) = tracerSoilCMass_yr_t(i,m,k) + tracerSoilCMass_yr(i,m,iccp1,k) * barefrac
+          end if
         end do
 
         hetrores_yr_t(i,m) = hetrores_yr_t(i,m) + hetrores_yr(i,m,iccp1) * barefrac
@@ -5735,6 +5775,10 @@ contains
           soilcmas_yr_g(i,k) = soilcmas_yr_g(i,k) + soilcmas_yr_t(i,m,k) * FAREROT(i,m)
           litres_yr_g(i,k) = litres_yr_g(i,k) + litres_yr_t(i,m,k) * FAREROT(i,m)
           soilcres_yr_g(i,k) = soilcres_yr_g(i,k) + soilcres_yr_t(i,m,k) * FAREROT(i,m)
+          if (useTracer /= 'None') then
+            tracerLitrMass_yr_g(i,k) = tracerLitrMass_yr_g(i,k) + tracerLitrMass_yr_t(i,m,k) * FAREROT(i,m)
+            tracerSoilCMass_yr_g(i,k) = tracerSoilCMass_yr_g(i,k) + tracerSoilCMass_yr_t(i,m,k) * FAREROT(i,m)
+          end if 
         end do
         vgbiomas_yr_g(i) = vgbiomas_yr_g(i) + vgbiomas_yr_t(i,m) * FAREROT(i,m)
         totcmass_yr_g(i) = totcmass_yr_g(i) + totcmass_yr_t(i,m) * FAREROT(i,m)
@@ -5983,6 +6027,15 @@ contains
       
       call writeOutput1D(lonLocalIndex,latLocalIndex,'litrMassPerLay_yr_g',timeStamp,'cLitterperlay',[litrmass_yr_g(i,:)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'soilCMasPerLay_yr_g',timeStamp,'cSoilperlay',[soilcmas_yr_g(i,:)])
+
+      if (useTracer /= 'None') then
+        ! The tracer units are converted, if necessary, to allow easier comparison with observations.
+        !call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerGLeafMass' ,timeStamp,'cLeafTracer',[tracerGLeafMassrot(i,m,:)])
+        !call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerStemMass' ,timeStamp,'cStemTracer',[tracerStemMassrot(i,m,:)])
+        !call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerRootMass' ,timeStamp,'cRootTracer',[tracerRootMassrot(i,m,:)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerLitrMass_yr' ,timeStamp,'cLitterTracer',[convertTracerOutput(tracerLitrMass_yr_g(i,:),litrmass_yr_g(i,:))])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerSoilCMass_yr' ,timeStamp,'cSoilTracer',[convertTracerOutput(tracerSoilCMass_yr_g(i,:),soilcmas_yr_g(i,:))])
+      end if
 
       ! Make the bulk litter and soil C pool and respiration temporary variables:
       bulkLitterCarbon_yr_g(1) = sum(litrmass_yr_g(i,:))
