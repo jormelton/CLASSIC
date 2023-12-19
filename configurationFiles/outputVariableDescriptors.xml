@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<variableSet type="CLASS" version="1.2" created="2023/9/11">
+<variableSet type="CLASS" version="1.2" created="2023/12/19">
     <group type="class">
         <variable id="0" includeBareGround="false" dormant="false">
             <standardName>Net Shortwave Surface Radiation</standardName>
@@ -150,6 +150,12 @@
             <longName>The mass of surface snow on the land portion of the grid cell divided by the land area in the grid cell reported as missing where the land fraction is 0 excludes snow on vegetation canopy or on sea ice.</longName>
             <shortName>snw</shortName>
             <defaultUnits>kg/m$^2$</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>snoacc_yr</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
@@ -433,6 +439,12 @@
             <shortName>tsl</shortName>
             <defaultUnits>K</defaultUnits>
             <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>tbaracc_yr</nameInCode>
+                <units>K</units>
+            </variant>
+            <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>layer</outputForm>
                 <nameInCode>tbaracc_mo</nameInCode>
@@ -673,6 +685,12 @@
             <shortName>snd</shortName>
             <defaultUnits>m</defaultUnits>
             <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>snd_yr</nameInCode>
+                <units>m</units>
+            </variant>
+            <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>snd_mo</nameInCode>
@@ -702,6 +720,12 @@
             <longName>Vegetation Canopy Temperature</longName>
             <shortName>tcs</shortName>
             <defaultUnits>$^\circ$C</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>tcanacc_yr</nameInCode>
+                <units>$^\circ$C</units>
+            </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
@@ -733,9 +757,21 @@
             <shortName>rsds</shortName>
             <defaultUnits>W/m$^2$</defaultUnits>
             <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>fsinacc_yr</nameInCode>
+                <units>W/m$^2$</units>
+            </variant>
+            <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>fsinacc_mo</nameInCode>
+                <units>W/m$^2$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>fsinacc</nameInCode>
                 <units>W/m$^2$</units>
             </variant>
             <variant>
@@ -751,6 +787,24 @@
             <shortName>rlds</shortName>
             <defaultUnits>W/m$^2$</defaultUnits>
             <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>flinacc_yr</nameInCode>
+                <units>W/m$^2$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>flinacc_mo</nameInCode>
+                <units>W/m$^2$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>flinacc</nameInCode>
+                <units>W/m$^2$</units>
+            </variant>
+            <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>fdl_hh</nameInCode>
@@ -762,6 +816,24 @@
             <longName>Wind speed at reference height</longName>
             <shortName>uvas</shortName>
             <defaultUnits>m/s</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>uvacc_yr</nameInCode>
+                <units>m/s</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>uvacc_mo</nameInCode>
+                <units>m/s</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>uvacc</nameInCode>
+                <units>m/s</units>
+            </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
@@ -775,6 +847,24 @@
             <shortName>huss</shortName>
             <defaultUnits>kg/kg</defaultUnits>
             <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>qaacc_yr</nameInCode>
+                <units>kg/kg</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>qaacc_mo</nameInCode>
+                <units>kg/kg</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>qaacc</nameInCode>
+                <units>kg/kg</units>
+            </variant>
+            <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>qa_hh</nameInCode>
@@ -786,6 +876,24 @@
             <longName>Air pressure at reference height</longName>
             <shortName>ps</shortName>
             <defaultUnits>Pa</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>presacc_yr</nameInCode>
+                <units>Pa</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>presacc_mo</nameInCode>
+                <units>Pa</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>presacc</nameInCode>
+                <units>Pa</units>
+            </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
@@ -967,6 +1075,12 @@
             <shortName>mrros</shortName>
             <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
             <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>ovracc_yr</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>ovracc_mo</nameInCode>
@@ -1020,6 +1134,12 @@
             <longName>Subsurface runoff (baseflow, not including interflow)</longName>
             <shortName>mrrob</shortName>
             <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>rofbacc_yr</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
@@ -1116,6 +1236,12 @@
             <longName>in each soil layer, the mass of water in all phases, including ice. Reported as "missing" for grid cells occupied entirely by "sea"</longName>
             <shortName>mrsol</shortName>
             <defaultUnits>kg m$^{-2}$</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>mrsol_yr</nameInCode>
+                <units>kg m$^{-2}$</units>
+            </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>layer</outputForm>
@@ -2132,6 +2258,12 @@
                 <nameInCode>litrmass_mo_t</nameInCode>
                 <units>kg/m$^2$</units>
             </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>litrmass_g</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
         </variable>
         <variable id="79" includeBareGround="true" dormant="false">
             <standardName>Carbon Mass in Model Soil Pool</standardName>
@@ -2172,6 +2304,12 @@
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>soilcmas_mo_t</nameInCode>
+                <units>kg/m$^2$​</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>soilcmas_g</nameInCode>
                 <units>kg/m$^2$​</units>
             </variant>
         </variable>
@@ -2738,6 +2876,18 @@
                 <nameInCode>litrMassPerLay_yr_g</nameInCode>
                 <units>kg/m$^2$​</units>
             </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>litrMassPerLay_d_t</nameInCode>
+                <units>kg/m$^2$​</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>layer</outputForm>
+                <nameInCode>litrMassPerLay_d_g</nameInCode>
+                <units>kg/m$^2$​</units>
+            </variant>
         </variable>
         <variable id="95" includeBareGround="true" dormant="true">
             <standardName>Carbon Mass in Model Soil Pool per layer</standardName>
@@ -2748,6 +2898,12 @@
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>layer</outputForm>
                 <nameInCode>soilCMasPerLay_yr_g</nameInCode>
+                <units>kg/m$^2$​</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>layer</outputForm>
+                <nameInCode>soilCMasPerLay_d_g</nameInCode>
                 <units>kg/m$^2$​</units>
             </variant>
         </variable>
@@ -3002,6 +3158,12 @@
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>emit_co2_mo_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>emit_co2_g</nameInCode>
                 <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
