@@ -3033,6 +3033,11 @@ contains
     rootmass_NS_mo         =>ctem_mo%rootmass_NS_mo,               & !< real, dimension(:,:,:) :
     rootmasss_mo          =>ctem_mo%rootmasss_mo,                  & !< real, dimension(:,:,:) :
     rootdpth_mo           =>ctem_mo%rootdpth_mo,                   & !< real, dimension(:,:,:) :
+    tracerStemMass_mo     =>ctem_mo%tracerStemMass_mo,             & !< real, dimension(:,:,:) :
+    tracerGLeafMass_mo    =>ctem_mo%tracerGLeafMass_mo,            & !< real, dimension(:,:,:) :
+    tracerRootMass_mo     =>ctem_mo%tracerRootMass_mo,             & !< real, dimension(:,:,:) :
+    tracerLitrMass_mo     =>ctem_mo%tracerLitrMass_mo,             & !< real, dimension(:,:,:,:) :
+    tracerSoilCMass_mo    =>ctem_mo%tracerSoilCMass_mo,            & !< real, dimension(:,:,:,:) :
     litrfallveg_mo        =>ctem_mo%litrfallveg_mo,                & !< real, dimension(:,:,:) :
     humiftrsveg_mo        =>ctem_mo%humiftrsveg_mo,                & !< real, dimension(:,:,:) :
     tltrleaf_mo           =>ctem_mo%tltrleaf_mo,                   & !< real, dimension(:,:,:) :
@@ -3161,6 +3166,11 @@ contains
     tltrleaf_mo_t         =>ctem_tile_mo%tltrleaf_mo_t,            & !< real, dimension(:,:) :
     tltrstem_mo_t         =>ctem_tile_mo%tltrstem_mo_t,            & !< real, dimension(:,:) :
     tltrroot_mo_t         =>ctem_tile_mo%tltrroot_mo_t,            & !< real, dimension(:,:) :
+    tracerStemMass_mo_t   =>ctem_tile_mo%tracerStemMass_mo_t,           & !< real, dimension(:,:) :
+    tracerGLeafMass_mo_t  =>ctem_tile_mo%tracerGLeafMass_mo_t,          & !< real, dimension(:,:) :
+    tracerRootMass_mo_t   =>ctem_tile_mo%tracerRootMass_mo_t,           & !< real, dimension(:,:) :
+    tracerLitrMass_mo_t   =>ctem_tile_mo%tracerLitrMass_mo_t,           & !< real, dimension(:,:,:) :
+    tracerSoilCMass_mo_t  =>ctem_tile_mo%tracerSoilCMass_mo_t,          & !< real, dimension(:,:,:) :
 
     npp_mo_t              =>ctem_tile_mo%npp_mo_t,                 & !< real, dimension(:,:) :
     gpp_mo_t              =>ctem_tile_mo%gpp_mo_t,                 & !< real, dimension(:,:) :
@@ -3446,6 +3456,12 @@ contains
     rootmasss_mo_g      =>ctem_grd_mo%rootmasss_mo_g,              & !< real, dimension(:) :
     litrmass_mo_g       =>ctem_grd_mo%litrmass_mo_g,               & !< real, dimension(:,:) :
     soilcmas_mo_g       =>ctem_grd_mo%soilcmas_mo_g,               & !< real, dimension(:,:) :
+    tracerStemMass_mo_g  =>ctem_grd_mo%tracerStemMass_mo_g,        & !< real, dimension(:) :
+    tracerGLeafMass_mo_g =>ctem_grd_mo%tracerGLeafMass_mo_g,       & !< real, dimension(:) :
+    tracerRootMass_mo_g  =>ctem_grd_mo%tracerRootMass_mo_g,        & !< real, dimension(:) :
+    tracerLitrMass_mo_g  =>ctem_grd_mo%tracerLitrMass_mo_g,        & !< real, dimension(:,:) :
+    tracerSoilCMass_mo_g =>ctem_grd_mo%tracerSoilCMass_mo_g,       & !< real, dimension(:,:) :
+
     nh4_mass_mo_g       =>ctem_grd_mo%nh4_mass_mo_g,               & !< real, dimension(:) :
     no3_mass_mo_g       =>ctem_grd_mo%no3_mass_mo_g,               & !< real, dimension(:) :
     ngleafmas_mo_g      =>ctem_grd_mo%ngleafmas_mo_g,              & !< real, dimension(:) :
@@ -3571,10 +3587,6 @@ contains
     nvgbiomas_mo_g      =>ctem_grd_mo%nvgbiomas_mo_g,               & !< real, dimension(:) :
     nstress_mo_g        =>ctem_grd_mo%nstress_mo_g                & !< real, dimension(:) :
     )
-
-
-    
-
 
     !> ------------
 
@@ -3790,7 +3802,16 @@ contains
               litrmass_mo(i,m,j,k) = litrmassrow(i,m,j,k)
               soilcmas_mo(i,m,j,k) = soilcmasrow(i,m,j,k)
               totcmass_mo(i,m,j) = totcmass_mo(i,m,j) + litrmassrow(i,m,j,k) + soilcmasrow(i,m,j,k)
+              if (useTracer /= 'None') then
+                tracerLitrMass_mo(i,m,j,k) = tracerLitrMassrot(i,m,j,k)
+                tracerSoilCMass_mo(i,m,j,k) = tracerSoilCMassrot(i,m,j,k)
+              end if 
             end do
+            if (useTracer /= 'None') then
+               tracerStemMass_mo(i,m,j) = tracerStemMassrot(i,m,j)
+               tracerGLeafMass_mo(i,m,j) = tracerGLeafMassrot(i,m,j)
+               tracerRootMass_mo(i,m,j) = tracerRootMassrot(i,m,j)
+            end if 
             if (Ncycle_on) then
                nh4_mass_mo(i,m,j) = nh4_massrow(i,m,j) * convertg2kg
                no3_mass_mo(i,m,j) = no3_massrow(i,m,j) * convertg2kg
@@ -3840,10 +3861,6 @@ contains
           !> Now find the per tile values:
           do j = 1,icc
             vgbiomas_mo_t(i,m) = vgbiomas_mo_t(i,m) + vgbiomas_mo(i,m,j) * fcancmxrow(i,m,j)
-            do k = 1,ignd
-              litrmass_mo_t(i,m,k) = litrmass_mo_t(i,m,k) + litrmass_mo(i,m,j,k) * fcancmxrow(i,m,j)
-              soilcmas_mo_t(i,m,k) = soilcmas_mo_t(i,m,k) + soilcmas_mo(i,m,j,k) * fcancmxrow(i,m,j)
-            end do
             gleafmas_mo_t(i,m) = gleafmas_mo_t(i,m) + gleafmas_mo(i,m,j) * fcancmxrow(i,m,j)
             gleafmas_NS_mo_t(i,m) = gleafmas_NS_mo_t(i,m) + gleafmas_NS_mo(i,m,j) * fcancmxrow(i,m,j)
             gleafmass_mo_t(i,m) = gleafmass_mo_t(i,m) + gleafmass_mo(i,m,j) * fcancmxrow(i,m,j)
@@ -3854,6 +3871,19 @@ contains
             rootmass_NS_mo_t(i,m) = rootmass_NS_mo_t(i,m) + rootmass_NS_mo(i,m,j) * fcancmxrow(i,m,j)
             rootmasss_mo_t(i,m) = rootmasss_mo_t(i,m) + rootmasss_mo(i,m,j) * fcancmxrow(i,m,j)
             totcmass_mo_t(i,m) = totcmass_mo_t(i,m) + totcmass_mo(i,m,j) * fcancmxrow(i,m,j)
+            do k = 1,ignd
+              litrmass_mo_t(i,m,k) = litrmass_mo_t(i,m,k) + litrmass_mo(i,m,j,k) * fcancmxrow(i,m,j)
+              soilcmas_mo_t(i,m,k) = soilcmas_mo_t(i,m,k) + soilcmas_mo(i,m,j,k) * fcancmxrow(i,m,j)
+              if (useTracer /= 'None') then
+                tracerLitrMass_mo_t(i,m,k) = tracerLitrMass_mo_t(i,m,k) + tracerLitrMass_mo(i,m,j,k) * fcancmxrow(i,m,j)
+                tracerSoilCMass_mo_t(i,m,k) = tracerSoilCMass_mo_t(i,m,k) + tracerSoilCMass_mo(i,m,j,k) * fcancmxrow(i,m,j)
+              end if 
+            end do
+            if (useTracer /= 'None') then 
+              tracerGLeafMass_mo_t(i,m) = tracerGLeafMass_mo_t(i,m) + tracerGLeafMass_mo(i,m,j) * fcancmxrow(i,m,j)
+              tracerStemMass_mo_t(i,m) = tracerStemMass_mo_t(i,m) + tracerStemMass_mo(i,m,j) * fcancmxrow(i,m,j)
+              tracerRootMass_mo_t(i,m) = tracerRootMass_mo_t(i,m) + tracerRootMass_mo(i,m,j) * fcancmxrow(i,m,j)
+            end if 
             if (Ncycle_on) then
               nh4_mass_mo_t(i,m) = nh4_mass_mo_t(i,m) + nh4_mass_mo(i,m,j) * fcancmxrow(i,m,j)
               no3_mass_mo_t(i,m) = no3_mass_mo_t(i,m) + no3_mass_mo(i,m,j) * fcancmxrow(i,m,j)
@@ -3900,10 +3930,6 @@ contains
 
           !> Now find the gridcell level values:
           vgbiomas_mo_g(i) = vgbiomas_mo_g(i) + vgbiomas_mo_t(i,m) * FAREROT(i,m)
-          do k = 1,ignd
-            litrmass_mo_g(i,k) = litrmass_mo_g(i,k) + litrmass_mo_t(i,m,k) * FAREROT(i,m)
-            soilcmas_mo_g(i,k) = soilcmas_mo_g(i,k) + soilcmas_mo_t(i,m,k) * FAREROT(i,m)
-          end do
           gleafmas_mo_g(i) = gleafmas_mo_g(i) + gleafmas_mo_t(i,m) * FAREROT(i,m)
           gleafmas_NS_mo_g(i) = gleafmas_NS_mo_g(i) + gleafmas_NS_mo_t(i,m) * FAREROT(i,m)
           gleafmass_mo_g(i) = gleafmass_mo_g(i) + gleafmass_mo_t(i,m) * FAREROT(i,m)
@@ -3914,6 +3940,19 @@ contains
           rootmass_NS_mo_g(i) = rootmass_NS_mo_g(i) + rootmass_NS_mo_t(i,m) * FAREROT(i,m)
           rootmasss_mo_g(i) = rootmasss_mo_g(i) + rootmasss_mo_t(i,m) * FAREROT(i,m)
           totcmass_mo_g(i) = totcmass_mo_g(i) + totcmass_mo_t(i,m) * FAREROT(i,m)
+          do k = 1,ignd
+            litrmass_mo_g(i,k) = litrmass_mo_g(i,k) + litrmass_mo_t(i,m,k) * FAREROT(i,m)
+            soilcmas_mo_g(i,k) = soilcmas_mo_g(i,k) + soilcmas_mo_t(i,m,k) * FAREROT(i,m)
+            if (useTracer /= 'None') then
+              tracerLitrMass_mo_g(i,k) = tracerLitrMass_mo_g(i,k) + tracerLitrMass_mo_t(i,m,k) * FAREROT(i,m)
+              tracerSoilCMass_mo_g(i,k) = tracerSoilCMass_mo_g(i,k) + tracerSoilCMass_mo_t(i,m,k) * FAREROT(i,m)
+            end if
+          end do
+          if (useTracer /= 'None') then 
+            tracerGLeafMass_mo_g(i) = tracerGLeafMass_mo_g(i) + tracerGLeafMass_mo_t(i,m) * FAREROT(i,m)
+            tracerStemMass_mo_g(i) = tracerStemMass_mo_g(i) + tracerStemMass_mo_t(i,m) * FAREROT(i,m)
+            tracerRootMass_mo_g(i) = tracerRootMass_mo_g(i) + tracerRootMass_mo_t(i,m) * FAREROT(i,m)
+          end if 
 
           ! Including the LUC product pools. They are per tile values and
           ! are assumed to occupy the whole tile. Only kept in layer 1.
@@ -4288,6 +4327,13 @@ contains
 
         call writeOutput1D(lonLocalIndex,latLocalIndex,'vcmax0_mo_g',timeStamp,'vcmax0',[vcmax0_mo_g(i)])
 
+        if (useTracer /= 'None') then
+          ! The tracer values are converted, if necessary, to units that are more comparable to observations.
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerGLeafMass_mo_g' ,timeStamp,'cLeafTracer',[convertTracerOutput(tracerGLeafMass_mo_g(:),gleafmas_mo_g(:))])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerStemMass_mo_g' ,timeStamp,'cStemTracer',[convertTracerOutput(tracerStemMass_mo_g(:),stemmass_mo_g(:))])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerRootMass_mo_g' ,timeStamp,'cRootTracer',[convertTracerOutput(tracerRootMass_mo_g(:),rootmass_mo_g(:))])
+        end if
+
         ! Make the bulk litter and soil C pool and respiration temporary variables:
         bulkLitterCarbon_mo_g(1) = sum(litrmass_mo_g(i,:))
         bulkSoilCarbon_mo_g(1) = sum(soilcmas_mo_g(i,:))
@@ -4506,9 +4552,9 @@ contains
 
             if (useTracer /= 'None') then
               ! The tracer values are converted, if necessary, to units that are more comparable to observations.
-              call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerGLeafMass' ,timeStamp,'cLeafTracer',[convertTracerOutput(tracerGLeafMassrot(i,m,:),gleafmas_mo(i,m,:))])
-              call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerStemMass' ,timeStamp,'cStemTracer',[convertTracerOutput(tracerStemMassrot(i,m,:),stemmass_mo(i,m,:))])
-              call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerRootMass' ,timeStamp,'cRootTracer',[convertTracerOutput(tracerRootMassrot(i,m,:),rootmass_mo(i,m,:))])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerGLeafMass_mo_p' ,timeStamp,'cLeafTracer',[convertTracerOutput(tracerGLeafMass_mo(i,m,:),gleafmas_mo(i,m,:))])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerStemMass_mo_p' ,timeStamp,'cStemTracer',[convertTracerOutput(tracerStemMass_mo(i,m,:),stemmass_mo(i,m,:))])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerRootMass_mo_p' ,timeStamp,'cRootTracer',[convertTracerOutput(tracerRootMass_mo(i,m,:),rootmass_mo(i,m,:))])
             end if
 
           end if

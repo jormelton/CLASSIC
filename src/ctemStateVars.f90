@@ -1121,6 +1121,11 @@ module ctemStateVars
     real, dimension(nlat,nmos,iccp1) :: nimmobil_no3_mo  !<
     real, dimension(nlat,nmos,iccp1) :: netnmineral_mo   !<
     real, dimension(nlat,nmos,iccp1) :: fNnetland_mo     !<
+    real, dimension(nlat,nmos,icc) :: tracerStemMass_mo    
+    real, dimension(nlat,nmos,icc) :: tracerGLeafMass_mo   
+    real, dimension(nlat,nmos,icc) :: tracerRootMass_mo    
+    real, dimension(nlat,nmos,iccp2,ignd) :: tracerLitrMass_mo    
+    real, dimension(nlat,nmos,iccp2,ignd) :: tracerSoilCMass_mo   
 
   end type ctem_monthly
 
@@ -1206,6 +1211,12 @@ module ctemStateVars
     real, dimension(nlat) :: cProduct_mo_g          !< Carbon in the LUC product pools (litter and soil C iccp2 position) \f$[kg C m^{-2}]\f$
     real, dimension(nlat) :: nProduct_mo_g          !< Nitrogen in the LUC product pools (litter and soil N iccp2 position) \f$[g N m^{-2}]\f$
     real, dimension(nlat) :: fProductDecomp_mo_g    !< Respiration of carbon from the LUC product pools (litter and soil C iccp2 position) \f$[kg C m^{-2} s^{-1}]\f$
+
+    real, dimension(nlat) :: tracerStemMass_mo_g    
+    real, dimension(nlat) :: tracerGLeafMass_mo_g  
+    real, dimension(nlat) :: tracerRootMass_mo_g    
+    real, dimension(nlat,ignd) :: tracerLitrMass_mo_g    
+    real, dimension(nlat,ignd) :: tracerSoilCMass_mo_g   
 
     ! allocated with nlat, ignd:
     real, dimension(nlat,ignd) :: litrmass_mo_g !<
@@ -1419,6 +1430,12 @@ module ctemStateVars
     real, dimension(nlat,nmos) :: nimmobil_no3_mo_t  !<
     real, dimension(nlat,nmos) :: netnmineral_mo_t!<
     real, dimension(nlat,nmos) :: fNnetland_mo_t     !<
+
+    real, dimension(nlat,nmos) :: tracerStemMass_mo_t    
+    real, dimension(nlat,nmos) :: tracerGLeafMass_mo_t   
+    real, dimension(nlat,nmos) :: tracerRootMass_mo_t    
+    real, dimension(nlat,nmos,ignd) :: tracerLitrMass_mo_t    
+    real, dimension(nlat,nmos,ignd) :: tracerSoilCMass_mo_t   
 
   end type ctem_tileavg_monthly
 
@@ -2121,6 +2138,13 @@ contains
       ctem_grd_mo%rootmasss_mo_g(i) = 0.0
       ctem_grd_mo%litrmass_mo_g(i,1:ignd)=0.0
       ctem_grd_mo%soilcmas_mo_g(i,1:ignd)=0.0
+
+      ctem_grd_mo%tracerStemMass_mo_g(i) = 0.0   
+      ctem_grd_mo%tracerGLeafMass_mo_g(i) = 0.0  
+      ctem_grd_mo% tracerRootMass_mo_g(i) = 0.0  
+      ctem_grd_mo%tracerLitrMass_mo_g(i,1:ignd)=0.0   
+      ctem_grd_mo%tracerSoilCMass_mo_g(i,1:ignd)=0.0 
+
       ctem_grd_mo%vgbiomas_mo_g(i) = 0.0
       ctem_grd_mo%totcmass_mo_g(i) = 0.0
       ctem_grd_mo%nh4_mass_mo_g(i) = 0.0
@@ -2157,6 +2181,13 @@ contains
         ctem_tile_mo%rootmasss_mo_t(i,m) = 0.0
         ctem_tile_mo%litrmass_mo_t(i,m,1:ignd)=0.0
         ctem_tile_mo%soilcmas_mo_t(i,m,1:ignd)=0.0
+      
+        ctem_tile_mo%tracerStemMass_mo_t(i,m) = 0.0
+        ctem_tile_mo%tracerGLeafMass_mo_t(i,m) = 0.0
+        ctem_tile_mo% tracerRootMass_mo_t(i,m) = 0.0
+        ctem_tile_mo%tracerLitrMass_mo_t(i,m,1:ignd)=0.0
+        ctem_tile_mo%tracerSoilCMass_mo_t(i,m,1:ignd)=0.0
+      
         ctem_tile_mo%vgbiomas_mo_t(i,m) = 0.0
         ctem_tile_mo%totcmass_mo_t(i,m) = 0.0
         ctem_tile_mo%nh4_mass_mo_t(i,m) = 0.0
@@ -2194,6 +2225,13 @@ contains
           ctem_mo%rootdpth_mo(i,m,j) = 0.0
           ctem_mo%litrmass_mo(i,m,j,1:ignd)=0.0
           ctem_mo%soilcmas_mo(i,m,j,1:ignd)=0.0
+
+          ctem_mo%tracerStemMass_mo(i,m,j) = 0.0
+          ctem_mo%tracerGLeafMass_mo(i,m,j) = 0.0
+          ctem_mo% tracerRootMass_mo(i,m,j) = 0.0
+          ctem_mo%tracerLitrMass_mo(i,m,j,1:ignd)=0.0
+          ctem_mo%tracerSoilCMass_mo(i,m,j,1:ignd)=0.0
+
           ctem_mo%vgbiomas_mo(i,m,j) = 0.0
           ctem_mo%totcmass_mo(i,m,j) = 0.0
           ctem_mo%nh4_mass_mo(i,m,j) = 0.0
@@ -2224,6 +2262,10 @@ contains
         ctem_mo%soilcmas_mo(i,m,iccp1,1:ignd)=0.0
         ctem_mo%litrmass_mo(i,m,iccp2,1:ignd)=0.0
         ctem_mo%soilcmas_mo(i,m,iccp2,1:ignd)=0.0
+        ctem_mo%tracerLitrMass_mo(i,m,iccp1,1:ignd)=0.0
+        ctem_mo%tracerSoilCMass_mo(i,m,iccp1,1:ignd)=0.0  
+        ctem_mo%tracerLitrMass_mo(i,m,iccp2,1:ignd)=0.0
+        ctem_mo%tracerSoilCMass_mo(i,m,iccp2,1:ignd)=0.0              
         ctem_mo%nh4_mass_mo(i,m,iccp1) = 0.0
         ctem_mo%no3_mass_mo(i,m,iccp1) = 0.0
         ctem_mo%nlitrmass_mo(i,m,iccp1)= 0.0
