@@ -791,6 +791,9 @@ module classStateVars
     real, dimension(nlat) :: ROFNACC_MO   !< Liquid water runoff from snowpack \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(nlat) :: ROFACC_MO    !< Total runoff from soil \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(nlat) :: PREACC_MO    !< Surface precipitation rate \f$[kg m^{-2} s^{-1}]\f$
+    real, dimension(nlat) :: PRESACC_MO   !< Surface air pressure [Pa]
+    real, dimension(nlat) :: QAACC_MO     !< Specific humidity at reference height \f$[kg kg^{-1} ]\f$ 
+    real, dimension(nlat) :: UVACC_MO     !< Wind speed \f$[m s^{-1} ]\f$
     real, dimension(nlat) :: EVAPACC_MO   !< Diagnosed total surface water vapour flux over modelled area \f$[kg m^{-2} s^{-1}]\f$
     real, dimension(nlat) :: TRANSPACC_MO !<
     real, dimension(nlat) :: TAACC_MO     !< Air temperature at reference height [K]
@@ -826,22 +829,32 @@ module classStateVars
     real, dimension(nlat) :: HFSACC_YR   !< Diagnosed total surface sensible heat flux over modelled area \f$[W m^{-2} ]\f$
     real, dimension(nlat) :: QEVPACC_YR  !< Diagnosed total surface latent heat flux over modelled area \f$[W m^{-2} ]\f$
     real, dimension(nlat) :: ROFACC_YR   !< Total runoff from soil \f$[kg m^{-2} s^{-1} ]\f$
+    real, dimension(nlat) :: ROFBACC_YR  !< Base flow from bottom of soil column \f$[kg m^{-2} s^{-1} ]\f$
+    real, dimension(nlat) :: OVRACC_YR   !< Overland flow from top of soil column \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(nlat) :: PREACC_YR   !< Surface precipitation rate \f$[kg m^{-2} s^{-1}]\f$
+    real, dimension(nlat) :: PRESACC_YR  !< Surface air pressure [Pa]
+    real, dimension(nlat) :: QAACC_YR    !< Specific humidity at reference height \f$[kg kg^{-1} ]\f$
+    real, dimension(nlat) :: UVACC_YR    !< Wind speed \f$[m s^{-1} ]\f$
     real, dimension(nlat) :: EVAPACC_YR  !< Diagnosed total surface water vapour flux over modelled area \f$[kg m^{-2} s^{-1}]\f$
     real, dimension(nlat) :: TRANSPACC_YR !<
     real, dimension(nlat) :: TAACC_YR    !< Air temperature at reference height [K]
+    real, dimension(nlat) :: TCANACC_YR  !< Vegetation canopy temperature [K]
     real, dimension(nlat) :: ACTLYR_YR
     real, dimension(nlat) :: ACTLYR_MIN_YR
     real, dimension(nlat) :: ACTLYR_MAX_YR
     real, dimension(nlat) :: FTABLE_YR
     real, dimension(nlat) :: FTABLE_MIN_YR
     real, dimension(nlat) :: FTABLE_MAX_YR
+    real, dimension(nlat) :: SNOACC_YR   !< Mass of snow pack \f$[kg m^{-2}]\f$
+    real, dimension(nlat) :: ZSNACC_YR   !< Depth of snow pack \f$[ m ]\f$
     real, dimension(nlat) :: ALTOTACC_YR !< Broadband albedo
     integer, dimension(nlat) :: altotcntr_yr !< Used to count the number of time steps with the sun above the horizon
 
     ! allocated with nlat,ignd:
     real, dimension(nlat,ignd) :: THLQACC_YR !< Volumetric liquid water content of soil layers \f$[kg m^{-2}]\f$ (accumulated for means)
     real, dimension(nlat,ignd) :: THICACC_YR !< Volumetric frozen water content of soil layers \f$[kg m^{-2}]\f$ (accumulated for means)
+    real, dimension(nlat,ignd) :: MRSOL_YR !< Total water content of soil layers \f$[kg m^{-2}]\f$ (accumulated for means)
+    real, dimension(nlat,ignd) :: TBARACC_YR !< Temperature of soil layers [K] (accumulated for means)
 
   end type class_moyr_output
 
@@ -884,6 +897,8 @@ contains
       class_out%ROFNACC_MO(I) = 0.
       class_out%ROFACC_MO(I) = 0.
       class_out%PREACC_MO(I) = 0.
+      class_out%PRESACC_MO(I) = 0.
+      class_out%QAACC_MO(I) = 0.
       class_out%EVAPACC_MO(I) = 0.
       class_out%TAACC_MO(I) = 0.
       class_out%ACTLYR_MO(I) = 0.
@@ -936,10 +951,16 @@ contains
       class_out%HFSACC_YR(I) = 0.
       class_out%QEVPACC_YR(I) = 0.
       class_out%ROFACC_YR(I) = 0.
+      class_out%ROFBACC_YR(I) = 0.
+      class_out%OVRACC_YR(I) = 0.
       class_out%PREACC_YR(I) = 0.
+      class_out%PRESACC_YR(I) = 0.
+      class_out%QAACC_YR(I) = 0.
+      class_out%UVACC_YR(I) = 0.
       class_out%EVAPACC_YR(I) = 0.
       class_out%TRANSPACC_YR(I) = 0.
       class_out%TAACC_YR(I) = 0.
+      class_out%TCANACC_YR(I) = 0.
       class_out%ALTOTACC_YR(I) = 0.
       class_out%altotcntr_yr(i) = 0
       class_out%ACTLYR_yr(I) = 0.
@@ -948,12 +969,16 @@ contains
       class_out%FTABLE_MIN_yr(I) = 100000.
       class_out%ACTLYR_MAX_yr(I) = 0.
       class_out%FTABLE_MAX_yr(I) = 0.
+      class_out%SNOACC_YR(I) = 0.
+      class_out%ZSNACC_YR(I) = 0.
       class_out%FSNOACC_MO(I) = 0.
       class_out%BCSNACC_MO(I) = 0.
 
       do J = 1,IGND
         class_out%THLQACC_YR(I,J) = 0.
         class_out%THICACC_YR(I,J) = 0.
+        class_out%MRSOL_YR(I,J) = 0.
+        class_out%TBARACC_YR(I,J) = 0.
       end do
     end do
 
@@ -1548,6 +1573,7 @@ contains
     print *, 'HTCROW ', class_rot%HTCROW
     print *, 'ITCTROT ', class_rot%ITCTROT
     print *, 'PREACC_M ', class_rot%PREACC_M
+    print *, 'PRESACC_M ', class_rot%PRESACC_M
     print *, 'QEVPACC_M ', class_rot%QEVPACC_M
     print *, 'HMFNACC_M ', class_rot%HMFNACC_M
     print *, 'ZSNACC_M ', class_rot%ZSNACC_M
@@ -1591,11 +1617,16 @@ contains
     print *, 'FSINACC_YR ', class_out%FSINACC_YR
     print *, 'HFSACC_YR ', class_out%HFSACC_YR
     print *, 'ROFACC_YR ', class_out%ROFACC_YR
+    print *, 'ROFBACC_YR ', class_out%ROFBACC_YR
+    print *, 'OVRACC_YR ', class_out%OVRACC_YR
     print *, 'EVAPACC_YR ', class_out%EVAPACC_YR
     print *, 'TAACC_YR ', class_out%TAACC_YR
+    print *, 'TCANACC_YR ', class_out%TCANACC_YR
     print *, 'ACTLYR_MIN_YR ', class_out%ACTLYR_MIN_YR
     print *, 'FTABLE_YR ', class_out%FTABLE_YR
     print *, 'FTABLE_MAX_YR ', class_out%FTABLE_MAX_YR
+    print *, 'SNOACC_YR ', class_out%SNOACC_YR
+    print *, 'ZSNACC_YR ', class_out%ZSNACC_YR
     print *, 'altotcntr_yr ', class_out%altotcntr_yr
     print *, 'THICACC_YR ', class_out%THICACC_YR
     print *, 'end class dump'
