@@ -440,7 +440,7 @@
             <defaultUnits>K</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
-                <outputForm>grid</outputForm>
+                <outputForm>layer</outputForm>
                 <nameInCode>tbaracc_yr</nameInCode>
                 <units>K</units>
             </variant>
@@ -1238,7 +1238,7 @@
             <defaultUnits>kg m$^{-2}$</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
-                <outputForm>grid</outputForm>
+                <outputForm>layer</outputForm>
                 <nameInCode>mrsol_yr</nameInCode>
                 <units>kg m$^{-2}$</units>
             </variant>

@@ -1759,7 +1759,7 @@ contains
       call writeOutput1D(lonLocalIndex,latLocalIndex,'wue_yr' ,timeStamp,'wue', [tovere])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'snoacc_yr' ,timeStamp,'snw', [SNOACC_YR(I)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'snd_yr'   ,timeStamp,'snd', [ZSNACC_YR(I)])
-        if (TCANACC_YR(I) > 0.01) then
+      if (TCANACC_YR(I) > 0.01) then
         TCN = TCANACC_YR(I) - TFREZ
       else
         TCN = 0.
