@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<variableSet type="CLASS" version="1.2" created="2023/12/19">
+<variableSet type="CLASS" version="1.2" created="2024/1/3">
     <group type="class">
         <variable id="0" includeBareGround="false" dormant="false">
             <standardName>Net Shortwave Surface Radiation</standardName>
@@ -1373,6 +1373,54 @@
                 <outputForm>grid</outputForm>
                 <nameInCode>fsno_hh</nameInCode>
                 <units>fraction</units>
+            </variant>
+        </variable>
+        <variable id="56" includeBareGround="false" dormant="false">
+            <standardName>Rainfall</standardName>
+            <longName>Rainfall</longName>
+            <shortName>rain</shortName>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>rpcpacc_yr</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>rpcpacc_mo</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>rpcpacc_d</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+        </variable>
+        <variable id="57" includeBareGround="false" dormant="false">
+            <standardName>Snowfall</standardName>
+            <longName>Snowfall</longName>
+            <shortName>snow</shortName>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>spcpacc_yr</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>spcpacc_mo</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>spcpacc_d</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
     </group>
