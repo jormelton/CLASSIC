@@ -718,6 +718,8 @@ module classStateVars
 
     ! allocated with nlat,nmos:
     real, dimension(nlat,nmos) :: PREACC_M              !< Surface precipitation rate \f$[kg m^{-2} s^{-1} ]\f$
+    real, dimension(nlat,nmos) :: SPCPACC_M             !< Snowfall rate \f$[kg m^{-2} s^{-1} ]\f$
+    real, dimension(nlat,nmos) :: RPCPACC_M             !< Rainfall rate \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(nlat,nmos) :: GTACC_M               !< Diagnosed effective surface black-body temperature [K]
     real, dimension(nlat,nmos) :: QEVPACC_M             !< Diagnosed total surface latent heat flux over modelled area \f$[W m^{-2} ]\f$
     real, dimension(nlat,nmos) :: HFSACC_M              !< Diagnosed total surface sensible heat flux over modelled area \f$[W m^{-2} ]\f$
@@ -791,6 +793,8 @@ module classStateVars
     real, dimension(nlat) :: ROFNACC_MO   !< Liquid water runoff from snowpack \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(nlat) :: ROFACC_MO    !< Total runoff from soil \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(nlat) :: PREACC_MO    !< Surface precipitation rate \f$[kg m^{-2} s^{-1}]\f$
+    real, dimension(nlat) :: SPCPACC_MO   !< Snowfall rate \f$[kg m^{-2} s^{-1} ]\f$
+    real, dimension(nlat) :: RPCPACC_MO   !< Rainfall rate \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(nlat) :: PRESACC_MO   !< Surface air pressure [Pa]
     real, dimension(nlat) :: QAACC_MO     !< Specific humidity at reference height \f$[kg kg^{-1} ]\f$ 
     real, dimension(nlat) :: UVACC_MO     !< Wind speed \f$[m s^{-1} ]\f$
@@ -832,6 +836,8 @@ module classStateVars
     real, dimension(nlat) :: ROFBACC_YR  !< Base flow from bottom of soil column \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(nlat) :: OVRACC_YR   !< Overland flow from top of soil column \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(nlat) :: PREACC_YR   !< Surface precipitation rate \f$[kg m^{-2} s^{-1}]\f$
+    real, dimension(nlat) :: SPCPACC_YR   !< Snowfall rate \f$[kg m^{-2} s^{-1} ]\f$
+    real, dimension(nlat) :: RPCPACC_YR   !< Rainfall rate \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(nlat) :: PRESACC_YR  !< Surface air pressure [Pa]
     real, dimension(nlat) :: QAACC_YR    !< Specific humidity at reference height \f$[kg kg^{-1} ]\f$
     real, dimension(nlat) :: UVACC_YR    !< Wind speed \f$[m s^{-1} ]\f$
@@ -897,6 +903,8 @@ contains
       class_out%ROFNACC_MO(I) = 0.
       class_out%ROFACC_MO(I) = 0.
       class_out%PREACC_MO(I) = 0.
+      class_out%SPCPACC_MO(I) = 0.
+      class_out%RPCPACC_MO(I) = 0.
       class_out%PRESACC_MO(I) = 0.
       class_out%QAACC_MO(I) = 0.
       class_out%EVAPACC_MO(I) = 0.
@@ -955,6 +963,8 @@ contains
       class_out%OVRACC_YR(I) = 0.
       class_out%PREACC_YR(I) = 0.
       class_out%PRESACC_YR(I) = 0.
+      class_out%SPCPACC_YR(I) = 0.
+      class_out%RPCPACC_YR(I) = 0.
       class_out%QAACC_YR(I) = 0.
       class_out%UVACC_YR(I) = 0.
       class_out%EVAPACC_YR(I) = 0.
@@ -1007,6 +1017,8 @@ contains
       do M = 1,NMTEST
 
         class_rot%PREACC_M(i,m) = 0.
+        class_rot%SPCPACC_M(i,m) = 0.
+        class_rot%RPCPACC_M(i,m) = 0.
         class_rot%GTACC_M(i,m) = 0.
         class_rot%QEVPACC_M(i,m) = 0.
         class_rot%HFSACC_M(i,m) = 0.
@@ -1573,6 +1585,8 @@ contains
     print *, 'HTCROW ', class_rot%HTCROW
     print *, 'ITCTROT ', class_rot%ITCTROT
     print *, 'PREACC_M ', class_rot%PREACC_M
+    print *, 'SPCPACC_M ', class_rot%SPCPACC_M
+    print *, 'RPCPACC_M ', class_rot%RPCPACC_M
     print *, 'PRESACC_M ', class_rot%PRESACC_M
     print *, 'QEVPACC_M ', class_rot%QEVPACC_M
     print *, 'HMFNACC_M ', class_rot%HMFNACC_M

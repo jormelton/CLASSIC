@@ -580,7 +580,7 @@ contains
   subroutine class_daily_aw (lonLocalIndex, latLocalIndex, iday, nltest, nmtest, ncount, nday, lastDOY, realyr)
 
     use classStateVars, only : class_rot, class_gat, resetAccVars
-    use classicParams,  only : ignd, sbc, delt, TFREZ
+    use classicParams,  only : ignd, sbc, delt, TFREZ, RHOW
     use outputManager,  only : writeOutput1D, consecDays
 
     implicit none
@@ -613,7 +613,9 @@ contains
     real, dimension(nltest) :: HFSACC  !< Diagnosed total surface sensible heat flux over modelled area \f$[W m^{-2} ]\f$
     real, dimension(nltest) :: HMFNACC !< Diagnosed energy associated with phase change of water in snow pack \f$[W m^{-2} ]\f$
     real, dimension(nltest) :: OVRACC  !< Overland flow from top of soil column \f$[kg m^{-2} ]\f$
-    real, dimension(nltest) :: PREACC  !< Surface precipitation rate \f$[kg m^{-2} ]\f$
+    real, dimension(nltest) :: PREACC  !< Surface precipitation rate \f$[kg m^{-2} s^{-1} ]\f$
+    real, dimension(nltest) :: SPCPACC !< Snowfall rate \f$[kg m^{-2} s^{-1} ]\f$
+    real, dimension(nltest) :: RPCPACC !< Rainfall rate \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(nltest) :: PRESACC !< Surface air pressure [Pa]
     real, dimension(nltest) :: QAACC   !< Specific humidity at reference height \f$[kg kg^{-1} ]\f$
     real, dimension(nltest) :: QEVPACC !< Diagnosed total surface latent heat flux over modelled area \f$[W m^{-2} ]\f$
@@ -657,6 +659,9 @@ contains
     FCS => class_gat%FCS,                               & !< real, dimension(:) : Subarea fractional coverage of modelled area - snow-covered ground under canopy  [ ] 
     FSSROW => class_rot%FSSROW,                         & !< real, dimension(:) : Shortwave radiation \f$[W m^{-2} ]\f$ 
     PREROW  => class_rot%PREROW,                        & !< real, dimension(:): Surface precipitation rate \f$[kg m^{-2}  s^{-1} ]\f$ 
+    SPCPROW  => class_rot%SPCPROW,                      & !< real, dimension(:): Snowfall rate \f$[m  s^{-1} ]\f$ 
+    RPCPROW  => class_rot%RPCPROW,                      & !< real, dimension(:): Rainfall rate \f$[m  s^{-1} ]\f$ 
+    RHSIROW => class_rot%RHSIROW,                       & !< real, dimension(:): Density of fresh snow \f$[kg m^{-3}]\f$
     PRESROW => class_rot%PRESROW,                       & !< real, dimension(:): Surface air pressure [Pa]
     FSVHROW => class_rot%FSVHROW,                       & !< real, dimension(:): Visible radiation incident on horizontal surface \f$[W m^{-2} ]\f$ 
     FSIHROW => class_rot%FSIHROW,                       & !< real, dimension(:): Near infrared shortwave radiation incident on a horizontal surface \f$[W m^{-2} ]\f$ 
@@ -705,6 +710,8 @@ contains
     ZPNDROT   => class_rot%ZPNDROT,                     & !< real, dimension(:,:) : Depth of ponded water [m]
     wtableROT => class_rot%wtableROT,                   & !< real, dimension(:,:) : Depth to water table [m]
     PREACC_M  => class_rot%PREACC_M,                    & !< real, dimension(:,:) : Surface precipitation rate \f$[kg m^{-2} ]\f$ (accumulated)
+    SPCPACC_M => class_rot%SPCPACC_M,                   & !< real, dimension(:,:) : Snowfall rate \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
+    RPCPACC_M => class_rot%RPCPACC_M,                   & !< real, dimension(:,:) : Rainfall rate \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
     GTACC_M   => class_rot%GTACC_M,                     & !< real, dimension(:,:) : Diagnosed effective surface black-body temperature [K] (accumulated)
     QEVPACC_M => class_rot%QEVPACC_M,                   & !< real, dimension(:,:) : Diagnosed total surface latent heat flux over modelled area \f$[W m^{-2} ]\f$ (accumulated)
     HFSACC_M  => class_rot%HFSACC_M,                    & !< real, dimension(:,:) : Diagnosed total surface sensible heat flux over modelled area \f$[W m^{-2} ]\f$ (accumulated)
@@ -764,6 +771,8 @@ contains
         end if
 
         PREACC_M(I,M) = PREACC_M(I,M) + PREROW(I)
+        SPCPACC_M(I,M) = SPCPACC_M(I,M) + SPCPROW(I) * RHSIROW(I)  ! snowfall rate * density of fresh snow
+        RPCPACC_M(I,M) = RPCPACC_M(I,M) + RPCPROW(I) * RHOW
         BCSNACC_M(I,M) = BCSNACC_M(I,M) + BCSNROW(I)
         GTACC_M(I,M) = GTACC_M(I,M) + GTROT(I,M)
         QEVPACC_M(I,M) = QEVPACC_M(I,M) + QEVPROT(I,M)
@@ -827,11 +836,13 @@ contains
       TRANSPACC(:) = 0.0 ; TSNOACC(:) = 0.0 ; UVACC(:) = 0.0 ;   WSNOACC(:) = 0.0 ; BCSNACC(:) = 0.0
       wtableACC(:) = 0.0 ; ALTOTACC(:) = 0.0 ; THLQACC(:,:) = 0.0 ; THICACC(:,:) = 0.0
       TBARACC(:,:) = 0.0 ; ZPNDACC(:) = 0.0 ;   ALSNOACC(:) = 0.0 ; ZSNACC(:) = 0.0
-      ACTLYRACC(:) = 0.0 ; TSURFACC(:) = 0.0
+      ACTLYRACC(:) = 0.0 ; TSURFACC(:) = 0.0 ; SPCPACC(:) = 0.0 ; RPCPACC(:) = 0.0 
 
       do I = 1,NLTEST
         do M = 1,NMTEST
           PREACC(I) = PREACC(I) + PREACC_M(I,M) * FAREROT(I,M)
+          SPCPACC(I) = SPCPACC(I) + SPCPACC_M(I,M) * FAREROT(I,M)
+          RPCPACC(I) = RPCPACC(I) + RPCPACC_M(I,M) * FAREROT(I,M)
           GTACC(I) = GTACC(I) + GTACC_M(I,M) * FAREROT(I,M)
           QEVPACC(I) = QEVPACC(I) + QEVPACC_M(I,M) * FAREROT(I,M)
           EVAPACC(I) = EVAPACC(I) + EVAPACC_M(I,M) * FAREROT(I,M)
@@ -927,6 +938,8 @@ contains
         call writeOutput1D(lonLocalIndex,latLocalIndex,'tsnoacc_d',timeStamp,'tsn', [TSNOACC(I)/REAL(NDAY)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'rhosacc_d',timeStamp,'snwdens', [RHOSACC(I)/REAL(NDAY)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'preacc_d',timeStamp,'pr', [PREACC(I)/REAL(NDAY)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'spcpacc_d',timeStamp,'snow', [SPCPACC(I)/REAL(NDAY)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'rpcpacc_d',timeStamp,'rain', [RPCPACC(I)/REAL(NDAY)])
         !call writeOutput1D(lonLocalIndex,latLocalIndex,'evapacc_d',timeStamp,'evspsbl', [EVAPACC(I)/REAL(NDAY)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'evspsbl_d',timeStamp,'evspsbl', [(CANOPYEVAP(I) + GROUNDEVAP(I) + TRANSPACC(I))/REAL(NDAY)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'groundevap_d',timeStamp,'evspsblsoi', [GROUNDEVAP(I)/REAL(NDAY)])
@@ -1153,7 +1166,7 @@ contains
   subroutine class_monthly_aw (lonLocalIndex, latLocalIndex, IDAY, realyr, NCOUNT, NDAY, nltest, nmtest, lastDOY)
 
     use classStateVars, only : class_out, resetClassMon, class_rot, class_gat
-    use classicParams,  only : nmon, monthend, nmos, ignd, SBC, DELT, TFREZ
+    use classicParams,  only : nmon, monthend, nmos, ignd, SBC, DELT, TFREZ, RHOW
     use outputManager,  only : writeOutput1D, consecDays
 
     implicit none
@@ -1228,6 +1241,9 @@ contains
     FSIHROW         => class_rot%FSIHROW,               & !< real, dimension(:): 
     TAROW           => class_rot%TAROW,                 & !< real, dimension(:): 
     PREROW          => class_rot%PREROW,                & !< real, dimension(:): 
+    SPCPROW         => class_rot%SPCPROW,               & !< real, dimension(:): Snowfall rate \f$[m  s^{-1} ]\f$ 
+    RPCPROW         => class_rot%RPCPROW,               & !< real, dimension(:): Rainfall rate \f$[m  s^{-1} ]\f$ 
+    RHSIROW         => class_rot%RHSIROW,               & !< real, dimension(:): Density of fresh snow \f$[kg m^{-3}]\f$
     PRESROW         => class_rot%PRESROW,               & !< real, dimension(:): Surface air pressure [Pa]
     QAROW           => class_rot%QAROW,                 & !< real, dimension(:): Specific humidity at reference height \f$[kg kg^{-1}]\f$
     UVROW           => class_rot%UVROW,                 & !< real, dimension(:): Wind speed at reference height \f$[m s^{-1} ]\f$
@@ -1255,6 +1271,8 @@ contains
     ROFNACC_MO        => class_out%ROFNACC_MO,          & !< real, dimension(:) : Liquid water rubnoff from snowpack \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
     ROFACC_MO         => class_out%ROFACC_MO,           & !< real, dimension(:) : Total runoff from soil \f$[kg m^{-2} s^{-1} ]\f$ 
     PREACC_MO         => class_out%PREACC_MO,           & !< real, dimension(:) : Surface precipitation rate \f$[kg m^{-2} s^{-1}]\f$ (accumulated)
+    SPCPACC_MO        => class_out%SPCPACC_MO,          & !< real, dimension(:,:) : Snowfall rate \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
+    RPCPACC_MO        => class_out%RPCPACC_MO,          & !< real, dimension(:,:) : Rainfall rate \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
     PRESACC_MO        => class_out%PRESACC_MO,          & !< real, dimension(:) : Surface air pressure [Pa] (accumulated)
     QAACC_MO          => class_out%QAACC_MO,            & !< real, dimension(:) : Specific humidity at reference height \f$[kg kg^{-1} ]\f$ (accumulated)
     UVACC_MO          => class_out%UVACC_MO,            & !< real, dimension(:) : Wind speed \f$[m s^{-1} ]\f$ (accumulated)
@@ -1337,6 +1355,8 @@ contains
       ROFNACC_MO(I) = ROFNACC_MO(I) + ROFNROT(I,M) * FAREROT(I,M)
       ROFACC_MO(I) = ROFACC_MO(I) + ROFROT(I,M) * FAREROT(I,M)
       PREACC_MO(I) = PREACC_MO(I) + PREROW(I) * FAREROT(I,M)
+      SPCPACC_MO(I) = SPCPACC_MO(I) + SPCPROW(I) * FAREROT(I,M) * RHSIROW(I)  ! snowfall rate * density of fresh snow
+      RPCPACC_MO(I) = RPCPACC_MO(I) + RPCPROW(I) * FAREROT(I,M) * RHOW
       PRESACC_MO(I) = PRESACC_MO(I) + PRESROW(I) * FAREROT(I,M)
       QAACC_MO(I) = QAACC_MO(I) + QAROW(I) * FAREROT(I,M)
       UVACC_MO(I) = UVACC_MO(I) + UVROW(I) * FAREROT(I,M)
@@ -1416,6 +1436,8 @@ contains
         ROFNACC_MO(I) = ROFNACC_MO(I) /real(NDMONTH)
         ROFACC_MO(I) = ROFACC_MO(I) /real(NDMONTH)
         PREACC_MO(I) = PREACC_MO(I) /real(NDMONTH)
+        SPCPACC_MO(I) = SPCPACC_MO(I) /real(NDMONTH)
+        RPCPACC_MO(I) = RPCPACC_MO(I) /real(NDMONTH)
         PRESACC_MO(I) = PRESACC_MO(I) /real(NDMONTH)
         QAACC_MO(I) = QAACC_MO(I) /real(NDMONTH)
         UVACC_MO(I) = UVACC_MO(I) /real(NDMONTH)
@@ -1465,6 +1487,8 @@ contains
         call writeOutput1D(lonLocalIndex,latLocalIndex,'rofbacc_mo' ,timeStamp,'mrrob', [ROFBACC_MO(I)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'rofacc_mo' ,timeStamp,'mrro', [ROFACC_MO(I)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'preacc_mo' ,timeStamp,'pr', [PREACC_MO(I)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'spcpacc_mo',timeStamp,'snow', [SPCPACC_MO(I)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'rpcpacc_mo',timeStamp,'rain', [RPCPACC_MO(I)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'presacc_mo' ,timeStamp,'ps', [PRESACC_MO(I)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'qaacc_mo' ,timeStamp,'huss', [QAACC_MO(I)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'uvacc_mo' ,timeStamp,'uvas', [UVACC_MO(I)])
@@ -1516,7 +1540,7 @@ contains
                               nltest, nmtest, lastDOY)
 
     use classStateVars, only : class_out, resetClassYr, class_rot
-    use classicParams,  only : nmon, monthend, nmos, ignd, SBC, DELT, TFREZ
+    use classicParams,  only : nmon, monthend, nmos, ignd, SBC, DELT, TFREZ, RHOW
     use outputManager,  only : writeOutput1D, consecDays
 
     implicit none
@@ -1565,6 +1589,9 @@ contains
     FSIHROW         => class_rot%FSIHROW,               & !< real, dimension(:):
     TAROW           => class_rot%TAROW,                 & !< real, dimension(:):
     PREROW          => class_rot%PREROW,                & !< real, dimension(:):
+    SPCPROW         => class_rot%SPCPROW,               & !< real, dimension(:): Snowfall rate \f$[m  s^{-1} ]\f$ 
+    RPCPROW         => class_rot%RPCPROW,               & !< real, dimension(:): Rainfall rate \f$[m  s^{-1} ]\f$ 
+    RHSIROW         => class_rot%RHSIROW,               & !< real, dimension(:): Density of fresh snow \f$[kg m^{-3}]\f$
     PRESROW         => class_rot%PRESROW,               & !< real, dimension(:):
     QAROW           => class_rot%QAROW,                 & !< real, dimension(:) : Specific humidity at reference height \f$[kg kg^{-1}]\f$
     UVROW           => class_rot%UVROW,                 & !< real, dimension(:): Wind speed at reference height \f$[m s^{-1} ]\f$
@@ -1588,6 +1615,8 @@ contains
     ROFBACC_YR        => class_out%ROFBACC_YR,          & !< real, dimension(:) : Base flow from bottom of soil column \f$[kg m^{-2} s^{-1} ]\f$
     OVRACC_YR         => class_out%OVRACC_YR,           & !< real, dimension(:) : Overland flow from top of soil column \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
     PREACC_YR         => class_out%PREACC_YR,           & !< real, dimension(:) :
+    SPCPACC_YR        => class_out%SPCPACC_YR,          & !< real, dimension(:,:) : Snowfall rate \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
+    RPCPACC_YR        => class_out%RPCPACC_YR,          & !< real, dimension(:,:) : Rainfall rate \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
     PRESACC_YR        => class_out%PRESACC_YR,          & !< real, dimension(:) :
     SNOACC_YR         => class_out%SNOACC_YR,           & !< real, dimension(:) : Mass of snow pack \f$[kg m^{-2} ]\f$
     ZSNACC_YR         => class_out%ZSNACC_YR,           & !< real, dimension(:) : Depth of snow pack \f$[ m ]\f$ 
@@ -1637,6 +1666,8 @@ contains
       ROFBACC_YR(I) = ROFBACC_YR(I) + ROFBROT(I,M) * FAREROT(I,M)
       OVRACC_YR(I) = OVRACC_YR(I) + ROFOROT(I,M) * FAREROT(I,M)
       PREACC_YR(I) = PREACC_YR(I) + PREROW(I) * FAREROT(I,M)
+      SPCPACC_YR(I) = SPCPACC_YR(I) + SPCPROW(I) * FAREROT(I,M) * RHSIROW(I)  ! snowfall rate * density of fresh snow
+      RPCPACC_YR(I) = RPCPACC_YR(I) + RPCPROW(I) * FAREROT(I,M) * RHOW
       PRESACC_YR(I) = PRESACC_YR(I) + PRESROW(I) * FAREROT(I,M)
       QAACC_YR(I) = QAACC_YR(I) + QAROW(I) * FAREROT(I,M)
       UVACC_YR(I) = UVACC_YR(I) + UVROW(I) * FAREROT(I,M)
@@ -1696,6 +1727,8 @@ contains
       ROFBACC_YR(I) = ROFBACC_YR(I)/(real(NDAY) * real(lastDOY))
       OVRACC_YR(I) = OVRACC_YR(I)/(real(NDAY) * real(lastDOY))
       PREACC_YR(I) = PREACC_YR(I)/(real(NDAY) * real(lastDOY))
+      SPCPACC_YR(I) = SPCPACC_YR(I)/(real(NDAY) * real(lastDOY))
+      RPCPACC_YR(I) = RPCPACC_YR(I)/(real(NDAY) * real(lastDOY))
       PRESACC_YR(I) = PRESACC_YR(I)/(real(NDAY) * real(lastDOY))
       QAACC_YR(I) = QAACC_YR(I)/(real(NDAY) * real(lastDOY))
       UVACC_YR(I) = UVACC_YR(I)/(real(NDAY) * real(lastDOY))
@@ -1739,6 +1772,8 @@ contains
       call writeOutput1D(lonLocalIndex,latLocalIndex,'rofbacc_yr' ,timeStamp,'mrrob', [ROFBACC_YR(i)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'ovracc_yr' ,timeStamp,'mrros', [OVRACC_YR(i)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'preacc_yr' ,timeStamp,'pr', [PREACC_YR(i)])
+      call writeOutput1D(lonLocalIndex,latLocalIndex,'spcpacc_yr',timeStamp,'snow', [SPCPACC_YR(i)])
+      call writeOutput1D(lonLocalIndex,latLocalIndex,'rpcpacc_yr',timeStamp,'rain', [RPCPACC_YR(i)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'presacc_yr' ,timeStamp,'ps', [PRESACC_YR(i)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'qaacc_yr' ,timeStamp,'huss', [QAACC_YR(i)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'uvacc_yr' ,timeStamp,'uvas', [UVACC_YR(i)])
