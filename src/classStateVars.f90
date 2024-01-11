@@ -668,7 +668,8 @@ module classStateVars
     real, dimension(nlat,nmos,ignd) :: THLQACC_M        !< Volumetric liquid water content of soil layers \f$[kg m^{-2}]\f$ (accumulated for means)
     real, dimension(nlat,nmos,ignd) :: THICACC_M        !< Volumetric frozen water content of soil layers \f$[kg m^{-2}]\f$ (accumulated for means)
     !real, dimension(nlat,nmos,ignd) :: tbaraccrow_m     !< Temperature of soil layers [K] (accumulated for CTEM)
-
+    real, dimension(nlat,nmos,ignd) :: MRSOLACC_M        !< Total water content of soil layers \f$[kg m^{-2}]\f$ (accumulated for means)
+    
 
     ! These will be allocated the dimension: 'nlat,nmos,ican'
     real, dimension(nlat,nmos,ican) :: ACIDROT !<
@@ -808,7 +809,6 @@ module classStateVars
     real, dimension(nlat) :: FTABLE_MIN_MO
     real, dimension(nlat) :: FTABLE_MAX_MO
     real, dimension(nlat) :: MRSO_MO      !< Total Soil Moisture Content [kg $m^{-2}$]
-    real, dimension(nlat,ignd) :: MRSOL_MO     !< Total water content of soil layer [kg $m^{-2}$]
     real, dimension(nlat) :: ALTOTACC_MO  !< Broadband albedo [ ]
     real, dimension(nlat) :: ALSNOACC_MO  !< Snow albedo [ ]
     real, dimension(nlat) :: GROUNDEVAP   !< evaporation and sublimation from the ground surface (formed from QFG and QFN), kg /m/mon
@@ -822,6 +822,7 @@ module classStateVars
     real, dimension(nlat,ignd) :: TBARACC_MO !< Temperature of soil layers [K] (accumulated for means)
     real, dimension(nlat,ignd) :: THLQACC_MO !< Volumetric liquid water content of soil layers \f$[kg m^{-2}]\f$ (accumulated for means)
     real, dimension(nlat,ignd) :: THICACC_MO !< Volumetric frozen water content of soil layers \f$[kg m^{-2}]\f$ (accumulated for means)
+    real, dimension(nlat,ignd) :: MRSOL_MO   !< Total water content of soil layer [kg $m^{-2}$]
 
     !   YEARLY OUTPUT FOR CLASS GRID-MEAN
 
@@ -1064,6 +1065,7 @@ contains
           class_rot%TBARACC_M(I,M,J) = 0.
           class_rot%THLQACC_M(I,M,J) = 0.
           class_rot%THICACC_M(I,M,J) = 0.
+          class_rot%MRSOLACC_M(I,M,J) = 0.
         end do
       end do
     end do
@@ -1568,6 +1570,7 @@ contains
     print *, 'HMFGROT ', class_rot%HMFGROT
     print *, 'QFCROT ', class_rot%QFCROT
     print *, 'THLQACC_M ', class_rot%THLQACC_M
+    print *, 'MRSOLACC_M ', class_rot%MRSOLACC_M
     print *, 'ACVDROT ', class_rot%ACVDROT
     print *, 'HGTDROT ', class_rot%HGTDROT
     print *, 'PAMNROT ', class_rot%PAMNROT

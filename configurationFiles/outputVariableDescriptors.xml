@@ -1248,6 +1248,12 @@
                 <nameInCode>mrsol_mo</nameInCode>
                 <units>kg m$^{-2}$</units>
             </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>layer</outputForm>
+                <nameInCode>mrsolacc_d</nameInCode>
+                <units>kg m$^{-2}$</units>
+            </variant>
         </variable>
         <variable id="47" includeBareGround="false" dormant="false">
             <standardName>Snow Albedo</standardName>

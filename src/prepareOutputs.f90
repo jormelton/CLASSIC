@@ -643,6 +643,7 @@ contains
     real, dimension(nltest,ignd) :: TBARACC  !< Temperature of soil layers [K] (accumulated)
     real, dimension(nltest,ignd) :: THLQACC  !< Volumetric frozen water content of soil layers \f$[m^3 m^{-3} ]\f$ (accumulated)
     real, dimension(nltest,ignd) :: THICACC  !< Volumetric liquid water content of soil layers \f$[m^3 m^{-3} ]\f$ (accumulated)
+    real, dimension(nltest,ignd) :: MRSOLACC  !< Total water content of soil layers \f$[kg m^{-2} ]\f$ (accumulated)
     real, dimension(nltest) :: ZPNDACC !<Depth of ponded water [m]
     real, dimension(nltest) :: ACTLYRACC !< Active layer depth [m]
 
@@ -730,6 +731,7 @@ contains
     TBARACC_M => class_rot%TBARACC_M,                   & !< real, dimension(:,:,:) : Temperature of soil layers [K] (accumulated)
     THLQACC_M => class_rot%THLQACC_M,                   & !< real, dimension(:,:,:) : Volumetric frozen water content of soil layers \f$[kg m^{-2}]\f$ (accumulated)
     THICACC_M => class_rot%THICACC_M,                   & !< real, dimension(:,:,:) : Volumetric liquid water content of soil layers \f$[kg m^{-2}]\f$ (accumulated)
+    MRSOLACC_M => class_rot%MRSOLACC_M,                 & !< real, dimension(:,:,:) : Total water content of soil layers \f$[kg m^{-2}]\f$ (accumulated)
     ALVSACC_M => class_rot%ALVSACC_M,                   & !< real, dimension(:,:) : Diagnosed total visible albedo of land surface [ ] (accumulated)
     ALIRACC_M => class_rot%ALIRACC_M,                   & !< real, dimension(:,:) : Diagnosed total near-infrared albedo of land surface [ ] (accumulated)
     RHOSACC_M => class_rot%RHOSACC_M,                   & !< real, dimension(:,:) : Density of snow \f$[kg m^{-3}]\f$ (accumulated)
@@ -792,6 +794,9 @@ contains
           TBARACC_M(I,M,J) = TBARACC_M(I,M,J) + TBARROT(I,M,J)
           THLQACC_M(I,M,J) = THLQACC_M(I,M,J) + THLQROT(I,M,J) * 1000. * DLZWROT(I,M,J) ! converted to kg/m2
           THICACC_M(I,M,J) = THICACC_M(I,M,J) + THICROT(I,M,J) * 1000. * DLZWROT(I,M,J) ! converted to kg/m2
+          ! Find the total soil moisture content
+          ! Add up each soil layers moisture and convert from m3/m3 to kg/m2
+          MRSOLACC_M(I,M,J) = MRSOLACC_M(I,M,J) + (THLQROT(I,M,J) + THICROT(I,M,J)) * 1000. * DLZWROT(I,M,J)
         end do
         !ALVSACC_M(I,M) = ALVSACC_M(I,M) + ALVSROT(I,M) * FSVHROW(I)
         !ALIRACC_M(I,M) = ALIRACC_M(I,M) + ALIRROT(I,M) * FSIHROW(I)
@@ -836,7 +841,7 @@ contains
       TRANSPACC(:) = 0.0 ; TSNOACC(:) = 0.0 ; UVACC(:) = 0.0 ;   WSNOACC(:) = 0.0 ; BCSNACC(:) = 0.0
       wtableACC(:) = 0.0 ; ALTOTACC(:) = 0.0 ; THLQACC(:,:) = 0.0 ; THICACC(:,:) = 0.0
       TBARACC(:,:) = 0.0 ; ZPNDACC(:) = 0.0 ;   ALSNOACC(:) = 0.0 ; ZSNACC(:) = 0.0
-      ACTLYRACC(:) = 0.0 ; TSURFACC(:) = 0.0 ; SPCPACC(:) = 0.0 ; RPCPACC(:) = 0.0 
+      ACTLYRACC(:) = 0.0 ; TSURFACC(:) = 0.0 ; SPCPACC(:) = 0.0 ; RPCPACC(:) = 0.0 ; MRSOLACC(:,:) = 0.0
 
       do I = 1,NLTEST
         do M = 1,NMTEST
@@ -864,6 +869,7 @@ contains
             TBARACC(I,J) = TBARACC(I,J) + TBARACC_M(I,M,J) * FAREROT(I,M)
             THLQACC(I,J) = THLQACC(I,J) + THLQACC_M(I,M,J) * FAREROT(I,M)
             THICACC(I,J) = THICACC(I,J) + THICACC_M(I,M,J) * FAREROT(I,M)
+            MRSOLACC(I,J) = MRSOLACC(I,J) + MRSOLACC_M(I,M,J) * FAREROT(I,M)
           end do
           ALVSACC(I) = ALVSACC(I) + ALVSACC_M(I,M) * FAREROT(I,M)
           ALIRACC(I) = ALIRACC(I) + ALIRACC_M(I,M) * FAREROT(I,M)
@@ -929,6 +935,7 @@ contains
         call writeOutput1D(lonLocalIndex,latLocalIndex,'tbaracc_d',timeStamp,'tsl', [(TBARACC(I,:)/real(NDAY))])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'thlqacc_d',timeStamp,'mrsll', [THLQACC(I,:)/real(NDAY)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'thicacc_d',timeStamp,'mrsfl', [THICACC(I,:)/real(NDAY)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'mrsolacc_d',timeStamp,'mrsol', [MRSOLACC(I,:)/real(NDAY)])
         ! call writeOutput1D(lonLocalIndex,latLocalIndex,'taacc_d',timeStamp,'tas', [(TAACC(I)/REAL(NDAY))-TFREZ])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'taacc_d',timeStamp,'tas', [(TAACC(I)/REAL(NDAY))])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'snd_d',timeStamp,'snd', [ZSNACC(I)/REAL(NDAY)])
