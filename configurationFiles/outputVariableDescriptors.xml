@@ -3262,6 +3262,12 @@
                 <nameInCode>burnfrac_mo_t</nameInCode>
                 <units>fraction</units>
             </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>burnfrac_d_g</nameInCode>
+                <units>fraction</units>
+            </variant>
         </variable>
         <variable id="112" includeBareGround="false" dormant="false">
             <standardName>Carbon Mass Flux into Atmosphere due to CH4 Emission from Fire</standardName>
@@ -3491,18 +3497,18 @@
             <standardName>Carbon Mass in Products of Land-Use Change</standardName>
             <longName>Carbon mass per unit area in that has been removed from the environment through land use change.</longName>
             <shortName>cProduct</shortName>
-            <defaultUnits>kg C m$^{-2}$</defaultUnits>
+            <defaultUnits>kg m$^{-2}$</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>cProduct_yr_g</nameInCode>
-                <units>kg C m$^{-2}$</units>
+                <units>kg m$^{-2}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>cProduct_mo_g</nameInCode>
-                <units>kg C m$^{-2}$</units>
+                <units>kg m$^{-2}$</units>
             </variant>
         </variable>
         <variable id="131" includeBareGround="false" dormant="false">
@@ -3536,6 +3542,36 @@
             </variant>
         </variable>
         <variable id="132" includeBareGround="false" dormant="false">
+            <standardName>Deforested biomass N that goes into atmosphere as a result of anthropogenic land use change</standardName>
+            <longName>When land use change results in deforestation of natural vegetation (trees or grasslands) then natural biomass is removed.</longName>
+            <shortName>fDeforestToAtmosN</shortName>
+            <defaultUnits>kg N m$^{-2}$ s$^{-1}$</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>luc_emcn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>luc_emcn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>luc_emcn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>luc_emcn_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+        </variable>
+        <variable id="133" includeBareGround="false" dormant="false">
             <standardName>Deforested biomass that goes into litter as a result of anthropogenic land use change</standardName>
             <longName>When land use change results in deforestation of natural vegetation (trees or grasslands) then natural biomass is removed and    some transferred to litter.</longName>
             <shortName>fDeforestToLitter</shortName>
@@ -3565,7 +3601,37 @@
                 <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="133" includeBareGround="false" dormant="false">
+        <variable id="134" includeBareGround="false" dormant="false">
+            <standardName>Deforested biomass that goes into litter as a result of anthropogenic land use change</standardName>
+            <longName>When land use change results in deforestation of natural vegetation (trees or grasslands) then natural biomass is removed and    some transferred to litter.</longName>
+            <shortName>fDeforestToLitterN</shortName>
+            <defaultUnits>kg N m$^{-2}$ s$^{-1}$</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_yr_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_yr_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucltrinn_mo_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucltrinn_mo_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+        </variable>
+        <variable id="135" includeBareGround="false" dormant="false">
             <standardName>Deforested biomass that goes into soil as a result of anthropogenic land use change</standardName>
             <longName>When land use change results in deforestation of natural vegetation (trees or grasslands) then natural biomass is removed and    some transferred to soil.</longName>
             <shortName>fDeforestToSoil</shortName>
@@ -3595,7 +3661,37 @@
                 <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
-        <variable id="134" includeBareGround="false" dormant="false">
+        <variable id="136" includeBareGround="false" dormant="false">
+            <standardName>Deforested biomass that goes into soil as a result of anthropogenic land use change</standardName>
+            <longName>When land use change results in deforestation of natural vegetation (trees or grasslands) then natural biomass is removed and    some transferred to soil.</longName>
+            <shortName>fDeforestToSoilN</shortName>
+            <defaultUnits>kg m$^{-2}$ s$^{-1}$</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucsocinn_yr_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucsocinn_yr_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>lucsocinn_mo_g</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>lucsocinn_mo_t</nameInCode>
+                <units>kg m$^{-2}$ s$^{-1}$</units>
+            </variant>
+        </variable>
+        <variable id="137" includeBareGround="false" dormant="false">
             <standardName>Sum of fDeforestToAtmo,  fDeforestToLitter, fDeforestToSoil</standardName>
             <longName>When land use change results in deforestation of natural vegetation (trees or grasslands) then natural biomass is removed. This is the total amount of C</longName>
             <shortName>fDeforestTotal</shortName>
@@ -4168,6 +4264,12 @@
             </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nh4_mass_yr</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>nh4_mass_yr_t</nameInCode>
                 <units>kg N m$^{-2}$</units>
@@ -4180,6 +4282,12 @@
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nh4_mass_mo</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>nh4_mass_mo_t</nameInCode>
                 <units>kg N m$^{-2}$</units>
@@ -4188,6 +4296,12 @@
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>nh4_mass_d_g</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nh4_mass_d</nameInCode>
                 <units>kg N m$^{-2}$</units>
             </variant>
             <variant>
@@ -4210,6 +4324,12 @@
             </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>no3_mass_yr</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>no3_mass_yr_t</nameInCode>
                 <units>kg N m$^{-2}$</units>
@@ -4218,6 +4338,12 @@
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>no3_mass_mo_g</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>no3_mass_mo</nameInCode>
                 <units>kg N m$^{-2}$</units>
             </variant>
             <variant>
@@ -4858,6 +4984,12 @@
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>ngleafmas_d</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>ngleafmas_d_t</nameInCode>
                 <units>kg N m$^{-2}$</units>
@@ -5020,6 +5152,12 @@
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nstemmass_mo</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>nstemmass_mo_t</nameInCode>
                 <units>kg N m$^{-2}$</units>
@@ -5028,6 +5166,12 @@
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>nstemmass_d_g</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nstemmass_d</nameInCode>
                 <units>kg N m$^{-2}$</units>
             </variant>
             <variant>
@@ -5152,6 +5296,12 @@
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nrootmass_mo</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>nrootmass_mo_t</nameInCode>
                 <units>kg N m$^{-2}$</units>
@@ -5160,6 +5310,12 @@
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>nrootmass_d_g</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nrootmass_d</nameInCode>
                 <units>kg N m$^{-2}$</units>
             </variant>
             <variant>
@@ -5266,6 +5422,12 @@
             </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nlitrmass_yr</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>nlitrmass_yr_t</nameInCode>
                 <units>kg N m$^{-2}$</units>
@@ -5278,6 +5440,12 @@
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nlitrmass_mo</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>nlitrmass_mo_t</nameInCode>
                 <units>kg N m$^{-2}$</units>
@@ -5286,6 +5454,12 @@
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>nlitrmass_d_g</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nlitrmass_d</nameInCode>
                 <units>kg N m$^{-2}$</units>
             </variant>
             <variant>
@@ -5308,6 +5482,12 @@
             </variant>
             <variant>
                 <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>soilnmas_yr</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>soilnmas_yr_t</nameInCode>
                 <units>kg N m$^{-2}$</units>
@@ -5320,6 +5500,12 @@
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>soilnmas_mo</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>soilnmas_mo_t</nameInCode>
                 <units>kg N m$^{-2}$</units>
@@ -5328,6 +5514,12 @@
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>soilnmas_d_g</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>soilnmas_d</nameInCode>
                 <units>kg N m$^{-2}$</units>
             </variant>
             <variant>
@@ -6680,6 +6872,18 @@
                 <nameInCode>netnmineral_mo_t</nameInCode>
                 <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>netnmineral_d_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>netnmineral_d_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
         </variable>
         <variable id="261" includeBareGround="false" dormant="false">
             <standardName>Nitrogen mass in vegetation</standardName>
@@ -6708,6 +6912,12 @@
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>nvgbiomas_mo_g</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>nvgbiomas_mo</nameInCode>
                 <units>kg N m$^{-2}$</units>
             </variant>
             <variant>
@@ -6854,6 +7064,12 @@
                 <nameInCode>nProduct_mo_g</nameInCode>
                 <units>kg N m$^{-2}$</units>
             </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>nProduct_d_g</nameInCode>
+                <units>kg N m$^{-2}$</units>
+            </variant>
         </variable>
         <variable id="266" includeBareGround="false" dormant="false">
             <standardName>total N litterfall</standardName>
@@ -6888,6 +7104,18 @@
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>nlitr_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>nlitr_d_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>nlitr_d_t</nameInCode>
                 <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
@@ -6930,6 +7158,18 @@
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>nuptake_mo_t</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>nuptake_d_g</nameInCode>
+                <units>kg N m$^{-2}$ s$^{-1}$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>nuptake_d_t</nameInCode>
                 <units>kg N m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>

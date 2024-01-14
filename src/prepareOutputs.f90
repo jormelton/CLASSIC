@@ -2043,6 +2043,7 @@ contains
     real, dimension(nltest) :: nlitrmass_g     !<
     real, dimension(nltest) :: soilnmas_g      !<
     real, dimension(nltest) :: nvgbiomas_g     !<
+    real, dimension(nltest) :: nProduct_g     !<
     real, dimension(nltest) :: slai_g     !<
     real, dimension(nltest) :: ailcg_g    !<
     real, dimension(nltest) :: ailcb_g    !<
@@ -2094,6 +2095,7 @@ contains
     real, dimension(nltest)   :: nuptake_p_no3_g      !<
     real, dimension(nltest)   :: nuptake_a_actl_nh4_g !<
     real, dimension(nltest)   :: nuptake_a_actl_no3_g !<
+    real, dimension(nltest)   :: nuptake_g !<
     real, dimension(nltest)   :: nalloc_l_g      !<
     real, dimension(nltest)   :: nalloc_s_g      !<
     real, dimension(nltest)   :: nalloc_r_g      !<
@@ -2107,10 +2109,12 @@ contains
     real, dimension(nltest)   :: nlitr_l_g       !<
     real, dimension(nltest)   :: nlitr_s_g       !<
     real, dimension(nltest)   :: nlitr_r_g       !<
+    real, dimension(nltest)   :: nlitr_g       !<
     real, dimension(nltest)   :: gl2bl_grass_nflux_g !<
     real, dimension(nltest)   :: nhumtrs_g       !<
     real, dimension(nltest)   :: nmineral_litr_g !<
     real, dimension(nltest)   :: nmineral_humus_g!<
+    real, dimension(nltest)   :: netnmineral_g !< 
     real, dimension(nltest)   :: nimmobil_nh4_g  !<
     real, dimension(nltest)   :: nimmobil_no3_g  !<
     real, dimension(nltest)   :: fNnetland_g     !<
@@ -2198,6 +2202,7 @@ contains
     real, dimension(nltest,nmtest) :: nuptake_p_no3_t      !<
     real, dimension(nltest,nmtest) :: nuptake_a_actl_nh4_t !<
     real, dimension(nltest,nmtest) :: nuptake_a_actl_no3_t !<
+    real, dimension(nltest,nmtest) :: nuptake_t !<
     real, dimension(nltest,nmtest) :: nalloc_l_t       !<
     real, dimension(nltest,nmtest) :: nalloc_s_t       !<
     real, dimension(nltest,nmtest) :: nalloc_r_t       !<
@@ -2211,10 +2216,12 @@ contains
     real, dimension(nltest,nmtest) :: nlitr_l_t        !<
     real, dimension(nltest,nmtest) :: nlitr_s_t        !<
     real, dimension(nltest,nmtest) :: nlitr_r_t        !<
+    real, dimension(nltest,nmtest) :: nlitr_t        !<
     real, dimension(nltest,nmtest) :: gl2bl_grass_nflux_t !<
     real, dimension(nltest,nmtest) :: nhumtrs_t        !<
     real, dimension(nltest,nmtest) :: nmineral_litr_t  !<
     real, dimension(nltest,nmtest) :: nmineral_humus_t !<
+    real, dimension(nltest,nmtest) :: netnmineral_t  !<
     real, dimension(nltest,nmtest) :: nimmobil_nh4_t   !<
     real, dimension(nltest,nmtest) :: nimmobil_no3_t   !<
     real, dimension(nltest,nmtest) :: fNnetland_t      !<
@@ -2389,6 +2396,7 @@ contains
     nuptakeveg_p_no3row      => vrot%nuptakeveg_p_no3,        & !< real, dimension(:,:,:) :
     nuptakeveg_a_actl_nh4row => vrot%nuptakeveg_a_actl_nh4,   & !< real, dimension(:,:,:) :
     nuptakeveg_a_actl_no3row => vrot%nuptakeveg_a_actl_no3,   & !< real, dimension(:,:,:) :
+    nuptakevegrow            => vrot%nuptakeveg,              & !< real, dimension(:,:,:) :
     nallocveg_lrow       => vrot%nallocveg_l,                 & !< real, dimension(:,:,:) :
     nallocveg_srow       => vrot%nallocveg_s,                 & !< real, dimension(:,:,:) :
     nallocveg_rrow       => vrot%nallocveg_r,                 & !< real, dimension(:,:,:) :
@@ -2402,10 +2410,12 @@ contains
     nlitrveg_lrow        => vrot%nlitrveg_l,                  & !< real, dimension(:,:,:) :
     nlitrveg_srow        => vrot%nlitrveg_s,                  & !< real, dimension(:,:,:) :
     nlitrveg_rrow        => vrot%nlitrveg_r,                  & !< real, dimension(:,:,:) :
+    nlitrvegrow          => vrot%nlitrveg,                    & !< real, dimension(:,:,:) :
     gl2bl_grass_nfluxrow => vrot%gl2bl_grass_nflux,           & !< real, dimension(:,:,:) :
     nhumtrsvegrow        => vrot%nhumtrsveg,                  & !< real, dimension(:,:,:) :
     nmineralveg_litrrow  => vrot%nmineralveg_litr,            & !< real, dimension(:,:,:) :
     nmineralveg_humusrow => vrot%nmineralveg_humus,           & !< real, dimension(:,:,:) :
+    netnmineralveg_row       => vrot%netnmineralveg,               & !< real, dimension(:,:,:) :
     nimmobilveg_nh4row   => vrot%nimmobilveg_nh4,             & !< real, dimension(:,:,:) :
     nimmobilveg_no3row   => vrot%nimmobilveg_no3,             & !< real, dimension(:,:,:) :
     fNnetlandvegrow      => vrot%fNnetlandveg                 & !< real, dimension(:,:,:) :
@@ -2451,17 +2461,17 @@ contains
     nrootmass_s_g(:) = 0.0 ; nlitrmass_g(:) = 0.0 ; soilnmas_g(:) = 0.0
     ndemand_wp_npp_g(:) = 0.0 ;nuptake_p_nh4_g(:) = 0.0
     nuptake_p_no3_g(:) = 0.0 ; nuptake_a_actl_nh4_g(:) = 0.0
-    nuptake_a_actl_no3_g(:) = 0.0
+    nuptake_a_actl_no3_g(:) = 0.0; nuptake_g(:) = 0.0
     nalloc_l_g(:) = 0.0 ; nalloc_s_g(:) = 0.0 ; nalloc_r_g(:) = 0.0
     nresorped_s_g(:) = 0.0 ; nresorped_r_g(:) = 0.0 ; nre_alloc_s2l_g(:) = 0.0
     nre_alloc_r2l_g(:) = 0.0; nleafns2s_g(:) = 0.0 ; nstemns2s_g(:) = 0.0
     nrootns2s_g(:) = 0.0 ; nlitr_l_g(:) = 0.0 ; nlitr_s_g(:) = 0.0
-    nlitr_r_g(:) = 0.0 ; gl2bl_grass_nflux_g(:) = 0.0
+    nlitr_r_g(:) = 0.0 ; gl2bl_grass_nflux_g(:) = 0.0 ; nlitr_g(:) = 0.0 ;
     c2n_l_g(:) = 0.0 ; c2n_s_g(:) = 0.0 ; c2n_r_g(:) = 0.0
     c2n_wp_g(:) = 0.0 ; c2n_litr_g(:) = 0.0 ; c2n_humus_g(:) = 0.0
     nhumtrs_g(:) = 0.0 ; nmineral_litr_g(:) = 0.0 ; nmineral_humus_g(:) = 0.0
     nimmobil_nh4_g(:) = 0.0 ; nimmobil_no3_g(:) = 0.0 ; nvgbiomas_g(:) = 0.0
-    fNnetland_g(:) = 0.0
+    fNnetland_g(:) = 0.0 ; netnmineral_g(:) = 0.0 
     nh4_mass_t(:,:) = 0.0 ; no3_mass_t(:,:) = 0.0
     ngleafmas_t(:,:) = 0.0 ; ngleafmas_ns_t(:,:) = 0.0 ; ngleafmas_s_t(:,:) = 0.0
     nbleafmas_t(:,:) = 0.0 ; nstemmass_t(:,:) = 0.0 ; nstemmass_ns_t(:,:) = 0.0
@@ -2478,15 +2488,15 @@ contains
     appl_fert_t(:,:) = 0.0 ; ndep_nh4_t(:,:) = 0.0 ; ndep_no3_t(:,:) = 0.0
     ndemand_wp_npp_t(:,:) = 0.0 ;nuptake_p_nh4_t(:,:) = 0.0
     nuptake_p_no3_t(:,:) = 0.0 ; nuptake_a_actl_nh4_t(:,:) = 0.0
-    nuptake_a_actl_no3_t(:,:) = 0.0
+    nuptake_a_actl_no3_t(:,:) = 0.0; nuptake_t(:,:) = 0.0
     nalloc_l_t(:,:) = 0.0 ; nalloc_s_t(:,:) = 0.0 ; nalloc_r_t(:,:) = 0.0
     nresorped_s_t(:,:) = 0.0 ; nresorped_r_t(:,:) = 0.0 ; nre_alloc_s2l_t(:,:) = 0.0
     nre_alloc_r2l_t(:,:) = 0.0; nleafns2s_t(:,:) = 0.0 ; nstemns2s_t(:,:) = 0.0
     nrootns2s_t(:,:) = 0.0 ; nlitr_l_t(:,:) = 0.0 ; nlitr_s_t(:,:) = 0.0
-    nlitr_r_t(:,:) = 0.0 ; gl2bl_grass_nflux_t(:,:) = 0.0
+    nlitr_r_t(:,:) = 0.0 ; gl2bl_grass_nflux_t(:,:) = 0.0 ; nlitr_t(:,:) = 0.0 
     nhumtrs_t(:,:) = 0.0 ; nmineral_litr_t(:,:) = 0.0 ; nmineral_humus_t(:,:) = 0.0
     nimmobil_nh4_t(:,:) = 0.0 ; nimmobil_no3_t(:,:) = 0.0
-    fNnetland_t(:,:) = 0.0
+    fNnetland_t(:,:) = 0.0 ; netnmineral_t(:,:) = 0.0 
     leafns2s_t(:,:) = 0.0 ; stemns2s_t(:,:) = 0.0 
     rootns2s_t(:,:) = 0.0 ; re_alloc_s2l_t (:,:) = 0.0 ; vgbiomas_t(:,:) = 0.0
     re_alloc_r2l_t(:,:) = 0.0 ; re_alloc_sr2l_t(:,:) = 0.0; emit_ch4_t(:,:) = 0.0
@@ -2565,6 +2575,7 @@ contains
              nuptake_p_no3_t(i,m) = nuptake_p_no3_t(i,m) + nuptakeveg_p_no3row(i,m,j) * fcancmxrow(i,m,j) * convertkgN
              nuptake_a_actl_nh4_t(i,m) = nuptake_a_actl_nh4_t(i,m) + nuptakeveg_a_actl_nh4row(i,m,j) * fcancmxrow(i,m,j) * convertkgN
              nuptake_a_actl_no3_t(i,m) = nuptake_a_actl_no3_t(i,m) + nuptakeveg_a_actl_no3row(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nuptake_t(i,m) = nuptake_t(i,m) + nuptakevegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
              nalloc_l_t(i,m) = nalloc_l_t(i,m) + nallocveg_lrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
              nalloc_s_t(i,m) = nalloc_s_t(i,m) + nallocveg_srow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
              nalloc_r_t(i,m) = nalloc_r_t(i,m) + nallocveg_rrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
@@ -2578,10 +2589,12 @@ contains
              nlitr_l_t(i,m) = nlitr_l_t(i,m) + nlitrveg_lrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
              nlitr_s_t(i,m) = nlitr_s_t(i,m) + nlitrveg_srow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
              nlitr_r_t(i,m) = nlitr_r_t(i,m) + nlitrveg_rrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             nlitr_t(i,m) = nlitr_t(i,m) + nlitrvegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
              gl2bl_grass_nflux_t(i,m) = gl2bl_grass_nflux_t(i,m) + gl2bl_grass_nfluxrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
              nhumtrs_t(i,m) = nhumtrs_t(i,m) + nhumtrsvegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
              nmineral_litr_t(i,m) = nmineral_litr_t(i,m) + nmineralveg_humusrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
              nmineral_humus_t(i,m) = nmineral_humus_t(i,m) + nmineralveg_humusrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
+             netnmineral_t(i,m) = netnmineral_t(i,m) + netnmineralveg_row(i,m,j) * fcancmxrow(i,m,j) * convertkgN
              nimmobil_nh4_t(i,m) = nimmobil_nh4_t(i,m) + nimmobilveg_nh4row(i,m,j) * fcancmxrow(i,m,j) * convertkgN
              nimmobil_no3_t(i,m) = nimmobil_no3_t(i,m) + nimmobilveg_no3row(i,m,j) * fcancmxrow(i,m,j) * convertkgN
              fNnetland_t(i,m) = fNnetland_t(i,m) + fNnetlandvegrow(i,m,j) * fcancmxrow(i,m,j) * convertkgN
@@ -2631,6 +2644,7 @@ contains
           nhumtrs_t(i,m) = nhumtrs_t(i,m) + nhumtrsvegrow(i,m,iccp1) * barefrac * convertkgN
           nmineral_litr_t(i,m) = nmineral_litr_t(i,m) + nmineralveg_litrrow(i,m,iccp1) * barefrac * convertkgN
           nmineral_humus_t(i,m) = nmineral_humus_t(i,m) + nmineralveg_humusrow(i,m,iccp1) * barefrac * convertkgN
+          netnmineral_t(i,m) = netnmineral_t(i,m) + netnmineralveg_row(i,m,iccp1) * barefrac * convertkgN
           nimmobil_nh4_t(i,m) = nimmobil_nh4_t(i,m) + nimmobilveg_nh4row(i,m,iccp1) * barefrac * convertkgN
           nimmobil_no3_t(i,m) = nimmobil_no3_t(i,m) + nimmobilveg_no3row(i,m,iccp1) * barefrac * convertkgN
           fNnetland_t(i,m) = fNnetland_t(i,m) + fNnetlandvegrow(i,m,iccp1) * barefrac * convertkgN
@@ -2746,6 +2760,8 @@ contains
            nrootmass_ns_g(i) = nrootmass_ns_g(i) + nrootmass_ns_t(i,m) * FAREROT(i,m)
            nrootmass_s_g(i) = nrootmass_s_g(i) + nrootmass_s_t(i,m) * FAREROT(i,m)
            nvgbiomas_g(i) = nvgbiomas_g(i) + nvgbiomas_t(i,m) * FAREROT(i,m)
+           nProduct_g(i) = nProduct_g(i) + (nlitrmassrow(i,m,iccp2) &
+                               + soilnmasrow(i,m,iccp2)) * convertg2kg * FAREROT(i,m)
            nitrif_g(i) = nitrif_g(i) + nitrif_t(i,m) * FAREROT(i,m)
            no_nit_g(i) = no_nit_g(i) + no_nit_t(i,m) * FAREROT(i,m)
            no_denit_g(i) = no_denit_g(i) + no_denit_t(i,m) * FAREROT(i,m)
@@ -2764,6 +2780,7 @@ contains
            nuptake_p_no3_g(i) = nuptake_p_no3_g(i) + nuptake_p_no3_t(i,m) * FAREROT(i,m)
            nuptake_a_actl_nh4_g(i) = nuptake_a_actl_nh4_g(i) + nuptake_a_actl_nh4_t(i,m) * FAREROT(i,m)
            nuptake_a_actl_no3_g(i) = nuptake_a_actl_no3_g(i) + nuptake_a_actl_no3_t(i,m) * FAREROT(i,m)
+           nuptake_g(i) = nuptake_g(i) + nuptake_t(i,m) * FAREROT(i,m)
            nalloc_l_g(i) = nalloc_l_g(i) + nalloc_l_t(i,m) * FAREROT(i,m)
            nalloc_s_g(i) = nalloc_s_g(i) + nalloc_s_t(i,m) * FAREROT(i,m)
            nalloc_r_g(i) = nalloc_r_g(i) + nalloc_r_t(i,m) * FAREROT(i,m)
@@ -2778,11 +2795,13 @@ contains
            nlitr_l_g(i) = nlitr_l_g(i) + nlitr_l_t(i,m) * FAREROT(i,m)
            nlitr_s_g(i) = nlitr_s_g(i) + nlitr_s_t(i,m) * FAREROT(i,m)
            nlitr_r_g(i) = nlitr_r_g(i) + nlitr_r_t(i,m) * FAREROT(i,m)
+           nlitr_g(i) = nlitr_g(i) + nlitr_t(i,m) * FAREROT(i,m)
            gl2bl_grass_nflux_g(i) = gl2bl_grass_nflux_g(i)+ &
                     gl2bl_grass_nflux_t(i,m) * FAREROT(i,m)
            nhumtrs_g(i) = nhumtrs_g(i) + nhumtrs_t(i,m) * FAREROT(i,m)
            nmineral_litr_g(i) = nmineral_litr_g(i) + nmineral_litr_t(i,m) * FAREROT(i,m)
            nmineral_humus_g(i) = nmineral_humus_g(i) + nmineral_humus_t(i,m) * FAREROT(i,m)
+           netnmineral_g(i) = netnmineral_g(i) + netnmineral_t(i,m) * FAREROT(i,m)
            nimmobil_nh4_g(i) = nimmobil_nh4_g(i) + nimmobil_nh4_t(i,m) * FAREROT(i,m)
            nimmobil_no3_g(i) = nimmobil_no3_g(i) + nimmobil_no3_t(i,m) * FAREROT(i,m)
            fNnetland_g(i) = fNnetland_g(i) + fNnetland_t(i,m) * FAREROT(i,m)
@@ -2899,6 +2918,7 @@ contains
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_p_no3_d_g' ,timeStamp,'nuptake_p_no3', [nuptake_p_no3_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_a_actl_nh4_d_g' ,timeStamp,'nuptake_a_actl_nh4', [nuptake_a_actl_nh4_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_a_actl_no3_d_g' ,timeStamp,'nuptake_a_actl_no3', [nuptake_a_actl_no3_g(i)])
+       call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_d_g' ,timeStamp,'nuptake', [nuptake_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nalloc_l_d_g' ,timeStamp,'nalloc_l', [nalloc_l_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nalloc_s_d_g' ,timeStamp,'nalloc_s', [nalloc_s_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nalloc_r_d_g' ,timeStamp,'nalloc_r', [nalloc_r_g(i)])
@@ -2912,13 +2932,16 @@ contains
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nlitr_l_d_g' ,timeStamp,'nlitr_l', [nlitr_l_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nlitr_s_d_g' ,timeStamp,'nlitr_s', [nlitr_s_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nlitr_r_d_g' ,timeStamp,'nlitr_r', [nlitr_r_g(i)])
+       call writeOutput1D(lonLocalIndex,latLocalIndex,'nlitr_d_g' ,timeStamp,'nlitr', [nlitr_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'gl2bl_grass_nflux_d_g' ,timeStamp,'gl2bl_grass_nflux', [gl2bl_grass_nflux_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nhumtrs_d_g' ,timeStamp,'nhumtrs', [nhumtrs_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nmineral_litr_d_g' ,timeStamp,'nmineral_litr', [nmineral_litr_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nmineral_humus_d_g' ,timeStamp,'nmineral_humus', [nmineral_humus_g(i)])
+       call writeOutput1D(lonLocalIndex,latLocalIndex,'netnmineral_d_g' ,timeStamp,'netnmineral', [netnmineral_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nimmobil_nh4_d_g' ,timeStamp,'nimmobil_nh4', [nimmobil_nh4_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'nimmobil_no3_d_g' ,timeStamp,'nimmobil_no3', [nimmobil_no3_g(i)])
        call writeOutput1D(lonLocalIndex,latLocalIndex,'fNnetland_d_g' ,timeStamp,'fNnetland', [fNnetland_g(i)])
+       call writeOutput1D(lonLocalIndex,latLocalIndex,'nProduct_d_g' ,timeStamp,'nProduct',[nProduct_g(i)])
     end if
 
     if (dofire .or. lnduseon) then
@@ -3062,6 +3085,7 @@ contains
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_p_no3_d_t',timeStamp,'nuptake_p_no3',[nuptake_p_no3_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_a_actl_nh4_d_t',timeStamp,'nuptake_a_actl_nh4',[nuptake_a_actl_nh4_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_a_actl_no3_d_t',timeStamp,'nuptake_a_actl_no3',[nuptake_a_actl_no3_t(i,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'nuptake_d_t',timeStamp,'nuptake',[nuptake_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nalloc_l_d_t' ,timeStamp,'nalloc_l', [nalloc_l_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nalloc_s_d_t' ,timeStamp,'nalloc_s', [nalloc_s_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nalloc_r_d_t' ,timeStamp,'nalloc_r', [nalloc_r_t(i,:)])
@@ -3075,10 +3099,12 @@ contains
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nlitr_l_d_t' ,timeStamp,'nlitr_l', [nlitr_l_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nlitr_s_d_t' ,timeStamp,'nlitr_s', [nlitr_s_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nlitr_r_d_t' ,timeStamp,'nlitr_r', [nlitr_r_t(i,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'nlitr_d_t' ,timeStamp,'nlitr', [nlitr_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'gl2bl_grass_nflux_d_t' ,timeStamp,'gl2bl_grass_nflux', [gl2bl_grass_nflux_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nhumtrs_d_t' ,timeStamp,'nhumtrs', [nhumtrs_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nmineral_litr_d_t' ,timeStamp,'nmineral_litr', [nmineral_litr_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nmineral_humus_d_t' ,timeStamp,'nmineral_humus', [nmineral_humus_t(i,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'netnmineral_d_t' ,timeStamp,'netnmineral', [netnmineral_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nimmobil_nh4_d_t' ,timeStamp,'nimmobil_nh4', [nimmobil_nh4_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'nimmobil_no3_d_t' ,timeStamp,'nimmobil_no3', [nimmobil_no3_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'fNnetland_d_t' ,timeStamp,'fNnetland', [fNnetland_t(i,:)])
