@@ -351,8 +351,8 @@ contains
     implicit none
 
     real, allocatable       :: convertTracerOutput(:)
-    real, dimension(:), intent(in) :: tracerVal
-    real, dimension(:), intent(in) :: cPoolVal
+    real, dimension(:), intent(in) :: tracerVal   !< Tracer pool
+    real, dimension(:), intent(in) :: cPoolVal    !< Total C pool
     integer :: counter, k
 
     associate( &
@@ -379,9 +379,12 @@ contains
     case ('14C') ! 14C
 
       ! Incoming units are 1E12 * 14C/C ratio so convert back to \Delta ^{14}C
+      ! using the total C pool. A value of -1000 is used when there are no 14C present.
       do k = 1, counter
-        if (tracerVal(k) > 0. .and. cPoolVal(k) > 0.) then 
+        if (cPoolVal(k) > 0.) then 
           convertTracerOutput(k) = ((tracerVal(k) / cPoolVal(k)) - 1.) * 1000. 
+        else 
+          convertTracerOutput(k) = -1000.
         end if 
       end do
 

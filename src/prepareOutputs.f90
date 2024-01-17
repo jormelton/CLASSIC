@@ -6078,7 +6078,7 @@ contains
         ! The tracer units are converted, if necessary, to allow easier comparison with observations.
         !call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerGLeafMass' ,timeStamp,'cLeafTracer',[tracerGLeafMassrot(i,m,:)])
         !call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerStemMass' ,timeStamp,'cStemTracer',[tracerStemMassrot(i,m,:)])
-        !call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerRootMass' ,timeStamp,'cRootTracer',[tracerRootMassrot(i,m,:)])
+        !call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerRootMass' ,timeStamp,'cRootTracer',[tracerRootMassrot(i,m,:)])        
         call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerLitrMass_yr' ,timeStamp,'cLitterTracer',[convertTracerOutput(tracerLitrMass_yr_g(i,:),litrmass_yr_g(i,:))])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerSoilCMass_yr' ,timeStamp,'cSoilTracer',[convertTracerOutput(tracerSoilCMass_yr_g(i,:),soilcmas_yr_g(i,:))])
       end if

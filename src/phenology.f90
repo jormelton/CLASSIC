@@ -168,7 +168,10 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
   real :: lwrtemp                !< temp var. to set two different lwrthrsh before and after summer solstice.
   real :: stemns2t, rootns2t     !< temp ratios for nonstructural to total pools
   real :: ns_s2sr,ns_r2sr        !< temp ratios for nonstructural pools: stem/(stem+root) & root/(stem+root)
-  real :: tracerroottoleaf, tracerstemtoleaf !< stem or root tracer that is transferred to leaves
+  real :: tracerroottoleaf       !< root tracer that is transferred to leaves, 14C: ng 14C/m2
+  real :: tracerstemtoleaf       !< stem tracer that is transferred to leaves, 14C: ng 14C/m2
+  real :: oldstem                !< temp variables to store the total C pool values for the tracer calculations. (kg C/m2)
+  real :: oldroot                !< temp variables to store the total C pool values for the tracer calculations. (kg C/m2)
   
   ! Initialize required arrays to zero
   betadrgt = 0.0
@@ -1039,6 +1042,11 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
       !! Update the non-structural pools and refind the total pool sizes
       !! for those PFTs that have been reallocated.
       if (reallocateHerb(i,j) .or. reallocateWoody(i,j)) then
+        if (useTracer /= 'None') then
+          ! save the original totals
+          oldstem = stemmass(i,j)
+          oldroot = rootmass(i,j)
+        end if 
         gleafmas_ns(i,j) = gleafmas_ns(i,j) + re_alloc_sr2l(i,j) / 1000.
         gleafmas(i,j)    = gleafmas_ns(i,j) + gleafmas_s(i,j)
         
@@ -1049,20 +1057,23 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
         rootmass(i,j)    = rootmass_ns(i,j) + rootmass_s(i,j)
 
         if (useTracer /= 'None') then 
+          
           ! We don't track the NS and S components separately for the tracer. So we will take the 
           ! tracer amount (ng 14C/m2) in the root and stem tissues and make it into a ratio
           ! by dividing by the total C (kg C/m2) so we end up with 1E12 14C/C and apply that
           ! to the transfer to the leaves which gives us the amount in ng 14C/m2.
+
           ! Calc how much tracer is moved from the roots to the leaves
           if (rootmass(i,j) > 0.) then 
-            tracerroottoleaf = tracerRootMass(i,j) / rootmass(i,j) * re_alloc_r2l(i,j) / 1000.
+            tracerroottoleaf = tracerRootMass(i,j) / oldroot * re_alloc_r2l(i,j) / 1000.
+            print*,'root2leaf',tracerroottoleaf,re_alloc_r2l(i,j) / 1000.
           else 
             tracerroottoleaf = 0.
           end if 
           tracerRootMass(i,j) = tracerRootMass(i,j) - tracerroottoleaf
           ! Now for the stems:
           if (stemmass(i,j) > 0.) then 
-            tracerstemtoleaf = tracerStemMass(i,j) / stemmass(i,j) * re_alloc_s2l(i,j) / 1000.
+            tracerstemtoleaf = tracerStemMass(i,j) / oldstem * re_alloc_s2l(i,j) / 1000.
           else 
             tracerstemtoleaf = 0.
           end if 

@@ -946,43 +946,51 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
         ! To ensure the tracer can balance, adjust it by how much the total
         ! gleafmas, stemmass, and rootmass pools have changed.
         if (useTracer /= 'None') then
-          if (gleafmas(i,j) > zero) then
-            temp = tracerGLeafMass(i,j) ! save old value for check.
+          if (gleafmas(i,j) > zero) then 
+            temp = tracerGLeafMass(i,j) !save old value for check
             tracerGLeafMass(i,j) = tracerGLeafMass(i,j) + ntchlTracer
 
-            !Check if the nonstructural/structural changes caused the change in the 
+            !Check is the nonstructural/structural changes caused the change in the 
             ! normal pools to be much different, and if so, correct.
-            if (tracerGLeafMass(i,j) > 0.) then 
-              chg = abs((temp / tracerGLeafMass(i,j)) - (oldvalleaf / gleafmas(i,j)))
-              if (chg > zero) then 
-                ! The non-structural/structural shuffles have impacted the allocation. We
-                ! don't want to have to deal with NS/S with tracer so just adjust by the 
-                ! same proportional change.
-                tracerGLeafMass(i,j) = (tracerGLeafMass(i,j) - ntchlTracer) *  gleafmas(i,j) / oldvalleaf
+            if (tracerGLeafMass(i,j) > 0.) then
+              if (temp > 0.) then ! We can only do this check if we are not starting from
+                ! empty tracer pools. 
+                ! If we originally had any tracer, then check for proportional change
+                chg = abs((tracerGLeafMass(i,j)/ temp) - (gleafmas(i,j) / oldvalleaf))
+                if (chg > zero) then 
+                  ! Recale the tracer by the amount that the total C pools were 
+                  ! adjusted due to the NS/S changes.
+                  tracerGLeafMass(i,j) = temp  *  gleafmas(i,j) / oldvalleaf
+                end if
               end if 
-            else 
+            else ! no tracer there
               tracerGLeafMass(i,j) = 0.
             end if 
-          else 
+          else ! no C in the total C pool so set tracer also to zero.
             tracerGLeafMass(i,j) = 0.
           end if 
 
-          if (rootmass(i,j) > zero) then   
-            temp = tracerRootMass(i,j) ! save old value for check     
+          if (rootmass(i,j) > zero) then 
+            temp = tracerRootMass(i,j) !save old value for check
             tracerRootMass(i,j) = tracerRootMass(i,j) + ntchrTracer
 
             !Check is the nonstructural/structural changes caused the change in the 
             ! normal pools to be much different, and if so, correct.
-            if (tracerRootMass(i,j) > 0.) then 
-              chg = abs((temp / tracerRootMass(i,j)) - (oldvalroot / rootmass(i,j)))
-              
-              if (chg > zero) then 
-                tracerRootMass(i,j) = (tracerRootMass(i,j) - ntchrTracer) *  rootmass(i,j) / oldvalroot
-              end if
-            else 
+            if (tracerRootMass(i,j) > 0.) then
+              if (temp > 0.) then ! We can only do this check if we are not starting from
+                ! empty tracer pools. 
+                ! If we originally had any tracer, then check for proportional change
+                chg = abs((tracerRootMass(i,j)/ temp) - (rootmass(i,j) / oldvalroot))
+                if (chg > zero) then 
+                  ! Recale the tracer by the amount that the total C pools were 
+                  ! adjusted due to the NS/S changes.
+                  tracerRootMass(i,j) = temp  *  rootmass(i,j) / oldvalroot
+                end if
+              end if 
+            else ! no tracer there
               tracerRootMass(i,j) = 0.
             end if 
-          else
+          else ! no C in the total C pool so set tracer also to zero.
             tracerRootMass(i,j) = 0.
           end if 
           
@@ -993,15 +1001,20 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
             !Check is the nonstructural/structural changes caused the change in the 
             ! normal pools to be much different, and if so, correct.
             if (tracerStemMass(i,j) > 0.) then
-              chg = abs((temp / tracerStemMass(i,j)) - (oldvalstem / stemmass(i,j)))
-
-              if (chg > zero) then 
-                tracerStemMass(i,j) = (tracerStemMass(i,j) - ntchsTracer) *  stemmass(i,j) / oldvalstem
-              end if
-            else 
+              if (temp > 0.) then ! We can only do this check if we are not starting from
+                ! empty tracer pools. 
+                ! If we originally had any tracer, then check for proportional change
+                chg = abs((tracerStemMass(i,j)/ temp) - (stemmass(i,j) / oldvalstem))
+                if (chg > zero) then 
+                  ! Recale the tracer by the amount that the total C pools were 
+                  ! adjusted due to the NS/S changes.
+                  tracerStemMass(i,j) = temp  *  stemmass(i,j) / oldvalstem
+                end if
+              end if 
+            else ! no tracer there
               tracerStemMass(i,j) = 0.
             end if 
-          else 
+          else ! no C in the total C pool so set tracer also to zero.
             tracerStemMass(i,j) = 0.
           end if 
         end if 

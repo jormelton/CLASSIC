@@ -1255,7 +1255,7 @@ contains
     real, intent(in) :: tracerGLeafMass(:,:) !< Tracer mass in the green leaf pool, 14C: \f$ng ^{14}C/m^2\f$
     real, intent(in) :: tracerValue(:)       !< Tracer CO2 value read in from tracerCO2File, units vary (14C: 1E12* 14C/C ratio)
     real, intent(in) :: rmsTracer(:,:)   !< Tracer maintenance respiration for stem for the CTEM pfts (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
-    real, intent(in) :: rmrTracer(:,:)   !< Tracer maintenance respiration for root for the CTEM pfts both (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real, intent(inout) :: rmrTracer(:,:)   !< Tracer maintenance respiration for root for the CTEM pfts both (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
     real, intent(in) :: bnf_nat(ilg,icc) !< natural symbiotic biological nitrogen fixation for PFTs + bare soil, \f$g N m^{-2} day^{-1}\f$
     real, intent(in) :: bnf_ant(ilg,icc) !< anthropogenic symbiotic biological nitrogen fixation for PFTs + bare soil, \f$g N m^{-2} day^{-1}\f$
     real, intent(in) :: rootmass_ns(ilg,icc)  !< non-structural root mass for each of the ctem pfts, \f$(kg C/m^2)\f$
@@ -1321,7 +1321,7 @@ contains
             anveg(i,j) = ancgveg(i,j)
             rmlveg(i,j) = rmlcgveg(i,j)
             gppveg(i,j) = anveg(i,j) + rmlveg(i,j)
-
+            
             if (slai(i,j) > ailcg(i,j)) then
               term = ((1.0 / kn(sort(j))) * (1.0 - exp( - kn(sort(j)) * ailcg(i,j))) &
                      / (1.0 / kn(sort(j))) * (1.0 - exp( - kn(sort(j)) * slai(i,j))))
@@ -1362,6 +1362,11 @@ contains
           !! the amount of 14C. 
           tracerRML(i,j) = rmlveg(i,j) * tracerValue(i) 
 
+          ! Remove C cost of BNF:
+          if (rootmass_ns(i,j) > 0.0 .and. Ncycle_on) then
+            rmrTracer(i,j) = rmrTracer(i,j) + (bnf_nat(i,j) + bnf_ant(i,j))*(C_cost_bnf_s/1000.*963.62)
+          end if
+
           tracerRM = tracerRML(i,j) + rmrTracer(i,j) + rmsTracer(i,j)
         
           !> Now we can find the tracerGPP by multiplying the gppveg value by the
@@ -1370,7 +1375,7 @@ contains
           
           !> And from that calculate the tracerNPP, which is what we are needing.
           tracerNPP(i,j) = tracerGPP(i,j) - tracerRM
-          
+          if (tracerNPP(i,j) < 0 .and. nppveg(i,j) > 0.) print*,'Mismatch!',j,tracerNPP(i,j),nppveg(i,j)
         end if
 
         !> Now that we know maintenance respiration from leaf, stem, and root
