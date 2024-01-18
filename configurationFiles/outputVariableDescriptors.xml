@@ -719,36 +719,36 @@
             <standardName>Vegetation Canopy Temperature</standardName>
             <longName>Vegetation Canopy Temperature</longName>
             <shortName>tcs</shortName>
-            <defaultUnits>$^\circ$C</defaultUnits>
+            <defaultUnits>K</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>tcanacc_yr</nameInCode>
-                <units>$^\circ$C</units>
+                <units>K</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>tcanacc_mo</nameInCode>
-                <units>$^\circ$C</units>
+                <units>K</units>
             </variant>
             <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>tcanacc_d</nameInCode>
-                <units>$^\circ$C</units>
+                <units>K</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>tcs_hh</nameInCode>
-                <units>$^\circ$C</units>
+                <units>K</units>
             </variant>
             <variant>
                 <timeFrequency>halfhourly</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>tcs_hh_t</nameInCode>
-                <units>$^\circ$C</units>
+                <units>K</units>
             </variant>
         </variable>
         <variable id="26" includeBareGround="false" dormant="false">

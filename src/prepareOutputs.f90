@@ -370,9 +370,10 @@ contains
       call writeOutput1D(lonLocalIndex,latLocalIndex,'snd_hh'   ,timeStamp,'snd', [ZSN])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'fsno_hh'   ,timeStamp,'snc', [FSNOROW(I)])
 
-      TCN = 0.0
-      if (TCANROW(I) > 0.01) TCN = TCANROW(I) - TFREZ
-      call writeOutput1D(lonLocalIndex,latLocalIndex,'tcs_hh'   ,timeStamp,'tcs', [TCN])
+      ! TCN = 0.0
+      ! if (TCANROW(I) > 0.01) TCN = TCANROW(I) - TFREZ
+      ! call writeOutput1D(lonLocalIndex,latLocalIndex,'tcs_hh'   ,timeStamp,'tcs', [TCN])
+      call writeOutput1D(lonLocalIndex,latLocalIndex,'tcs_hh'   ,timeStamp,'tcs', [TCANROW(I)])
 
       call writeOutput1D(lonLocalIndex,latLocalIndex,'scan_hh'   ,timeStamp,'scanopy', [SCANROW(I)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'rcan_hh'   ,timeStamp,'rcanopy', [RCANROW(I)])
@@ -433,9 +434,10 @@ contains
           if (RHOSROT(I,M) > 0.0) ZSN = SNOROT(I,M) / RHOSROT(I,M)
           call writeOutput1D(lonLocalIndex,latLocalIndex,'snd_hh_t'   ,timeStamp,'snd', [ZSN])
 
-          TCN = 0.0
-          if (TCANROT(I,M) > 0.01) TCN = TCANROT(I,M) - TFREZ
-          call writeOutput1D(lonLocalIndex,latLocalIndex,'tcs_hh_t'   ,timeStamp,'tcs', [TCN])
+          ! TCN = 0.0
+          ! if (TCANROT(I,M) > 0.01) TCN = TCANROT(I,M) - TFREZ
+          ! call writeOutput1D(lonLocalIndex,latLocalIndex,'tcs_hh_t'   ,timeStamp,'tcs', [TCN])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'tcs_hh_t'   ,timeStamp,'tcs', [TCANROT(I,M)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'scan_hh_t'   ,timeStamp,'scanopy', [SCANROT(I,M)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'rcan_hh_t'   ,timeStamp,'rcanopy', [RCANROT(I,M)])
 
@@ -960,14 +962,14 @@ contains
         call writeOutput1D(lonLocalIndex,latLocalIndex,'rofnacc_d',timeStamp,'mrron', [ROFNACC(I)/REAL(NDAY)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'zpndacc_d',timeStamp,'zpond', [ZPNDACC(I)/REAL(NDAY)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'wtdacc_d',timeStamp,'wtd', [wtableACC(I)/REAL(NDAY)])
-        TCANACC(I) = TCANACC(I)/REAL(NDAY)
-        if (TCANACC(I) > 0.01) then
-          TCN = TCANACC(I) - TFREZ
-        else
-          TCN = 0.
-        end if
-        call writeOutput1D(lonLocalIndex,latLocalIndex,'tcanacc_d',timeStamp,'tcs', [TCN])
-        ! call writeOutput1D(lonLocalIndex,latLocalIndex,'tcanacc_d',timeStamp,'tcs', [TCANACC(I)/REAL(NDAY)-TFREZ])
+        ! TCANACC(I) = TCANACC(I)/REAL(NDAY)
+        ! if (TCANACC(I) > 0.01) then
+          ! TCN = TCANACC(I) - TFREZ
+        ! else
+          ! TCN = 0.
+        ! end if
+        ! call writeOutput1D(lonLocalIndex,latLocalIndex,'tcanacc_d',timeStamp,'tcs', [TCN])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'tcanacc_d',timeStamp,'tcs', [TCANACC(I)/REAL(NDAY)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'tsurfacc_d',timeStamp,'ts', [(TSURFACC(I)/REAL(NDAY))])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'actlyr_d',timeStamp,'actlyr', [ACTLYRACC(I)/REAL(NDAY)])
         
@@ -1517,13 +1519,13 @@ contains
         call writeOutput1D(lonLocalIndex,latLocalIndex,'wue_mo' ,timeStamp,'wue', [tovere])
         ! tovere
         call writeOutput1D(lonLocalIndex,latLocalIndex,'tsurf_mo'  ,timeStamp,'ts', [TSURFACC_MO(I)])
-        if (TCANACC_MO(I) > 0.01) then
-          TCN = TCANACC_MO(I) - TFREZ
-        else
-          TCN = 0.
-        end if
-        call writeOutput1D(lonLocalIndex,latLocalIndex,'tcanacc_mo',timeStamp,'tcs', [TCN])
-        ! call writeOutput1D(lonLocalIndex,latLocalIndex,'tcanacc_mo'  ,timeStamp,'tcs', [TCANACC_MO(I)-TFREZ])
+        ! if (TCANACC_MO(I) > 0.01) then
+          ! TCN = TCANACC_MO(I) - TFREZ
+        ! else
+          ! TCN = 0.
+        ! end if
+        ! call writeOutput1D(lonLocalIndex,latLocalIndex,'tcanacc_mo',timeStamp,'tcs', [TCN])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'tcanacc_mo'  ,timeStamp,'tcs', [TCANACC_MO(I)])
 
         call resetClassMon(nltest)
 
@@ -1801,12 +1803,13 @@ contains
       call writeOutput1D(lonLocalIndex,latLocalIndex,'wue_yr' ,timeStamp,'wue', [tovere])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'snoacc_yr' ,timeStamp,'snw', [SNOACC_YR(I)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'snd_yr'   ,timeStamp,'snd', [ZSNACC_YR(I)])
-      if (TCANACC_YR(I) > 0.01) then
-        TCN = TCANACC_YR(I) - TFREZ
-      else
-        TCN = 0.
-      end if
-      call writeOutput1D(lonLocalIndex,latLocalIndex,'tcanacc_yr',timeStamp,'tcs', [TCN])
+      ! if (TCANACC_YR(I) > 0.01) then
+        ! TCN = TCANACC_YR(I) - TFREZ
+      ! else
+        ! TCN = 0.
+      ! end if
+      ! call writeOutput1D(lonLocalIndex,latLocalIndex,'tcanacc_yr',timeStamp,'tcs', [TCN])
+      call writeOutput1D(lonLocalIndex,latLocalIndex,'tcanacc_yr',timeStamp,'tcs', [TCANACC_YR(I)])
       !> ADD INITIALIZTION FOR YEARLY ACCUMULATED ARRAYS
       call resetClassYr(nltest)
 
