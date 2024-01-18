@@ -160,6 +160,7 @@ subroutine waterFlowNonInfiltrate (IVEG, THLIQ, THICE, TBARW, FDT, TFDT, BASFLW,
   !
   real :: THPBND, THLBND, DTHLDZ, DTHPDZ, BBND, GRSBND, PSSBND, GRK, PSI, &
           WLIMIT, THSUBL, THLTHR, CCH, ASAT, ASATC, SATB
+  real :: DZI, BPT, EDT, THD
   !
   !-----------------------------------------------------------------------
 
@@ -362,7 +363,14 @@ subroutine waterFlowNonInfiltrate (IVEG, THLIQ, THICE, TBARW, FDT, TFDT, BASFLW,
             GRK = MIN(GRSBND * (THLBND / THPBND) ** (2. * BBND + 3.), &
                   GRSBND)
             PSI = MAX(PSSBND * (THLBND / THPBND) ** ( - BBND),PSSBND)
-            FDT(I,J + 1) = GRK * DT(I) * (( - BBND * PSI * DTHLDZ / THLBND) + 1.)
+            ! FDT(I,J + 1) = GRK * DT(I) * (( - BBND * PSI * DTHLDZ / THLBND) + 1.)
+            ! Modified FDT calculation suggested by Bernardo Teufel (see https://gitlab.science.gc.ca/CanESM/CLASSIC/issues/32), 
+            ! which fixes the CHKWAT -4 crashes
+            DZI = 1. / DELZW(I,J) + 1. / DELZW(I,J + 1)
+            BPT = - BBND * PSI / THLBND * 2. / (DELZW(I,J + 1) + DELZW(I,J))
+            EDT = EXP(BPT * DZI * GRK * DT(I)) - 1.
+            THD = THLIQ(I,J + 1) - THLIQ(I,J) + 1. / BPT
+            FDT(I,J + 1) = THD * EDT / DZI
           else
             FDT(I,J + 1) = 0.0
           end if
