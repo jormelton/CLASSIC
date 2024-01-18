@@ -433,8 +433,8 @@ contains
         else if (ewtable(i) > 0.0 .and. ewtable(i) <= 0.1) then ! below ground surface but in the moss layer
           lewtable(i) = 1
         else if (ewtable(i) > 999.) then 
-          write(6,*) 'Uninitialized water table detected'
-          call errorHandler('soilCResPeat', -1)
+          write(6,*)'Uninitialized water table detected'
+          call errorHandler('soilCResPeat', - 8)
         else ! deeper in the soil column.
           do j = 1,ignd
             if (ewtable(i) < zbotw(i,j)) exit

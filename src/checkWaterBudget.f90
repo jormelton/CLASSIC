@@ -366,7 +366,7 @@ subroutine checkWaterBudget (ISFC, PCPR, EVAP, RUNOFF, WLOST, RAICAN, SNOCAN, & 
          (THLIQ(IPTBAD,J) - THLIQI(IPTBAD,J)) * RHOW * DELZW(IPTBAD,J), &
          (THICE(IPTBAD,J) - THICEI(IPTBAD,J)) * RHOICE * DELZW(IPTBAD,J)
     end do ! loop 350
-    write(6,*) 'FCS, FGS:', FCS(IPTBAD), FGS(IPTBAD)
+    write(6,*)'FCS, FGS:', FCS(IPTBAD), FGS(IPTBAD)
 6450 format('0AT (I,JL) = (',I8,',',I8,'),TIME = ',I8,' ISFC = ',I2,' BAL = ',E13.5)
 6460 format(2X,8F15.8)
 6470 format(2X,4E20.6)

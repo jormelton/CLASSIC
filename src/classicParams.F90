@@ -658,6 +658,11 @@ module classicParams
   real, dimension(kk) :: rootmassmax  !< Root pool's max for each PFT estimated from model values during normal growth mode.
   real, dimension(kk) :: re_alloc     !< Coeff. used in the reallocation of non-structural C during leaf out period.
 
+  !dynamic tiling parameters: -------------------------------------------------
+  real, parameter :: dynTilingTolrance = 0.000001 !< the value used for logical tests in the final mass balance checks where the checks should yield values very near zero
+  real, parameter :: dynTilingTolranceEnergy = 0.001 !< the value used for logical tests in the final energy checks (this is a percentage becase these values are much larger)
+  real, parameter :: dynTilingMaxDisturb = 0.999
+  
   ! nitrogen cycle parameters: -------------------------------------------------
   integer :: fertstd           !< start day of applying fertilizer (or end day if Southern Hemisphere)
   integer :: fertend           !< end day of applying fertilizer (or start day if Souther Hemisphere)
@@ -703,6 +708,10 @@ module classicParams
   real, dimension(kk) :: r_bnf_s      !< rate of symbiotic BNF for each PFT
   real, dimension(kk) :: max_frac_bnf      !< max. fraction of gleafmas_ns allocated to symbiotic BNF
   real, dimension(kk) :: b_bnf                !< intercept of symbiotic BNF
+
+  ! tiled disturbance parameters:---------------------------------------------------
+  integer :: nTilepres                  !< the number of small tiles to preserve for dynamic tiling (nTilepres # tiles)
+  real :: percentthreshold              !< height difference for tile to be joined for dynamic tiling as a percentage of max height
 
   ! Passed variables:
 
@@ -1112,7 +1121,9 @@ contains
         kphalf        , & 
         const_c2n_humus, &
         initial_c2n   , & 
-        ccost_coeff    
+        ccost_coeff, &
+        nTilepres, &
+        percentthreshold    
 
 
     ! ----------

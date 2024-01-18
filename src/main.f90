@@ -130,6 +130,10 @@ contains
     projectedGrid     => c_switch%projectedGrid,        & !< logical: True if you have a projected lon lat grid, false if not. 
                                                           !!          Projected grids can only have regions referenced by the indexes,  
                                                           !!          not coordinates, when running a sub-region 
+    dynamicTilingOn     => c_switch%dynamicTilingOn,        & !< logical:
+    timberHarvest     => c_switch%timberHarvest,        & !< logical:
+    prescribedFire      => c_switch%prescribedFire,      & !< logical:
+
     ! ROW:
     peatlandTyperow     => vrot%peatlandType,                 & !< integer, dimension(:,:) : This is first set in read_from_ctm. 
     daylrow          => vrot%dayl,                      & !< real, dimension(:) : 
@@ -156,7 +160,11 @@ contains
     ILMOS             => class_gat%ILMOS,               & !< integer, dimension(:) : Index of gridcell corresponding to current element of gathered vector of land surface variables [ ] 
     JLMOS             => class_gat%JLMOS,               & !< integer, dimension(:) : Index of mosaic tile corresponding to current element of gathered vector of land surface variables [ ] 
     grclarea          => vgat%grclarea,                 & !< real, dimension(:) : 
-    wetfrac_presgat   => vgat%wetfrac_pres              & !< real, dimension(:) : 
+    wetfrac_presgat   => vgat%wetfrac_pres,             & !< real, dimension(:) : 
+
+    !Disturbance forcing variables
+    timharvrow        => vrot%timharvrow,               & !< real, dimension(:) :
+    prsfirerow        => vrot%prsfirerow                & !< real(nlat,nmos)
     )
 
     !    =================================================================================
@@ -238,6 +246,10 @@ contains
         if (dofire) call getInput('LGHT',longitude,latitude) ! Cloud-to-ground lightning frequency
         if (doMethane .and. transientOBSWETF .or. fixedYearOBSWETF /= - 9999) call getInput('OBSWETF',longitude,latitude) ! Observed wetland distribution
         if (lnduseon .or. (fixedYearLUC /= - 9999)) call getInput('LUC',longitude,latitude) ! Land use change
+        if (Ncycle_on) then
+          if (fertilizeron .or. (fixedYearFER .ne. -9999)) call getInput('FER',longitude,latitude) ! Fertilizer
+          if (depositionon .or. (fixedYearDEP .ne. -9999)) call getInput('DEP',longitude,latitude) ! Deposition
+        end if
       else
         ! Projected grids use the lon and lat indexes, not the actual coordinates
         if (dofire) call getInput('POPD',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! Population density
@@ -246,17 +258,19 @@ contains
             call getInput('OBSWETF',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! Observed wetland distribution
         if (lnduseon .or. (fixedYearLUC /= - 9999)) &
             call getInput('LUC',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! Land use change
+        if (Ncycle_on) then
+          if (fertilizeron .or. (fixedYearFER .ne. -9999)) call getInput('FER',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! Fertilizer
+          if (depositionon .or. (fixedYearDEP .ne. -9999)) call getInput('DEP',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! Deposition
+        end if
       end if
       !> Regardless of whether lnduseon or not, we need to check the land cover that was read in
       !! and assign the CLASS PFTs as they are not read in when ctem_on.
       call initializeLandCover
 
-      if (Ncycle_on) then
-        if (fertilizeron .or. (fixedYearFER .ne. -9999)) call getInput('FER',longitude,latitude) ! Fertilizer
-        if (depositionon .or. (fixedYearDEP .ne. -9999)) call getInput('DEP',longitude,latitude) ! Deposition
-      end if
-
     end if
+
+    if(timberHarvest) call getInput('TIMHAR',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! annual fractional area harvested
+    if(prescribedFire) call getInput('PRSFIRE',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! annual fractional area burned
 
     !> Read in the meteorological forcing data to a suite of arrays
     if (.not. projectedGrid) then
@@ -337,9 +351,10 @@ contains
           ! with the air temp for the upcoming timestep.
           do i = 1,nlat ! loop 100
             do m = 1,nmos
-              if (TCANROT(i,m) > 373. .or. TCANROT(i,m) < 173.) then
+              if ((TCANROT(i,m) > 373. .or. TCANROT(i,m) < 173.) .and. FAREROT(i,m) > 0.0) then
                 print*,'Bad incoming TCAN value (',TCANROT(i,m),') automatically overwritten'
                 print*,' with TA value:', TAROW(i)
+                print*, 'lonIndex = ',lonIndex,' latIndex = ',latIndex
                 TCANROT(i,m) = TAROW(i)
               end if 
             end do
@@ -366,6 +381,19 @@ contains
   
             ! Reset the moss degree days counter (JM:FLAG is this ok for S. Hemi to be Jan 1?)
             pddrow = 0
+
+            !read in fire and harvest forcing if needed
+            if (timberHarvest) then
+              call updateInput('TIMHAR', runyr, imonth = imonth, iday = iday, dom = DOM)
+            else
+              timharvrow = 0.0
+            end if
+
+            if (prescribedFire) then
+              call updateInput('PRSFIRE', runyr, imonth = imonth, iday = iday, dom = DOM)
+            else
+              prsfirerow = 0.0
+            end if
   
           end if
         end if ! first day
@@ -472,8 +500,21 @@ contains
 
         write( * , * )'IYEAR = ',IYEAR,'runyr = ',runyr,'Loop count = ',lopcount,'/',metLoop
 
-        ! Write to the restart file
-        call write_restart(lonIndex,latIndex)
+        if (dynamicTilingOn .or. (nmos > 3)) then
+          ! If dynamic tiling is on or more than 3 tiles are used 
+          ! only write to the restart file if it's the last timestep 
+          ! as the file is large and computationally expensive to write
+          if (lopcount == metLoop) then
+            call write_restart(lonIndex,latIndex)
+          end if 
+        else
+          ! If dynamic tiling is off the restart file is written more frequently. Note
+          ! if you are finding your run is too computationally expensive, manually editing this
+          ! so it is only written to at the end, like above, could help speed things up at the 
+          ! risk that your run restart could be lost if the run fails midway (i.e. you would have to
+          ! restart from the beginning, rather than some midpoint).
+          call write_restart(lonIndex,latIndex)
+        end if
 
         ! Increment the runyr
         runyr = runyr + 1

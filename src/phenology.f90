@@ -468,7 +468,6 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
           !Evergreens do not enter (lfstatus(i,j) == 3) 
 
           else if (lfstatus(i,j) == 4) then ! no leaves
-
             ! Start puttting out leaves if conditions have been good. 
             if (pandays(i,j) >= dayschk(n)) then
               lfstatus(i,j) = 1        ! switch to "max. growth" mode
