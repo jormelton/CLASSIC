@@ -341,23 +341,23 @@ subroutine checkWaterBudget (ISFC, PCPR, EVAP, RUNOFF, WLOST, RAICAN, SNOCAN, & 
 
   if (IPTBAD /= 0) then
     write(6,6450) IPTBAD,JL,N,ISFC,BAL(IPTBAD)
-    write(6,*),'Longitude,Latitude:',class_gat%dlongat(iptbad),class_gat%dlatgat(iptbad)
-    write(6,*),'PCPR, EVAP, RUNOFF, WLOST, RAICAN(0-1), SNOCAN(0-1), ZPOND(1-0)' 
+    write(6,*)'Longitude,Latitude:',class_gat%dlongat(iptbad),class_gat%dlatgat(iptbad)
+    write(6,*)'PCPR, EVAP, RUNOFF, WLOST, RAICAN(0-1), SNOCAN(0-1), ZPOND(1-0)' 
     write(6,6460) PCPR(IPTBAD) * DELT,EVAP(IPTBAD) * RHOW * DELT, &
          RUNOFF(IPTBAD) * RHOW,WLOST(IPTBAD), &
          RAICNI(IPTBAD) - RAICAN(IPTBAD),SNOCNI(IPTBAD) - &
          SNOCAN(IPTBAD),(ZPOND(IPTBAD) - ZPONDI(IPTBAD)) * RHOW
-    write(6,*),'RAICAN1, RAICAN0, SNOCAN1, SNOCAN0, ZPOND1, ZPOND0'
+    write(6,*)'RAICAN1, RAICAN0, SNOCAN1, SNOCAN0, ZPOND1, ZPOND0'
     write(6,6460) RAICAN(IPTBAD),RAICNI(IPTBAD), &
           SNOCAN(IPTBAD),SNOCNI(IPTBAD),ZPOND(IPTBAD),ZPONDI(IPTBAD)
-    write(6,*),'ZSNOW1, SNOW0, WSNOW1, WSNOW0, SNOW(0-1), WSNOW(0-1)' 
+    write(6,*)'ZSNOW1, SNOW0, WSNOW1, WSNOW0, SNOW(0-1), WSNOW(0-1)' 
     write(6,6460) ZSNOW(IPTBAD) * RHOSNO(IPTBAD), &
          SNOFAC(IPTBAD) * SNOWI(IPTBAD),WSNOW(IPTBAD),WSNOWI(IPTBAD), &
          SNOFAC(IPTBAD) * SNOWI(IPTBAD) - ZSNOW(IPTBAD) * RHOSNO(IPTBAD), &
          WSNOWI(IPTBAD) - WSNOW(IPTBAD)
-    write(6,*),'ZSNOW1, RHOSNO, SNOFAC, SNOW0'
+    write(6,*)'ZSNOW1, RHOSNO, SNOFAC, SNOW0'
     write(6,6460) ZSNOW(IPTBAD),RHOSNO(IPTBAD),SNOFAC(IPTBAD),SNOWI(IPTBAD)
-    write(6,*),'THLIQ1, THLIQ0, THICE1, THICE0, DELZW, THPOR, THLIQ(1-0), THICE(1-0)'
+    write(6,*)'THLIQ1, THLIQ0, THICE1, THICE0, DELZW, THPOR, THLIQ(1-0), THICE(1-0)'
     do J = 1,IG ! loop 350
       write(6,6460) &
          THLIQ(IPTBAD,J),THLIQI(IPTBAD,J), &
@@ -366,7 +366,7 @@ subroutine checkWaterBudget (ISFC, PCPR, EVAP, RUNOFF, WLOST, RAICAN, SNOCAN, & 
          (THLIQ(IPTBAD,J) - THLIQI(IPTBAD,J)) * RHOW * DELZW(IPTBAD,J), &
          (THICE(IPTBAD,J) - THICEI(IPTBAD,J)) * RHOICE * DELZW(IPTBAD,J)
     end do ! loop 350
-    write(6,*), 'FCS, FGS:', FCS(IPTBAD), FGS(IPTBAD)
+    write(6,*)'FCS, FGS:', FCS(IPTBAD), FGS(IPTBAD)
 6450 format('0AT (I,JL) = (',I8,',',I8,'),TIME = ',I8,' ISFC = ',I2,' BAL = ',E13.5)
 6460 format(2X,8F15.8)
 6470 format(2X,4E20.6)

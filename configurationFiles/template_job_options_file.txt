@@ -23,7 +23,7 @@
 
     ! Meteorological forcing files. 
     ! For site-level simulations as long as you provide meteorology on the same timestep as the model physics (typically 
-    ! 30 minutes) your meteorology will be used as is. If you have no diffuse shortwave radiation file use 'NIL'.
+    ! 30 minutes) your meteorology will be used as is. 
       metFileFss = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.4.5d/tswrf_crujra_v2.4.5d_T63_1700_2022.nc',        !< location of the incoming total shortwave radiation meteorology file
       metFilefracFsf = '',        !< location of the incoming diffuse fraction of total shortwave radiation meteorology file (if none set empty like '')
       metFileFdl = '/space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.4.5d/dlwrf_crujra_v2.4.5d_T63_1700_2022.nc',        !< location of the incoming longwave radiation meteorology file
@@ -56,7 +56,9 @@
                                 !True will keep the peat depth set to the sdep value. This can be used for spinup to ensure
                                 ! that the disequilibrium between the peatland and the driving climate, time period 
                                 ! since the peatland initiation, or sub-grid heterogeneity impacts don't adversely impact the ability 
-                                ! of the model to spinup. This should not be kept true for transient simulations.
+                                ! of the model to spinup. This should .false. for transient simulations. Keep in mind you need 
+                                ! to do a difference between a run with transient climate and one without to determine impact of 
+                                ! the model responding to the newly dynamic peat depth.
                                 
     ! Model tracer 
         useTracer = 0 ,     ! **NOT OPERATIONAL -> keep useTracer = 0.
