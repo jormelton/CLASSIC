@@ -678,8 +678,7 @@ contains
     timberHarvest       => c_switch%timberHarvest,        & !< logical:
 
     tileAgeReset      => c_switch%tileAgeReset,         & !< logical
-    trackTileAge      => c_switch%trackTileAge,    & !< logical:
-    doPeat            => c_switch%doPeat,          & !< logical
+    trackTileAge      => c_switch%trackTileAge,         & !< logical:
     fcancmxrow        => vrot%fcancmx,                  & !< real, dimension(:,:,:) :! 
     gleafmasrow       => vrot%gleafmas,                 & !< real, dimension(:,:,:) : Green leaf mass for each of the CTEM pfts, \f$kg c/m^2\f$ 
     gleafmas_NSrow     => vrot%gleafmas_ns,             & !< real, dimension(:,:,:) :! 
@@ -918,10 +917,6 @@ contains
     THICROT = ncGet3DVar(initid, 'THIC', start = [lonIndex,latIndex,1,1], count = [1,1,ignd,nmos], format = [nlat,nmos,ignd])
     ipeatland = ncGet2DVar(initid, 'ipeatland', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
     imoss = ncGet2DVar(initid, 'imoss', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
-    
-    !set a general flag that tells the model if there are any peatland cells
-    if (any(ipeatlandrow == 1 .or. ipeatlandrow == 2)) doPeat = .TRUE.
-
     DELZ = ncGet1DVar(initid, 'DELZ', start = [1], count = [ignd])
 
     ! From DELZ we can find ZBOT as:

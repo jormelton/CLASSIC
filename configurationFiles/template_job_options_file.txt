@@ -52,6 +52,9 @@
                         ! Balcar checks for conservation of carbon.
 
     ! Peatland switch:
+    doPeatOutputs = .true. ,    ! This signals that peat specific output files should be made. This DOES NOT control the 
+                                ! model calculations. These only occur if a tile has ipeatland > 0! So if you want to 
+                                ! run with peatlands, you need to set up the model init file for them, and then turn this on.
     useStaticPeatDep = .true. , ! Only used if ipeatland is 1 or 2 for any gridcell. Ignored if no peatlands in simulation.
                                 !True will keep the peat depth set to the sdep value. This can be used for spinup to ensure
                                 ! that the disequilibrium between the peatland and the driving climate, time period 

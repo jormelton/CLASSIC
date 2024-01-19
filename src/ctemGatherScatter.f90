@@ -244,7 +244,6 @@ contains
       Cmossmasgat(k) = Cmossmasrow(ilmos(k),jlmos(k))
       dmossgat(k) = dmossrow(ilmos(k),jlmos(k))
       peatSoilCgat(k) = peatSoilCrow(ilmos(k),jlmos(k))
-      ipeatlandgat(k) = ipeatlandrow(ilmos(k),jlmos(k))
       tileAgegat(k)  =  tileAgerow(ilmos(k),jlmos(k))
       timharvareagat(k)  = timharvarearow(ilmos(k),jlmos(k))
       prsfireareagat(k)  = prsfirearearow(ilmos(k),jlmos(k))

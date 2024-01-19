@@ -227,7 +227,7 @@ contains
         validGroup = .true.
       else if (c_switch%doMethane .and. trim(descriptor%group) == "methane") then
         validGroup = .true.
-      else if (c_switch%doPeat .and. trim(descriptor%group) == "peat") then
+      else if (c_switch%doPeatOutputs .and. trim(descriptor%group) == "peat") then
         validGroup = .true.
       else
         validGroup = .false.

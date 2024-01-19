@@ -163,7 +163,10 @@ module ctemStateVars
     logical :: prescribedFire            !< switch to simulate prescribed fire with dynamic tiling
     character(350) :: prescribedFireFile !< location of the annual gridcell fraction burned file
 
-    logical :: doPeat                    !< logical switch that tells the model if any tiles contain peatlands
+    
+    logical :: doPeatOutputs             !< logical switch that tells the model if any tiles contain peatlands - only used
+                                         !! to set up the output files! The actual peatland component is controled by what 
+                                         !! is in the initial conditions file.
 
     ! Physics switches:
 

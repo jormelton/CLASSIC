@@ -46,7 +46,7 @@ contains
                                 SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
                                 bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
                                 co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
-                                flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
+                                flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, peatlandTyperow, & 
                                 lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
                                 lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
                                 nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
@@ -159,7 +159,7 @@ contains
     real, intent(inout), dimension(nlat,nmos) :: soilpHrow
     real, intent(inout), dimension(nlat,nmos) :: cfluxcgrow
     real, intent(inout), dimension(nlat,nmos) :: cfluxcsrow
-    integer, intent(inout), dimension(nlat,nmos) :: ipeatlandrow
+    character(8), intent(inout), dimension(nlat,nmos) :: peatlandTyperow
     integer, intent(inout), dimension(nlat,nmos) :: colddays_leaffallrow
     integer, intent(inout), dimension(nlat,nmos) :: colddays_harvestrow
     real, intent(inout), dimension(nlat,nmos,iccp2,ignd) :: litrmassrow
@@ -431,7 +431,7 @@ contains
                                 ngleafmasrow, nbleafmasrow ,nstemmassrow, nrootmassrow ,RCANROT ,SCANROT, TCANROT, TSNOROT, SNOROT, WSNOROT, TBARROT, &
                                 TPNDROT, THICROT, THLQROT, ZPNDROT, vegCMass_initial, soilCMass_initial, peatCMass_initial, lucMass_initial, totalCMass_initial, &
                                 soilWaterMass_initial, csWaterMass_initial, totalWaterMass_initial, vegNMass_initial, soilNMass_initial, lucNMass_initial, totalNMass_initial, TVSTP_initial, & 
-                                TSSTP_initial, TSTP_initial, TSPN_initial, TTOT_initial, Ncycle_on, ipeatlandrow, DELZ, THPROT, HCPSROT, CMAIROT, mode)
+                                TSSTP_initial, TSTP_initial, TSPN_initial, TTOT_initial, Ncycle_on, peatlandTyperow, DELZ, THPROT, HCPSROT, CMAIROT, mode)
 
     !> then we move/copy/average information between tiles
 
@@ -459,7 +459,7 @@ contains
             SANDROT(i,outputIndex(i),:) = SANDROT(i,headTile(i),:)
             CLAYROT(i,outputIndex(i),:) = CLAYROT(i,headTile(i),:)
             ORGMROT(i,outputIndex(i),:) = ORGMROT(i,headTile(i),:)
-            ipeatlandrow(i,outputIndex(i)) = ipeatlandrow(i,headTile(i))
+            peatlandTyperow(i,outputIndex(i)) = peatlandTyperow(i,headTile(i))
             FCANROT(i,outputIndex(i),:) = FCANROT(i,headTile(i),:) !this gets copied over from the head tile but probably gets overwritten soon after
             slopefracrow(i,outputIndex(i),:) = slopefracrow(i,headTile(i),:)
             DLZWROT(i,outputIndex(i),:) = DLZWROT(i,headTile(i),:) 
@@ -644,7 +644,7 @@ contains
                                 ngleafmasrow, nbleafmasrow ,nstemmassrow, nrootmassrow ,RCANROT ,SCANROT, TCANROT, TSNOROT, SNOROT, WSNOROT, TBARROT, &
                                 TPNDROT, THICROT, THLQROT, ZPNDROT, vegCMass_initial, soilCMass_initial, peatCMass_initial, lucMass_initial, totalCMass_initial, &
                                 soilWaterMass_initial, csWaterMass_initial, totalWaterMass_initial, vegNMass_initial, soilNMass_initial, lucNMass_initial, totalNMass_initial, TVSTP_initial, & 
-                                TSSTP_initial, TSTP_initial, TSPN_initial, TTOT_initial, Ncycle_on, ipeatlandrow, DELZ, THPROT, HCPSROT, CMAIROT, mode)
+                                TSSTP_initial, TSTP_initial, TSPN_initial, TTOT_initial, Ncycle_on, peatlandTyperow, DELZ, THPROT, HCPSROT, CMAIROT, mode)
 
     !> Then at the end we set a flag so the model gets re-initialized upon re-entry to mainCore.f90
     !> this cuts down on the number of variables that need to be transferred from tile to tile.                        
@@ -665,7 +665,7 @@ contains
                                 SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
                                 bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
                                 co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
-                                flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
+                                flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, peatlandTyperow, & 
                                 lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
                                 lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
                                 nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
@@ -783,7 +783,7 @@ contains
     real, intent(inout), dimension(nlat,nmos) :: soilpHrow
     real, intent(inout), dimension(nlat,nmos) :: cfluxcgrow
     real, intent(inout), dimension(nlat,nmos) :: cfluxcsrow
-    integer, intent(inout), dimension(nlat,nmos) :: ipeatlandrow
+    character(8), intent(inout), dimension(nlat,nmos) :: peatlandTyperow
     integer, intent(inout), dimension(nlat,nmos) :: colddays_leaffallrow
     integer, intent(inout), dimension(nlat,nmos) :: colddays_harvestrow
     real, intent(inout), dimension(nlat,nmos,iccp2,ignd) :: litrmassrow
@@ -991,7 +991,7 @@ contains
                                 SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
                                 bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
                                 co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
-                                flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
+                                flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, peatlandTyperow, & 
                                 lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
                                 lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
                                 nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
@@ -1004,7 +1004,7 @@ contains
                                 useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow)
 
         !> now we update vegetation height
-        call updateHeight(ipeatlandrow, veghghtrow, stemmassrow, gleafmasrow, bleafmasrow)
+        call updateHeight(peatlandTyperow, veghghtrow, stemmassrow, gleafmasrow, bleafmasrow)
 
         !> we re-calculate calculate average vegetation height in each tile
         veghght_avg(:,:) = 0.0
@@ -1109,7 +1109,7 @@ contains
                     SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
                     bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
                     co2i2cgrow, co2i2csrow, colddays_harvestrow, colddays_leaffallrow, dmossrow, fcancmxrow, &
-                    flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, ipeatlandrow, & 
+                    flhrloss_nsrow, flhrloss_srow, gleafmas_NSrow, gleafmassrow, grwtheffrow, peatlandTyperow, & 
                     lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
                     lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
                     nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
@@ -1174,7 +1174,7 @@ contains
                                 ngleafmasrow, nbleafmasrow ,nstemmassrow, nrootmassrow ,RCANROT ,SCANROT, TCANROT, TSNOROT, SNOROT, WSNOROT, TBARROT, &
                                 TPNDROT, THICROT, THLQROT, ZPNDROT, vegCMass_initial, soilCMass_initial, peatCMass_initial, lucMass_initial, totalCMass_initial, &
                                 soilWaterMass_initial, csWaterMass_initial, totalWaterMass_initial, vegNMass_initial, soilNMass_initial, lucNMass_initial, totalNMass_initial, TVSTP_initial, & 
-                                TSSTP_initial, TSTP_initial, TSPN_initial, TTOT_initial, Ncycle_on, ipeatlandrow, DELZ, THPROT, HCPSROT, CMAIROT, mode)
+                                TSSTP_initial, TSTP_initial, TSPN_initial, TTOT_initial, Ncycle_on, peatlandTyperow, DELZ, THPROT, HCPSROT, CMAIROT, mode)
 
     use, intrinsic :: iso_fortran_env, only: r8=>real64
 
@@ -1190,7 +1190,7 @@ contains
     real, intent(in), dimension(nlat,nmos,ignd) :: DLZWROT
     real, intent(in), dimension(nlat,nmos,icc) :: fcancmxrow
     logical, intent(in) :: Ncycle_on
-    integer, intent(in), dimension(nlat,nmos) :: ipeatlandrow
+    character(8), intent(in), dimension(nlat,nmos) :: peatlandTyperow
     real, intent(in), dimension(ignd) :: DELZ
     real, intent(in), dimension(nlat,nmos,ignd) :: THPROT
     real, intent(in), dimension(nlat,nmos,ignd) :: HCPSROT
@@ -1285,7 +1285,7 @@ contains
                 barefrac(i,j) = 1.0 - sum(fcancmxrow(i,j,:))
                 csWaterMass_initial(i) = csWaterMass_initial(i) + ((RCANROT(i,j) + SCANROT(i,j) + SNOROT(i,j) + (ZPNDROT(i,j) * RHOW)) * FAREROT(i,j))
 
-                if (ipeatlandrow(i,j) > 0) then
+                if (peatlandTyperow(i,j) /= 'None') then
                     peatCMass_initial(i) = peatCMass_initial(i) + ((Cmossmasrow(i,j) + peatSoilCrow(i,j) + litrmsmossrow(i,j)) * FAREROT(i,j))
                 end if 
 
@@ -1369,7 +1369,7 @@ contains
                                 ngleafmasrow, nbleafmasrow ,nstemmassrow, nrootmassrow ,RCANROT ,SCANROT, TCANROT, TSNOROT, SNOROT, WSNOROT, TBARROT, &
                                 TPNDROT, THICROT, THLQROT, ZPNDROT, vegCMass_initial, soilCMass_initial, peatCMass_initial, lucMass_initial, totalCMass_initial, &
                                 soilWaterMass_initial, csWaterMass_initial, totalWaterMass_initial, vegNMass_initial, soilNMass_initial, lucNmass_initial, totalNMass_initial, TVSTP_initial, & 
-                                TSSTP_initial, TSTP_initial, TSPN_initial, TTOT_initial, Ncycle_on, ipeatlandrow, DELZ, THPROT, HCPSROT, CMAIROT, mode)
+                                TSSTP_initial, TSTP_initial, TSPN_initial, TTOT_initial, Ncycle_on, peatlandTyperow, DELZ, THPROT, HCPSROT, CMAIROT, mode)
 
     use, intrinsic :: iso_fortran_env, only: r8=>real64
     
@@ -1380,7 +1380,7 @@ contains
     character(len=5), intent(in), dimension(nlat) :: mode !< a character string that specifies the operation (i.e. move, split, merge, or skip) 
     real, dimension(nlat,nmos) :: barefrac
     logical, intent(in) :: Ncycle_on
-    integer, intent(in), dimension(nlat,nmos) :: ipeatlandrow
+    character(8), intent(in), dimension(nlat,nmos) :: peatlandTyperow
     real, intent(in), dimension(ignd) :: DELZ    !< Overall thickness of soil layer [m]
     real, intent(in), dimension(nlat,nmos,ignd) :: THPROT
     real, intent(in), dimension(nlat,nmos,ignd) :: HCPSROT
@@ -1502,7 +1502,7 @@ contains
                 barefrac(i,j) = 1.0 - sum(fcancmxrow(i,j,:))
                 csWaterMass_final(i) = csWaterMass_final(i) + ((RCANROT(i,j) + SCANROT(i,j) + SNOROT(i,j) + (ZPNDROT(i,j) * RHOW)) * FAREROT(i,j))
 
-                if (ipeatlandrow(i,j) > 0) then
+                if (peatlandTyperow(i,j) /= 'None') then
                     peatCMass_final(i) = peatCMass_final(i) + ((Cmossmasrow(i,j) + peatSoilCrow(i,j) + litrmsmossrow(i,j)) * FAREROT(i,j))
                 end if 
 
@@ -1765,13 +1765,13 @@ contains
   !! @{
   !> This function updates the vegetation height of all tiles. This is used by cleanTiles to ensure vegetation height is updated between each comparison/merge
   !> @author S.R. Curasi
-  subroutine updateHeight(ipeatlandrow, veghghtrow, stemmassrow, gleafmasrow, bleafmasrow)
+  subroutine updateHeight(peatlandTyperow, veghghtrow, stemmassrow, gleafmasrow, bleafmasrow)
 
     use classicParams, only : fracbofg, reindexPFTs, classpfts
 
     implicit none 
 
-    integer, intent(inout), dimension(nlat,nmos) :: ipeatlandrow
+    character(8), intent(inout), dimension(nlat,nmos) :: peatlandTyperow
     real, intent(inout), dimension(nlat,nmos,icc) :: veghghtrow
     real, intent(inout), dimension(nlat,nmos,icc) :: stemmassrow
     real, intent(inout), dimension(nlat,nmos,icc) :: gleafmasrow
@@ -1785,13 +1785,13 @@ contains
                 do l = reindexPFTs(k,1),reindexPFTs(k,2) ! loop 260
                     select case (classpfts(k))
                     case ('NdlTr','BdlTr') ! Trees
-                        if (ipeatlandrow(i,j) /= 1 .and. ipeatlandrow(i,j) /= 2) then ! Uplands
+                        if (peatlandTyperow(i,j) == 'None') then ! Uplands
                         veghghtrow(i,j,k) = min(10.0 * stemmassrow(i,j,k) ** 0.385,45.0)
                         else ! peatland trees have a different relation than normal. Max height 10 m.
                         veghghtrow(i,j,k) = min(3.0 * stemmassrow(i,j,k) ** 0.385,10.0)
                         end if
                     case ('BdlSh')
-                        if (ipeatlandrow(i,j) /= 1 .and. ipeatlandrow(i,j) /= 2) then ! Uplands
+                        if (peatlandTyperow(i,j) == 'None') then ! Uplands
                         veghghtrow(i,j,k) = min(4.0,0.25 * (stemmassrow(i,j,k) ** 0.2)) !Changed to shrubs like peatland, but they can be taller than 1m, shrub edit**
                         else ! peatland shrubs
                         veghghtrow(i,j,k) = min(1.0,0.25 * (stemmassrow(i,j,k) ** 0.2))
@@ -1799,7 +1799,7 @@ contains
                     case ('Crops') ! <Crops
                         veghghtrow(i,j,k) = 1.0 * (stemmassrow(i,j,k) + gleafmasrow(i,j,k)) ** 0.385
                     case ('Grass') ! <Grass
-                        if (ipeatlandrow(i,j) /= 1 .and. ipeatlandrow(i,j) /= 2) then ! Uplands
+                        if (peatlandTyperow(i,j) == 'None') then ! Uplands
                         veghghtrow(i,j,k) = 3.5 * (gleafmasrow(i,j,k) + fracbofg * bleafmasrow(i,j,k)) ** 0.50
                         else ! peatland grasses and sedges
                         veghghtrow(i,j,k) = min(1.0, (gleafmasrow(i,j,k) + fracbofg * bleafmasrow(i,j,k)) ** 0.3)
