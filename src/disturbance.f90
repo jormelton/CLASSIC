@@ -466,8 +466,8 @@ contains
   !! First find the dryness factor for each soil layer.
   !!
   !! If there is snow on the ground, similarly if not soil,
-  !! do not allow fire so set betadrgt to
-  !! 0 for all soil layers otherwise calculate as per normal.
+  !! do not allow fire so set betadrgt to 1.0
+  !! for all soil layers (so that mterm_veg is 0), otherwise calculate as per normal.
   do i = il1,il2
     if (fsnow(i) == 0.) then
       do j = 1,ignd
