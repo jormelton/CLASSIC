@@ -110,7 +110,9 @@ contains
                    nhumtrsveg, nmineralveg_litr, & ! Out
                    nmineralveg_humus, netnmineralveg, nimmobilveg_nh4, & ! Out
                    nimmobilveg_no3, nvgbiomas_veg, & ! Out
-                   fNnetlandveg, redcoeff_vcmax, faregat, nepCMIP) ! Out
+                   fNnetlandveg, redcoeff_vcmax, faregat, nepCMIP, drgtstrs, betadrgt, & ! Out
+                   QACGAT, PRESGAT, isi, bui, fwi, ffmc, dmc, dc, IMONTH, NoonTempc, &
+                   NoonPrecip, NoonWindtot, NoonRhum, snwct) ! For FWI test 
 
 
     use classicParams,             only : kk, pi, zero, icp1, &
@@ -219,6 +221,8 @@ contains
     logical, intent(in) :: prescribedFire
     logical, intent(in) :: trackTileAge
 
+    integer, dimension(ilg), intent(inout) :: snwct
+    
     !
     !     updates
     !
@@ -501,6 +505,24 @@ contains
     real,intent(out), dimension(ilg,iccp1) :: fNnetlandveg   !< net terrestrial nitrogen flux, \f$g N m^{-2} day^{-1}\f$
     real,intent(out), dimension(ilg,icc) :: redcoeff_vcmax   !< reduction coefficient of V_c,max passed to the photosynthesis subroutine
     real, intent(out) :: nepCMIP(ilg)
+    real, intent(out) :: drgtstrs(ilg,icc) !< soil dryness factor for pfts
+    real, intent(out) :: betadrgt(ilg,ignd)!< dryness term for soil layers
+
+    real, intent(in) :: QACGAT(ilg)     !< Specific humidity
+    real, intent(in) :: PRESGAT(ilg)    !<atmospheric pressure
+    real, intent(out) :: isi(ilg)     !< Initial Spread Index 
+    real, intent(out) :: bui(ilg)     !< Build-Up Index 
+    real, intent(out) :: fwi(ilg)     !< Fire Weather Index
+    real, intent(inout) :: ffmc(ilg)     !<  Fine Fuel Moisture Code
+    real, intent(inout) :: dmc(ilg)     !<  Duff Moisture Code
+    real, intent(inout) :: dc(ilg)     !< Drought Code
+    integer, intent(in) :: IMONTH        !< Month of the year simulation is in.
+
+    real, dimension(ilg), intent(in) :: NoonTempc
+    real, dimension(ilg), intent(in) :: NoonPrecip
+    real, dimension(ilg), intent(in) :: NoonWindtot
+    real, dimension(ilg), intent(in) :: NoonRhum
+
     ! ---------------------------------------------
     ! Local variables:
 
@@ -1030,31 +1052,34 @@ contains
     !! a given grid cell. however, when ctem is operated at a point scale then it is assumed that the
     !! spatial scale is 1 hectare = 10, 000 m2. the disturbance subroutine may be stopped from simulating
     !! any fire by specifying fire extingushing probability equal to 1.
-    call disturbance (thliq, THLW, THFC, uwind, useTracer, & ! In
-                 vwind, lightng, fcancmx, isand, & ! In
-                 rmatctem, ilg, il1, il2, sort, & ! In
-                 grclarea, thice, popdin, lucemcom, lucemcomn, & ! In
-                 dofire, currlat, iday, fsnow, prsfireareagat, prescribedFire, & ! In
-                 stemmass, stemmass_ns, stemmass_s, & ! In/Out
-                 rootmass, rootmass_ns, rootmass_s, & ! In/Out
-                 gleafmas, gleafmas_ns, gleafmas_s, & ! In/Out
-                 bleafmas, litrmass, nstemmass, nstemmass_ns, & ! In/Out
-                 nstemmass_s, nrootmass, nrootmass_ns, nrootmass_s, & ! In/Out
-                 ngleafmas, ngleafmas_ns, ngleafmas_s, nbleafmas, & ! In/Out
-                 nlitrmass, & ! In/Out
-                 tracerStemMass, tracerRootMass, tracerGLeafMass, tracerBLeafMass, tracerLitrMass, & ! In/Ou
-                 stemltdt, rootltdt, glfltrdt, blfltrdt, & ! Out (Primary)
-                 glcaemls, rtcaemls, stcaemls, & ! Out (Primary)
-                 blcaemls, ltrcemls, burnfrac, & ! Out (Primary)
-                 nstemltdt, nrootltdt, nglfltrdt, nblfltrdt, & ! Out (Primary)
-                 glniemls, rtniemls, stniemls, & ! Out (Primary)
-                 blniemls, ltrnemls, & ! Out (Primary)
-                 pstemmass, pgleafmass, emit_co2, emit_ch4, & ! Out (Primary)
-                 emit_co, emit_nmhc, emit_h2, emit_nox, & ! Out (Secondary)
-                 emit_n2o, emit_nh3, emit_pm25, emit_tpm, emit_tc, & ! Out (Secondary)
-                 emit_oc, emit_bc, burnvegf, bterm_veg, & ! Out (Secondary)
-                 mterm_veg, lterm, smfunc_veg, & ! Out (Secondary)
-                 trackTileAge, dynamicTilingOn, tileAgegat) ! In/Out (logical flags and tile age)
+    call disturbance (thliq, THLW, THFC, THPOR, uwind, useTracer, ipeatland, & ! In
+                      vwind, lightng, fcancmx, isand, & ! In
+                      rmatctem, ilg, il1, il2, sort, & ! In
+                      grclarea, thice, popdin, lucemcom, lucemcomn, & ! In
+                      dofire, currlat, iday, fsnow, prsfireareagat, prescribedFire, & ! In
+                      stemmass, stemmass_ns, stemmass_s, & ! In/Out
+                      rootmass, rootmass_ns, rootmass_s, & ! In/Out
+                      gleafmas, gleafmas_ns, gleafmas_s, & ! In/Out
+                      bleafmas, litrmass, nstemmass, nstemmass_ns, & ! In/Out
+                      nstemmass_s, nrootmass, nrootmass_ns, nrootmass_s, & ! In/Out
+                      ngleafmas, ngleafmas_ns, ngleafmas_s, nbleafmas, & ! In/Out
+                      nlitrmass, & ! In/Out
+                      tracerStemMass, tracerRootMass, tracerGLeafMass, tracerBLeafMass, tracerLitrMass, & ! In/Ou
+                      stemltdt, rootltdt, glfltrdt, blfltrdt, & ! Out (Primary)
+                      glcaemls, rtcaemls, stcaemls, & ! Out (Primary)
+                      blcaemls, ltrcemls, burnfrac, & ! Out (Primary)
+                      nstemltdt, nrootltdt, nglfltrdt, nblfltrdt, & ! Out (Primary)
+                      glniemls, rtniemls, stniemls, & ! Out (Primary)
+                      blniemls, ltrnemls, & ! Out (Primary)
+                      pstemmass, pgleafmass, emit_co2, emit_ch4, & ! Out (Primary)
+                      emit_co, emit_nmhc, emit_h2, emit_nox, & ! Out (Secondary)
+                      emit_n2o, emit_nh3, emit_pm25, emit_tpm, emit_tc, & ! Out (Secondary)
+                      emit_oc, emit_bc, burnvegf, bterm_veg, & ! Out (Secondary)
+                      mterm_veg, lterm, smfunc_veg, & ! Out (Secondary)
+                      trackTileAge, dynamicTilingOn, tileAgegat, & ! In/Out (logical flags and tile age)
+                      drgtstrs, betadrgt, precip, ta, QACGAT, PRESGAT, &
+                      isi, bui, fwi, ffmc, dmc, dc, IMONTH, NoonTempc, & 
+                      NoonPrecip, NoonWindtot, NoonRhum, snwct) !FWI vars
 
     !> Calculate NBP (net biome production) for each pft by taking into account
     !! C emission losses. The disturbance routine produces emissions due to fire

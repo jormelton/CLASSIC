@@ -130,7 +130,7 @@ subroutine nuptake(il1, il2, sort, fcancmx, zbotw, delzw, & ! In
 
            if (ntchsveg(i,j) > 0.0) then
               select case (pftkind)
-              case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr',&
+              case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr',&
                     'BdlDDrTr','CropC3  ','CropC4  ','BdlEvgSh','BdlDCoSh')
                  ndemandveg_s_npp(i,j) = ntchsveg(i,j) * (deltat / 963.62) * 1000. &
                                        / c2n_smin(sort(j)) ! in (g N/m^2 day)

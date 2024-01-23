@@ -169,7 +169,7 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & !
          ! Calculate symbiotic BNF:
          select case (pftkind)
 
-         case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr','GrassC3 ','GrassC4 ','Sedge   ','BdlEvgSh','BdlDCoSh')  
+         case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr','GrassC3 ','GrassC4 ','Sedge   ','BdlEvgSh','BdlDCoSh')  
            if (ntchrveg(i,j) > 0.0 .and. isand(i,1) /= -4 .and. isand(i,1) /= -3) then
              if ((tbar(i,1)-273.16)<44.83 .and. (tbar(i,1)-273.16)>1.41) then
                bnf_nat(i,j) = max(0.,(r_bnf_s(sort(j)) * (nstress(i,j) + b_bnf(sort(j))))&
@@ -244,7 +244,7 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & !
                                      * (ndemandveg_r_npp(i,j) / ndemandveg_wp_npp(i,j))
                 end if
 
-             case ('NdlEvgTr','BdlEvgTr','CropC3  ','CropC4  ','BdlEvgSh')
+             case ('NdlEvgTr','CNEvgTr','INEvgTr','BdlEvgTr','CropC3  ','CropC4  ','BdlEvgSh')
                 nallocveg_l(i,j) = (nuptakeveg_nh4(i,j) + nuptakeveg_no3(i,j) + bnf_nat(i,j) + bnf_ant(i,j)) &
                                    * (ndemandveg_l_npp(i,j) / ndemandveg_wp_npp(i,j))
                 nallocveg_s(i,j) = (nuptakeveg_nh4(i,j) + nuptakeveg_no3(i,j) + bnf_nat(i,j) + bnf_ant(i,j)) &
@@ -272,7 +272,7 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & !
 
              select case (pftkind)
 
-             case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
+             case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
                    'CropC3  ','CropC4  ','BdlEvgSh','BdlDCoSh')
 
                    if (gleafmas(i,j) < zero .or. lfstatus(i,j) == 3 .or. lfstatus(i,j) == 4) then
@@ -353,7 +353,7 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & !
                end if
             end if
 
-        case ('NdlEvgTr','BdlEvgTr','CropC3  ','CropC4  ',&
+        case ('NdlEvgTr','CNEvgTr','INEvgTr','BdlEvgTr','CropC3  ','CropC4  ',&
               'GrassC3 ','GrassC4 ','Sedge   ','BdlEvgSh')
            ! do nothing
         case default
@@ -451,7 +451,7 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & !
 
               end if
 
-            case ('NdlEvgTr','BdlEvgTr','CropC3  ','CropC4  ','BdlEvgSh')
+            case ('NdlEvgTr','CNEvgTr','INEvgTr','BdlEvgTr','CropC3  ','CropC4  ','BdlEvgSh')
               ! do nothing
 
             case default
@@ -490,7 +490,7 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & !
      do i = il1,il2
        select case (pftkind)
 
-       case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
+       case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
              'CropC3  ','CropC4  ','GrassC3 ','GrassC4 ','Sedge   ','BdlEvgSh','BdlDCoSh')
          
          ngleafmas_in(i,j) = ngleafmas(i,j)

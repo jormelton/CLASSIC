@@ -49,7 +49,7 @@ classpfts = 'NdlTr' , 'BdlTr', 'Crops', 'Grass', 'BdlSh',
 
 ! List of CTEM PFTs
 ! **Note: 'BdlDCoTr' should be specified before 'BdlDDrTr' due to some code in competition.
-ctempfts = 'NdlEvgTr', 'NdlDcdTr', 'NdlEvgTr', 'NdlEvgTr', 'BdlEvgTr','BdlDCoTr', 'BdlDDrTr', 'BdlDCoTr', 'CropC3','CropC4','GrassC3','GrassC4 ','Sedge','BdlEvgSh','BdlDCoSh',
+ctempfts = 'NdlEvgTr', 'NdlDcdTr', 'INEvgTr', 'CNEvgTr', 'BdlEvgTr','BdlDCoTr', 'BdlDDrTr', 'BdlDCoTr', 'CropC3','CropC4','GrassC3','GrassC4 ','Sedge','BdlEvgSh','BdlDCoSh',
 
 ! Array telling which vegetation type is c4
 isc4(1:4)  = .false., .false., .false., .false.,
@@ -365,11 +365,11 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     !rtsrmin(17:20)   =  0.16, 0.16, 0.00, 0.00,
 
     ! Minimum root:shoot ratio values used when ipeatland indicates a fen/bog.
-    rtsrmin_peat(1:4)     =  0.16, 0.16, 0.16, 0.16,
-    rtsrmin_peat(5:8)    =  0.16, 0.16, 0.32, 0.16,
-    rtsrmin_peat(9:12)   =  0.16, 0.16, 0.00, 0.00,
-    rtsrmin_peat(13:16)   =  0.50, 0.50, 0.30, 0.00,
-    rtsrmin_peat(17:20)   =  0.16, 0.16, 0.00, 0.00,
+    !rtsrmin_peat(1:4)     =  0.16, 0.16, 0.16, 0.16,
+    !rtsrmin_peat(5:8)    =  0.16, 0.16, 0.32, 0.16,
+    !rtsrmin_peat(9:12)   =  0.16, 0.16, 0.00, 0.00,
+    !rtsrmin_peat(13:16)   =  0.50, 0.50, 0.30, 0.00,
+    !rtsrmin_peat(17:20)   =  0.16, 0.16, 0.00, 0.00,
 
     !Allocation to leaves during leaf onset
     aldrlfon(1:4)     =  1.00, 1.00, 1.00, 1.00,
@@ -410,11 +410,11 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     !abar(17:20)   =  8.50, 9.50, 0.00, 0.00, !shrubs in should have large abar because of Water restrictions so that rootdepth is shallower
 
     !> parameter determining average root profile
-    abar_peat(1:4)     =  4.70, 5.86, 4.70, 4.70,
-    abar_peat(5:8)    =  3.87, 3.46, 3.97, 3.46,
-    abar_peat(9:12)   =  3.97, 3.97, 0.00, 0.00,
-    abar_peat(13:16)   =  5.86, 4.92, 9.50, 0.00,
-    abar_peat(17:20)   =  8.50, 9.50, 0.00, 0.00,   
+    !abar_peat(1:4)     =  4.70, 5.86, 4.70, 4.70,
+    !abar_peat(5:8)    =  3.87, 3.46, 3.97, 3.46,
+    !abar_peat(9:12)   =  3.97, 3.97, 0.00, 0.00,
+    !abar_peat(13:16)   =  5.86, 4.92, 9.50, 0.00,
+    !abar_peat(17:20)   =  8.50, 9.50, 0.00, 0.00,   
 
     !> average root biomass (kg c/m2) for ctem's 8 pfts used for estimating rooting profile
     avertmas(1:4)     =  1.85, 1.45, 1.85, 1.85,
@@ -826,7 +826,7 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     lwrlthrs      = 0.25,
 
     !< higher cloud-to-ground lightning threshold for fire likelihood flashes/km^2.year ! FireMIP value: 1.0
-    hgrlthrs      = 10.0,
+    hgrlthrs      = 12.0,
 
     !>parameter m (mean) and b of logistic distribution used for \n
     !>**Parmlght was increased to 0.8 to make it so areas with higher amounts of
@@ -836,7 +836,7 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     parblght    = 0.1,    !< estimating fire likelihood due to lightning
 
     !< typical area representing ctem's fire parameterization (km2) ! FireMIP value: 300.0
-    reparea     = 500.0,
+    reparea     = 800.0,
 
     !< threshold of population density (people/km2) [Kloster et al., biogeosci. 2010]
     popdthrshld = 300.0,
@@ -845,11 +845,15 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     f0 = 0.05,
 
     !> max. fire spread rate, km/hr
-    maxsprd(1:4)     = 0.38, 0.38, 0.38, 0.38,
-    maxsprd(5:8)    = 0.28, 0.28, 0.28, 0.28,
+    !From forestry canada fire danger group 1992
+    maxsprd(1:4)     = 2.3, 2.3, 3.8, 2.3,
+    maxsprd(5:8)    = 0.92, 0.92, 0.92, 0.92,
     maxsprd(9:12)   = 0.00, 0.00, 0.00, 0.00,
-    maxsprd(13:16)   = 0.51, 0.75, 0.51, 0.00,
-    maxsprd(17:20)   = 0.38, 0.38, 0.00, 0.00,
+    maxsprd(13:16)   = 4.97, 4.97, 4.97, 0.00,
+    maxsprd(17:20)   = 0.92, 0.92, 0.00, 0.00,
+
+    !> turns on FWI based fire (maxsprd must be setup for FWI fire)
+    fwifire = .true.,
 
     !> fraction of green leaf biomass converted to gases due to combustion
     frco2glf(1:4)     = 0.42, 0.42, 0.42, 0.42,
@@ -1280,11 +1284,11 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     !eta(17:20)   = 10.0, 30.8, 0.0, 0.0,
 
     !> eta and kappa for ipeatland indicating fen/bog.
-    eta_peat(1:4)     = 10.0, 30.8, 10.0, 10.0,
-    eta_peat(5:8)    = 31.0, 50.0, 30.0, 50.0,
-    eta_peat(9:12)   = 7.0, 7.0, 0.0, 0.0,
-    eta_peat(13:16)   = 3.0, 3.0, 3.0, 0.0,
-    eta_peat(17:20)   = 10.0, 30.8, 0.0, 0.0,
+    !eta_peat(1:4)     = 10.0, 30.8, 10.0, 10.0,
+    !eta_peat(5:8)    = 31.0, 50.0, 30.0, 50.0,
+    !eta_peat(9:12)   = 7.0, 7.0, 0.0, 0.0,
+    !eta_peat(13:16)   = 3.0, 3.0, 3.0, 0.0,
+    !eta_peat(17:20)   = 10.0, 30.8, 0.0, 0.0,
 
     !> required to support green leaf biomass. kappa is 1.6 for trees and crops, and 1.2 for grasses.
     kappa(1:4)     = 1.6, 1.6, 1.6, 1.6,
@@ -1295,11 +1299,11 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     !kappa(17:20)   = 1.6, 1.6, 0.0, 0.0,
 
     !> kappa for ipeatland indicating fen/bog
-    kappa_peat(1:4)     = 1.6, 1.6, 1.6, 1.6,
-    kappa_peat(5:8)    = 1.6, 1.6, 1.6, 1.6,
-    kappa_peat(9:12)   = 1.6, 1.6, 0.0, 0.0,
-    kappa_peat(13:16)   = 1.2, 1.2, 1.2, 0.0,
-    kappa_peat(17:20)   = 1.6, 1.6, 0.0, 0.0,   
+    !kappa_peat(1:4)     = 1.6, 1.6, 1.6, 1.6,
+    !kappa_peat(5:8)    = 1.6, 1.6, 1.6, 1.6,
+    !kappa_peat(9:12)   = 1.6, 1.6, 0.0, 0.0,
+    !kappa_peat(13:16)   = 1.2, 1.2, 1.2, 0.0,
+    !kappa_peat(17:20)   = 1.6, 1.6, 0.0, 0.0,   
 
     !< Harvest span (time in days over which crops are harvested,  15 days),
     !< and  fall span (time in days over which bdl cold dcd plants shed their leaves,  30 days)
@@ -1388,11 +1392,11 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     !maxage(17:20)   =  250.0, 400.0,0.0, 0.00,
 
     ! maxage when ipeatland indicates bog/fen
-    maxage_peat(1:4)     = 500.0, 800.0,   500.0, 500.0,   !(prescribed run values)
-    maxage_peat(5:8)    = 600.0, 250.0, 250.0, 250.0,
-    maxage_peat(9:12)   = 0.0,   0.0,   0.0, 0.00,
-    maxage_peat(13:16)   = 0.0,   0.0,   0.0, 0.00,
-    maxage_peat(17:20)   =  500.0, 800.0, 0.0, 0.0,        
+    !maxage_peat(1:4)     = 500.0, 800.0,   500.0, 500.0,   !(prescribed run values)
+    !maxage_peat(5:8)    = 600.0, 250.0, 250.0, 250.0,
+    !maxage_peat(9:12)   = 0.0,   0.0,   0.0, 0.00,
+    !maxage_peat(13:16)   = 0.0,   0.0,   0.0, 0.00,
+    !maxage_peat(17:20)   =  500.0, 800.0, 0.0, 0.0,        
 
 ! phenology.f parameters: ---------
 
@@ -1404,11 +1408,11 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     lfespany(17:20)   = 2.00, 1.00,  0.00, 0.00, ! changed values (GM June 2019)
 
     !> Leaf life span when ipeatland indicates bog/fen
-    lfespany_peat(1:4)     = 5.00, 1.00, 5.00, 5.00,
-    lfespany_peat(5:8)    = 1.50, 1.00, 1.00, 1.00,
-    lfespany_peat(9:12)   = 1.75, 1.75, 0.00, 0.00,
-    lfespany_peat(13:16)   = 1.00, 1.00, 1.00, 0.00,
-    lfespany_peat(17:20)   = 5.00, 0.40,  0.00, 0.00,
+    !lfespany_peat(1:4)     = 5.00, 1.00, 5.00, 5.00,
+    !lfespany_peat(5:8)    = 1.50, 1.00, 1.00, 1.00,
+    !lfespany_peat(9:12)   = 1.75, 1.75, 0.00, 0.00,
+    !lfespany_peat(13:16)   = 1.00, 1.00, 1.00, 0.00,
+    !lfespany_peat(17:20)   = 5.00, 0.40,  0.00, 0.00,
 
     !< Max. loss rate for drought stress for all 9 pfts, (1/day) (prescribed run values)
     drlsrtmx(1:4)     = 0.0025, 0.005, 0.0025, 0.00125,
@@ -1591,11 +1595,11 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
       !vmax(17:20) = 60.0E-06, 50.0E-06, 0.00e-06, 0.00e-06,
 
       ! max. photosynthetic rate when ipeatland indicates fen/bog
-      vmax_peat(1:4)   = 42.0e-06, 47.0e-06, 24.5e-06, 42.0e-06,
-      vmax_peat(5:8)   = 35.0e-06, 57.0e-06, 40.0e-06, 57.0e-06,
-      vmax_peat(9:12)   = 55.0e-06, 40.0e-06, 0.00e-06, 0.00e-06,
-      vmax_peat(13:16) = 55.0e-06, 15.0e-06, 40.0E-06, 0.00e-06,
-      vmax_peat(17:20) = 60.0E-06, 50.0E-06, 0.00e-06, 0.00e-06,
+      !vmax_peat(1:4)   = 42.0e-06, 47.0e-06, 24.5e-06, 42.0e-06,
+      !vmax_peat(5:8)   = 35.0e-06, 57.0e-06, 40.0e-06, 57.0e-06,
+      !vmax_peat(9:12)   = 55.0e-06, 40.0e-06, 0.00e-06, 0.00e-06,
+      !vmax_peat(13:16) = 55.0e-06, 15.0e-06, 40.0E-06, 0.00e-06,
+      !vmax_peat(17:20) = 60.0E-06, 50.0E-06, 0.00e-06, 0.00e-06,
 
     ! no. of iterations for calculating intercellular co2 concentration
       reqiter = 10,
@@ -1635,8 +1639,8 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
       gamma_m = 0.95,
     
     ! the number of small tiles to preserve for dynamic tiling (nTilepres # tiles)
-      nTilepres = 0,
+      nTilepres = 4,
     
     ! the height cutoff for tiling as a percentage for dynamic tiling 
-      percentthreshold = 0.0,
+      percentthreshold = 0.16,
 /

@@ -600,7 +600,7 @@ subroutine calcLandSurfParams (FC, FG, FCS, FGS, PAICAN, PAICNS, FSVF, FSVFS, & 
     if (ctem_on) then
       do J = 1,ICTEM
         select case (ctempfts(J))
-        case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr', &
+        case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr', &
                 'BdlDDrTr') ! <Tree
           AILCGS(I,J) = AILCG(I,J)
         case ('CropC3  ','CropC4  ','GrassC3 ', &

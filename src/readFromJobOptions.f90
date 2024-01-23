@@ -137,6 +137,7 @@ contains
     character(:), pointer :: POPDFile
     integer, pointer :: fixedYearPOPD
     logical, pointer :: dofire
+    logical, pointer :: iniFWI
     integer, pointer :: fixedYearLGHT
     logical, pointer :: transientLGHT
     character(:), pointer :: LGHTFile
@@ -273,6 +274,7 @@ contains
         inibioclim, &
         start_bare, &
         dofire, &
+        iniFWI, &
         transientLGHT, &
         fixedYearLGHT, &
         LGHTFile, &

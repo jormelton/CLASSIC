@@ -71,6 +71,7 @@ module ctemStateVars
     integer :: fixedYearCH4     !< set the year to use for atmospheric \f$CH_4\f$ if transientCH4 is false. (ppmv)
 
     logical :: dofire           !< boolean, if true allow fire disturbance, if false no fire occurs.
+    logical :: iniFWI           !< boolean, if true use the spun up FWI values from the init file
     logical :: transientPOPD    !< if set true use time series of population density data to calculate
     !< fire extinguishing probability and probability of fire due to human causes, false use
     !< value from single year (fixedYearPOPD)
@@ -335,6 +336,17 @@ module ctemStateVars
     real, dimension(nlat,nmos,icc) :: burnvegf     !< per PFT fraction burned of that PFT's area
     real, dimension(nlat,nmos,icc) :: smfuncveg    !<
     real, dimension(nlat,nmos,icc) :: bterm        !< biomass term for fire probabilty calc
+    real, dimension(nlat,nmos,icc) :: drgtstrs        !< biomass term for fire probabilty calc
+    real, dimension(nlat,nmos,ignd) :: betadrgt        !< biomass term for fire probabilty calc
+
+    real :: SRHrow(nlat,nmos), &
+                        isirow(nlat,nmos), &
+                        buirow(nlat,nmos), &
+                        fwirow(nlat,nmos), &
+                        ffmcrow(nlat,nmos), &
+                        dmcrow(nlat,nmos), &
+                        dcrow(nlat,nmos)
+
     real, dimension(nlat,nmos,icc) :: mterm        !< moisture term for fire probabilty calc
     real, dimension(nlat,nmos,icc) :: bmasveg      !< total(gleaf + stem + root) biomass for each ctem pft, \f$kg c/m^2\f$
     real, dimension(nlat,nmos,icc) :: veghght      !< vegetation height(meters)
@@ -674,6 +686,16 @@ module ctemStateVars
     real, dimension(ilg)   :: burnfrac   !< areal :: fraction burned due to fire for every grid cell (%)
     real, dimension(ilg,icc) :: burnvegf   !< per PFT fraction burned of that PFT's area
     real, dimension(ilg,icc) :: smfuncveg  !<
+        real, dimension(ilg,icc) :: drgtstrs !< soil dryness factor for pfts
+    real, dimension(ilg,ignd) :: betadrgt !< dryness term for soil layers
+
+    real :: SRH(ilg), & 
+                         isi(ilg), & 
+                         bui(ilg), &
+                         fwi(ilg), &
+                         ffmc(ilg), &
+                         dmc(ilg), &
+                         dc(ilg)
     real, dimension(ilg)   :: popdin     !< population density (people / \f$km^2\f$)
     real, dimension(ilg)   :: soilpH     !< soil PH
     real, dimension(ilg)   :: nfertil    !< nitrogen fertilizer \f$(g N m^{-2} cropland yr^{-1}\f$
@@ -1004,6 +1026,13 @@ module ctemStateVars
     real, dimension(ilg,icc) :: ancgvgac_t  !<
     real, dimension(ilg,icc) :: rmlcgvga_t  !<
 
+    real, dimension(ilg) :: NoonTempc           !< area of the grid cell, \f$km^2\f$
+    real, dimension(ilg) :: NoonPrecip            !< centre latitude of grid cells in degrees
+    real, dimension(ilg) :: NoonPreciprun            !< centre latitude of grid cells in degrees
+    real, dimension(ilg) :: NoonWindtot               !< u wind speed, m/s
+    real, dimension(ilg) :: NoonRhum               !< v wind speed, m/s
+    real, dimension(ilg) :: NoonTempcrun
+
   end type ctem_tile_level
 
   type (ctem_tile_level), save, target :: ctem_tile
@@ -1065,6 +1094,17 @@ module ctemStateVars
     real, dimension(nlat,nmos,icc) :: bterm_mo     !<
     real, dimension(nlat,nmos,icc) :: mterm_mo     !<
     real, dimension(nlat,nmos,icc) :: smfuncveg_mo !<
+    real, dimension(nlat,nmos,icc) :: drgtstrs_mo  !<
+    real, dimension(nlat,nmos,ignd) :: betadrgt_mo !<
+
+    real :: SRHrow_mo(nlat,nmos), &
+                        isirow_mo(nlat,nmos), &
+                        buirow_mo(nlat,nmos), &
+                        fwirow_mo(nlat,nmos), &
+                        ffmcrow_mo(nlat,nmos), &
+                        dmcrow_mo(nlat,nmos), &
+                        dcrow_mo(nlat,nmos)
+    
     ! allocated with nlat, nmos, icc/iccp1/iccp2, ignd:
 
     real, dimension(nlat,nmos,iccp1) :: nh4_mass_mo    !<
@@ -1212,6 +1252,16 @@ module ctemStateVars
     real, dimension(nlat) :: emit_oc_mo_g  !<
     real, dimension(nlat) :: emit_bc_mo_g  !<
     real, dimension(nlat) :: smfuncveg_mo_g !<
+    real, dimension(nlat) :: drgtstrs_mo_g !<
+    real, dimension(nlat) :: betadrgt_mo_g !<
+
+    real :: SRHrow_mo_g(nlat), &
+                        isirow_mo_g(nlat), &
+                        buirow_mo_g(nlat), &
+                        fwirow_mo_g(nlat), &
+                        ffmcrow_mo_g(nlat), &
+                        dmcrow_mo_g(nlat), &
+                        dcrow_mo_g(nlat)
     real, dimension(nlat) :: luc_emc_mo_g  !<
     real, dimension(nlat) :: lucltrin_mo_g !<
     real, dimension(nlat) :: lucsocin_mo_g !<
@@ -1368,6 +1418,8 @@ module ctemStateVars
     real, dimension(nlat,nmos) :: timharvarea_mo_t !<
     real, dimension(nlat,nmos) :: tileAge_mo_t !<
     real, dimension(nlat,nmos) :: smfuncveg_mo_t !<
+    real, dimension(nlat,nmos) :: drgtstrs_mo_t !<
+    real, dimension(nlat,ignd) :: betadrgt_mo_l !<
     real, dimension(nlat,nmos) :: bterm_mo_t    !<
     real, dimension(nlat,nmos) :: luc_emc_mo_t  !<
     real, dimension(nlat,nmos) :: lterm_mo_t    !<
@@ -1528,6 +1580,16 @@ module ctemStateVars
     real, dimension(nlat,nmos) :: timharvarea_yr   !<
     real, dimension(nlat,nmos) :: tileAge_yr !<
     real, dimension(nlat,nmos,icc) :: smfuncveg_yr !<
+    real, dimension(nlat,nmos,icc) :: drgtstrs_yr  !<
+    real, dimension(nlat,nmos,ignd) :: betadrgt_yr !<
+
+    real :: SRHrow_yr(nlat,nmos), &
+                        isirow_yr(nlat,nmos), &
+                        buirow_yr(nlat,nmos), &
+                        fwirow_yr(nlat,nmos), &
+                        ffmcrow_yr(nlat,nmos), &
+                        dmcrow_yr(nlat,nmos), &
+                        dcrow_yr(nlat,nmos)
     real, dimension(nlat,nmos,icc) :: veghght_yr   !<
 
     ! allocated with nlat, nmos, iccp2, ignd:
@@ -1658,6 +1720,15 @@ module ctemStateVars
     real, dimension(nlat) :: emit_oc_yr_g  !<
     real, dimension(nlat) :: emit_bc_yr_g  !<
     real, dimension(nlat) :: smfuncveg_yr_g !<
+    real, dimension(nlat) :: drgtstrs_yr_g !<
+    real, dimension(nlat) :: betadrgt_yr_g !<
+    real :: SRHrow_yr_g(nlat), &
+                        isirow_yr_g(nlat), &
+                        buirow_yr_g(nlat), &
+                        fwirow_yr_g(nlat), &
+                        ffmcrow_yr_g(nlat), &
+                        dmcrow_yr_g(nlat), &
+                        dcrow_yr_g(nlat)    
     real, dimension(nlat) :: luc_emc_yr_g  !<
     real, dimension(nlat) :: lucltrin_yr_g !<
     real, dimension(nlat) :: lucsocin_yr_g !<
@@ -1813,6 +1884,8 @@ module ctemStateVars
     real, dimension(nlat,nmos) :: timharvarea_yr_t !<
     real, dimension(nlat,nmos) :: tileAge_yr_t !<
     real, dimension(nlat,nmos) :: smfuncveg_yr_t !<
+    real, dimension(nlat,nmos) :: drgtstrs_yr_t !<
+    real, dimension(nlat,ignd) :: betadrgt_yr_l !<
     real, dimension(nlat,nmos) :: bterm_yr_t    !<
     real, dimension(nlat,nmos) :: luc_emc_yr_t  !<
     real, dimension(nlat,nmos) :: lterm_yr_t    !<
@@ -1957,6 +2030,16 @@ contains
     vrot%SLAIC = 0.0
     vrot%RMATC = 0.0
     vrot%smfuncveg = 0.0
+    vrot%drgtstrs = 0.0
+    vrot%betadrgt = 0.0
+
+    vrot%SRHrow = 0.0
+    vrot%isirow = 0.0
+    vrot%buirow = 0.0
+    vrot%fwirow = 0.0
+    vrot%ffmcrow = 0.0
+    vrot%dmcrow = 0.0
+    vrot%dcrow = 0.0
     vrot%gleafmas = 0.0
     vrot%gleafmas_ns = 0.0
     vrot%gleafmas_s = 0.0
@@ -2139,11 +2222,31 @@ contains
     integer, intent(in) :: nltest
     integer, intent(in) :: nmtest
 
-    integer :: i, m, j
+    integer :: i, m, j, k
 
     ! These are assigned to mid-month, but are not accumulated so can be
     ! zeroed out at the same time as the other month-end vars.
     do i = 1,nltest
+      ctem_grd_mo%betadrgt_mo_g(i) = 0.0 
+      ctem_tile_mo%betadrgt_mo_l(i,:) = 0.0
+      ctem_mo%betadrgt_mo(i,:,:) = 0.0 
+
+      ctem_grd_mo%SRHrow_mo_g(i) = 0.0 
+      ctem_grd_mo%isirow_mo_g(i) = 0.0 
+      ctem_grd_mo%buirow_mo_g(i) = 0.0 
+      ctem_grd_mo%fwirow_mo_g(i) = 0.0 
+      ctem_grd_mo%ffmcrow_mo_g(i) = 0.0 
+      ctem_grd_mo%dmcrow_mo_g(i) = 0.0 
+      ctem_grd_mo%dcrow_mo_g(i) = 0.0 
+
+      ctem_mo%SRHrow_mo(i,:) = 0.0 
+      ctem_mo%isirow_mo(i,:) = 0.0 
+      ctem_mo%buirow_mo(i,:) = 0.0 
+      ctem_mo%fwirow_mo(i,:) = 0.0 
+      ctem_mo%ffmcrow_mo(i,:) = 0.0 
+      ctem_mo%dmcrow_mo(i,:) = 0.0 
+      ctem_mo%dcrow_mo(i,:) = 0.0 
+
       ctem_grd_mo%gleafmas_mo_g(i)  = 0.0
       ctem_grd_mo%gleafmas_NS_mo_g(i) = 0.0
       ctem_grd_mo%gleafmass_mo_g(i) = 0.0
@@ -2309,6 +2412,7 @@ contains
       ctem_grd_mo%emit_oc_mo_g(i) = 0.0
       ctem_grd_mo%emit_bc_mo_g(i) = 0.0
       ctem_grd_mo%smfuncveg_mo_g(i) = 0.0
+      Ctem_grd_mo%drgtstrs_mo_g(i) = 0.0
       ctem_grd_mo%luc_emc_mo_g(i) = 0.0
       ctem_grd_mo%lucsocin_mo_g(i) = 0.0
       ctem_grd_mo%lucltrin_mo_g(i) = 0.0
@@ -2420,6 +2524,7 @@ contains
         ctem_tile_mo%emit_oc_mo_t(i,m) = 0.0
         ctem_tile_mo%emit_bc_mo_t(i,m) = 0.0
         ctem_tile_mo%smfuncveg_mo_t(i,m) = 0.0
+        ctem_tile_mo%drgtstrs_mo_t(i,m) = 0.0
         ctem_tile_mo%luc_emc_mo_t(i,m) = 0.0
         ctem_tile_mo%lucsocin_mo_t(i,m) = 0.0
         ctem_tile_mo%lucltrin_mo_t(i,m) = 0.0
@@ -2537,6 +2642,7 @@ contains
           ctem_mo%bterm_mo(i,m,j) = 0.0
           ctem_mo%mterm_mo(i,m,j) = 0.0
           ctem_mo%smfuncveg_mo(i,m,j) = 0.0
+          ctem_mo%drgtstrs_mo(i,m,j) = 0.0
           ctem_mo%bnf_tot_mo(i,m,j) = 0.0
           ctem_mo%bnf_free_mo(i,m,j) = 0.0
           ctem_mo%bnf_ant_mo(i,m,j) = 0.0
@@ -2632,6 +2738,7 @@ contains
         ctem_mo%humiftrsveg_mo(i,m,iccp2)=0.0
 
       end do ! nmtest
+
     end do ! nltest
 
   end subroutine resetMonthEnd
@@ -2650,10 +2757,30 @@ contains
     integer, intent(in) :: nltest
     integer, intent(in) :: nmtest
 
-    integer :: i, m, j
+    integer :: i, m, j, K
 
     do i = 1,nltest
       ! Grid avg
+      ctem_grd_yr%betadrgt_yr_g(i) = 0.0
+      ctem_yr%betadrgt_yr(i,:,:) = 0.0
+      ctem_tile_yr%betadrgt_yr_l(i,:) = 0.0
+
+      ctem_grd_yr%SRHrow_yr_g(i) = 0.0 
+      ctem_grd_yr%isirow_yr_g(i) = 0.0 
+      ctem_grd_yr%buirow_yr_g(i) = 0.0 
+      ctem_grd_yr%fwirow_yr_g(i) = 0.0 
+      ctem_grd_yr%ffmcrow_yr_g(i) = 0.0 
+      ctem_grd_yr%dmcrow_yr_g(i) = 0.0 
+      ctem_grd_yr%dcrow_yr_g(i) = 0.0 
+
+      ctem_yr%SRHrow_yr(i,:) = 0.0 
+      ctem_yr%isirow_yr(i,:) = 0.0 
+      ctem_yr%buirow_yr(i,:) = 0.0 
+      ctem_yr%fwirow_yr(i,:) = 0.0 
+      ctem_yr%ffmcrow_yr(i,:) = 0.0 
+      ctem_yr%dmcrow_yr(i,:) = 0.0 
+      ctem_yr%dcrow_yr(i,:) = 0.0
+
       ctem_grd_yr%laimaxg_yr_g(i) = 0.0
       ctem_grd_yr%gleafmas_yr_g(i) = 0.0
       ctem_grd_yr%gleafmas_NS_yr_g(i) = 0.0
@@ -2724,6 +2851,7 @@ contains
       ctem_grd_yr%emit_oc_yr_g(i) = 0.0
       ctem_grd_yr%emit_bc_yr_g(i) = 0.0
       ctem_grd_yr%smfuncveg_yr_g(i) = 0.0
+      ctem_grd_yr%drgtstrs_yr_g(i) = 0.0
       ctem_grd_yr%luc_emc_yr_g(i) = 0.0
       ctem_grd_yr%lucsocin_yr_g(i) = 0.0
       ctem_grd_yr%lucltrin_yr_g(i) = 0.0
@@ -3007,6 +3135,7 @@ contains
           ctem_yr%mterm_yr(i,m,j) = 0.0
           ctem_yr%burnfrac_yr(i,m,j) = 0.0
           ctem_yr%smfuncveg_yr(i,m,j) = 0.0
+          ctem_yr%drgtstrs_yr(i,m,j) = 0.0
           ctem_yr%bnf_tot_yr(i,m,j) = 0.0
           ctem_yr%bnf_free_yr(i,m,j) = 0.0
           ctem_yr%bnf_ant_yr(i,m,j) = 0.0

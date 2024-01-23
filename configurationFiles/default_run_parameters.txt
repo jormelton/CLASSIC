@@ -768,6 +768,8 @@ kn(10:12) = 0.46, 0.44, 0.00,
     maxsprd(7:9)   = 0.00, 0.00, 0.00,
     maxsprd(10:12)   = 0.51, 0.75, 0.00,
 
+    fwiFire = .false.
+
     !> fraction of green leaf biomass converted to gases due to combustion
     frco2glf(1:3)     = 0.42, 0.42, 0.00,
     frco2glf(4:6)    = 0.42, 0.42, 0.42,

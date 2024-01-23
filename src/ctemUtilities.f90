@@ -112,6 +112,9 @@ contains
     CFLUX_GAacc_t     => ctem_tile%CFLUX_GAacc_t,       & !< real(:): Daily accu. aerodynamic conductance (\f$[m day^{-1} ]\f$), inverse of boundary layer aerodynamic resistance (ra) 
     USTARBS_GAacc_t   => ctem_tile%USTARBS_GAacc_t,     & !< real(:): Daily accu. friction velocity to be used in nitrogen volatilization  \f$[m day^{-1} ]\f$ 
     ROFBacc_t         => ctem_tile%ROFBacc_t,           & !< real(:): Daily accu. base flow from bottom of soil column \f$[kg m^{-2} day^{-1} ]\f$ 
+    NoonTempcrun          => ctem_tile%NoonTempcrun,          & !< real(:):
+    NoonPreciprun        => ctem_tile%NoonPreciprun,      & !< real(:): 
+    NoonPrecip        => ctem_tile%NoonPrecip,      & !< real(:): 
     QFCacc_t          => ctem_tile%QFCacc_t             & !< real(:,:): Daily accu. water removed from soil layers by transpiration \f$[kg m^{-2} day^{-1}]\f$ 
     )
 
@@ -163,6 +166,10 @@ contains
         gppmossac_t(i) = gppmossac_t(i)/real(nday)
       end if
 
+      NoonTempcrun(i) = -9999
+      NoonPrecip(i) = NoonPreciprun(i)      
+      NoonPreciprun(i) = 0
+
     end do ! nml loop
 
     end associate
@@ -173,7 +180,7 @@ contains
   !! @{
   !> Accumulate the CTEM input (physics) variables at the end of each physics timestep
   !! @author V.Arora, J. Melton
-  subroutine accumulateForCTEM (nml, ILMOS)
+  subroutine accumulateForCTEM (nml, ILMOS, NCOUNT, dofire, NDAY)
 
     use classicParams,  only : icc, ignd, DELT, SBC
     use classStateVars, only : class_gat, class_rot
@@ -184,6 +191,9 @@ contains
     integer, intent(in) :: nml       !< Counter representing number of mosaic tiles on modelled domain that are land
     integer, intent(in)  :: ILMOS(:) !< Index of grid cell corresponding to current element
                                      !< of gathered vector of land surface variables [ ]
+    integer, intent(in) :: NCOUNT       !< Counter representing number of mosaic tiles on modelled domain that are land
+    logical, intent(in) :: dofire       !< Counter representing number of mosaic tiles on modelled domain that are land
+    integer, intent(in) :: NDAY    !< Number of short (physics) timesteps in one day. e.g., if physics timestep is 15 min this is 48.
     integer :: i, j
 
     associate( &
@@ -211,6 +221,11 @@ contains
     USTARBS_GAacc_t   => ctem_tile%USTARBS_GAacc_t,     & !< real(:): daily accu. friction velocity \f$[m day^{-1} ]\f$ 
     ROFBacc_t         => ctem_tile%ROFBacc_t,           & !< real(:): daily avg. base flow from bottom of soil column \f$[kg m^{-2} s^{-1} ]\f$ 
     QFCacc_t          => ctem_tile%QFCacc_t,            & !< real(:,:): daily accu. water removed from soil layers by transpiration \f$[kg m^{-2} day^{-1}]\f$ 
+    NoonTempc         => ctem_tile%NoonTempc,        & !< real(:): 
+    NoonPreciprun        => ctem_tile%NoonPreciprun,      & !< real(:): 
+    NoonWindtot       => ctem_tile%NoonWindtot,    & !< real(:): 
+    NoonRhum          => ctem_tile%NoonRhum,          & !< real(:):
+    NoonTempcrun          => ctem_tile%NoonTempcrun,          & !< real(:):
     ancsmoss         => vgat%ancsmoss,                  & !< real(:): 
     angsmoss         => vgat%angsmoss,                  & !< real(:): 
     ancmoss          => vgat%ancmoss,                   & !< real(:): 
@@ -234,6 +249,7 @@ contains
     FSNOGAT => class_gat%FSNOGAT,                       & !< real(:): Diagnosed fractional snow coverage [ ] 
     TAGAT => class_gat%TAGAT,                           & !< real(:): Air temperature at reference height [K] 
     VLGAT => class_gat%VLGAT,                           & !< real(:): Meridional component of wind velocity \f$[m s^{-1} ]\f$ 
+    VMODGAT => class_gat%VMODGAT, &
     ULGAT => class_gat%ULGAT,                           & !< real(:): Zonal component of wind velocity \f$[m s^{-1} ]\f$ 
     FSGGGAT => class_gat%FSGGGAT,                       & !< real(:): Diagnosed net shortwave radiation at soil surface \f$[W m^{-2} ]\f$ 
     TBARGAT => class_gat%TBARGAT,                       & !< real(r8), dimension(:,:): Temperature of soil layers [K] 
@@ -242,6 +258,11 @@ contains
     THICGAT => class_gat%THICGAT,                       & !< real(:,:): Volumetric frozen water content of soil layers \f$[m^3 m^{-3} ]\f$ 
     THLQGAT => class_gat%THLQGAT,                       & !< real(:,:): Volumetric liquid water content of soil layers \f$[m^3 m^{-3} ]\f$ 
     QFCGAT  => class_gat%QFCGAT,                        & !< real(:,:): water removed from soil layers by transpiration \f$[kg m^{-2} s^{-1}]\f$ 
+    QAGAT  => class_gat%QAGAT ,                       &
+    QGGAT  => class_gat%QGGAT ,                       &
+    SFCQGAT  => class_gat%SFCQGAT ,                       &
+    QACGAT  => class_gat%QACGAT ,                       &
+    PRESGAT => class_gat%PRESGAT,                        & !< real(:,:):
     CFLUX_GAgat       => vgat%CFLUX_GA,                 & !< real(:): aerodynamic conductance (\f$[m day^{-1} ]\f$) 
     USTARBS_GA        => vgat%USTARBS_GA,               & !< real(:): grid average friction velocity to be used in nitrogen volatilization  \f$[m day^{-1} ]\f$ 
     ROFBGAT           => vgat%ROFB,                     & !< real(:): base flow from the bottom of soil column \f$[kg m^{-2} s^{-1} ]\f$ 
@@ -297,7 +318,18 @@ contains
         gppmossac_t(i) = gppmossac_t(i)  + gppmossgat(i)
 
       end if
-    end do
+
+      !if fire is active update the noon climate variables for FWI calculations
+      NoonPreciprun(i) = NoonPreciprun(i) + PREGAT(i) * delt
+      NoonTempcrun(i) = max(TAGAT(i),NoonTempcrun(i))
+      if (dofire .and. NoonTempcrun(i) == TAGAT(i)) then
+        NoonTempc(i) = TAGAT(i) - 273.15
+        NoonWindtot(i) = sqrt((ULGAT(i)**2)+(VLGAT(i)**2)) * 3.6
+        NoonRhum(i) = ((QAGAT(i) * (PRESGAT(i)*0.01) / (0.378 * QAGAT(i) + 0.622))/(6.112 * exp((17.67 * NoonTempc(i))/(NoonTempc(i) + 243.5))))*100
+        if (NoonRhum(i)> 100.0) NoonRhum(i)=100.0 !!! make sure RHUM <= 100.0
+        if (NoonRhum(i)< 0.0) NoonRhum(i)=0.0 !!! make sure RHUM not < 0
+      end if
+    end do 
 
     end associate
   end subroutine accumulateForCTEM

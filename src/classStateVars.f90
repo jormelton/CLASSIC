@@ -169,6 +169,7 @@ module classStateVars
     real, dimension(ilg) :: QFSGAT  !< Diagnosed total surface water vapour flux over modelled area \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(ilg) :: QFXGAT  !< Product of surface drag coefficient, wind speed and surface-air specific humidity difference \f$[m s^{-1} ]\f$
     real, dimension(ilg) :: QGGAT   !< Diagnosed surface specific humidity \f$[kg kg^{-1} ]\f$
+    integer, dimension(ilg) :: snwct !< FWI snow counter
     real, dimension(ilg) :: ROFGAT  !< Total runoff from soil \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(ilg) :: ROFBGAT !< Base flow from bottom of soil column \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(ilg) :: ROFCGAT !< Liquid/frozen water runoff from vegetation \f$[kg m^{-2} s^{-1} ]\f$

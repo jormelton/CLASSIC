@@ -441,8 +441,8 @@ contains
                      netnmineralveg_row, &
                      nimmobilveg_nh4row, &
                      nimmobilveg_no3row, &
-                     fNnetlandvegrow, redcoeff_vcmaxrow, &
                      tileAgerow, timharvarearow, &
+                     fNnetlandvegrow, redcoeff_vcmaxrow, drgtstrsgat, betadrggat, &
                      ilmos, jlmos, &
                      nml, fcancmxgat, rmatcgat, zolncgat, paicgat, &
                      ailcgat, ailcggat, cmasvegcgat, slaicgat, &
@@ -538,8 +538,10 @@ contains
                      netnmineralveg_gat, &
                      nimmobilveg_nh4gat, &
                      nimmobilveg_no3gat, &
-                     fNnetlandveggat, redcoeff_vcmaxgat, &
-                     tileAgegat, timharvareagat)
+                     tileAgegat, timharvareagat, &
+                     fNnetlandveggat, redcoeff_vcmaxgat, drgtstrsrow, betadrgrow, &
+                     SRH, isi, bui, fwi, ffmc, dmc, dc, SRHrow, isirow, & 
+                     buirow, fwirow, ffmcrow, dmcrow, dcrow)
 
     use classicParams, only : nlat, nmos, ilg, ignd, ican, icp1, &
                                 icc, iccp2, iccp1
@@ -927,8 +929,38 @@ contains
 
     real, intent(in) :: tileAgegat(ilg), timharvareagat(ilg)
     
+    real, intent(in) :: drgtstrsgat(ilg,icc) !< soil dryness factor for pfts
+    real, intent(in) :: betadrggat(ilg,ignd) !< dryness term for soil layers
+    real, intent(out) :: drgtstrsrow(nlat,nmos,icc) !< soil dryness factor for pfts
+    real, intent(out) :: betadrgrow(nlat,nmos,ignd) !< dryness term for soil layers
+
+    
+    real, intent(out) :: SRHrow(nlat,nmos), &
+                        isirow(nlat,nmos), &
+                        buirow(nlat,nmos), &
+                        fwirow(nlat,nmos), &
+                        ffmcrow(nlat,nmos), &
+                        dmcrow(nlat,nmos), &
+                        dcrow(nlat,nmos)
+
+    real, intent(in) :: SRH(ilg), & 
+                         isi(ilg), & 
+                         bui(ilg), &
+                         fwi(ilg), &
+                         ffmc(ilg), &
+                         dmc(ilg), &
+                         dc(ilg)
     !----------------------------------------------------------------------
     do k = 1,nml ! loop 100
+              
+      SRHrow(ilmos(k),jlmos(k)) = SRH(k)
+      isirow(ilmos(k),jlmos(k)) = isi(k)
+      buirow(ilmos(k),jlmos(k)) = bui(k)
+      fwirow(ilmos(k),jlmos(k)) = fwi(k)
+      ffmcrow(ilmos(k),jlmos(k)) = ffmc(k)
+      dmcrow(ilmos(k),jlmos(k)) = dmc(k)
+      dcrow(ilmos(k),jlmos(k)) = dc(k)
+
       sdeprow(ilmos(k),jlmos(k))        = sdepgat(k)
       co2concrow(ilmos(k),jlmos(k))     = co2concgat(k)
       ch4concrow(ilmos(k),jlmos(k))     = ch4concgat(k)
@@ -999,6 +1031,7 @@ contains
     !
     do l = 1,icc ! loop 101
       do k = 1,nml
+        drgtstrsrow(ilmos(k),jlmos(k),l) = drgtstrsgat(k,l) 
         smfuncvegrow(ilmos(k),jlmos(k),l) = smfuncveggat(k,l)
         mtermrow(ilmos(k),jlmos(k),l)     = mtermgat(k,l)
         btermrow(ilmos(k),jlmos(k),l)     = btermgat(k,l)
@@ -1208,6 +1241,7 @@ contains
     !
     do l = 1,ignd ! loop 250
       do k = 1,nml
+        betadrgrow(ilmos(k),jlmos(k),l)     = betadrggat(k,l)
         sandrow(ilmos(k),jlmos(k),l)     = sandgat(k,l)
         clayrow(ilmos(k),jlmos(k),l)     = claygat(k,l)
         orgmrow(ilmos(k),jlmos(k),l)     = orgmgat(k,l)
@@ -1355,8 +1389,8 @@ contains
                      nmineralveg_litrgat, &
                      nmineralveg_humusgat, netnmineralveg_gat, nimmobilveg_nh4gat, &
                      nimmobilveg_no3gat, &
-                     fNnetlandveggat, redcoeff_vcmaxgat, &
                      tileAgegat, timharvareagat, prsfireareagat, &
+                     fNnetlandveggat, redcoeff_vcmaxgat, drgtstrsgat, betadrggat, &
                      ilmos, jlmos, &
                      nml, fcancmxrow, ailcgsrow, fcancsrow, fcancrow, &
                      co2concrow, co2i1cgrow, co2i1csrow, co2i2cgrow, &
@@ -1437,8 +1471,10 @@ contains
                      netnmineralveg_row, &
                      nimmobilveg_nh4row, &
                      nimmobilveg_no3row, &
-                     fNnetlandvegrow, redcoeff_vcmaxrow, &
-                     tileAgerow, timharvarearow, prsfirearearow)
+                     tileAgerow, timharvarearow, prsfirearearow, &
+                     fNnetlandvegrow, redcoeff_vcmaxrow, drgtstrsrow, betadrgrow, &
+                     SRH, isi, bui, fwi, ffmc, dmc, dc, &
+                     SRHrow, isirow, buirow, fwirow, ffmcrow, dmcrow, dcrow)
     !     May 06 2020    Bring in N cycle variables.
     !     A. Asaadi
     !
@@ -1790,8 +1826,38 @@ contains
     real, intent(in) :: prsfirearearow(nlat,nmos)
     real, intent(out) :: prsfireareagat(ilg)
 
+    real, intent(out) :: drgtstrsgat(ilg,icc) !< soil dryness factor for pfts
+    real, intent(out) :: betadrggat(ilg,ignd) !< dryness term for soil layers
+    real, intent(in) :: drgtstrsrow(nlat,nmos,icc) !< soil dryness factor for pfts
+    real, intent(in) :: betadrgrow(nlat,nmos,ignd) !< dryness term for soil layers
+
+    real, intent(in) :: SRHrow(nlat,nmos), &
+                        isirow(nlat,nmos), &
+                        buirow(nlat,nmos), &
+                        fwirow(nlat,nmos), &
+                        ffmcrow(nlat,nmos), &
+                        dmcrow(nlat,nmos), &
+                        dcrow(nlat,nmos)
+
+    real, intent(out) :: SRH(ilg), & 
+                         isi(ilg), & 
+                         bui(ilg), &
+                         fwi(ilg), &
+                         ffmc(ilg), &
+                         dmc(ilg), &
+                         dc(ilg)
+
     !----------------------------------------------------------------------
     do k = 1,nml ! loop 100
+
+      SRH(k)      = SRHrow(ilmos(k),jlmos(k))
+      isi(k)      = isirow(ilmos(k),jlmos(k))
+      bui(k)      = buirow(ilmos(k),jlmos(k))
+      fwi(k)      = fwirow(ilmos(k),jlmos(k))
+      ffmc(k)      = ffmcrow(ilmos(k),jlmos(k))
+      dmc(k)      = dmcrow(ilmos(k),jlmos(k))
+      dc(k)      = dcrow(ilmos(k),jlmos(k))
+
       sdepgat(k)      = sdeprow(ilmos(k),jlmos(k))
       co2concgat(k)   = co2concrow(ilmos(k),jlmos(k))
       ch4concgat(k)   = ch4concrow(ilmos(k),jlmos(k))
@@ -1856,6 +1922,7 @@ contains
     do l = 1,icc ! loop 101
       do k = 1,nml
         btermgat(k,l)    = btermrow(ilmos(k),jlmos(k),l)
+        drgtstrsgat(k,l) =  drgtstrsrow(ilmos(k),jlmos(k),l)
         ltermgat(k)      = ltermrow(ilmos(k),jlmos(k))  ! not per pft but keeping in with the other term vars.
         mtermgat(k,l)    = mtermrow(ilmos(k),jlmos(k),l)
         smfuncveggat(k,l) = smfuncvegrow(ilmos(k),jlmos(k),l)
@@ -2041,6 +2108,7 @@ contains
     !
     do l = 1,ignd ! loop 250
       do k = 1,nml
+        betadrggat(k,l) = betadrgrow(ilmos(k),jlmos(k),l)
         sandgat(k,l) = sandrow(ilmos(k),jlmos(k),l)
         claygat(k,l) = clayrow(ilmos(k),jlmos(k),l)
         orgmgat(k,l) = orgmrow(ilmos(k),jlmos(k),l)

@@ -323,7 +323,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
         pftkind = ctempfts(j)
         select case (pftkind)
 
-        case ('NdlEvgTr') ! Needleleaf Evergreen Tree ==========================
+        case ('NdlEvgTr','CNEvgTr','INEvgTr') ! Needleleaf Evergreen Tree ==========================
 
           if (lfstatus(i,j) == 1) then ! max growth
 
@@ -1233,7 +1233,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
               lwrtemp = lwrthrsh(n)
            end if
 
-        case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDDrTr','CropC3  ','CropC4  ','GrassC3 ','GrassC4 ',&
+        case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDDrTr','CropC3  ','CropC4  ','GrassC3 ','GrassC4 ',&
               'BdlEvgSh','Sedge   ')
 
            ! other pfts, don't adjust the default
@@ -1350,7 +1350,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
         end if
       end do
 
-    case ('NdlEvgTr' , 'NdlDcdTr', 'BdlEvgTr','BdlDCoTr', 'BdlDDrTr', &
+    case ('NdlEvgTr' ,'CNEvgTr','INEvgTr', 'NdlDcdTr', 'BdlEvgTr','BdlDCoTr', 'BdlDDrTr', &
           'CropC3  ', 'CropC4  ','BdlEvgSh','BdlDCoSh')
 
       ! Do nothing for the non-grasses

@@ -44,7 +44,7 @@ contains
   !!     in this driver. We access the variables and parameters
   !!     through use statements for modules:
 
-  subroutine main_core_driver(nltest, NML, runyr, NDAY, ncount, IDAY, lastDOY, leapnow, N)
+  subroutine main_core_driver(nltest, NML, runyr, NDAY, ncount, IDAY, lastDOY, leapnow, N, IMONTH)
 
     use classicParams,      only : nlat, nmos, ilg, ican, ignd, icc, l2max, NBS, nol2pfts, DELT, TFREZ
     use ctemStateVars,      only : vrot, vgat, c_switch, ctem_tile, tracer
@@ -67,6 +67,7 @@ contains
     integer, intent(in) :: nltest  !< Number of grid cells being modelled for this run
     integer, intent(inout) :: NML     !< Counter representing number of mosaic tiles on modelled domain that are land
     integer, intent(in) :: runyr   !< Year of the model run (counts up starting with readMetStartYear continously, even if metLoop > 1)
+    integer, intent(in) :: IMONTH        !< Month of the year simulation is in.
     integer, intent(in) :: NDAY    !< Number of short (physics) timesteps in one day. e.g., if physics timestep is 15 min this is 48.
     integer, intent(in) :: NCOUNT  !< Counter for daily averaging
 
@@ -350,6 +351,7 @@ contains
     ZPLMGS => class_gat%ZPLMGS,                         & !< real, dimension(:) :
     ZPLIMC => class_gat%ZPLIMC,                         & !< real, dimension(:) :
     ZPLIMG => class_gat%ZPLIMG,                         & !< real, dimension(:) :
+    snwct => class_gat%snwct,                           & !< real, dimension(:) : 
     DSL    => class_gat%DSL,                            & !< real, dimension(:) : Thickness of dry surface layer 
     DSLC   => class_gat%DSLC,                           & !< real, dimension(:) : Thickness of dry surface layer under canopy 
     RB     => class_gat%RB,                             & !< real, dimension(:) : Leaf boundary resistance of vegetation 
@@ -881,6 +883,8 @@ contains
     smfuncvegrow      => vrot%smfuncveg,                & !< real, dimension(:,:,:) : 
     popdinrow         => vrot%popdin,                   & !< real, dimension(:,:) : 
     btermrow          => vrot%bterm,                    & !< real, dimension(:,:,:) : 
+    drgtstrsrow       => vrot%drgtstrs,                 & !< real, dimension(:,:,:) : 
+    betadrgtrow       => vrot%betadrgt,                 & !< real, dimension(:,:,:) : 
     ltermrow          => vrot%lterm,                    & !< real, dimension(:,:) : 
     mtermrow          => vrot%mterm,                    & !< real, dimension(:,:,:) : 
 
@@ -1162,6 +1166,8 @@ contains
     ndepositgat       => vgat%ndeposit,                 & !< real, dimension(:) : 
     smfuncveggat      => vgat%smfuncveg,                & !< real, dimension(:,:) : 
     btermgat          => vgat%bterm,                    & !< real, dimension(:,:) : 
+    drgtstrsgat       => vgat%drgtstrs,                 & !< real, dimension(:,:,:) : 
+    betadrgtgat       => vgat%betadrgt,                 & !< real, dimension(:,:,:) : 
     ltermgat          => vgat%lterm,                    & !< real, dimension(:) : 
     mtermgat          => vgat%mterm,                    & !< real, dimension(:,:) : 
     glcaemls          => vgat%glcaemls,                 & !< real, dimension(:,:) : green leaf carbon emission disturbance losses, \f$kg c/m^2\f$ 
@@ -1371,6 +1377,11 @@ contains
     rmlmossac_t       => ctem_tile%rmlmossac_t,         & !< real, dimension(:) : 
     gppmossac_t       => ctem_tile%gppmossac_t,         & !< real, dimension(:) : 
 
+    NoonTempc         => ctem_tile%NoonTempc,        & !< real(:): 
+    NoonPrecip        => ctem_tile%NoonPrecip,      & !< real(:): 
+    NoonWindtot       => ctem_tile%NoonWindtot,    & !< real(:): 
+    NoonRhum          => ctem_tile%NoonRhum,          & !< real(:):
+
     ipeatlandgat     => vgat%ipeatland,                 & !< integer, dimension(:) : 
     peatdepgat       => vgat%peatdep,                   & !< real, dimension(:) : 
     anmossgat        => vgat%anmoss,                    & !< real, dimension(:) : 
@@ -1421,7 +1432,22 @@ contains
     tracerRootMassgat    => tracer%rootMassgat,         & !< real, dimension(:,:) : Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$ 
     ! allocated with ilg, iccp2, ignd:
     tracerLitrMassgat    => tracer%litrMassgat,         & !< real, dimension(:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerSoilCMassgat   => tracer%soilCMassgat         & !< real, dimension(:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
+    tracerSoilCMassgat   => tracer%soilCMassgat,         & !< real, dimension(:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
+        
+    SRH => vgat%SRH, &
+    isi => vgat%isi, &
+    bui => vgat%bui, &
+    fwi => vgat%fwi, &
+    ffmc => vgat%ffmc, &
+    dmc => vgat%dmc, &
+    dc => vgat%dc, &
+    SRHrow => vrot%SRHrow, &
+    isirow => vrot%isirow, &
+    buirow => vrot%buirow, &
+    fwirow => vrot%fwirow, &
+    ffmcrow => vrot%ffmcrow, &
+    dmcrow => vrot%dmcrow, &
+    dcrow => vrot%dcrow &
     
     )
 
@@ -1745,8 +1771,8 @@ contains
                 nmineralveg_litrgat, &
                 nmineralveg_humusgat, netnmineralveg_gat, nimmobilveg_nh4gat, &
                 nimmobilveg_no3gat, &
-                fNnetlandveggat, redcoeff_vcmaxgat, &
                 tileAgegat, timharvareagat, prsfireareagat, &
+                fNnetlandveggat, redcoeff_vcmaxgat, drgtstrsgat, betadrgtgat, &
                 ilmos, jlmos, &
                 nml, fcancmxrow, ailcgsrow, fcancsrow, fcancrow, &
                 co2concrow, co2i1cgrow, co2i1csrow, co2i2cgrow, &
@@ -1827,8 +1853,11 @@ contains
                 netnmineralveg_row, &
                 nimmobilveg_nh4row, &
                 nimmobilveg_no3row, &
-                fNnetlandvegrow, redcoeff_vcmaxrow, &
-                tileAgerow, timharvarearow, prsfirearearow)
+                tileAgerow, timharvarearow, prsfirearearow, &
+                fNnetlandvegrow, redcoeff_vcmaxrow, drgtstrsrow, betadrgtrow, &
+                SRH, isi, bui, fwi, ffmc, dmc, dc, &
+                SRHrow, isirow, buirow, fwirow, ffmcrow, dmcrow, dcrow)
+
 
     !-----------------------------------------------------------------------
     !* ALBEDO AND TRANSMISSIVITY CALCULATIONS; GENERAL VEGETATION
@@ -1983,7 +2012,7 @@ contains
     if (ctem_on) then
 
       !> Accumulate variables not already accumulated but which are required by CTEM.
-      call accumulateForCTEM(nml,ILMOS)
+      call accumulateForCTEM(nml,ILMOS,NCOUNT,dofire,NDAY)
 
       if (ncount == nday) then
 
@@ -2100,7 +2129,19 @@ contains
                   nmineralveg_humusgat, netnmineralveg_gat, nimmobilveg_nh4gat, &! Out
                   nimmobilveg_no3gat, &! Out
                   nvgbiomas_veggat, &! Out
-                  fNnetlandveggat, redcoeff_vcmaxgat, faregat, nepCMIPgat) ! Out
+                  fNnetlandveggat, redcoeff_vcmaxgat, faregat, nepCMIPgat, drgtstrsgat, betadrgtgat, & ! Out
+                  QACGAT, PRESGAT, isi, bui, fwi, ffmc, dmc, dc, IMONTH, NoonTempc, &
+                  NoonPrecip, NoonWindtot, NoonRhum, snwct)
+
+        ! Reset mosaic accumulator arrays. These are scattered in ctems2 so we need
+        ! to reset here,prior to ctems2.
+        do i = 1,nml
+          vvaccgat_t(i) = 0.0  !
+          uvaccgat_t(i) = 0.0  !
+          do j = 1,ignd
+            tbaraccgat_t(i,j) = 0.0 !
+          end do
+        end do
 
         ! Once a year,calculate the 14C lost to decay if using the 14C tracer.
         if (useTracer == 2 .and. &
@@ -2319,8 +2360,8 @@ contains
                 netnmineralveg_row, &
                 nimmobilveg_nh4row, &
                 nimmobilveg_no3row, &
-                fNnetlandvegrow, redcoeff_vcmaxrow, &
                 tileAgerow, timharvarearow, & 
+                fNnetlandvegrow, redcoeff_vcmaxrow, drgtstrsgat, betadrgtgat, &
                 !    ----
                 ilmos, jlmos, &
                 nml, fcancmxgat, rmatcgat, zolncgat, paicgat, &
@@ -2417,9 +2458,11 @@ contains
                 netnmineralveg_gat, &
                 nimmobilveg_nh4gat, &
                 nimmobilveg_no3gat, &
-                fNnetlandveggat, redcoeff_vcmaxgat, &
-                tileAgegat, timharvareagat)
-  
+                tileAgegat, timharvareagat, &
+                fNnetlandveggat, redcoeff_vcmaxgat, drgtstrsrow, betadrgtrow, &
+                SRH, isi, bui, fwi, ffmc, dmc, dc, SRHrow, isirow, &
+                buirow, fwirow, ffmcrow, dmcrow, dcrow)
+
     end associate
   return 
 
