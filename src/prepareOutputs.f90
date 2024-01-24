@@ -4463,6 +4463,9 @@ contains
 
         call writeOutput1D(lonLocalIndex,latLocalIndex,'vcmax0_mo_g',timeStamp,'vcmax0',[vcmax0_mo_g(i)])
 
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'litrMassPerLay_mo_g',timeStamp,'cLitterperlay',[litrmass_mo_g(i,:)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'soilCMasPerLay_mo_g',timeStamp,'cSoilperlay',[soilcmas_mo_g(i,:)])
+
         ! Make the bulk litter and soil C pool and respiration temporary variables:
         bulkLitterCarbon_mo_g(1) = sum(litrmass_mo_g(i,:))
         bulkSoilCarbon_mo_g(1) = sum(soilcmas_mo_g(i,:))
