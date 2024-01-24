@@ -667,7 +667,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
           end if
           
         else  !> i.e. if lfstatus == 4 (no leaves)
-
+        
           !> And since we do not have any real leaves on then we do not take into
           !! account CO2 uptake by imaginary leaves in carbon budget. rmlvgstp(i,j)
           !! should be zero because we set maintenance respiration from storage/imaginary

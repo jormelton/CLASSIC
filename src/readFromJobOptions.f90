@@ -175,7 +175,13 @@ contains
     character(:), pointer :: output_directory
     character(:), pointer :: xmlFile
     logical, pointer :: leap
-
+    logical, pointer :: dynamicTilingOn
+    logical, pointer :: tileAgeReset
+    logical, pointer :: trackTileAge 
+    logical, pointer :: timberHarvest
+    character(:), pointer :: timberHarvestFile
+    logical, pointer :: prescribedFire
+    character(:), pointer :: prescribedFireFile
     ! -------------
     ! class model switches
 
@@ -231,6 +237,13 @@ contains
         leap, &
         ctem_on, &
         Ncycle_on, &
+        dynamicTilingOn, &
+        tileAgeReset, &
+        trackTileAge, &
+        timberHarvest, &
+        timberHarvestFile, &
+        prescribedFire, &
+        prescribedFireFile, &
         spinfast, &
         useTracer, &
         tracerCO2file, &
@@ -332,6 +345,13 @@ contains
     readMetEndYear  => c_switch%readMetEndYear
     ctem_on         => c_switch%ctem_on
     Ncycle_on       => c_switch%Ncycle_on
+    dynamicTilingOn   => c_switch%dynamicTilingOn
+    tileAgeReset    => c_switch%tileAgeReset
+    trackTileAge    => c_switch%trackTileAge
+    timberHarvest   => c_switch%timberHarvest
+    timberHarvestFile => c_switch%timberHarvestFile
+    prescribedFire  => c_switch%prescribedFire
+    prescribedFireFile  => c_switch%prescribedFireFile
     fertilizeron    => c_switch%fertilizeron
     depositionon    => c_switch%depositionon
     lnduseon        => c_switch%lnduseon

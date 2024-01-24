@@ -136,7 +136,7 @@ contains
     sai(:,:) = 0.0        ! il1:il2,icc
     bmasveg(:,:) = 0.0    ! il1:il2,icc
     pai(:,:) = 0.0        ! il1:il2,icc
-
+    
     !> Generate the sort index for correspondence between CTEM pfts and the
     !>  values in the parameter vectors
     sort = genSortIndex()
@@ -429,7 +429,6 @@ contains
         end if    ! zroot
       end do ! loop 410
     end do ! loop 400
-
 
     !> We only allow roots in non-perennially frozen soil layers so first check which layers are
     !! unfrozen and then adjust the distribution appropriately. For defining which

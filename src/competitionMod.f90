@@ -748,6 +748,7 @@ contains
                       nlitrmass, soilnmas, nh4_mass, no3_mass, & ! In/Out
                       tracerGLeafMass, tracerBLeafMass, tracerStemMass, tracerRootMass) ! In/Out
 
+
       !> Since the biomass pools could have changed, update bmasveg.
       do i = il1,il2 ! loop 190
         do j = 1,icc ! loop 195

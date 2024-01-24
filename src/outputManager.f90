@@ -209,9 +209,15 @@ contains
     else if (c_switch%ctem_on .and. trim(descriptor%group) == "ctem") then
       validGroup = .true.
     else if (c_switch%ctem_on) then ! check the CTEM sub-switches
-      if (c_switch%lnduseon .and. trim(descriptor%group) == "land") then
+      if ((c_switch%prescribedFire .or. c_switch%dofire) .and. trim(descriptor%group) == "fire") then
         validGroup = .true.
-      else if ((c_switch%lnduseon .or. c_switch%dofire) .and. trim(descriptor%group) == "land_fire") then
+      else if ((c_switch%dynamicTilingOn) .and. trim(descriptor%group) == "dynt") then
+        validGroup = .true.
+      else if ((c_switch%timberHarvest) .and. trim(descriptor%group) == "timhar") then
+        validGroup = .true.
+      else if ((c_switch%timberHarvest .or. c_switch%lnduseon) .and. trim(descriptor%group) == "land") then
+        validGroup = .true.
+      else if ((c_switch%timberHarvest .or. c_switch%lnduseon .or. c_switch%dofire .or. c_switch%prescribedFire) .and. trim(descriptor%group) == "land_fire") then
         validGroup = .true.
       else if (c_switch%PFTCompetition .and. trim(descriptor%group) == "PFTCompetition") then
         validGroup = .true.
@@ -220,6 +226,8 @@ contains
       else if (c_switch%Ncycle_on .and. trim(descriptor%group) == "ncycle") then
         validGroup = .true.
       else if (c_switch%doMethane .and. trim(descriptor%group) == "methane") then
+        validGroup = .true.
+      else if (c_switch%doPeat .and. trim(descriptor%group) == "peat") then
         validGroup = .true.
       else
         validGroup = .false.
@@ -1055,6 +1063,7 @@ contains
     !call ncPutVar(ncid, svarname, realValues = sVar,start = [1,1], count = [myDomain%cntx,myDomain%cnty])
 
     if (projectedGrid) then
+      call ncReDef(ncid)
       ! Identify lat/lon as the coordinate variables (used by cdo) for rotated lat-lon grids.
       call ncPutAtt(ncid,varid,'coordinates',charvalues = 'lat lon')
       ! Add variable with coordinates of rotated pole specified via attributes.
@@ -1063,6 +1072,7 @@ contains
       call ncPutAtt(ncid,varid,'grid_mapping_name',charvalues = 'rotated_latitude_longitude')
       call ncPutAtt(ncid,varid,'grid_north_pole_latitude',realvalues = 42.5)
       call ncPutAtt(ncid,varid,'grid_north_pole_longitude',realvalues = 83.)
+      call ncEndDef(ncid)
     end if
 
     call closeNCFiles(ncid)

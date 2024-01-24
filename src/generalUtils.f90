@@ -451,7 +451,8 @@ contains
     dlzwrot => class_rot%dlzwrot,                       & !< real, dimension(:,:,:) : Permeable thickness of soil layer [m] 
     delz    => class_gat%delz,                          & !< real, dimension(:) : Overall thickness of soil layer [m] 
     thmrot => class_rot%thmrot,                         & !< real, dimension(:,:,:) : Residual soil liquid water content remaining after freezing or evaporation \f$[m^3 m^{-3} ]\f$ 
-    dlatrow => class_rot%dlatrow                        & !< real, dimension(:) : Latitude (degrees) 
+    dlatrow => class_rot%dlatrow,                       & !< real, dimension(:) : Latitude (degrees) 
+    FAREROT => class_rot%FAREROT                        & !< real, dimension(:,:)   :
     )
     !---
 
@@ -460,21 +461,22 @@ contains
     do j = 1,ignd
       do i = 1,nltest
         do m = 1,nmtest
-          if (abs(tbarrot(i,m,j) - tfrez) < 0.0001) then
-            if (isndrot(i,m,j) > - 3) then
-              actlyr(i,m) = actlyr(i,m) + (thlqrot(i,m,j) / (thlqrot(i,m,j) &
-                            + thicrot(i,m,j))) * dlzwrot(i,m,j)
-              ftable(i,m) = ftable(i,m) + (thicrot(i,m,j) / (thlqrot(i,m,j) &
-                            + thicrot(i,m,j) - thmrot(i,m,j))) * dlzwrot(i,m,j)
-              ! else if (isndgat(1,j)==-3) then
-              !    actlyr=actlyr+delz(j)
-              !    ftable=ftable+delz(j)
+          if(FAREROT(i,m) > 0.0) then
+            if (abs(tbarrot(i,m,j) - tfrez) < 0.0001) then
+              if (isndrot(i,m,j) > - 3) then
+                actlyr(i,m) = actlyr(i,m) + (thlqrot(i,m,j) / (thlqrot(i,m,j) &
+                              + thicrot(i,m,j))) * dlzwrot(i,m,j)
+                ftable(i,m) = ftable(i,m) + (thicrot(i,m,j) / (thlqrot(i,m,j) &
+                              + thicrot(i,m,j) - thmrot(i,m,j))) * dlzwrot(i,m,j)
+                ! else if (isndgat(1,j)==-3) then
+                !    actlyr=actlyr+delz(j)
+                !    ftable=ftable+delz(j)
+              end if
+            else if (tbarrot(i,m,j) > tfrez) then
+              actlyr(i,m) = actlyr(i,m) + delz(j)
+              ftable(i,m) = ftable(i,m) + delz(j)
             end if
-          else if (tbarrot(i,m,j) > tfrez) then
-            actlyr(i,m) = actlyr(i,m) + delz(j)
-            ftable(i,m) = ftable(i,m) + delz(j)
           end if
-
         end do
       end do
     end do
