@@ -368,6 +368,7 @@ contains
     tracerCO2file   => c_switch%tracerCO2file
     transientCO2    => c_switch%transientCO2
     CO2File         => c_switch%CO2File
+    iniFWI          => c_switch%iniFWI
     fixedYearCO2    => c_switch%fixedYearCO2
     useStaticPeatDep=> c_switch%useStaticPeatDep
     doMethane       => c_switch%doMethane

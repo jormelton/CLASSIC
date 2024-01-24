@@ -929,7 +929,7 @@ contains
         popdthrshld, &
         f0, &
         maxsprd, &
-        fwifire, &
+        fwiFire, &
         frco2glf, &
         frco2blf, &
         frltrglf, &
