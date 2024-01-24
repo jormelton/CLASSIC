@@ -3027,6 +3027,12 @@
                 <units>kg/m$^2$​</units>
             </variant>
             <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>layer</outputForm>
+                <nameInCode>litrMassPerLay_mo_g</nameInCode>
+                <units>kg/m$^2$​</units>
+            </variant>
+            <variant>
                 <timeFrequency>daily</timeFrequency>
                 <outputForm>tile</outputForm>
                 <nameInCode>litrMassPerLay_d_t</nameInCode>
@@ -3048,6 +3054,12 @@
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>layer</outputForm>
                 <nameInCode>soilCMasPerLay_yr_g</nameInCode>
+                <units>kg/m$^2$​</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>layer</outputForm>
+                <nameInCode>soilCMasPerLay_mo_g</nameInCode>
                 <units>kg/m$^2$​</units>
             </variant>
             <variant>
