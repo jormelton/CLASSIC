@@ -499,7 +499,10 @@ module classicParams
   real :: evc                         !< Activation energy for carboxylation (\f$J mol^{-1}\f$) at 25C
   real :: sj                          !< Constant affecting J at low temperature (\f$J mol^{-1}\f$) at 25C
   real :: hj                          !< Constant affecting J at high temperature (\f$J mol^{-1}\f$) at 25C
-  real, dimension(2) :: alpha_moss                  !< Efficiency of conversion of incident photons into electrons(mol electron/mol photon),
+  real, dimension(2) :: alpha_moss    !< Efficiency of conversion of incident photons into electrons(mol electron/mol photon),
+  real, dimension(2) :: vcmax_moss    !< Maximum carboxylation rate for moss at 25 deg C (\f$(mol CO_2 m^{-2} s^{-1}\f$)
+  real, dimension(2) :: alpha_vcmax_moss   !< Moss coeff. to relate Vcmax to plant N content
+  real, dimension(2) :: beta_vcmax_moss    !< Moss coeff. to relate Vcmax to plant N content
 
   ! decp (peatland) subroutine parameters:
 
@@ -633,7 +636,7 @@ module classicParams
                                                   !! to simulate the effect of irrigation for crops.
   real, dimension(kk) :: vmax         !< max. photosynthetic rate, (\f$(mol CO_2 m^{-2} s^{-1}\f$) values are mainly derived from
                                                   !! \cite kattge20090c0 which doesn't include c4. also see \cite alton2017-pd
-  real, dimension(kk) :: vmax_peat    !< Peatland values for max. photosynthetic rate, (\f$(mol CO_2 m^{-2} s^{-1}\f$)
+  real, dimension(kk) :: vmax_peat_redu  !< Scales max. photosynthetic rate for peatland conditions, (fraction)
   integer :: reqiter                              !< no. of iterations for calculating intercellular co2 concentration
   real :: co2imax                                 !< max. intercellular co2 concentration (Pa)
   real :: beta1, beta2                            !< photosynthesis coupling or curvature coefficients
@@ -670,6 +673,7 @@ module classicParams
   real :: bnfdpth              !< maximum depth (m) of occurance for the BNF following Vitousek et al. (2013)
   real :: r_bnf_f              !< rate of free-living BNF
   real :: C_cost_bnf_s         !< carbon cost of symbiotic BNF
+  real :: C_cost_mossBNF       !< Carbon cost of moss BNF (g C per g N)
   real :: nvol_coeff           !< coeff. for nitrogen volatilization
   real :: nh3atm               !< concentration of NH3 in the free atmosphere (\f$gN/m^3\f$), 0.3 micro.gN/m3 following Riddick et al. (2016)
   real :: mu_nit               !< coeff. for nitrification (\f$day^{-1}\f$), following Lin et al. (2000)
@@ -699,7 +703,9 @@ module classicParams
   real, dimension(kk) :: c2n_rmax     !< max root C:N ratio for individual PFTs, following Wania et al. (2012)
   real, dimension(kk) :: c2n_lmin     !< min leaf C:N ratio for individual PFTs, following Wania et al. (2012)
   real, dimension(kk) :: c2n_smin     !< min stem C:N ratio for individual PFTs, following Wania et al. (2012)
-  real, dimension(kk) :: c2n_rmin     !< min root C:N ratio for individual PFTs, following Wania et al. (2012)
+  real, dimension(kk) :: c2n_rmin     !< min root C:N ratio for individual PFTs, following Wania et al. (2012)  
+  real, dimension(2) :: c2n_Mossmax  !< max moss C:N ratio
+  real, dimension(2) :: c2n_Mossmin  !< min moss C:N ratio
   real, dimension(kk) :: alpha_vcmax  !< PFT-dependent coeff. to relate Vcmax to leaf N content
   real, dimension(kk) :: beta_vcmax   !< PFT-dependent coeff. to relate Vcmax to leaf N content
   real, dimension(kk) :: ngleafmasmax !< L pool's max for each PFT estimated from model values during normal growth mode.
@@ -708,6 +714,8 @@ module classicParams
   real, dimension(kk) :: r_bnf_s      !< rate of symbiotic BNF for each PFT
   real, dimension(kk) :: max_frac_bnf      !< max. fraction of gleafmas_ns allocated to symbiotic BNF
   real, dimension(kk) :: b_bnf                !< intercept of symbiotic BNF
+  real :: mossInitial_c2n             !< Moss arbitrary value for the initial C:N ratios
+  real, dimension(2) :: r_bnf_moss    !< Rate of cyanobacteria-derived BNF for moss; \f$g N m^{-2} day{-1}\f$
 
   ! tiled disturbance parameters:---------------------------------------------------
   integer :: nTilepres                  !< the number of small tiles to preserve for dynamic tiling (nTilepres # tiles)
@@ -987,6 +995,9 @@ contains
         sj, &
         hj, &
         alpha_moss, &
+        vcmax_moss, &
+        alpha_vcmax_moss, &
+        beta_vcmax_moss, &
         dctmin, &
         dcbaset, &
         zolnmoss, &
@@ -1055,7 +1066,7 @@ contains
         sn, &
         smscale, &
         vmax, &
-        vmax_peat, &
+        vmax_peat_redu, &
         reqiter, &
         co2imax, &
         beta1, &
@@ -1088,6 +1099,8 @@ contains
         c2n_lmin, &
         c2n_smin, &
         c2n_rmin, &
+        c2n_Mossmax, &
+        c2n_Mossmin, &
         alpha_vcmax, &
         beta_vcmax, &
         r_bnf_s, &
@@ -1097,8 +1110,10 @@ contains
         fertend, &
         k_redcoeff_vcmax, &
         bnfdpth, &
+        r_bnf_moss, &
         r_bnf_f, &
         C_cost_bnf_s, &
+        C_cost_mossBNF, &
         nvol_coeff, &
         nh3atm, &
         mu_nit, &      
@@ -1120,7 +1135,8 @@ contains
         b_no3         , & 
         kphalf        , & 
         const_c2n_humus, &
-        initial_c2n   , & 
+        initial_c2n   , &
+        mossInitial_c2n , & 
         ccost_coeff, &
         nTilepres, &
         percentthreshold    

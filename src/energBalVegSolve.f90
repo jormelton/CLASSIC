@@ -28,8 +28,9 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
                              ctem_on, SLAI, FCANCMX, L2MAX, &
                              NOL2PFTS, CFLUXV, ANVEG, RMLVEG, &
                              DAYL, DAYL_MAX, peatlandType, mossPresent, Cmossmas, dmoss, &
-                             anmoss, rmlmoss, iday, pdd, REDCOEFF_VCMAX, GLEAFMAS, &
-                             NGLEAFMAS, Ncycle_on, VCMAX0, &
+                             anmoss, rmlmoss, iday, pdd, &
+                             REDCOEFF_VCMAX, redcoeff_vcmaxMoss, Nmossmas, &
+                             GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0, &
                              CEVAPC, RSOILC) 
   !
   !     * APR  1/22 - G.Meyer     Include effects of dry surface layer (DSL) parameterization
@@ -368,6 +369,8 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
   real, intent(in) :: GLEAFMAS(ILG,ICTEM)       !< GREEN LEAF CARBON MASS FOR INDIVIDUAL PFTS (\f$kg C/m^2\f$)
   real, intent(in) :: VCMAX0(ILG,ICTEM)         !< max. N-related photosynthetic rate at the top of canopy (\f$(mol CO_2 m^{-2} s^{-1}\f$)
   real, intent(in) :: REDCOEFF_VCMAX(ILG,ICTEM) !< Reduction coefficient of the VCMAX0
+  real, intent(in) :: redcoeff_vcmaxMoss(ILG)   !< Reduction coefficient of the VCMAX0 for moss
+  real,intent(in)  :: Nmossmas(ilg)             !< moss biomass N pool, \f$g N/m^2\f$
   logical, intent(in) :: Ncycle_on              !< True if simulation includes Nitrogen Cycle processes
 
   !-----------------------------------------------------------------------
@@ -567,9 +570,11 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
   end if
 
   !    Do moss photosynthesis:
-  call  mossPht(il1, il2, iday, qswnvg, thliq, co2conc, tgnd, zsnow, &
-                pressg, Cmossmas, dmoss, anmoss, rmlmoss, &
-                cevapmoss, ievapmoss, mossPresent, DAYL, pdd)
+  call  mossPht(il1, il2, iday, qswnvg, thliq, co2conc, tgnd, zsnow, & ! In
+                pressg, Cmossmas, dmoss, mossPresent, Nmossmas, & ! In
+                DAYL, DAYL_MAX, redcoeff_vcmaxMoss, Ncycle_on, & ! In 
+                pdd, & ! In/Out
+                ievapmoss, anmoss, rmlmoss, cevapmoss) ! Out 
 
   !
   !     * ITERATION FOR SURFACE TEMPERATURE OF GROUND UNDER CANOPY.

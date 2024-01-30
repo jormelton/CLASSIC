@@ -988,9 +988,12 @@ contains
     gppmossrow       => vrot%gppmoss,                   & !< real, dimension(:,:) : 
     nppmossrow       => vrot%nppmoss,                   & !< real, dimension(:,:) : 
     armossrow        => vrot%armoss,                    & !< real, dimension(:,:) : 
-    litrmsmossrow    => vrot%litrmsmoss,                & !< real, dimension(:,:,:) : 
+    litrmsmossrow    => vrot%litrmsmoss,                & !< real, dimension(:,:,:) : Moss litter C mass, \f$kg C/m^2\f$ 
     upMossSoilCrow   => vrot%upMossSoilC,               & !< real, dimension(:,:,:) : Moss soil C mass (non-peat), \f$kg C/m^2\f$
-    Cmossmasrow      => vrot%Cmossmas,                  & !< real, dimension(:,:) : 
+    Cmossmasrow      => vrot%Cmossmas,                  & !< real, dimension(:,:) : Moss C mass, \f$kg C/m^2\f$ 
+    litrmsmossNrow   => vrot%litrmsmossN,               & !< real, dimension(:,:) : Moss litter N mass, \f$g N/m^2\f$ 
+    upMossSoilNrow   => vrot%upMossSoilN,               & !< real, dimension(:,:) : Moss soil N mass (non-peat), \f$g N/m^2\f$
+    Nmossmasrow      => vrot%Nmossmas,                  & !< real, dimension(:,:) : Moss N mass, \f$g N/m^2\f$
     dmossrow         => vrot%dmoss,                     & !< real, dimension(:,:) : 
     peatSoilCrow     => vrot%peatSoilC,                 & !< real, dimension(:,:) : 
     pddrow           => vrot%pdd,                       & !< real, dimension(:,:) : 
@@ -999,6 +1002,7 @@ contains
     bnfnatrow           => vrot%bnf_nat,                & !< real, dimension(:,:,:) :
     bnfantrow           => vrot%bnf_ant,                & !< real, dimension(:,:,:) :
     bnftotrow           => vrot%bnf_tot,                & !< real, dimension(:,:,:) :
+    bnf_mossrow         => vrot%bnf_moss,               & !< real, dimension(:,:) :
     nstressrow          => vrot%nstress,                & !< real, dimension(:,:,:) :
     nitrifvegrow        => vrot%nitrifveg,              & !< real, dimension(:,:,:) :
     no_nitvegrow        => vrot%no_nitveg,              & !< real, dimension(:,:,:) :
@@ -1049,7 +1053,7 @@ contains
     nimmobilveg_no3row => vrot%nimmobilveg_no3,         & !< real, dimension(:,:,:) :
     fNnetlandvegrow    => vrot%fNnetlandveg,            & !< real, dimension(:,:,:) :
     redcoeff_vcmaxrow  => vrot%redcoeff_vcmax,          & !< real, dimension(:,:,:) :
-
+    redcoeff_vcmaxMossrow  => vrot%redcoeff_vcmaxMoss,  & !< real, dimension(:,:) :
 
     controlVector     => vrot%controlVector,            & !< integer, dimension(nlat,nmos)
     DynTilInitializeFlag         => vrot%DynTilInitializeFlag,                & !< logical
@@ -1282,6 +1286,7 @@ contains
     bnfnatgat           => vgat%bnf_nat,                & !< real, dimension(:,:) :
     bnfantgat           => vgat%bnf_ant,                & !< real, dimension(:,:) : 
     bnftotgat           => vgat%bnf_tot,                & !< real, dimension(:,:) :
+    bnf_mossgat         => vgat%bnf_moss,               & !< real, dimension(:) :
     nstressgat          => vgat%nstress,                & !< real, dimension(:,:) :
     nitrifveggat        => vgat%nitrifveg,              & !< real, dimension(:,:) : 
     no_nitveggat        => vgat%no_nitveg,              & !< real, dimension(:,:) : 
@@ -1331,6 +1336,7 @@ contains
     nimmobilveg_no3gat  => vgat%nimmobilveg_no3,        & !< real, dimension(:,:) : 
     fNnetlandveggat     => vgat%fNnetlandveg,           & !< real, dimension(:,:) : 
     redcoeff_vcmaxgat   => vgat%redcoeff_vcmax,         & !< real, dimension(:,:) : 
+    redcoeff_vcmaxMossgat => vgat%redcoeff_vcmaxMoss,   & !< real, dimension(:)
 
     tcurm             => vgat%tcurm,                    & !< real, dimension(:) : 
     srpcuryr          => vgat%srpcuryr,                 & !< real, dimension(:) : 
@@ -1381,9 +1387,12 @@ contains
     gppmossgat       => vgat%gppmoss,                   & !< real, dimension(:) : 
     nppmossgat       => vgat%nppmoss,                   & !< real, dimension(:) : 
     armossgat        => vgat%armoss,                    & !< real, dimension(:) : 
-    litrmsmossgat    => vgat%litrmsmoss,                & !< real, dimension(:,:) : 
+    litrmsmossgat    => vgat%litrmsmoss,                & !< real, dimension(:,:) : Moss litter C mass, \f$kg C/m^2\f$
     upMossSoilCgat   => vgat%upMossSoilC,               & !< real, dimension(:,:) : Moss soil C mass (non-peat), \f$kg C/m^2\f$
-    Cmossmasgat      => vgat%Cmossmas,                  & !< real, dimension(:) : 
+    Cmossmasgat      => vgat%Cmossmas,                  & !< real, dimension(:) : Moss C mass, \f$kg C/m^2\f$
+    litrmsmossNgat   => vgat%litrmsmossN,               & !< real, dimension(:) : Moss N litter mass, \f$g N/m^2\f$
+    upMossSoilNgat   => vgat%upMossSoilN,               & !< real, dimension(:) : Moss soil N mass (non-peat), \f$g N/m^2\f$
+    Nmossmasgat      => vgat%Nmossmas,                  & !< real, dimension(:) : Moss N mass, \f$g N/m^2\f$
     dmossgat         => vgat%dmoss,                     & !< real, dimension(:) : 
     peatSoilCgat     => vgat%peatSoilC,                 & !< real, dimension(:) :
     pddgat           => vgat%pdd,                       & !< real, dimension(:) : 
@@ -1519,7 +1528,7 @@ contains
                    twarmmgat, tcoldmgat, gdd5gat, & ! Out
                    ariditygat, srplsmongat, defctmongat, anndefctgat, & ! Out
                    annsrplsgat, annpcpgat, dry_season_lengthgat, & ! Out
-                   litrmsmossgat, Cmossmasgat, dmossgat, peatSoilCgat, upMossSoilCgat, & ! Out
+                   litrmsmossgat, Cmossmasgat, dmossgat, peatSoilCgat, upMossSoilCgat, & ! Out                   
                    pandaysgat, lfstatusgat, slopefracgat, pstemmassgat, & ! Out
                    pgleafmassgat,litrmassgat, soilcmasgat, grwtheffgat, & ! Out
                    lygleafmasmaxgat, lystemmassmaxgat, lyrootmassmaxgat, tileAgegat, timharvareagat, prsfireareagat, & ! Out
@@ -1540,7 +1549,7 @@ contains
                    twarmmrow, tcoldmrow, gdd5row, & ! In
                    aridityrow, srplsmonrow, defctmonrow, anndefctrow, & ! In
                    annsrplsrow, annpcprow, dry_season_lengthrow, & ! In
-                   litrmsmossrow, Cmossmasrow, dmossrow, peatSoilCrow, upMossSoilCrow, & ! In
+                   litrmsmossrow, Cmossmasrow, dmossrow, peatSoilCrow, upMossSoilCrow, & ! In                
                    pandaysrow, lfstatusrow, slopefracrow, pstemmassrow, & ! In
                    pgleafmassrow, litrmassrow, soilcmasrow, grwtheffrow, &
                    lygleafmasmaxrow, lystemmassmaxrow, lyrootmassmaxrow, tileAgerow, timharvarearow, prsfirearearow)! In
@@ -1714,7 +1723,8 @@ contains
                 peatSoilCgat, pddgat, tracerCO2gat, &
                 bnffreegat, bnfnatgat, bnfantgat, bnftotgat, nstressgat, &
                 soilpHgat, nfertilgat, ndepositgat, nh4_massgat, &
-                no3_massgat, nitrifveggat, &
+                no3_massgat, nitrifveggat, bnf_mossgat, &
+                litrmsmossNgat, Nmossmasgat, upMossSoilNgat, & ! Out                
                 no_nitveggat, no_denitveggat, &
                 no_nitdenitveggat, &
                 n2o_nitveggat, n2o_denitveggat, &
@@ -1794,7 +1804,8 @@ contains
                 anmossrow, rmlmossrow, gppmossrow, armossrow, nppmossrow, &
                 peatdeprow, Cmossmasrow, dmossrow, &
                 peatSoilCrow, pddrow, tracerCO2rot, &
-                bnffreerow, bnfnatrow, &
+                bnffreerow, bnfnatrow, bnf_mossrow, &
+                litrmsmossNrow, Nmossmasrow, upMossSoilNrow, & ! In
                 bnfantrow, bnftotrow, nstressrow, &
                 soilpHrow, nfertilrow, ndepositrow, &
                 nh4_massrow, no3_massrow, nitrifvegrow, &
@@ -1925,6 +1936,7 @@ contains
                             peatlandTypegat, mossPresentgat, ancsmoss, angsmoss, ancmoss, angmoss, &
                             rmlcsmoss, rmlgsmoss, rmlcmoss, rmlgmoss, &
                             Cmossmasgat, dmossgat, iday, pddgat, redcoeff_vcmaxgat, &
+                            redcoeff_vcmaxMossgat, Nmossmasgat, &
                             GLEAFMASGAT, NGLEAFMASGAT, Ncycle_on, vcmax0gat, PSISGAT, BIGAT, &
                             DSL, DSLC, RB)
 
@@ -2007,7 +2019,7 @@ contains
                   wetfrac_presgat, slopefracgat, BIGAT, &! In
                   THPGAT, DLATGAT, ch4concgat, &! In
                   THFCGAT, THLWGAT, thliqacc_t, thiceacc_t, &! In
-                  peatlandTypegat,mossPresentgat, anmossac_t, rmlmossac_t, gppmossac_t, &! In
+                  peatlandTypegat,mossPresentgat, anmossac_t, gppmossac_t, &! In
                   wtablegat, maxAnnualActLyrGAT, & ! In
                   PFTCompetition, dofire, lnduseon, inibioclim, & ! In
                   leapnow, useTracer, tracerCO2gat, useStaticPeatDep, &! In
@@ -2029,6 +2041,7 @@ contains
                   bmasveggat, cmasvegcgat, colddays_leaffallgat, colddays_harvestgat, rothrlosgat, & ! In/Out
                   fcangat, alvsctmgat, alirctmgat, gavglaigat, &! In/Out
                   Cmossmasgat, litrmsmossgat, upMossSoilCgat, peatdepgat, peatSoilCgat, fcancmxgat, &! In/Out
+                  Nmossmasgat, litrmsmossNgat, upMossSoilNgat, rmlmossac_t, & ! In/Out
                   geremortgat, intrmortgat, pstemmassgat, pgleafmassgat, &! In/Out
                   tcurm, srpcuryr, dftcuryr, &! In/Out
                   tmonth, anpcpcur, anpecur, gdd5cur, &! In/Out
@@ -2040,7 +2053,7 @@ contains
                   tracerSoilCMassgat, tracerLitrMassgat, tracerMossCMassgat, tracerMossLitrMassgat, & ! In/Out
                   leafns2sgat, stemns2sgat, rootns2sgat, & ! In/Out
                   re_alloc_s2lgat, re_alloc_r2lgat, re_alloc_sr2lgat, & ! In/Out
-                  bnfnatgat, bnfantgat, nstressgat, & ! In/Out
+                  bnfnatgat, bnfantgat, nstressgat, bnf_mossgat, & ! In/Out
                   trackTileAge, dynamicTilingOn, tileAgegat, timberharvest, timharvareagat, timharvarearow, & ! In/Out
                   nppgat, nepgat, hetroresgat, autoresgat, &! Out (Primary)
                   soilcrespgat, rmgat, rggat, nbpgat, &! Out (Primary)
@@ -2104,7 +2117,7 @@ contains
                   nmineralveg_humusgat, netnmineralveg_gat, nimmobilveg_nh4gat, &! Out
                   nimmobilveg_no3gat, &! Out
                   nvgbiomas_veggat, &! Out
-                  fNnetlandveggat, redcoeff_vcmaxgat, faregat, nepCMIPgat) ! Out
+                  fNnetlandveggat, redcoeff_vcmaxgat, redcoeff_vcmaxMossgat, faregat, nepCMIPgat) ! Out
 
         ! Once a year,calculate the 14C lost to decay if using the 14C tracer.
         if (useTracer == 2 .and. &
@@ -2280,12 +2293,13 @@ contains
                 re_alloc_s2lrow, re_alloc_r2lrow, re_alloc_sr2lrow, &
                 anmossrow, rmlmossrow, gppmossrow, armossrow, nppmossrow, &
                 peatdeprow, litrmsmossrow, upMossSoilCrow, Cmossmasrow, dmossrow, &
+                litrmsmossNrow, upMossSoilNrow, Nmossmasrow, &
                 peatSoilCrow, pddrow, wetfrac_presrow, &
                 tracergLeafMassrot, tracerBLeafMassrot, tracerStemMassrot, &
                 tracerRootMassrot, tracerLitrMassrot, tracerSoilCMassrot, &
                 tracerMossCMassrot, tracerMossLitrMassrot, &
                 bnffreerow, bnfnatrow, bnfantrow, bnftotrow, nstressrow, &
-                nh4_massrow, no3_massrow, &
+                nh4_massrow, no3_massrow, bnf_mossrow, &
                 nitrifvegrow, soilpHrow, &
                 no_nitvegrow, &
                 no_denitvegrow, no_nitdenitvegrow, &
@@ -2378,12 +2392,13 @@ contains
                 re_alloc_s2lgat, re_alloc_r2lgat, re_alloc_sr2lgat, &
                 anmossgat, rmlmossgat, gppmossgat, armossgat, nppmossgat, &
                 peatdepgat, litrmsmossgat, upMossSoilCgat, Cmossmasgat, dmossgat, &
+                litrmsmossNgat, upMossSoilNgat, Nmossmasgat, &
                 peatSoilCgat, pddgat, wetfrac_presgat, &
                 tracergLeafMassgat, tracerBLeafMassgat, tracerStemMassgat, &
                 tracerRootMassgat, tracerLitrMassgat, tracerSoilCMassgat, &
                 tracerMossCMassgat, tracerMossLitrMassgat, &
                 bnffreegat, bnfnatgat, bnfantgat, bnftotgat, nstressgat, &
-                nh4_massgat, no3_massgat, &
+                nh4_massgat, no3_massgat, bnf_mossgat, &
                 nitrifveggat, soilpHgat, &
                 no_nitveggat, &
                 no_denitveggat, no_nitdenitveggat, &

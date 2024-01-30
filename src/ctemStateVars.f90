@@ -370,10 +370,11 @@ module ctemStateVars
     real, dimension(nlat,nmos,icc) :: anveg        !< net photosynthesis rate for each pft
     real, dimension(nlat,nmos,icc) :: rmlveg       !< leaf maintenance resp. rate for each pft
 
-    real, dimension(nlat,nmos,iccp1) :: bnf_free         !< free-living biological nitrogen fixation(\f$g N/m^2day\f$)
+    real, dimension(nlat,nmos,iccp1) :: bnf_free       !< free-living biological nitrogen fixation(\f$g N/m^2day\f$)
     real, dimension(nlat,nmos,icc) :: bnf_ant          !< anthropogenic biological nitrogen fixation(\f$g N/m^2day\f$)
     real, dimension(nlat,nmos,icc) :: bnf_nat          !< natural biological nitrogen fixation(\f$g N/m^2day\f$)
-    real, dimension(nlat,nmos,iccp1) :: bnf_tot          !< total biological nitrogen fixation(\f$g N/m^2day\f$)
+    real, dimension(nlat,nmos,iccp1) :: bnf_tot        !< total biological nitrogen fixation(\f$g N/m^2day\f$)
+    real, dimension(nlat,nmos)       :: bnf_moss       !< moss-related biological nitrogen fixation(\f$g N/m^2day\f$)
     real, dimension(nlat,nmos,icc) :: nstress          !< N stress
     real, dimension(nlat,nmos,iccp1) :: nitrifveg              !< nitrification flux from nh4_mass to no3_mass pool(\f$g N/m^2 day\f$) for individual PFTs + bareground
     real, dimension(nlat,nmos,iccp1) :: no_nitveg              !< NO loss through nitrification(\f$g N/m^2 day\f$) for individual PFTs + bareground
@@ -424,8 +425,9 @@ module ctemStateVars
     real, dimension(nlat,nmos,icc) :: nvgbiomas_veg          !< N vegetation biomass for individual PFTs(\f$g N/m^2 day\f$)
     real, dimension(nlat,nmos,iccp1) :: fNnetlandveg           !< net terrestrial N flux(\f$g N/m^2 day\f$)
     real, dimension(nlat,nmos,icc) :: redcoeff_vcmax         !< Reduction coeff. passed to the Photosynthesis subroutine
-
+    
     ! allocated with nlat,nmos:
+    real, dimension(nlat,nmos) :: redcoeff_vcmaxMoss    !< Reduction coeff. for moss passed to the Photosynthesis subroutine
     real, dimension(nlat,nmos) :: gavglai               !< grid averaged green leaf area index
     real, dimension(nlat,nmos) :: co2conc               !< ATMOS. CO2 CONC. IN PPM
     real, dimension(nlat,nmos) :: ch4conc               !<
@@ -499,9 +501,14 @@ module ctemStateVars
     real, dimension(nlat,nmos) :: peatdep
 
     character(len=8), dimension(nlat,nmos) :: mossPresent !< Type of moss present (else 'None') 
-    real, dimension(nlat,nmos,ignd) :: litrmsmoss
+    real, dimension(nlat,nmos,ignd) :: litrmsmoss      !< Moss litter C mass, \f$kg C/m^2\f$ 
     real, dimension(nlat,nmos,ignd) :: upMossSoilC     !< Moss soil C mass (non-peat), \f$kg C/m^2\f$
     real, dimension(nlat,nmos) :: Cmossmas
+
+    real, dimension(nlat,nmos) :: litrmsmossN          !< Moss litter N mass, \f$g N/m^2\f$
+    real, dimension(nlat,nmos) :: upMossSoilN          !< Moss soil N mass (non-peat), \f$g N/m^2\f$
+    real, dimension(nlat,nmos) :: Nmossmas             !< Moss N mass, \f$g N/m^2\f$
+    
     real, dimension(nlat,nmos) :: dmoss
     real, dimension(nlat,nmos) :: nppmoss
     real, dimension(nlat,nmos) :: rmlmoss
@@ -770,10 +777,11 @@ module ctemStateVars
     !< of c related to spatial expansion Not used JM Jun 2014
     !< OR net ecosystem productity for each pft
 
-    real, dimension(ilg,iccp1) :: bnf_free         !< free-living biological nitrogen fixation (\f$g N/m^2day\f$)
+    real, dimension(ilg,iccp1) :: bnf_free       !< free-living biological nitrogen fixation (\f$g N/m^2day\f$)
     real, dimension(ilg,icc) :: bnf_ant          !< anthropogenic biological nitrogen fixation (\f$g N/m^2day\f$)
     real, dimension(ilg,icc) :: bnf_nat          !< natural biological nitrogen fixation (\f$g N/m^2day\f$)
-    real, dimension(ilg,iccp1) :: bnf_tot          !< total biological nitrogen fixation (\f$g N/m^2day\f$)
+    real, dimension(ilg,iccp1) :: bnf_tot        !< total biological nitrogen fixation (\f$g N/m^2day\f$)
+    real, dimension(ilg)       :: bnf_moss       !< moss-related biological nitrogen fixation (\f$g N/m^2day\f$)
     real, dimension(ilg,icc) :: nstress          !< N stress
     real, dimension(ilg,iccp1) :: nitrifveg             !< nitrification for individual PFTs + bareground (\f$g N/m^2 day\f$)
     real, dimension(ilg,iccp1) :: no_nitveg             !< NO loss through nitrification (\f$g N/m^2 day\f$) for individual PFTs + bareground
@@ -827,7 +835,7 @@ module ctemStateVars
     character(8), dimension(ilg) :: peatlandType !< Peatland type (else 'None')
     real, dimension(ilg) :: peatdep      !< Depth of peat column (m)
     real, dimension(ilg) :: peatSoilC  !< peat soil C mass, \f$kg C/m^2\f$
-
+    real, dimension(ilg) :: redcoeff_vcmaxMoss      !< Reduction coeff. for moss passed to the Photosynthesis subroutine
     character(len=8), dimension(ilg) :: mossPresent !< Type of moss present (else 'None') 
     real, dimension(ilg) :: anmoss     !< net photosynthetic rate of moss (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
     real, dimension(ilg) :: rmlmoss    !< maintenance respiration rate of moss (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
@@ -837,6 +845,11 @@ module ctemStateVars
     real, dimension(ilg,ignd) :: litrmsmoss  !< moss litter mass, \f$kg C/m^2\f$
     real, dimension(ilg,ignd) :: upMossSoilC !< Moss soil C mass (non-peat), \f$kg C/m^2\f$
     real, dimension(ilg) :: Cmossmas   !< C in moss biomass, \f$kg C/m^2\f$
+
+    real, dimension(ilg) :: litrmsmossN  !< Moss litter N mass, \f$g N/m^2\f$
+    real, dimension(ilg) :: upMossSoilN  !< Moss soil C mass (non-peat), \f$g N/m^2\f$
+    real, dimension(ilg) :: Nmossmas     !< N in moss biomass, \f$g N/m^2\f$
+
     real, dimension(ilg) :: dmoss      !< depth of living moss (m)    
     real, dimension(ilg) :: pdd        !< moss degree days above 0 deg C.
     real, dimension(ilg) :: ancsmoss   !< moss net photosynthesis in canopy snow subarea (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
@@ -2092,6 +2105,7 @@ contains
     vrot%bnf_ant = 0.0
     vrot%bnf_nat = 0.0
     vrot%bnf_tot = 0.0
+    vrot%bnf_moss = 0.0
     vrot%nstress = 0.0
     vrot%nitrifveg = 0.0
     vrot%no_nitveg = 0.0
@@ -2120,6 +2134,7 @@ contains
     vrot%netnmineralveg  = 0.0
     vrot%fNnetlandveg = 0.0
     vrot%redcoeff_vcmax = 0.0
+    vrot%redcoeff_vcmaxMoss = 0.0
     vrot%twarmm = 0.0
     vrot%tcoldm = 0.0
     vrot%gdd5 = 0.0
@@ -3355,6 +3370,7 @@ contains
     print *, 'bnf_ant ', vrot%bnf_ant
     print *, 'bnf_nat ', vrot%bnf_nat
     print *, 'bnf_tot ', vrot%bnf_tot
+    print *, 'bnf_moss ', vrot%bnf_moss
     print *, 'nstress ', vrot%nstress
     print *, 'nitrifveg ', vrot%nitrifveg
     print *, 'no_nitveg ', vrot%no_nitveg
@@ -3405,6 +3421,7 @@ contains
     print *, 'nvgbiomas_veg ', vrot%nvgbiomas_veg
     print *, 'fNnetlandveg ', vrot%fNnetlandveg
     print *, 'redcoeff_vcmax ', vrot%redcoeff_vcmax
+    print *, 'redcoeff_vcmaxMoss ', vrot%redcoeff_vcmaxMoss    
     print *, 'gavglai ', vrot%gavglai
     print *, 'co2conc ', vrot%co2conc
     print *, 'ch4conc ', vrot%ch4conc
@@ -3468,6 +3485,9 @@ contains
     print *, 'litrmsmoss ', vrot%litrmsmoss
     print *, 'upMossSoilC ', vrot%upMossSoilC
     print *, 'Cmossmas ', vrot%Cmossmas
+    print *, 'litrmsmossN ', vrot%litrmsmossN
+    print *, 'upMossSoilN ', vrot%upMossSoilN
+    print *, 'Nmossmas ', vrot%Nmossmas
     print *, 'dmoss ', vrot%dmoss
     print *, 'peatSoilC ', vrot%peatSoilC
     print *, 'nppmoss ', vrot%nppmoss
@@ -3666,6 +3686,7 @@ contains
     print *, 'bnf_ant ', vgat%bnf_ant
     print *, 'bnf_nat ', vgat%bnf_nat
     print *, 'bnf_tot ', vgat%bnf_tot
+    print *, 'bnf_moss ', vgat%bnf_moss
     print *, 'nstress ', vgat%nstress
     print *, 'nitrifveg ', vgat%nitrifveg
     print *, 'no_nitveg ', vgat%no_nitveg
@@ -3715,6 +3736,7 @@ contains
     print *, 'nimmobilveg_no3 ', vgat%nimmobilveg_no3
     print *, 'fNnetlandveg ', vgat%fNnetlandveg
     print *, 'redcoeff_vcmax ', vgat%redcoeff_vcmax
+    print *, 'redcoeff_vcmaxMoss ', vgat%redcoeff_vcmaxMoss
     print *, 'peatlandType ', vgat%peatlandType
     print *, 'peatdep ', vgat%peatdep
     print *, 'anmoss ', vgat%anmoss
@@ -3725,6 +3747,9 @@ contains
     print *, 'litrmsmoss ', vgat%litrmsmoss
     print *, 'upMossSoilC ', vgat%upMossSoilC
     print *, 'Cmossmas ', vgat%Cmossmas
+    print *, 'litrmsmossN ', vgat%litrmsmossN
+    print *, 'upMossSoilN ', vgat%upMossSoilN
+    print *, 'Nmossmas ', vgat%Nmossmas    
     print *, 'dmoss ', vgat%dmoss
     print *, 'peatSoilC ', vgat%peatSoilC
     print *, 'pdd ', vgat%pdd

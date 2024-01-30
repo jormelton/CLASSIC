@@ -657,7 +657,7 @@ contains
     ! Outputs
     real, intent(out) :: litrfallmoss(ilg)  !< moss litter fall (kgC/m2/timestep)
     real, intent(out) :: ltrestepmoss(ilg,ignd)  !< litter respiration from moss (kgC/m2/timestep)
-    real, intent(out) :: humstepmoss(ilg,ignd)   !< moss humification (kgC/m2/timestep)
+    real, intent(out) :: humstepmoss(ilg,ignd)   !< moss humification (transfer from litter to SOM) (kgC/m2/timestep)
     real, intent(out) :: socrestep(ilg)     !< heterotrophic respiration from soil (kgC/m2/timestep)
     real, intent(out) :: hetrsveg(ilg,iccp1) !< Vegetation averaged litter and soil C respiration rates (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real, intent(out) :: litres(ilg)      !< Litter respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)

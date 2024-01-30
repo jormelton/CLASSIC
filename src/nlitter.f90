@@ -1,16 +1,17 @@
 !> \file
 !! Calculates the N litter generated from leaves, stem, and root.
-!> @author A. Asaadi
+!> @author A. Asaadi, S. Kou-Giesbrecht, J. Melton
 !!
 
 subroutine nlitter(il1, il2, sort, fcancmx, lfstatus, iday, & !In
                    tltrleaf, tltrstem, tltrroot, gl2bl_grass_cflux, & !In
                    bl2ltr_grass_cflux, gleafmas, bleafmas, stemmass, & !In
-                   rootmass, & !In
+                   rootmass, litrfallmoss, mossPresent, Cmossmas, & !In
                    ngleafmas, ngleafmas_ns, ngleafmas_s, nbleafmas, & !In/Out
                    nstemmass, nstemmass_ns, nstemmass_s, nrootmass, & !In/Out
-                   nrootmass_ns, nrootmass_s, nlitrmass, & ! In/Out
-                   gl2bl_grass_nflux, nlitrveg_l, nlitrveg_s, nlitrveg_r) !Out
+                   nrootmass_ns, nrootmass_s, nlitrmass, litrmsmossN, Nmossmas, & ! In/Out
+                   gl2bl_grass_nflux, nlitrveg_l, & ! Out 
+                   nlitrveg_s, nlitrveg_r, nlitrveg_moss) !Out
 
   use classicParams, only : ilg, ignd, icc, iccp1, ctempfts, nresorp_coeff, &
                             ntolerance, c2n_lmin, deltat
@@ -32,11 +33,15 @@ subroutine nlitter(il1, il2, sort, fcancmx, lfstatus, iday, & !In
   real,intent(in),dimension(ilg,icc)  :: rootmass           !< root carbon for each PFT, \f$kg C m^{-2}\f$
   real,intent(in),dimension(ilg,icc)  :: gl2bl_grass_cflux  !< carbon flux from green to brown leaf carbon, \f$kg C m^{-2} day^{-1}\f$ 
   real,intent(in),dimension(ilg,icc)  :: bl2ltr_grass_cflux !< carbon flux from brown leaf carbon to litter carbon, \f$kg C m^{-2} day^{-1}\f$ 
+  real,intent(in), dimension(ilg)     :: litrfallmoss       !< moss litter fall (kgC/m2/timestep)
+  character(8), intent(in) :: mossPresent(ilg)              !< Type of moss present (else 'None')
+  real,intent(in), dimension(ilg)     :: Cmossmas           !< moss biomass C pool (kgC/m2)
 
   real,intent(out),dimension(ilg,icc) :: nlitrveg_l         !< total leaf nitrogen litter fall rate, \f$g N m^{-2} day^{-1}\f$
   real,intent(out),dimension(ilg,icc) :: nlitrveg_s         !< total stem nitrogen litter fall rate, \f$g N m^{-2} day^{-1}\f$
   real,intent(out),dimension(ilg,icc) :: nlitrveg_r         !< total root nitrogen litter fall rate, \f$g N m^{-2} day^{-1}\f$
   real,intent(out),dimension(ilg,icc) :: gl2bl_grass_nflux  !< nitrogen flux from green to brown leaf nitrogen, \f$g N m^{-2} day^{-1}\f$
+  real,intent(out),dimension(ilg)     :: nlitrveg_moss      !< moss nitrogen litter fall rate, \f$g N m^{-2} day^{-1}\f$
 
   real,intent(inout),dimension(ilg,icc) :: ngleafmas        !< green leaf nitrogen for each PFT, \f$g N m^{-2}\f$
   real,intent(inout),dimension(ilg,icc) :: ngleafmas_ns     !< non-structural green leaf nitrogen for each PFT, \f$g N m^{-2}\f$
@@ -49,6 +54,8 @@ subroutine nlitter(il1, il2, sort, fcancmx, lfstatus, iday, & !In
   real,intent(inout),dimension(ilg,icc) :: nrootmass_ns     !< non-structural root nitrogen for each PFT, \f$g N m^{-2}\f$
   real,intent(inout),dimension(ilg,icc) :: nrootmass_s      !< structural root nitrogen for each PFT, \f$g N m^{-2}\f$
   real,intent(inout),dimension(ilg,iccp1) :: nlitrmass      !< litter nitrogen for individual PFTs + bare soil, \f$g N m^{-2}\f$
+  real,intent(inout), dimension(ilg) :: litrmsmossN         !< moss litter N pool, \f$g N/m^2\f$
+  real,intent(inout), dimension(ilg) :: Nmossmas            !< moss biomass N pool, \f$g N/m^2\f$
 
   ! local variables
   integer :: i, j
@@ -59,6 +66,7 @@ subroutine nlitter(il1, il2, sort, fcancmx, lfstatus, iday, & !In
   real :: gleafltr_fr  !< fraction of gleafmas becoming litter 
   real :: stemltr_fr   !< fraction of stemmass becoming litter 
   real :: rootltr_fr   !< fraction of rootmass becoming litter 
+  real :: mossltr_fr   !< fraction of moss becoming litter 
   real,dimension(ilg,icc) :: ngleafmas_ns_in  !< previous non-structural green leaf nitrogen for each PFT, \f$g N m^{-2}\f$
   real,dimension(ilg,icc) :: ngleafmas_s_in   !< previous structural green leaf nitrogen for each PFT, \f$g N m^{-2}\f$
   real,dimension(ilg,icc) :: ngleafmas_in     !< previous green leaf nitrogen for each PFT, \f$g N m^{-2}\f$
@@ -78,6 +86,8 @@ subroutine nlitter(il1, il2, sort, fcancmx, lfstatus, iday, & !In
   real,dimension(ilg,icc) :: nlitrveg_s_s       !< structural stem nitrogen litter fall rate, \f$g N m^{-2} day^{-1}\f$
   real,dimension(ilg,icc) :: nlitrveg_r_ns      !< non-structural root nitrogen litter fall rate, \f$g N m^{-2} day^{-1}\f$
   real,dimension(ilg,icc) :: nlitrveg_r_s       !< structural root nitrogen litter fall rate, \f$g N m^{-2} day^{-1}\f$
+  real,dimension(ilg)     :: Nmossmas_in        !< previous moss nitrogen, \f$g N m^{-2}\f$
+  real,dimension(ilg)     :: litrmsmossN_in     !< previous litter nitrogen for moss, \f$g N m^{-2}\f$
 
   temp_leaf = 0.0
   temp_stem = 0.0
@@ -169,7 +179,7 @@ subroutine nlitter(il1, il2, sort, fcancmx, lfstatus, iday, & !In
           temp_stem = 0.0
 
           !! Root litter fall nitrogen: 
-          if (rootmass(i,j).ne.0.0) then
+          if (rootmass(i,j) > 0.0) then
              temp_root = (deltat/963.62) * tltrroot(i,j)
              rootltr_fr = min(temp_root / (temp_root + rootmass(i,j)), 1.0)
           end if
@@ -180,6 +190,18 @@ subroutine nlitter(il1, il2, sort, fcancmx, lfstatus, iday, & !In
       end if !for fcancmx
      end do ! loop 130
   end do ! loop 120
+
+  !> Perform the moss litter calculations, they are similar in form to the vascular pools
+  do i = il1, il2
+   if (mossPresent(i) /= 'None') then
+      if (Cmossmas(i) > 0.) then
+        mossltr_fr =  min(litrfallmoss(i) / (litrfallmoss(i) + Cmossmas(i)), 1.0)
+      else 
+        mossltr_fr = 0.
+      end if 
+      nlitrveg_moss(i) = mossltr_fr * Nmossmas(i)
+   end if 
+  end do 
 
   !> Updating pools and checking conservation 
   do j= 1,icc
@@ -515,6 +537,37 @@ subroutine nlitter(il1, il2, sort, fcancmx, lfstatus, iday, & !In
 
      end do ! loop 150
   end do ! loop 140
+
+  !> Now update the moss pools and check conservation
+  do i = il1, il2
+    if (mossPresent(i) /= 'None') then 
+      ! Living moss pool
+      Nmossmas_in(i) = Nmossmas(i)
+      Nmossmas(i) = Nmossmas(i) - nlitrveg_moss(i)
+
+      !! Checking conservation for Nmossmas
+      if ((Nmossmas_in(i) - Nmossmas(i) - nlitrveg_moss(i))  &
+                                            > ntolerance) then
+         write(*,*)'imbalance in Nmossmas at (i)=',i
+         call errorHandler('nlitter', -15)
+      end if
+
+      ! Moss litter pool
+      litrmsmossN_in(i) = litrmsmossN(i)
+      litrmsmossN(i) = litrmsmossN(i) + nlitrveg_moss(i)
+
+      !! Checking conservation for litrmsmossN
+      if ((litrmsmossN_in(i) - litrmsmossN(i) + nlitrveg_moss(i))  &
+                                             > ntolerance         &
+                                             ) then
+         write(*,*)'imbalance in litrmsmossN at (i)=',i
+         write(*,*)'litrmsmossN_in(i) = ',litrmsmossN_in(i)
+         write(*,*)'litrmsmossN(i)    = ',litrmsmossN(i)
+         write(*,*)'nlitrveg_moss(i)   = ',nlitrveg_moss(i)
+         call errorHandler('nlitter', -16)
+      end if
+    end if 
+  end do
 
   return
 end subroutine nlitter
