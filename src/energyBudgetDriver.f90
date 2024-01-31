@@ -1350,7 +1350,8 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                           ctem_on, SLAI, FCANCMX, L2MAX, &
                           NOL2PFTS, CFLUXCG, ANCGVEG, RMLCGVEG, &
                           DAYL, DAYL_MAX, peatlandType, mossPresent, Cmossmas, dmoss, &
-                          ancmoss, rmlcmoss, iday, pdd, REDCOEFF_VCMAX, &
+                          ancmoss, rmlcmoss, iday, pdd, &
+                          REDCOEFF_VCMAX, redcoeff_vcmaxMoss, Nmossmas, &
                           GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_CG, &
                           CEVAPC, RSOILC)
 

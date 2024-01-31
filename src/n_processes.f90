@@ -477,6 +477,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
      appl_fert_g(i) = 0.0
      c2nMoss_litr(i) = mossInitial_c2n
      c2nMoss_humus(i) = mossInitial_c2n
+     c2nMoss_live(i) = mossInitial_c2n
      exsc2n_moss(i) = 0.
      depToMoss(i) = 0.
      do j = 1,iccp1

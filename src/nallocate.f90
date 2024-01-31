@@ -226,15 +226,19 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg,  & ! In
          ! FLAG! ROSE: This is just the vascular relationship thrown in to 
          ! have something that compiles. Replace with a moss-specific one!
          if (mossPresent(i) == 'Sphagnum') then
-            bnf_moss(i) = max(0.,(r_bnf_moss(1) * (nstressMoss(i))))&
+            if ((tbar(i,1)-273.16)<44.83 .and. (tbar(i,1)-273.16)>1.41) then
+               bnf_moss(i) = max(0.,(r_bnf_moss(1) * (nstressMoss(i)))&
                                      * max(0.,(44.83-(tbar(i,1)-273.16))/(44.83-32.71)*&
                                      (((tbar(i,1)-273.16)-1.41)/(32.71-1.41))** &
-                                     ((32.71-1.41)/(44.83-32.71)))
+                                     ((32.71-1.41)/(44.83-32.71))))
+            end if 
          else if (mossPresent(i) == 'Feather') then 
-            bnf_moss(i) =  max(0.,(r_bnf_moss(2) * (nstressMoss(i))))&
+            if ((tbar(i,1)-273.16)<44.83 .and. (tbar(i,1)-273.16)>1.41) then
+               bnf_moss(i) =  max(0.,(r_bnf_moss(2) * nstressMoss(i))&
                                      * max(0.,(44.83-(tbar(i,1)-273.16))/(44.83-32.71)*&
                                      (((tbar(i,1)-273.16)-1.41)/(32.71-1.41))** &
-                                     ((32.71-1.41)/(44.83-32.71)))
+                                     ((32.71-1.41)/(44.83-32.71))))
+            end if 
          else 
             print*,'Unknown moss type in nallocate!', mossPresent(i)
             call errorHandler('nallocate', -3)      
