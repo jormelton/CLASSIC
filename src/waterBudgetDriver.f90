@@ -1036,10 +1036,11 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
       ! recession curve employ TOPOIND, a topographic index based on stddevTopography, the standard
       ! deviation of elevation in the grid-cell.
 
-      ! When limit stddevTopography <= 200m (Miao et al. 2022), simulated FSNOW agrees better with OBS
-      ! in western Canada but getting worse in Tibetan Plateau. Tests suggest that modifying 
-      ! the numerator from 200 (constant) to 300 in EQ(4) of SL12 when calculating TOPOIND yield decent 
-      ! FSNOW globally.   
+      ! When using the default parameters from SL12, there are relatively large negative
+      ! biases in simulated FSNO in western Canada. In SL12, TOPOIND determines the shape of the 
+      ! depletion curve, and thus the magnitude of the correction due to topography. Tests suggest 
+      ! that modifying the numerator from 200 to 300 in EQ(4) of SL12 when calculating TOPOIND yield
+      ! decent FSNOW globally (LWANG).   
       
       !  TOPOIND = 2.0E2 / MAX(10., stddevTopography(I))           -- default in SL12 
       

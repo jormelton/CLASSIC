@@ -756,9 +756,8 @@ contains
         if (FSSROW(I) > 0.) then
           !ALTOTACC_M(I,M) = ALTOTACC_M(I,M) + (FSSROW(I) - (FSGVROT(I,M) &
           !                  + FSGSROT(I,M) + FSGGROT(I,M)))/FSSROW(I)
-		  FSUPACC_M(I,M) = FSUPACC_M(I,M) + FSSROW(I) - &
-                           FSGVROT(I,M) - FSGSROT(I,M) - FSGGROT(I,M)
-          !print *, 'A ',' I=',I,' M=',M,FSSROW(I),FSUPACC_M(I,M)
+	   FSUPACC_M(I,M) = FSUPACC_M(I,M) + FSSROW(I) - &
+                            FSGVROT(I,M) - FSGSROT(I,M) - FSGGROT(I,M)
           ALSNOACC_M(I,M) = ALSNOACC_M(I,M) + ALBSROT(I,M)
           ALVSACC_M(I,M) = ALVSACC_M(I,M) + ALVSROT(I,M)
           ALIRACC_M(I,M) = ALIRACC_M(I,M) + ALIRROT(I,M)
@@ -819,10 +818,9 @@ contains
 	
     do I = 1,NLTEST ! loop 90
       do M = 1,NMTEST ! loop 80
-	    if (FSINACC_M(I,M) > 0.) then
+	 if (FSINACC_M(I,M) > 0.) then
           ALTOTACC_M(I,M) = FSUPACC_M(I,M) / FSINACC_M(I,M)
-          !print *, 'B ',' I=',I,' M=',M,FSINACC_M(I,M),FSUPACC_M(I,M),ALTOTACC_M(I,M)
-        end if		  
+         end if		  
       end do ! loop 80	
     end do ! loop 90
 
@@ -1367,7 +1365,7 @@ contains
 
     end do ! loop 821
 	
-	! Albedo calculated using the sum of fluxes and assuming I = 1 as in above loop.
+    ! Albedo calculated using the sum of fluxes and assuming I = 1 as in above loop.
 	if (FSINACC_MO(1) > 0.) then
       ALTOTACC_MO(1) = FSUPACC_MO(1) / FSINACC_MO(1) 
     end if
