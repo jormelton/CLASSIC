@@ -366,12 +366,14 @@ contains
           !! gross photosynthesis GPP = min(Wc,Wj) = An + Rd
 
           if (psna(i) > 0.0) then                                                 ! Rose: feather mosses: diff val of psn param (above)
-            mI(i) = rmlmoss(i) - (psnb(i) * g_moss(i)/pres(i)/psne(i)) &
-                    - (co2a(i) * g_moss(i)/pres(i)) - (psna(i)/psne(i))
+            mI(i) = rmlmoss(i) - &
+                    (psnb(i) * g_moss(i)/pres(i)/psne(i)) - &
+                    (co2a(i) * g_moss(i)/pres(i)) - (psna(i)/psne(i))
 
             mII(i) = (psna(i) * co2a(i) * g_moss(i)/pres(i)/psne(i)) - &
-                     (rmlmoss(i) * co2a(i) * g_moss(i)/pres(i)) - (rmlmoss(i) * &
-                     psnb(i) * g_moss(i)/pres(i)/psne(i)) - (psna(i) * gamma(i) * &
+                    (rmlmoss(i) * co2a(i) * g_moss(i)/pres(i)) - &
+                     (rmlmoss(i) * psnb(i) * g_moss(i)/pres(i)/psne(i)) - &
+                      (psna(i) * gamma(i) * &
                      g_moss(i)/pres(i)/psne(i))
           else
             mI(i) = 0.0

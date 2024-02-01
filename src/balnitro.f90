@@ -152,7 +152,7 @@ character(8) :: pftkind
 integer i, j, k
 real :: diff1, diff2, diff3
 real :: doy
-real :: bg(ilg)                           !< fractional cover of bare ground
+real :: vg(ilg)                           !< fractional cover of vegetated ground
 real,dimension(ilg,icc) :: temp_ns        !<temporary variable to store N netchange associated with non-structural pools
 real,dimension(ilg,icc) :: temp_s         !<temporary variable to store N netchange associated with structural pools
 real,dimension(ilg,icc) :: temp_litr_ns   !<temporary variable to store N litter associated with non-structural pools
@@ -170,8 +170,8 @@ else
   doy = 365.
 end if 
 
-! Find fraction of bare ground
-bg = sum(fcancmx,dim=2)
+! Find fraction of vegetated ground
+vg = sum(fcancmx,dim=2)
 
 ! To check N budget go through each N pool for each PFT:
 
@@ -193,7 +193,7 @@ do 100 j = 1, iccp1
         if (j /= iccp1) then 
            diff1 = abs(diff1 + (nmineralmoss_litr(i) + nmineralmoss_humus(i)) * fcancmx(i,j))
         else 
-           diff1 = abs(diff1 + (nmineralmoss_litr(i) + nmineralmoss_humus(i)) * bg(i))
+           diff1 = abs(diff1 + (nmineralmoss_litr(i) + nmineralmoss_humus(i)) * (1. - vg(i)))
         end if 
                                                                          
         if (j.le.icc) then

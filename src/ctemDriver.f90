@@ -1500,9 +1500,9 @@ contains
           call errorHandler('calcNPP', -1)
         end if 
 
-        ! When N cycling is on, add the C cost of BNF to the maintenance respiration for moss.
+        ! When N cycling is on, add the C cost of BNF to the growth respiration for moss.
         if (Ncycle_on) then 
-          rmlmoss(i) = rmlmoss(i) + bnf_moss(i) * (C_cost_mossBNF/1000*963.62)
+          rgmoss(i) = rgmoss(i) + bnf_moss(i) * (C_cost_mossBNF/1000*963.62)
         end if 
 
         rml(i) = rml(i) + rmlmoss(i)

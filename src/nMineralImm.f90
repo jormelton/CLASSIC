@@ -55,7 +55,7 @@ subroutine nmineralimm(il1, il2, spinfast, soilcmas_bulk, c2nveg_litr, c2nveg_hu
   character(8) :: pftkind
   real :: frac_of_nh4, frac_of_no3               !< fractions of NH4+ & NO3- in total inorganic nitrogen 
   real :: temp,scale_factor
-  real :: bg(ilg)                                !< fractional cover of bare ground
+  real :: vg(ilg)                                !< fractional cover of vegetated ground
   real,dimension(ilg,iccp1)   :: nlitrmass_in    !< previous litter nitrogen for individual PFTs + bare soil, \f$g N m^{-2}\f$
   real,dimension(ilg,iccp1)   :: soilnmas_in     !< previous soil nitrogen for individual PFTs + bare soil, \f$g N m^{-2}\f$
   real,dimension(ilg,iccp1)   :: nh4_mass_in     !< previous NH4+ for individual PFTs + bare soil, \f$g N m^{-2}\f$
@@ -69,7 +69,7 @@ subroutine nmineralimm(il1, il2, spinfast, soilcmas_bulk, c2nveg_litr, c2nveg_hu
   frac_of_nh4 = 0.0
   frac_of_no3 = 0.0
 
-  bg = sum(fcancmx,dim=2)
+  vg = sum(fcancmx,dim=2)
 
   do i = il1,il2
      do j = 1,iccp1
@@ -262,8 +262,8 @@ subroutine nmineralimm(il1, il2, spinfast, soilcmas_bulk, c2nveg_litr, c2nveg_hu
        else ! for the bare ground
          nh4_mass(i,j)= nh4_mass(i,j) + nmineralveg_litr(i,j) &
                                     + nmineralveg_humus(i,j) &
-                                    + nmineralmoss_litr(i) * (1. - bg(i)) &
-                                    + nmineralmoss_humus(i) * (1. - bg(i)) &
+                                    + nmineralmoss_litr(i) * (1. - vg(i)) &
+                                    + nmineralmoss_humus(i) * (1. - vg(i)) &
                                     - nimmobilveg_nh4(i,j)
        end if 
 
