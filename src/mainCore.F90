@@ -253,6 +253,8 @@ contains
     WTRSGAT => class_gat%WTRSGAT,                       & !< real, dimension(:) : Diagnosed residual water transferred into or out of the snow pack \f$[kg m^{-2} s^{-1} ]\f$
     wtableGAT => class_gat%wtableGAT,                   & !< real, dimension(:) : Depth of water table in soil [m]
     maxAnnualActLyrGAT => class_gat%maxAnnualActLyrGAT, & !< real, dimension(:) : Active layer depth maximum over the e-folding period specified by parameter eftime (m).
+    SNMXGAT => class_gat%SNMXGAT,                       & !< real, dimension(:) : Effective maximum SWE used to reconcile snow accumulation and recession curves [kg m^{-2} ]\f$
+    SDTPGAT => class_gat%SDTPGAT,                       & !< real, dimension(:) : Standard deviation of elevation [m]
     QLWOGAT => class_gat%QLWOGAT,                       & !< real, dimension(:) :
     SFRHGAT => class_gat%SFRHGAT,                       & !< real, dimension(:) :
     FTEMP => class_gat%FTEMP,                           & !< real, dimension(:) :
@@ -604,6 +606,8 @@ contains
     wtableROT => class_rot%wtableROT,                   & !< real, dimension(:,:) : Depth of water table in soil [m] 
     maxAnnualActLyrROT => class_rot%maxAnnualActLyrROT, & !< real, dimension(:,:) : Active layer depth maximum over the e-folding period specified by parameter eftime (m). 
     groundHeatFluxROT => class_rot%groundHeatFluxROT,   & !< real, dimension(:,:) : Heat flux at soil surface \f$[W m^{-2} ]\f$ 
+    SNMXROT => class_rot%SNMXROT,                       & !< real, dimension(:,:) : Effective maximum SWE to reconcile accumulation and ablation curves [kg m^{-2} ]\f$
+    SDTPROT => class_rot%SDTPROT,                       & !< real, dimension(:,:) : Standard deviation of elevation [m]	
 
     ! There are allocated the dimension: 'nlat,nmos,ignd'
 
@@ -1599,9 +1603,10 @@ contains
                      TAGAT, QAGAT, PRESGAT, PREGAT, PADRGAT, &
                      VPDGAT, TADPGAT, RHOAGAT, RPCPGAT, TRPCGAT, &
                      SPCPGAT, TSPCGAT, RHSIGAT, FCLOGAT, DLONGAT, &
-                     GGEOGAT, GUSTGAT, REFGAT, BCSNGAT, DEPBGAT, &
-                     DLATGAT, maxAnnualActLyrGAT, ILMOS, JLMOS, &
-                     NML, NLAT, NTLD, NMOS, ILG, IGND, ICAN, ICAN + 1, NBS, &
+                     GGEOGAT, GUSTGAT, REFGAT, BCSNGAT, DEPBGAT,  &
+                     DLATGAT, maxAnnualActLyrGAT, FSNOGAT, SNMXGAT, &
+                     SDTPGAT, ILMOS, JLMOS, NML, NLAT, NTLD, NMOS, &
+                                         ILG, IGND, ICAN, ICAN + 1, NBS, &
                      TBARROT, THLQROT, THICROT, TPNDROT, ZPNDROT, &
                      TBASROT, ALBSROT, TSNOROT, RHOSROT, SNOROT, &
                      TCANROT, RCANROT, SCANROT, GROROT, CMAIROT, &
@@ -1623,8 +1628,9 @@ contains
                      TAROW, QAROW, PRESROW, PREROW, PADRROW, &
                      VPDROW, TADPROW, RHOAROW, RPCPROW, TRPCROW, &
                      SPCPROW, TSPCROW, RHSIROW, FCLOROW, DLONROW, &
-                     GGEOROW, GUSTROL, REFROT, BCSNROW, DEPBROW, &
-                     DLATROW, maxAnnualActLyrROT)
+                     GGEOROW, GUSTROL, REFROT, BCSNROW, DEPBROW,  &
+                     DLATROW, maxAnnualActLyrROT, FSNOROT, SNMXROT, &
+                                               SDTPROT)
 
     ! Calculate snow fall flux in kg/m2/s. This is used by the CanESM snow processes subroutines.
     if (isnoalb == 1) then
@@ -1954,7 +1960,7 @@ contains
                            THPGAT, THRGAT, THMGAT, BIGAT, PSISGAT, GRKSGAT, &
                            THRAGAT, THFCGAT, DRNGAT, HCPSGAT, DELZ, &
                            DLZWGAT, ZBTWGAT, XSLPGAT, GRKFGAT, WFSFGAT, WFCIGAT, &
-                           ISNDGAT, IGDRGAT, &
+                           ISNDGAT, IGDRGAT, SNMXGAT, FSNOGAT, SDTPGAT, &
                            IWF, ILG, 1, NML, N, &
                            JLAT, ICAN, IGND, IGND + 1, IGND + 2, &
                            NLANDCS, NLANDGS, NLANDC, NLANDG, NLANDI, &
@@ -2122,18 +2128,18 @@ contains
 
     call classScatter(TBARROT, THLQROT, THICROT, TSFSROT, TPNDROT, & ! Formerly CLASSS
                       ZPNDROT, TBASROT, ALBSROT, TSNOROT, RHOSROT, &
-                      SNOROT, GTROT, TCANROT, RCANROT, SCANROT, &
-                      GROROT, CMAIROT, TACROT, QACROT, WSNOROT, &
-                      REFROT, BCSNROW, EMISROT, SALBROT, CSALROT, &
-                      groundHeatFluxROT, &
+                       SNOROT, FSNOROT, SNMXROT, GTROT, TCANROT, & 
+                       RCANROT, SCANROT, GROROT, CMAIROT, TACROT, &
+                       QACROT, WSNOROT, REFROT, BCSNROW, EMISROT, &
+                       SALBROT, CSALROT, groundHeatFluxROT, &
                       ILMOS, JLMOS, NML, NLAT, NTLD, NMOS, &
                       ILG, IGND, ICAN, ICAN + 1, NBS, &
                       TBARGAT, THLQGAT, THICGAT, TSFSGAT, TPNDGAT, &
                       ZPNDGAT, TBASGAT, ALBSGAT, TSNOGAT, RHOSGAT, &
-                      SNOGAT, GTGAT, TCANGAT, RCANGAT, SCANGAT, &
-                      GROGAT, CMAIGAT, TACGAT, QACGAT, WSNOGAT, &
-                      REFGAT, BCSNGAT, EMISGAT, SALBGAT, CSALGAT,&
-                      groundHeatFlux)
+                       SNOGAT, FSNOGAT, SNMXGAT, GTGAT, TCANGAT, &
+                       RCANGAT, SCANGAT, GROGAT, CMAIGAT, TACGAT, &
+                       QACGAT, WSNOGAT, REFGAT, BCSNGAT, EMISGAT, &
+                       SALBGAT, CSALGAT, groundHeatFlux)
 
     !
     !    * SCATTER OPERATION ON DIAGNOSTIC VARIABLES SPLIT OUT OF

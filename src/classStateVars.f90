@@ -10,6 +10,8 @@ module classStateVars
 
   ! G. Meyer  Aug 2022   - Include variables for the dry surface layer (DSL) parameterization
   ! S.R.C.    April 2022 - This module was modified to statically allocate these variables thus removing allocClassVars
+  ! P. Bartlett Sep 2021 - Declare variables (SNMXROT/SNMXGAT, SDTPROT/SDTPGAT) for new fractional snow
+  !                        parameterization based on CLM.  
   ! E. Chan   Nov 2020   - Declare soil temperature variables (TBARROT/TBARGAT, TBARC/G/CS/GS) with a precision 
   ! R. Harvey Nov 2018     of 64-bits to ensure proper accuracy in simulations of deep soil beyond ~10-20 m.
   !                        See Harvey & Verseghy (2016): https://doi.org/10.1007/s00382-015-2809-5
@@ -140,7 +142,9 @@ module classStateVars
     real, dimension(ilg) :: FSGGGAT !< Diagnosed net shortwave radiation at soil surface \f$[W m^{-2} ]\f$
     real, dimension(ilg) :: FSGSGAT !< Diagnosed net shortwave radiation at snow surface \f$[W m^{-2} ]\f$
     real, dimension(ilg) :: FSGVGAT !< Diagnosed net shortwave radiation on vegetation canopy \f$[W m^{-2} ]\f$
-    real, dimension(ilg) :: FSNOGAT !< Diagnosed fractional snow coverage [ ]
+    real, dimension(ilg) :: FSNOGAT !< Fractional snow coverage [ ]
+    real, dimension(ilg) :: SNMXGAT !< Effective maximum SWE to reconcile accumulation and recession curves [kg m^{-2} ]\f$
+    real, dimension(ilg) :: SDTPGAT !< Standard deviation of elevation [m]
     real, dimension(ilg) :: GAGAT   !< Diagnosed product of drag coefficient and wind speed over modelled area \f$[m s^{-1} ]\f$
     real, dimension(ilg) :: GTGAT   !< Diagnosed effective surface black-body temperature [K]
     real, dimension(ilg) :: HBLGAT  !< Height of the atmospheric boundary layer [m]
@@ -201,6 +205,9 @@ module classStateVars
     real, dimension(ilg) :: FGS     !< Subarea fractional coverage of modelled area - snow-covered bare ground [ ]
     real, dimension(ilg) :: RBCOEF  !<
     real, dimension(ilg) :: ZSNOW   !<
+    real, dimension(ilg) :: FSNOW   !<
+    real, dimension(ilg) :: SNWMAX  !<
+    real, dimension(ilg) :: stddevTopography  !< standadrd deviation of elevation \f$[m]\f$ 
     real, dimension(ilg) :: FSVF    !<
     real, dimension(ilg) :: FSVFS   !<
     real, dimension(ilg) :: ALVSCN  !<
@@ -461,7 +468,8 @@ module classStateVars
     real, dimension(nlat) :: FSGGROW !<
     real, dimension(nlat) :: FSGSROW !<
     real, dimension(nlat) :: FSGVROW !<
-    real, dimension(nlat) :: FSNOROW !<
+    real, dimension(nlat) :: FSNOROW !< Fractional snow coverage
+    real, dimension(nlat) :: SNMXROW !< Effective maximim SWE to reconcile accumulation and recession curves [kg m^{-2} ]\f$
     real, dimension(nlat) :: GAROW   !<
     real, dimension(nlat) :: GTROW   !<
     real, dimension(nlat) :: HBLROW  !<
@@ -575,7 +583,9 @@ module classStateVars
     real, dimension(nlat,nmos) :: FSGGROT !<
     real, dimension(nlat,nmos) :: FSGSROT !<
     real, dimension(nlat,nmos) :: FSGVROT !<
-    real, dimension(nlat,nmos) :: FSNOROT !<
+    real, dimension(nlat,nmos) :: FSNOROT !< Fractional snow coverage
+    real, dimension(nlat,nmos) :: SNMXROT !< Effective maximum SWE to reconcile accumulation and recession curves
+    real, dimension(nlat,nmos) :: SDTPROT !< Standard deviation of elevation [m]
     real, dimension(nlat,nmos) :: GAROT   !<
     real, dimension(nlat,nmos) :: GTROT   !<
     real, dimension(nlat,nmos) :: HBLROT  !<
@@ -742,6 +752,7 @@ module classStateVars
     real, dimension(nlat,nmos) :: RCANACC_M             !< Intercepted liquid water stored on canopy \f$[kg m^{-2} ]\f$
     real, dimension(nlat,nmos) :: SCANACC_M             !< Intercepted frozen water stored on canopy \f$[kg m^{-2} ]\f$
     real, dimension(nlat,nmos) :: ALTOTACC_M            !< Daily broadband albedo
+    real, dimension(nlat,nmos) :: FSUPACC_M             !< Daily sum of reflected solar radiation \f$[W m^{-2} ]\f$
     real, dimension(nlat,nmos) :: ALSNOACC_M            !< Daily snow albedo [ ]
     real, dimension(nlat,nmos) :: GROACC_M              !< Vegetation growth index [ ]
     real, dimension(nlat,nmos) :: FSINACC_M             !< Downwelling shortwave radiation above surface \f$[W m^{-2} ]\f$
@@ -775,6 +786,7 @@ module classStateVars
     real, dimension(nlat) :: ALIRACC_MO   !< Diagnosed total near-infrared albedo of land surface [ ]
     real, dimension(nlat) :: FLUTACC_MO   !< Upwelling longwave radiation from surface \f$[W m^{-2} ]\f$
     real, dimension(nlat) :: FSINACC_MO   !< Downwelling shortwave radiation above surface \f$[W m^{-2} ]\f$
+    real, dimension(nlat) :: FSUPACC_MO   !< Upward solar radiation flux in air \f$[W m^{-2} ]\f$
     real, dimension(nlat) :: FLINACC_MO   !< Downwelling longwave radiation above surface \f$[W m^{-2} ]\f$
     real, dimension(nlat) :: HFSACC_MO    !< Diagnosed total surface sensible heat flux over modelled area \f$[W m^{-2} ]\f$
     real, dimension(nlat) :: QEVPACC_MO   !< Diagnosed total surface latent heat flux over modelled area \f$[W m^{-2} ]\f$
@@ -869,6 +881,7 @@ contains
       class_out%ALIRACC_MO(I) = 0.
       class_out%FLUTACC_MO(I) = 0.
       class_out%FSINACC_MO(I) = 0.
+      class_out%FSUPACC_MO(I) = 0.
       class_out%FLINACC_MO(I) = 0.
       class_out%HFSACC_MO(I) = 0.
       class_out%QEVPACC_MO(I) = 0.
@@ -1014,6 +1027,7 @@ contains
         class_rot%PRESACC_M(i,m) = 0.
         class_rot%QAACC_M(i,m) = 0.
         class_rot%ALTOTACC_M(i,m) = 0.
+        class_rot%FSUPACC_M(i,m) = 0.
         class_rot%ALSNOACC_M(i,m) = 0.
         class_rot%EVAPACC_M(i,m) = 0.
         class_rot%GROUNDEVAP_M(i,m) = 0.
@@ -1070,7 +1084,7 @@ contains
       class_gat%SFCVGAT(K) = 0.0
       class_gat%SFCQGAT(K) = 0.0
       class_gat%SFRHGAT(K) = 0.0
-      class_gat%FSNOGAT(K) = 0.0
+!      class_gat%FSNOGAT(K) = 0.0 !Where should this be initialized to zero if it is now in classGather?
       class_gat%FSGVGAT(K) = 0.0
       class_gat%FSGSGAT(K) = 0.0
       class_gat%FSGGGAT(K) = 0.0

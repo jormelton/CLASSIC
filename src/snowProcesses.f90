@@ -2287,6 +2287,7 @@ contains
           !             * numerically robust.
           !
           bcsno(i) = min(bcsno(i),1.)
+          bcsno(i) = max(bcsno(i),0.) ! to avoid bcsno becomes negative when snow depth reaches 10m.
         else
           bcsno(i) = 0.
         end if
