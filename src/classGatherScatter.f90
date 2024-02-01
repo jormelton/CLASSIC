@@ -149,7 +149,6 @@ contains
     !! canopy \f$[kg kg^{-1}]\f$
     real, intent(in) :: WSNOROT(NL,NM)   !< Liquid water content of snow pack \f$[kg m^{-2}]\f$
     real, intent(in) :: REFROT(NL,NM)    !< Snow grain size (for ISNOALB=1 option)
-!    real, intent(in) :: BCSNROT(NL,NM)   !< Black carbon mixing ratio (for ISNOALB=1 option)  [kg m-3]
     real, intent(in) :: maxAnnualActLyrROT(NL,NT)  !< Active layer depth maximum over the e-folding period specified by parameter eftime (m)
 	real, intent(in) :: FSNOROT(NL,NM)   !< Fractional snow cover
 	real, intent(in) :: SNMXROT(NL,NM)   !< Effective maximum SWE used to reconcile accumulation and ablation curves \f$[kg m^{-2}]\f$.
@@ -360,7 +359,7 @@ contains
     real, intent(in) :: RADJ   (NL) !< Latitude of grid cell (positive north of equator) [rad]
     real, intent(in) :: VMODL  (NL) !< Wind speed at reference height \f$[m s^{-1}]\f$
     real, intent(in) :: DEPBROW(NL) ! Black carbon deposition rate  [kg m-2 s-1]
-    real, intent(in) :: BCSNROW(NL) ! Black carbon mixing ratio in snow \f$[kg m^{-3} ]\f$ 
+    real, intent(in) :: BCSNROW(NL) ! Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$ 
 
     !
     real, intent(out) :: ZRFMGAT(ILG), ZRFHGAT(ILG), ZDMGAT (ILG), ZDHGAT (ILG), &
@@ -704,7 +703,7 @@ contains
     real, intent(out)    :: EMISROT(NL,NM) !< Surface emissivity  [  ]
     real, intent(out)    :: groundHeatFluxROT(NL, NM) !< Heat flux at soil surface \f$[W m^{-2} ]\f$
     real, intent(out)    :: SNMXROT(NL,NM)   !< Effective maximum SWE used to reconcile accumulation and ablation curves \f$[kg m^{-2}]\f$.	
-    real, intent(out)    :: BCSNROW(NL)       !< Black carbon mixing ratio \f$[kg m^{-3} ]\f$
+    real, intent(out)    :: BCSNROW(NL)      !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$
 
 	
     !
@@ -734,7 +733,7 @@ contains
     real, intent(in)     :: WSNOGAT(ILG) !< Liquid water content of snow pack \f$[kg m^{-2} ]\f$
     real, intent(in)     :: CMAIGAT(ILG) !< Aggregated mass of vegetation canopy \f$[kg m^{-2} ]\f$
     real, intent(in)     :: REFGAT (ILG) !< Snow grain size  [m]
-    real, intent(in)     :: BCSNGAT(ILG) !< Black carbon mixing ratio \f$[kg m^{-3} ]\f$
+    real, intent(in)     :: BCSNGAT(ILG) !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$
     real, intent(in)     :: EMISGAT(ILG) !< Surface emissivity  [  ]
     real, intent(in)     :: groundHeatFlux(ILG) !< Heat flux at soil surface \f$[W m^{-2} ]\f$
     real, intent(in)     :: SNMXGAT(ILG) !< Effective maximum SWE used to reconcile accumulation and ablation curves \f$[kg m^{-2}]\f$.	
