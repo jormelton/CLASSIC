@@ -844,7 +844,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
                  tltrleaf, ndemandveg_l_npp, ndemandmoss_npp, & ! In
                  ndemandveg_s_npp, ndemandveg_r_npp, ndemandveg_wp_npp, & ! In
                  nuptakeveg_nh4, nuptakeveg_no3, depToMoss, & ! In
-                 gleafmas, rootmass_ns, mossPresent, & ! In
+                 gleafmas, rootmass_ns, mossPresent, Cmossmas, & ! In
                  re_alloc_sr2l, leafns2s, stemns2s, rootns2s, tbar, isand, & ! In
                  ngleafmas, ngleafmas_ns, ngleafmas_s, & ! In/Out
                  nstemmass, nstemmass_ns, nstemmass_s, nrootmass, nrootmass_ns, & ! In/Out

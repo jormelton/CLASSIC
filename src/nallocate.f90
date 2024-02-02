@@ -9,7 +9,7 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg,  & ! In
                      tltrleaf, ndemandveg_l_npp, ndemandmoss_npp, & ! In 
                      ndemandveg_s_npp, ndemandveg_r_npp, ndemandveg_wp_npp, & ! In
                      nuptakeveg_nh4, nuptakeveg_no3, depToMoss, & ! In
-                     gleafmas, rootmass_ns, mossPresent, & ! In
+                     gleafmas, rootmass_ns, mossPresent, Cmossmas, & ! In
                      re_alloc_sr2l, leafns2s, & ! In
                      stemns2s, rootns2s, tbar, isand, & ! In
                      ngleafmas, ngleafmas_ns, ngleafmas_s, nstemmass, nstemmass_ns, & ! In/Out
@@ -56,8 +56,9 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg,  & ! In
   real,intent(in),dimension(ilg,icc) :: ntchrveg             !< C allocation to root, \f$umol CO2 m^{-2} sec^{-1}\f$
   real,intent(in), dimension(ilg,ignd) :: tbar               !< soil temperature, K
   integer,intent(in), dimension(ilg,ignd) :: isand           !< flag for bedrock or ice in a soil layer
-  character(8),intent(in),dimension(ilg) :: mossPresent !< Type of moss present (else 'None')
+  character(8),intent(in),dimension(ilg) :: mossPresent      !< Type of moss present (else 'None')
   real,intent(in),dimension(ilg)     :: depToMoss            !< Deposition to the moss, \f$g N m^{-2} day^{-1}\f$
+  real, dimension(ilg), intent(in) :: Cmossmas               !< moss biomass C pool (kgC/m2)
 
   real,intent(inout),dimension(ilg,icc) :: ngleafmas         !< green leaf nitrogen for each PFT, \f$g N m^{-2}\f$ 
   real,intent(inout),dimension(ilg,icc) :: ngleafmas_ns      !< non-structural green leaf nitrogen for each PFT, \f$g N m^{-2}\f$
@@ -244,8 +245,7 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg,  & ! In
             call errorHandler('nallocate', -3)      
          end if 
          ! Same here, this is just something to make sure it compiles!
-         if(C_cost_mossBNF > 0.) bnf_moss(i) = min(bnf_moss(i),max_frac_bnf(sort(j))*&
-                                       1000*rootmass_ns(i,j)/C_cost_mossBNF)
+         if(C_cost_mossBNF > 0.) bnf_moss(i) = min(bnf_moss(i),0.1*1000.*Cmossmas(i)/C_cost_mossBNF)
       end if 
    end do 
 
