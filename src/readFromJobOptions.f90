@@ -129,6 +129,7 @@ contains
     character(:), pointer :: CO2File
     integer, pointer :: fixedYearCO2
     logical, pointer :: useStaticPeatDep
+    logical, pointer :: doPeatoutputs
     logical, pointer :: doMethane
     logical, pointer :: transientCH4
     character(:), pointer :: CH4File
@@ -251,6 +252,7 @@ contains
         transientCO2, &
         CO2File, &
         fixedYearCO2, &
+        doPeatoutputs, &
         useStaticPeatDep, &
         doMethane, &
         transientCH4, &
@@ -370,6 +372,7 @@ contains
     CO2File         => c_switch%CO2File
     iniFWI          => c_switch%iniFWI
     fixedYearCO2    => c_switch%fixedYearCO2
+    doPeatoutputs   => c_switch%doPeatoutputs
     useStaticPeatDep=> c_switch%useStaticPeatDep
     doMethane       => c_switch%doMethane
     transientCH4    => c_switch%transientCH4

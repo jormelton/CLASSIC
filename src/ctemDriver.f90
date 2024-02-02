@@ -27,7 +27,7 @@ contains
                    wetfrac, slopefrac, bi, & ! In
                    thpor, currlat, ch4conc, & ! In
                    THFC, THLW, thliq, thice, & ! In
-                   ipeatland, anmoss, rmlmoss, gppmoss, & ! In
+                   peatlandType, mossPresent, anmoss, rmlmoss, gppmoss, & ! In
                    wtable, maxAnnualActLyr, & ! In
                    PFTCompetition, dofire, lnduseon, inibioclim, & ! In
                    leapnow, useTracer, tracerCO2, useStaticPeatDep, & ! In
@@ -48,7 +48,7 @@ contains
                    gavgltms, gavgscms, stmhrlos, slai, & ! In/ Out
                    bmasveg, cmasvegc, colddays_leaffall, colddays_harvest, rothrlos, & ! In/ Out
                    fcanmx, alvisc, alnirc, gavglai, & ! In/ Out
-                   Cmossmas, litrmsmoss, peatdep, peatSoilC, fcancmx, &! In/ Out
+                   Cmossmas, litrmsmoss, upMossSoilC, peatdep, peatSoilC, fcancmx, &! In/ Out
                    geremort, intrmort, pstemmass, pgleafmass, &! In/ Out
                    tcurm, srpcuryr, dftcuryr, &! In/ Out
                    tmonth, anpcpcur, anpecur, gdd5cur, &! In/ Out
@@ -131,7 +131,8 @@ contains
     use competitionScheme,         only : bioclim, existence, competition, expansion
     use disturbance_scheme,        only : disturbance
     use heterotrophicRespirationMod, only : heterotrophicRespiration, updatePoolsHetResp
-    use peatlandsMod,              only : peatDayEnd, peatDepth, updateMossC, peatStorage
+    use peatlandsMod,              only : peatDayEnd, peatDepth, peatStorage
+    use mossMod,                   only : mossGDD, updateMossC
     use ctemUtilities,             only : genSortIndex
     use autotrophicRespiration,    only : mainres
     use balanceCarbon,             only : balcar, prepBalanceC
@@ -164,7 +165,8 @@ contains
     integer, intent(in) :: il2                              !< il2=ilg (no. of grid cells in latitude circle)
     integer, intent(in), dimension(:) :: ilmos              !< Index of gridcell corresponding to current element of gathered vector of land surface variables [ ]
     integer, dimension(ilg,ignd), intent(in) :: isand       !<
-    integer, dimension(ilg), intent(in) :: ipeatland        !< Peatland flag: 0 = not a peatland, 1 = bog, 2 = fen
+    character(8), dimension(ilg), intent(in) :: peatlandType !< Peatland type (else 'None')
+    character(8), dimension(ilg), intent(in) :: mossPresent !< Type of moss present (else 'None')
     real, dimension(ilg), intent(in) :: dayl_max            !< maximum daylength at each location
     real, dimension(ilg), intent(in) :: dayl                !< daylength at each location
     real, dimension(ilg), intent(in) :: fsnow               !< fraction of snow simulated by class
@@ -307,7 +309,8 @@ contains
     real, dimension(ilg,icc), intent(inout) ::  burnvegf    !< per PFT fraction burned of that PFT's area
     real, dimension(ilg), intent(inout) :: popdin           !< population density \f$(people / km^2)\f$
     real, dimension(ilg), intent(inout) :: Cmossmas         !< moss biomass C pool (kgC/m2)
-    real, dimension(ilg), intent(inout) :: litrmsmoss       !< moss litter C pool (kgC/m2)
+    real, dimension(ilg,ignd), intent(inout) :: litrmsmoss       !< moss litter C pool (kgC/m2)
+    real, dimension(ilg,ignd), intent(inout) :: upMossSoilC  !< Moss soil C mass (non-peat), \f$kg C/m^2\f$
     real, dimension(ilg), intent(inout) :: peatdep          !< peat depth (m)
     real, intent(inout) :: peatSoilC(ilg)              !< Peat soil C pool (kgC/m2)
 
@@ -574,13 +577,14 @@ contains
     real :: dscemlv2(ilg,icc)  !<
     real :: add2allo(ilg,icc)  !<
     real :: repro_cost_g(ilg)  !< Tile-level cost of making reproductive tissues, only non-zero when NPP is positive (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real :: litresmoss(ilg)    !< moss litter respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real :: litresmoss(ilg,ignd)  !< moss litter respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real :: socres_peat(ilg)   !< heterotrophic repsiration from peat soil (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real :: socres_moss(ilg,ignd) !< heterotrophic repsiration from moss-derived soil C (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real :: resoxic(ilg)       !< oxic respiration from peat soil (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real :: resanoxic(ilg)     !< anoxic respiration from peat soil (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real :: litrfallmoss(ilg)  !< moss litter fall (kgC/m2/timestep)
-    real :: ltrestepmoss(ilg)  !< litter respiration from moss (kgC/m2/timestep)
-    real :: humstepmoss(ilg)   !< moss humification (kgC/m2/timestep)
+    real :: ltrestepmoss(ilg,ignd)  !< litter respiration from moss (kgC/m2/timestep)
+    real :: humstepmoss(ilg,ignd)   !< moss humification (kgC/m2/timestep)
     real :: pCmossmas(ilg)     !< moss biomass C at the previous time step (kgC/m2)
     real :: plitrmsmoss(ilg)   !< moss litter C at the previous time step (kgC/m2)
     real :: nppmosstep(ilg)    !< moss npp (kgC/m2/timestep)
@@ -640,6 +644,7 @@ contains
        soilnmas_g(i) = 0.0
        nh4_mass_g(i) = 0.0
        no3_mass_g(i) = 0.0
+       plitrmsmoss(i) = 0.0
        do j = 1,icc
            vgbiomas_veg(i,j) = 0.0
            nvgbiomas_veg(i,j) = 0.0
@@ -813,7 +818,9 @@ contains
       end do
 
       pCmossmas(i)  = Cmossmas(i)
-      plitrmsmoss(i) = litrmsmoss(i)
+      do k = 1,ignd
+        plitrmsmoss(i) = plitrmsmoss(i) + litrmsmoss(i,k)
+      end do 
     end do ! loop 145
 
     ! Find the canopy covered fraction and the bare fraction of the tiles:
@@ -847,7 +854,7 @@ contains
     !! autotrophic respiration fluxes at the PFT and tile-levels. Calculates
     !! values for both upland and peatland sites.
     call calcNPP(il1, il2, ilg, ancgveg, lfstatus, rmlcgveg, & ! In
-                 slai, ailcg, sort, rmsveg, rmrveg, ipeatland, & ! In
+                 slai, ailcg, sort, rmsveg, rmrveg, mossPresent, & ! In
                  anmoss, fcancmx, rmlmoss, gppmoss, useTracer, & ! In
                  gleafmas, tracerGLeafMass, tracerValue, rmsTracer, rmrTracer, & ! In
                  bnf_nat, bnf_ant, rootmass_ns, Ncycle_on, & ! In
@@ -857,12 +864,12 @@ contains
 
     !! Find heterotrophic respiration rates (umol co2/m2/sec)
     ! If tracer is being used then calculate the tracer fluxes.
-    call heterotrophicRespiration(il1, il2, ilg, ipeatland, fcancmx, & ! In
+    call heterotrophicRespiration(il1, il2, ilg, peatlandType, mossPresent, fcancmx, & ! In
                                   litrmass, soilcmas, delzw, thpor, tbar, & ! In
                                   psisat, thliq, sort, bi, isand, thice, & ! In
-                                  fg, litrmsmoss, peatdep, wtable, zbotw, & ! In
+                                  fg, litrmsmoss, upMossSoilC, peatdep, wtable, zbotw, & ! In
                                   useTracer, tracerLitrMass, tracerSoilCMass, tracerMossLitrMass, & ! In
-                                  ltresveg, scresveg, litresmoss, socres_peat, & ! Out
+                                  ltresveg, scresveg, litresmoss, socres_peat, socres_moss, & ! Out
                                   resoxic, resanoxic , & ! Out
                                   ltResTracer, sCResTracer, litResMossTracer, soCResPeatTracer) ! Out
     
@@ -875,10 +882,10 @@ contains
     !! For peatlands, we additionally add moss values to the grid (litter respiration
     !! and moss root respiration).
     call updatePoolsHetResp(il1, il2, ilg, fcancmx, ltresveg, scresveg, & ! In
-                            ipeatland, fg, litresmoss, socres_peat, & ! In
+                            peatlandType, mossPresent, fg, litresmoss, socres_peat, socres_moss, & ! In
                             sort, spinfast, rmrveg, rmr, leapnow, & ! In
                             useTracer, ltResTracer, sCResTracer, litResMossTracer, soCResPeatTracer, & ! In
-                            litrmass, soilcmas, Cmossmas, litrmsmoss, peatSoilC, & ! In / Out
+                            litrmass, soilcmas, Cmossmas, litrmsmoss, peatSoilC, upMossSoilC, & ! In / Out
                             tracerLitrMass, tracerSoilCMass, tracerMossCMass, & ! In / Out
                             hetrsveg, litres, socres, hetrores, humtrsvg, soilresp, & ! Out
                             humiftrs, litrfallmoss, ltrestepmoss, &
@@ -912,7 +919,7 @@ contains
                   stemmass, stemmass_ns, stemmass_s, & ! In
                   rootmass, rootmass_ns,rootmass_s, & ! In
                   radj, sort, fcancmx, & ! In
-                  isand, THFC, THLW, ipeatland, dayl, dayl_max, & ! In
+                  isand, THFC, THLW, peatlandType, dayl, dayl_max, & ! In
                   afrleaf, afrstem, afrroot, wtstatus, ltstatus) ! In/Out
 
     call updatePoolsAllocateRepro(il1, il2, ilg, sort, ailcg, lfstatus, nppveg, & ! In
@@ -934,7 +941,7 @@ contains
     !! at different times over these sub-areas) we use average soil and root temperature in
     !! the phenology subroutine.
     call phenology(il1, il2, ilg, leapnow, tbar, thice, &! In
-                   thliq, THLW, THFC, ta, ipeatland, &! In
+                   thliq, THLW, THFC, ta, peatlandType, &! In
                    pheanveg, iday, radj, roottemp, useTracer, &! In
                    rmatctem, sort, fcancmx, isand, dayl_max, &! In
                    gleafmas, gleafmas_ns, gleafmas_s, & ! In/Out
@@ -990,7 +997,7 @@ contains
                   nrootmass, nrootmass_ns, nrootmass_s, & ! In
                   ngleafmas, ngleafmas_ns, ngleafmas_s, & ! In
                   il1, il2, ilg, & ! In
-                  leapnow, iday, sort, fcancmx, ipeatland, & ! In
+                  leapnow, iday, sort, fcancmx, peatlandType, & ! In
                   useTracer, tracerStemMass, tracerRootMass, tracerGLeafMass, & ! In
                   lystmmas, lyrotmas, tymaxlai, grwtheff, & ! In/Out
                   stemltrm, stemltrm_ns, stemltrm_s, rootltrm, & ! Out
@@ -1052,7 +1059,7 @@ contains
     !! a given grid cell. however, when ctem is operated at a point scale then it is assumed that the
     !! spatial scale is 1 hectare = 10, 000 m2. the disturbance subroutine may be stopped from simulating
     !! any fire by specifying fire extingushing probability equal to 1.
-    call disturbance (thliq, THLW, THFC, THPOR, uwind, useTracer, ipeatland, & ! In
+    call disturbance (thliq, THLW, THFC, THPOR, uwind, useTracer, peatlandType, & ! In
                       vwind, lightng, fcancmx, isand, & ! In
                       rmatctem, ilg, il1, il2, sort, & ! In
                       grclarea, thice, popdin, lucemcom, lucemcomn, & ! In
@@ -1098,30 +1105,36 @@ contains
     !! affect our C balance in balcar. There is also an internal C balance check.
 
     call turbation(il1, il2, delzw, zbotw, isand, &
-                  maxAnnualActLyr, spinfast, ipeatland, &! In
+                  maxAnnualActLyr, spinfast, peatlandType, &! In
                   litrmass, soilcmas)! In/Out
     
     if (useTracer > 0) call turbation(il1, il2, delzw, zbotw, isand, &
-                                      maxAnnualActLyr, spinfast, ipeatland, &! In
+                                      maxAnnualActLyr, spinfast, peatlandType, &! In
                                       tracerLitrMass, tracerSoilCMass) ! In/Out
 
-    !> If there is a peat tile, update the moss carbon pool for npp and litterfall.
-    if (any((ipeatland) > 0)) call updateMossC(Cmossmas,nppmosstep,litrfallmoss)
+    ! if (any(mossPresent /= 'None')) call turbation(il1, il2, delzw, zbotw, isand, &
+    !                                     maxAnnualActLyr, spinfast, peatlandType, &! In
+    !                                     litrmsmoss, upMossSoilC) ! In/Out
+
+    !> If there is a moss coverage, update the moss carbon pool for npp and litterfall.
+    if (any((mossPresent) /= 'None')) call updateMossC(Cmossmas,nppmosstep,litrfallmoss)   
 
     !> Prepare for the carbon balance check. Calculate total litter fall from each
     !! component (leaves, stem, and root) from all causes (normal turnover, drought
     !! and cold stress for leaves, mortality, and disturbance), calculate grid-average
     !! vegetation biomass, litter mass, and soil carbon mass, and litter fall rate.
-    !! Also add the bare ground values to the grid-average. If a peatland, we assume no bareground and
-    !! add the moss values instead. Note: peatland soil C is not aggregated from plants but updated
+    !! Also add the bare ground values to the grid-average. If a peatland or moss 
+    !! covered, we assume no bareground and add the moss values instead. 
+    !! Note: peatland soil C is not aggregated from plants but updated
     !! by humification and respiration from the previous stored value
     call prepBalanceC(il1, il2, ilg, fcancmx, glealtrm, glfltrdt, &  ! In
                       blfltrdt, stemltrm, stemltdt, rootltrm, rootltdt, & ! In
-                      ipeatland, pgavscms, humstepmoss, peatSoilC, & ! In
-                      ltrestepmoss, stemlitr, rootlitr, rootmass, & ! In
+                      peatlandType, mossPresent, pgavscms, peatSoilC, & ! In
+                      stemlitr, rootlitr, rootmass, & ! In
                       litrmass, soilCmas, stemmass, bleafmas, & ! In
                       gleafmas, socrestep, fg, litrfallmoss, & ! In
-                      leaflitr, Cmossmas, litrmsmoss, & ! In/Out
+                      Cmossmas, litrmsmoss, upMossSoilC, & ! In
+                      leaflitr, & ! In/Out
                       tltrleaf, tltrstem, tltrroot, & ! Out
                       vgbiomas, litrfall, gavgltms, litrfallveg, &! Out
                       gavgscms, vgbiomas_veg) ! Out
@@ -1145,7 +1158,7 @@ contains
                    litres, socres, dstcemls1, &
                    litrfall, humiftrs, &
                    il1, il2, ilg, &
-                   ipeatland, Cmossmas, pCmossmas, &
+                   peatlandType, mossPresent, Cmossmas, pCmossmas, &
                    nppmosstep, litrfallmoss, litrmsmoss, &
                    plitrmsmoss, ltrestepmoss, humstepmoss, &
                    re_alloc_s2l, re_alloc_r2l, re_alloc_sr2l)
@@ -1163,7 +1176,7 @@ contains
                    stemmass, stemmass_ns, stemmass_s, rootmass, & ! In
                    rootmass_ns, rootmass_s, il1, il2, ilg, zbotw, & ! In
                    soildpth, fcancmx, & ! In
-                   ipeatland, maxAnnualActLyr, & ! In
+                   peatlandType, maxAnnualActLyr, & ! In
                    ailcg, ailcb, ailc, zolnc, & ! Out
                    rmatc, rmatctem, slai, bmasveg, & ! Out
                    cmasvegc, veghght, rootdpth, alvisc, & ! Out
@@ -1179,7 +1192,7 @@ contains
 
     !> At the end of the day, find the depth of the peat (can be dynamic or static), 
     do i = il1,il2
-      if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then
+      if (peatlandType(i) /= 'None') then     
         if (.not. useStaticPeatDep) then
           ! Dynamically determine the peat depth based upon the amount of peat soil C
           peatdep(i) = peatDepth(peatSoilC(i)) ! only bogs and fen
@@ -1206,8 +1219,11 @@ contains
       end if 
     end do
 
-    !> then update the degree days for moss photosynthesis and the peat bottom layer depth
-    call peatDayEnd(il2)
+    !> then update the degree days for moss photosynthesis 
+    if (any(mossPresent /= 'None')) call mossGDD(il1,il2)
+
+    !> and the peat bottom layer depth
+    if (any(peatlandType /= 'None')) call peatDayEnd(il1,il2)
 
     !> Now that the model has passed all the caculations, processes, fluxes, and pools associated with the
     !! Carbon cycle, the "n_processes" subroutine is called to start off the entire Nitrogen cycle.
@@ -1215,7 +1231,7 @@ contains
 
       call n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isand, & ! In
                        iday, radj, lfstatus, THFC, THLW, fcancmx, & ! In
-                       delzw, sort, ipeatland, ROFB, CFLUX_GA, USTARBS_GA, leapnow, & ! In
+                       delzw, sort, peatlandType, ROFB, CFLUX_GA, USTARBS_GA, leapnow, & ! In
                        QFC, rootdpth, soilpH, nfertil, ndeposit, ntchlveg, ntchsveg, & ! In
                        ntchrveg, gleafmas, gleafmas_ns, gleafmas_s, bleafmas, stemmass, & ! In
                        stemmass_ns, stemmass_s, rootmass, rootmass_ns, rootmass_s, & ! In
@@ -1292,7 +1308,7 @@ contains
   !! values for both upland and peatland sites.
   !! @author V. Arora, J. Melton
   subroutine calcNPP (il1, il2, ilg, ancgveg, lfstatus, rmlcgveg, & ! In
-                      slai, ailcg, sort, rmsveg, rmrveg, ipeatland, & ! In
+                      slai, ailcg, sort, rmsveg, rmrveg, mossPresent, & ! In
                       anmoss, fcancmx, rmlmoss, gppmoss, useTracer, & ! In
                       gleafmas, tracerGLeafMass, tracerValue, rmsTracer, rmrTracer, & ! In
                       bnf_nat, bnf_ant, rootmass_ns, Ncycle_on, & ! In
@@ -1324,10 +1340,10 @@ contains
     integer, intent(in) :: sort(:)        !< index for correspondence between biogeochem pfts and the number of values in parameters vectors in run params file.
     real, intent(inout) :: rmrveg(:,:)       !< Maintenance respiration for leaf for the CTEM pfts in u mol co2/m2. sec
     real, intent(in) :: rmsveg(:,:)       !< Maintenance respiration for stem for the CTEM pfts in u mol co2/m2. sec
-    integer, intent(in) :: ipeatland(:)   !< Peatland flag: 0 = not a peatland, 1 = bog, 2 = fen
+    character(8), intent(in) :: mossPresent(ilg)   !< Type of moss present (else 'None')
     real, intent(in) :: anmoss(:)         !< moss net photoysnthesis -daily averaged C fluxes rates (umol/m2/s)
     real, intent(in) :: fcancmx(:,:)      !< max. fractional coverage of CTEM's pfts, but this can be
-    !! modified by land-use change,and competition between pfts
+                                          !! modified by land-use change,and competition between pfts
     real, intent(in) :: rmlmoss(:)        !< moss maintainance respiration -daily averaged C fluxes rates (umol/m2/s)
     real, intent(in) :: gppmoss(:)        !< moss GPP -daily averaged C fluxes rates (umol/m2/s)
     real, intent(in) :: gleafmas(:,:)     !< green leaf mass for each of the ctem pfts, \f$(kg C/m^2)\f$
@@ -1485,11 +1501,19 @@ contains
 
     !
     !>    Add moss GPP and rml to the grid/tile average C fluxes
-    !>    for grid cells which have peatlands/moss
+    !>    for grid cells which have moss
     !
     do i = il1,il2
-      if (ipeatland(i) > 0) then
-        rgmoss(i) = anmoss(i) * grescoefmoss
+      if (mossPresent(i) /= 'None') then          
+        if (mossPresent(i) == 'Sphagnum') then
+          rgmoss(i) = anmoss(i) * grescoefmoss(1)
+        else if (mossPresent(i) == 'Feather') then
+          rgmoss(i) = anmoss(i) * grescoefmoss(2)
+        else 
+          print*,'Unknown moss type: ',mossPresent(i)
+          call errorHandler('calcNPP', -1)
+        end if 
+
         rml(i) = rml(i) + rmlmoss(i)
         rm(i) = rm(i)  + rmlmoss(i)
         rg(i) = rg(i)  + rgmoss (i)

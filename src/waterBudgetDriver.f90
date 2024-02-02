@@ -441,6 +441,14 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   real :: TOPOIND
   !
   !-----------------------------------------------------------------------
+
+  FDT = 0.
+  FDUMMY = 0.
+  WMOVE = 0.
+  ZMAT = 0.
+  WADD = 0.
+
+
   !>
   !! First, subroutine waterCalcPrep is called to initialize various arrays
   !! and produce parameters for the four subareas of canopy over snow

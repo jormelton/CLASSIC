@@ -481,13 +481,14 @@ module classicParams
   real, dimension(kk) :: bsrtroot     !< Base respiration rates for root in kg c/kg c.year at 15 degrees celcius (values differ if using prescribed vs. competition run)
   real :: minlvfr                     !< Minimum live wood fraction
 
-  ! peatlandsMod.f90 parameters:
+  ! moss and peatland parameters:
+  ! These parameters are used for both upland mosses and peatlands. 
 
   ! mossPht subroutine parameters
   
-  real :: mossMaxSnow                 !< Maximum snow depth under which moss photosynthesis is allowed to occur (m)
-  real :: mossMinTemp                 !< Minimum ground surface temperature under which moss photosynthesis is allowed to occur (deg C)
-  real :: rmlmoss25                   !< Base dark respiration rate of moss umol CO2/m2/s
+  real, dimension(2) :: mossMaxSnow                 !< Maximum snow depth under which moss photosynthesis is allowed to occur (m)
+  real, dimension(2) :: mossMinTemp                 !< Minimum ground surface temperature under which moss photosynthesis is allowed to occur (deg C)
+  real, dimension(2) :: rmlmoss25                   !< Base dark respiration rate of moss umol CO2/m2/s
   real :: tau25m                      !< tau coefficient (rate at 25 Celcius) iscomputed on the basis of the specificity
                                       !! factor (102.33) times Kco2/Kh2o (28.38) to convert for value in solution to that based in air.
   real :: ektau                       !< \f$J mol^{-1}\f$  ! FLAG this is???
@@ -499,24 +500,25 @@ module classicParams
   real :: evc                         !< Activation energy for carboxylation (\f$J mol^{-1}\f$) at 25C
   real :: sj                          !< Constant affecting J at low temperature (\f$J mol^{-1}\f$) at 25C
   real :: hj                          !< Constant affecting J at high temperature (\f$J mol^{-1}\f$) at 25C
-  real :: alpha_moss                  !< Efficiency of conversion of incident photons into electrons(mol electron/mol photon),
+  real, dimension(2) :: alpha_moss                  !< Efficiency of conversion of incident photons into electrons(mol electron/mol photon),
 
-  ! decp subroutine parameters:
+  ! decp (peatland) subroutine parameters:
 
   real ::     dctmin                   !< minimum temperature of soil respiration, K (peatland soils)
   real ::     dcbaset                  !< base temperature for Q10, K (peatland soils)
-  real ::     bsrateltms               !< heterotrophic respiration base rate for peatlands (yr-1)
+  
+  ! moss parameters used in other subroutines:
 
-  ! peatland parameters used in other subroutines:
-
-  real :: zolnmoss                    !< natual logarithm of roughness length of moss surface.
-  real :: thpmoss                     !< pore volume of moss (\f$m^3/m^3\f$)
-  real :: thrmoss                     !< Liquid water retention capacity of moss (\f$m^3/m^3\f$)
-  real :: thmmoss                     !< residual liquid water content after freezing or evaporation of moss (\f$m^3/m^3\f$)
-  real :: bmoss                       !< Clapp and Hornberger empirical "b" parameter of moss
-  real :: psismoss                    !< Soil moisure suction at saturation of moss (m)
-  real :: grksmoss                    !< Saturated hydrualic conductivity of moss (m)
-  real :: hcpmoss                     !< Volumetric heat capacity of moss (\f$J m^{-3} K^{-1}\f$)
+  real, dimension(2) :: zolnmoss                    !< natual logarithm of roughness length of moss surface.
+  real, dimension(2) :: thpmoss                     !< pore volume of moss (\f$m^3/m^3\f$)
+  real, dimension(2) :: thrmoss                     !< Liquid water retention capacity of moss (\f$m^3/m^3\f$)
+  real, dimension(2) :: thmmoss                     !< residual liquid water content after freezing or evaporation of moss (\f$m^3/m^3\f$)
+  real, dimension(2) :: bmoss                       !< Clapp and Hornberger empirical "b" parameter of moss
+  real, dimension(2) :: psismoss                    !< Soil moisure suction at saturation of moss (m)
+  real, dimension(2) :: grksmoss                    !< Saturated hydrualic conductivity of moss (m)
+  real, dimension(2) :: hcpmoss                     !< Volumetric heat capacity of moss (\f$J m^{-3} K^{-1}\f$)
+  real, dimension(2) :: bsratelt_moss               !< moss-derived litter base respiration rate in kg C/kg C.year
+  real, dimension(2) :: bsratesc_moss               !< moss-derived soil C respiration base rate in kg C/kg C.year
 
   ! real :: sphms = 2.70E3      !< Specific heat of moss layer (\f$J m^{-2} K^{-1}\f$) ! FLAG NOT USED also check units - written as J/kg/K. JM Sep 26 2016
   !! same as that specific heat for vegetation
@@ -534,9 +536,9 @@ module classicParams
   !! S vensson 1995 sphangum value ranges from
   !! 13.5~47.3 m2/kg (Lamberty et al. 2007)
 
-  real ::   grescoefmoss               !< Moss growth respiration coefficient
-  real ::   rmortmoss                  !< Moss mortality rate constant (year-1)
-  real ::   humicfacmoss               !< Humification ratio of moss litter
+  real, dimension(2) ::   grescoefmoss               !< Moss growth respiration coefficient
+  real, dimension(2) ::   rmortmoss                  !< Moss mortality rate constant (year-1)
+  real, dimension(2) ::   humicfacmoss               !< Humification ratio of moss litter
 
   ! phenology.f90 parameters: ----------
 
@@ -960,6 +962,8 @@ contains
         alpha_hetres, &
         bsratelt_g, &
         bsratesc_g, &
+        bsratelt_moss, &
+        bsratesc_moss, &
         a_hetr, &
         r_depthredu, &
         tcrit, &
@@ -987,7 +991,6 @@ contains
         alpha_moss, &
         dctmin, &
         dcbaset, &
-        bsrateltms, &
         zolnmoss, &
         thpmoss, &
         thrmoss, &

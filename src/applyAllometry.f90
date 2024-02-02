@@ -1,4 +1,4 @@
-!> \file
+!> \file                                                                        ! Rose: changes to be made (?)
 !> Applies allometric relationships to converts biomass to
 !! structural attributes
 !!
@@ -34,7 +34,7 @@ contains
   subroutine allometry (gleafmas, gleafmas_ns, gleafmas_s, bleafmas, & ! In  ! Formerly bio2str
                         stemmass, stemmass_ns, stemmass_s, rootmass, & ! In
                         rootmass_ns, rootmass_s, il1, il2, ilg, & ! In
-                        zbotw, soildpth, fcancmx, ipeatland, maxAnnualActLyr, & ! In
+                        zbotw, soildpth, fcancmx, peatlandType, maxAnnualActLyr, & ! In
                         ailcg, ailcb, ailc, zolnc, rmatc, rmatctem, slai, bmasveg, & ! Out
                         cmasvegc, veghght, rootdpth, alvisc, alnirc, paic, slaic)    ! Out
 
@@ -72,7 +72,7 @@ contains
     real, intent(in)    :: soildpth(ilg)         !< soil depth (m)
     real, intent(in)    :: zbotw(ilg,ignd)       !< bottom of soil layers
     real, intent(in)    :: maxAnnualActLyr(ilg)  !< Active layer depth maximum over the e-folding period specified by parameter eftime (m).
-    integer, intent(in) :: ipeatland(ilg)        !< Peatland flag, non-peatlands are 0.
+    character(8), intent(in) :: peatlandType(ilg) !< Peatland type (else 'None')
     real, intent(inout) :: rmatctem(ilg,icc,ignd)!< fraction of live roots in each soil layer for each of ctem's 9 pfts
     real, intent(inout) :: slai(ilg,icc)         !< storage or imaginary lai for phenology purposes
     real, intent(inout) :: cmasvegc(ilg,ican)    !< total canopy mass for each of the 4 class pfts. recall that class requires canopy
@@ -161,7 +161,7 @@ contains
       do i = il1,il2 ! loop 160
         
         ! find specific leaf area (sla, m2/kg) using leaf life span
-        sla(j) = calcSLA(ipeatland(i),sort(j))
+        sla(j) = calcSLA(peatlandType(i),sort(j))
         
         if (fcancmx(i,j) > 0.0) then
           ailcg(i,j) = sla(j) * gleafmas(i,j) !FLAG chk use structural JM 2020
@@ -263,15 +263,15 @@ contains
     do j = 1,ican ! loop 250
       do m = reindexPFTs(j,1),reindexPFTs(j,2) ! loop 260
         do i = il1,il2 ! loop 270
-          select case (classpfts(j))
-          case ('NdlTr','BdlTr') ! Trees
-            if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
+          select case (classpfts(j))                                        
+          case ('NdlTr','BdlTr') ! Trees                                    
+            if (peatlandType(i) == 'None') then ! Uplands
               veghght(i,m) = min(10.0 * stemmass(i,m) ** 0.385,45.0)
             else ! peatland trees have a different relation than normal. Max height 10 m.
               veghght(i,m) = min(3.0 * stemmass(i,m) ** 0.385,10.0)
             end if
           case ('BdlSh')
-            if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
+            if (peatlandType(i) == 'None') then ! Uplands
               veghght(i,m) = min(4.0,0.25 * (stemmass(i,m) ** 0.2)) !Changed to shrubs like peatland, but they can be taller than 1m, shrub edit**
             else ! peatland shrubs
               veghght(i,m) = min(1.0,0.25 * (stemmass(i,m) ** 0.2))
@@ -279,7 +279,7 @@ contains
           case ('Crops') ! <Crops
             veghght(i,m) = 1.0 * (stemmass(i,m) + gleafmas(i,m)) ** 0.385
           case ('Grass') ! <Grass
-            if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
+            if (peatlandType(i) == 'None') then ! Uplands
               veghght(i,m) = 3.5 * (gleafmas(i,m) + fracbofg * bleafmas(i,m)) ** 0.50
             else ! peatland grasses and sedges
               veghght(i,m) = min(1.0, (gleafmas(i,m) + fracbofg * bleafmas(i,m)) ** 0.3)
@@ -315,7 +315,7 @@ contains
     !!
     do j = 1,icc
       do i = il1,il2 
-        if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! uplands 
+        if (peatlandType(i) == 'None') then ! uplands 
           b(j) = abar(sort(j)) * (avertmas(sort(j)) ** alpha(sort(j)))
         else !peatlands
           b(j) = abar_peat(sort(j)) * (avertmas(sort(j)) ** alpha(sort(j)))
@@ -484,7 +484,7 @@ contains
     do j = 1,icc ! loop 500
       do i = il1,il2 ! loop 510
         if (fcancmx(i,j) > 0.0) then
-          if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! uplands
+          if (peatlandType(i) == 'None') then ! uplands                \
             slai(i,j) = ((stemmass_s(i,j) + rootmass_s(i,j)) &
                       / eta(sort(j))) ** (1. / kappa(sort(j)))
           else !peatland

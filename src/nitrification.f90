@@ -1,11 +1,11 @@
-!> \file
+!> \file                                                 ! Rose: flag for modifications to be made
 !! Calculates nitrification.
 !> @author A. Asaadi
 !!
 
 
 subroutine nitrific(il1, il2, zbotw, tbar, thliq, thice, thpor, & ! In
-                    THFC, sort, isand, ipeatland, & ! In
+                    THFC, sort, isand, peatlandType, & ! In
                     psisat, bi,   & ! In
                     nh4_mass, no3_mass, & ! In/Out
                     solctempavg, nitrifveg, no_nitveg, n2o_nitveg) ! Out
@@ -21,7 +21,7 @@ subroutine nitrific(il1, il2, zbotw, tbar, thliq, thice, thpor, & ! In
   integer,intent(in) :: il1         !< il1=1
   integer,intent(in) :: il2         !< il2=ilg (no. of grid cells in latitude circle)
   integer,intent(in),dimension(icc) :: sort        !< index for correspondence between PFTs and the 12 values in parameters vectors
-  integer,intent(in),dimension(ilg) :: ipeatland   !< Peatland flag: 0 = not a peatland, 1= bog, 2 = fen
+  character(8), intent(in) :: peatlandType(ilg) !< Peatland type (else 'None')
   integer,intent(in),dimension(ilg,ignd) :: isand  !< flag for bedrock or ice in a soil layer
   real,intent(in),dimension(ilg,ignd) :: tbar      !< soil temperature, K 
   real,intent(in),dimension(ilg,ignd) :: thliq     !< volumetric soil moisture, \f$m^3 m^{-3}\f$ 
@@ -108,15 +108,15 @@ subroutine nitrific(il1, il2, zbotw, tbar, thliq, thice, thpor, & ! In
            scmotrm (i,k) = 0.2
            psi (i,k) = 10000.0 ! arbitrary large number
         else
-           if (ipeatland(i) > 0) then
-             if (thliq(i,k) + thice(i,k) + 0.01 < thpor(i,k) .and. tbar(i,k) < 273.16) then
+           if (peatlandType(i) /= 'None') then  ! peatland                                                     
+             if (thliq(i,k) + thice(i,k) + 0.01 < thpor(i,k) .and. tbar(i,k) < 273.16) then  
                 psi(i,k) = 0.001
              else if ( thice(i,k) > thpor(i,k) ) then
                 psi(i,k) = 0.001
              else
                 psi(i,k) = psisat(i,k) * (thliq(i,k) / (thpor(i,k) + 0.005 - thice(i,k)))**(-bi(i,k))
              end if
-           else
+           else ! uplands
             if (thice(i,k) < thpor(i,k)) then
                psi(i,k) = psisat(i,k) * (thliq(i,k) / (thpor(i,k) + 0.005 - thice(i,k)))**(-bi(i,k))
             else

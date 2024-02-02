@@ -17,7 +17,7 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
                                TSTEP, TVIRTS, EVBETA, Q0SAT, RESID, &
                                DCFLXM, CFLUXM, WZERO, TRTOP, A, B, &
                                LZZ0, LZZ0T, FM, FH, ITER, NITER, JEVAP, KF, &
-                               ipeatland, co2conc, pressg, coszs, Cmossmas, &
+                               mossPresent, co2conc, pressg, coszs, Cmossmas, &
                                dmoss, anmoss, rmlmoss, iday, daylength, pdd, &
                                RSOIL) 
   !
@@ -113,7 +113,7 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   !     *                         CALCULATIONS FOR SNOW/SOIL.
   !
   use classicParams, only : DELT, TFREZ, SBC, SPHAIR, RHOW, BETA
-  use peatlandsMod,  only : mossPht
+  use mossMod,  only : mossPht
   use generalutils,  only : calcEsat
 
   implicit none
@@ -154,7 +154,7 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   real, intent(in) :: ZPOND (ILG)  !< Depth of ponded water on surface [m]
   real, intent(inout) :: anmoss(ilg)  !<
   real, intent(inout) :: rmlmoss(ilg) !<
-  real :: cevapmoss(ilg)!<
+  real :: cevapmoss(ilg) !< evaporation coefficent for moss surface
   !
   !     * INPUT ARRAYS.
   !
@@ -215,7 +215,7 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   !< solve energy balance for four subareas
   integer, intent(in) :: ISAND(ILG,IG)    !< Sand content flag
 
-  integer, intent(in)  :: ipeatland(ilg)
+  character(8), intent(in) :: mossPresent(ilg)   !< Type of moss present (else 'None')
   integer, intent(in) :: iday
   integer :: ievapmoss(ilg)
   real, intent(in) :: co2conc(ilg)
@@ -237,9 +237,10 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   !
   integer, intent(inout) :: ITER(ILG), NITER(ILG), JEVAP (ILG), KF(ILG)
   !
-  !     * TEMPORARY VARIABLES.
+  !     * Local VARIABLES.
   !
-  real :: QSWNV(ilg), QSWNI, DCFLUX, DRDT0, TZEROT, QEVAPT, BOWEN, EZERO, EVPMAX(ILG)
+  real :: QSWNV(ilg)    !< Absorbed visible part of shortwave radiation, \f$W/m^2\f$
+  real :: QSWNI, DCFLUX, DRDT0, TZEROT, QEVAPT, BOWEN, EZERO, EVPMAX(ILG)
   !
   !>
   !! For the surface temperature iteration, two alternative schemes
@@ -271,9 +272,7 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   do I = IL1,IL2
     QSWNET(I) = 0.0
     QTRANS(I) = 0.0
-    if (ipeatland(i) > 0) then !FLAG, why is this needed only for peatlands? JM
-      qswnv(i) = 0.0
-    end if
+    qswnv(i) = 0.0
   end do
   !
   !>
@@ -392,7 +391,7 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   !!   Moss subroutine finds ground evaporation rate and photosynthesis
   call mossPht(il1, il2, iday, qswnv, thliq, co2conc, tstart, zsnow, &
                pressg, Cmossmas, dmoss, anmoss, rmlmoss, &
-               cevapmoss, ievapmoss, ipeatland, daylength, pdd)
+               cevapmoss, ievapmoss, mossPresent, daylength, pdd)
   !>
   !! The 100 continuation line marks the beginning of the surface
   !! temperature iteration sequence. First the flags NIT (indicating
@@ -467,14 +466,15 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
         QZERO(I) = Q0SAT(I)
       else
 
-        if (ipeatland(i) == 0) then ! uplands
-          ! modify EVBETA to use CEVAP calculated for DSL (G. Meyer)
+        ! The evaporation coefficient is calculated for non-moss covered areas.
+        ! if there is moss cover, it is replaced by the moss values calculated in
+        ! mossPht.     
+        if (mossPresent(i) == 'None') then                                         
+          ! modify EVBETA to use CEVAP calculated for DSL (G. Meyer, Sept2020)
           EVBETA(I) = MIN(1 / (MAX(CFLUX(I),0.) * RSOIL(I) + 1), CEVAP(I))
         else
-          ! Evaporation coefficient, evbeta, is controlled by moss in peatlands
-          evbeta(i) = cevapmoss(i)
           ievap(i) = ievapmoss(i)
-          if (ipeatland(i) > 2) print*,'Warning: energBalNoVegSolve - check if correctly setup for ipeatland > 2'
+          evbeta(i) = cevapmoss(i)
         end if
 
         QZERO(I) = EVBETA(I) * Q0SAT(I) + (1.0 - EVBETA(I)) * QA(I)

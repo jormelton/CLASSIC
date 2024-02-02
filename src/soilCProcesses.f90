@@ -1,4 +1,4 @@
-!> \file
+!> \file                                                                                ! Rose: changes to be made (?)
 !> Central module for all soil C processes involving movement of soil C up or down in soil column
 module soilCProcesses
 
@@ -23,7 +23,7 @@ contains
   !! @{
 
   subroutine turbation (il1, il2, delzw, zbotw, isand, &
-                        actlyr, spinfast, ipeatland, & ! In
+                        actlyr, spinfast, peatlandType, & ! In
                         litter, soilC) ! In/Out
 
     use classicParams, only : icc, ilg, ignd, iccp2, iccp1, zero, tolrance, deltat, &
@@ -38,7 +38,7 @@ contains
     integer, intent(in) :: spinfast  !< spinup factor for soil carbon whose default value is 1.
     !!  as this factor increases the soil c pool will come
     !! into equilibrium faster. Reasonable value for spinfast is between 5 and 10.
-    integer, intent(in) ::  ipeatland(:)     !< Peatland flag. 0 non-peatlands, 1 = bog, 2 = fen.
+    character(8), intent(in) :: peatlandType(ilg) !< Peatland type (else 'None')
     real, intent(in) :: delzw(:,:)              !< Permeable thickness of soil layer [m]
     real, intent(in) :: zbotw(:,:)               !< Bottom of soil layers [m]
     integer, intent(in) :: isand(:,:)            !< flag for non-permeable layers
@@ -82,8 +82,8 @@ contains
     initLitter = litter
     initSoilC = soilC
 
-    do i = il1,il2
-      if (ipeatland(i) /= 1 .or. ipeatland(i) /= 2) then ! turbation only occurs in mineral soils (so not bogs/fens)
+    do i = il1,il2                                       
+      if (peatlandType(i) == 'None') then ! turbation only occurs in mineral soils (so not in peatlands)
 
         !> First, find the bottom of the permeable soil column by looking at the isand flags.
         botlyr = 0

@@ -164,7 +164,10 @@ module ctemStateVars
     logical :: prescribedFire            !< switch to simulate prescribed fire with dynamic tiling
     character(350) :: prescribedFireFile !< location of the annual gridcell fraction burned file
 
-    logical :: doPeat                    !< logical switch that tells the model if any tiles contain peatlands
+    
+    logical :: doPeatOutputs             !< logical switch that tells the model if any tiles contain peatlands - only used
+                                         !! to set up the output files! The actual peatland component is controled by what 
+                                         !! is in the initial conditions file.
 
     ! Physics switches:
 
@@ -503,18 +506,22 @@ module ctemStateVars
     real, dimension(nlat) :: annpcp                !< annual precipitation(mm)
     real, dimension(nlat) :: dry_season_length     !< length of dry season(months)
 
-    integer, dimension(nlat,nmos) :: ipeatland !< Peatland flag: 0 = not a peatland, 1 = bog, 2 = fen
-    real, dimension(nlat,nmos) :: litrmsmoss
+    character(len=8), dimension(nlat,nmos) :: peatlandType !< Peatland type (else 'None')
+    real, dimension(nlat,nmos) :: peatSoilC         !< peat soil C mass, \f$kg C/m^2\f$
+    real, dimension(nlat,nmos) :: peatdep
+
+    character(len=8), dimension(nlat,nmos) :: mossPresent !< Type of moss present (else 'None') 
+    real, dimension(nlat,nmos,ignd) :: litrmsmoss
+    real, dimension(nlat,nmos,ignd) :: upMossSoilC     !< Moss soil C mass (non-peat), \f$kg C/m^2\f$
     real, dimension(nlat,nmos) :: Cmossmas
     real, dimension(nlat,nmos) :: dmoss
-    real, dimension(nlat,nmos) :: peatSoilC         !< peat soil C mass, \f$kg C/m^2\f$
     real, dimension(nlat,nmos) :: nppmoss
     real, dimension(nlat,nmos) :: rmlmoss
     real, dimension(nlat,nmos) :: gppmoss
     real, dimension(nlat,nmos) :: anmoss
     real, dimension(nlat,nmos) :: armoss
-    real, dimension(nlat,nmos) :: peatdep
     real, dimension(nlat,nmos) :: pdd
+
     integer, dimension(nlat,nmos) :: colddays_leaffall          !< cold days counter for tracking days below a certain
     !< temperature threshold for ndl dcd tree.
     integer, dimension(nlat,nmos) :: colddays_harvest          !< cold days counter for tracking days below a certain
@@ -839,18 +846,21 @@ module ctemStateVars
     real, dimension(ilg,iccp1) :: fNnetlandveg          !< net terrestrial N flux (\f$g N/m^2 day\f$)
     real, dimension(ilg,icc) :: redcoeff_vcmax        !< Reduction coeff. passed to the Photosynthesis subroutine
 
-    integer, dimension(ilg) :: ipeatland !< Peatland flag: 0 = not a peatland, 1 = bog, 2 = fen
+    character(8), dimension(ilg) :: peatlandType !< Peatland type (else 'None')
     real, dimension(ilg) :: peatdep      !< Depth of peat column (m)
+    real, dimension(ilg) :: peatSoilC  !< peat soil C mass, \f$kg C/m^2\f$
+
+    character(len=8), dimension(ilg) :: mossPresent !< Type of moss present (else 'None') 
     real, dimension(ilg) :: anmoss     !< net photosynthetic rate of moss (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
     real, dimension(ilg) :: rmlmoss    !< maintenance respiration rate of moss (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
     real, dimension(ilg) :: gppmoss    !< gross primaray production of moss (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
     real, dimension(ilg) :: nppmoss    !< net primary production of moss (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
     real, dimension(ilg) :: armoss     !< autotrophic respiration of moss (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
-    real, dimension(ilg) :: litrmsmoss !< moss litter mass, \f$kg C/m^2\f$
+    real, dimension(ilg,ignd) :: litrmsmoss  !< moss litter mass, \f$kg C/m^2\f$
+    real, dimension(ilg,ignd) :: upMossSoilC !< Moss soil C mass (non-peat), \f$kg C/m^2\f$
     real, dimension(ilg) :: Cmossmas   !< C in moss biomass, \f$kg C/m^2\f$
-    real, dimension(ilg) :: dmoss      !< depth of living moss (m)
-    real, dimension(ilg) :: peatSoilC  !< peat soil C mass, \f$kg C/m^2\f$
-    real, dimension(ilg) :: pdd        !< peatland degree days above 0 deg C.
+    real, dimension(ilg) :: dmoss      !< depth of living moss (m)    
+    real, dimension(ilg) :: pdd        !< moss degree days above 0 deg C.
     real, dimension(ilg) :: ancsmoss   !< moss net photosynthesis in canopy snow subarea (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
     real, dimension(ilg) :: angsmoss   !< moss net photosynthesis in snow ground subarea (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
     real, dimension(ilg) :: ancmoss    !< moss net photosynthesis in canopy ground subarea (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
@@ -3583,8 +3593,9 @@ contains
     print *, 'annsrpls ', vrot%annsrpls
     print *, 'annpcp ', vrot%annpcp
     print *, 'dry_season_length ', vrot%dry_season_length
-    print *, 'ipeatland ', vrot%ipeatland
+    print *, 'peatlandType ', vrot%peatlandType
     print *, 'litrmsmoss ', vrot%litrmsmoss
+    print *, 'upMossSoilC ', vrot%upMossSoilC
     print *, 'Cmossmas ', vrot%Cmossmas
     print *, 'dmoss ', vrot%dmoss
     print *, 'peatSoilC ', vrot%peatSoilC
@@ -3833,7 +3844,7 @@ contains
     print *, 'nimmobilveg_no3 ', vgat%nimmobilveg_no3
     print *, 'fNnetlandveg ', vgat%fNnetlandveg
     print *, 'redcoeff_vcmax ', vgat%redcoeff_vcmax
-    print *, 'ipeatland ', vgat%ipeatland
+    print *, 'peatlandType ', vgat%peatlandType
     print *, 'peatdep ', vgat%peatdep
     print *, 'anmoss ', vgat%anmoss
     print *, 'rmlmoss ', vgat%rmlmoss
@@ -3841,6 +3852,7 @@ contains
     print *, 'nppmoss ', vgat%nppmoss
     print *, 'armoss ', vgat%armoss
     print *, 'litrmsmoss ', vgat%litrmsmoss
+    print *, 'upMossSoilC ', vgat%upMossSoilC
     print *, 'Cmossmas ', vgat%Cmossmas
     print *, 'dmoss ', vgat%dmoss
     print *, 'peatSoilC ', vgat%peatSoilC

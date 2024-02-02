@@ -6,7 +6,7 @@
 
 subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isand, & ! In
                        iday, radj, lfstatus, THFC, THLW, fcancmx, & ! In
-                       delzw, sort, ipeatland, ROFB, CFLUX_GA, USTARBS_GA, leapnow, & ! In
+                       delzw, sort, peatlandType, ROFB, CFLUX_GA, USTARBS_GA, leapnow, & ! In
                        QFC, rootdpth, soilpH, nfertil, ndeposit, ntchlveg, ntchsveg, & ! In
                        ntchrveg, gleafmas, gleafmas_ns, gleafmas_s, bleafmas, stemmass, & ! In
                        stemmass_ns, stemmass_s, rootmass, rootmass_ns, rootmass_s, & ! In
@@ -53,7 +53,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
   integer,intent(in) :: spinfast  !< spinup factor for soil carbon & nitrogen pools
   logical,intent(in) :: leapnow   !< true if this year is a leap year
   integer,intent(in), dimension(icc) :: sort           !< index for correspondence between PFTs and the 12 values in parameters vectors
-  integer,intent(in), dimension(ilg) :: ipeatland      !< Peatland flag: 0 = not a peatland, 1= bog, 2 = fen
+  character(8), intent(in), dimension(ilg) :: peatlandType !< Peatland type (else 'None')
   integer,intent(in), dimension(ilg,ignd) :: isand     !< flag for bedrock or ice in a soil layer
   integer,intent(in), dimension(ilg,icc) :: lfstatus   !< integer indicating leaf status or mode
   !! 1- max. growth or onset, when all npp is allocated to leaf
@@ -682,7 +682,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
 
   !> **G.** Call the nitrification subroutine 
   call nitrific(il1, il2, zbotw, tbar, thliq, thice, thpor, & ! In
-                THFC, sort, isand, ipeatland, & ! In
+                THFC, sort, isand, peatlandType, & ! In
                 psisat, bi,   & ! In
                 nh4_mass, no3_mass, & ! In/Out
                 solctempavg, nitrifveg, no_nitveg, n2o_nitveg) ! Out

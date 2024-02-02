@@ -89,7 +89,7 @@ contains
     soilcmas          => vgat%soilcmas,                 & !< real(:,:,:): Soil carbon mass for each of the CTEM PFTs + bare + LUC product pools, \f$kg c/m^2\f$ 
     Cmossmas          => vgat%Cmossmas,                 & !< real(:): C in moss biomass, \f$kg C/m^2\f$ 
     litrmsmoss        => vgat%litrmsmoss,               & !< real(:): moss litter mass, \f$kg C/m^2\f$ 
-    ipeatland        => vgat%ipeatland                  & !< integer(:): Peatland flag: 0 = not a peatland, 1= bog, 2 = fen 
+    peatlandType      => vgat%peatlandType               & !< character(8)(:): Peatland type (else 'None')
     )
 
     ! ---------
@@ -119,7 +119,7 @@ contains
         if (sum(soilcmas(i,j,:)) < zero) tracerSoilCMass(i,j,:) = 0.
       end do ! j
 
-      if (ipeatland(i) > 0) print * ,'Tracer not set up yet for peatlands.'
+      if (peatlandType(i) /= 'None') print * ,'Tracer not set up yet for peatlands.'
 
     end do ! i
 

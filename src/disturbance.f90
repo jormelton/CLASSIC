@@ -16,7 +16,7 @@ contains
   !> Calculates whether fire occurs, burned area, amount of C emitted and litter generated
   !> @author V. Arora, J. Melton, A. Asaadi
 
-  subroutine disturbance (thliq, THLW, THFC, THPOR, uwind, useTracer, ipeatland, & ! In
+  subroutine disturbance (thliq, THLW, THFC, THPOR, uwind, useTracer, peatlandType, & ! In
                  vwind, lightng, fcancmx, isand, & ! In
                  rmatctem, ilg, il1, il2, sort, & ! In
                  grclarea, thice, popdin, lucemcom, lucemcomn, & ! In
@@ -133,7 +133,7 @@ contains
     logical, intent(in) :: trackTileAge
     logical, intent(in) :: dynamicTilingOn
     real, intent(inout) :: tileAgegat(ilg)
-    integer, dimension(ilg), intent(in) :: ipeatland        !< Peatland flag: 0 = not a peatland, 1 = bog, 2 = fen
+    character(8), dimension(ilg), intent(in) :: peatlandType !< Peatland type (else 'None')
 
     real, intent(inout) :: stemmass(ilg,icc)  !< stem mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
     real, intent(inout) :: stemmass_ns(ilg,icc) !< non-structural stem mass for each of the ctem pfts, \f$kg c/m^2\f$
@@ -516,7 +516,7 @@ contains
   do i = il1,il2
     if (fsnow(i) == 0.) then
       do j = 1,ignd
-        if (isand(i,j) > - 3 .and. ipeatland(i) == 0) then !was isand > -2, but added the ipeatland check instead
+        if (isand(i,j) > - 3 .and. peatlandType(i) == 'None') then !was isand > -2, but added the peatlandType check instead
           betadrgt(i,j) = min(1.0,max(0.0,(thliq(i,j) + thice(i,j) - THLW(i,j))/(THFC(i,j) - THLW(i,j))))
         else
           betadrgt(i,j) = 1.0

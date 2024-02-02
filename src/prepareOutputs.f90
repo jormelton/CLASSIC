@@ -1985,7 +1985,7 @@ contains
   !> Accumulate and write the daily biogeochemical outputs
   !! @author J. Melton
 
-  subroutine ctem_daily_aw (lonLocalIndex, latLocalIndex, nltest, nmtest, iday, ncount, nday, realyr, grclarea, ipeatlandrow)
+  subroutine ctem_daily_aw (lonLocalIndex, latLocalIndex, nltest, nmtest, iday, ncount, nday, realyr, grclarea)
 
     ! J. Melton Feb 2016.
 
@@ -2005,7 +2005,6 @@ contains
     integer, intent(in) :: nday
     integer, intent(in) :: realyr
     real, intent(in), dimension(:) :: grclarea ! use pointer FLAG
-    integer, intent(in), dimension(:,:) :: ipeatlandrow ! use pointer FLAG
 
     ! local vars
     real, dimension(nltest) :: gpp_g      !<
@@ -2324,7 +2323,7 @@ contains
     burnfracrow       => vrot%burnfrac,                       & !< real, dimension(:,:) :
     smfuncvegrow      => vrot%smfuncveg,                      & !< real, dimension(:,:,:) :
     btermrow          => vrot%bterm,                          & !< real, dimension(:,:,:) :
-    ltermrow          => vrot%lterm,                          & !< real, dimension(:,:) :
+    !ltermrow          => vrot%lterm,                          & !< real, dimension(:,:) :
     mtermrow          => vrot%mterm,                          & !< real, dimension(:,:,:) :
     drgtstrsrow      => vrot%drgtstrs,                      & !< real, dimension(:,:,:) :
     betadrgtrow      => vrot%betadrgt,                      & !< real, dimension(:,:,:) :
@@ -3476,7 +3475,7 @@ contains
     betadrgt_mo_l        =>ctem_tile_mo%betadrgt_mo_l,           & !< real, dimension(:,:) :
     bterm_mo_t            =>ctem_tile_mo%bterm_mo_t,               & !< real, dimension(:,:) :
     luc_emc_mo_t          =>ctem_tile_mo%luc_emc_mo_t,             & !< real, dimension(:,:) :
-    lterm_mo_t            =>ctem_tile_mo%lterm_mo_t,               & !< real, dimension(:,:) :
+    !lterm_mo_t            =>ctem_tile_mo%lterm_mo_t,               & !< real, dimension(:,:) :
     lucsocin_mo_t         =>ctem_tile_mo%lucsocin_mo_t,            & !< real, dimension(:,:) :
     mterm_mo_t            =>ctem_tile_mo%mterm_mo_t,               & !< real, dimension(:,:) :
     lucltrin_mo_t         =>ctem_tile_mo%lucltrin_mo_t,            & !< real, dimension(:,:) :
@@ -3588,7 +3587,7 @@ contains
     dmcrow => vrot%dmcrow, &
     dcrow => vrot%dcrow, &
     btermrow          => vrot%bterm,                               & !< real, dimension(:,:,:) :
-    ltermrow          => vrot%lterm,                               & !< real, dimension(:,:) :
+    !ltermrow          => vrot%lterm,                               & !< real, dimension(:,:) :
     mtermrow          => vrot%mterm,                               & !< real, dimension(:,:,:) :
     lucemcomrow       => vrot%lucemcom,                            & !< real, dimension(:,:) :
     lucltrinrow       => vrot%lucltrin,                            & !< real, dimension(:,:) :
@@ -3791,7 +3790,7 @@ contains
     lucsocinn_mo_g       =>ctem_grd_mo%lucsocinn_mo_g,               & !< real, dimension(:) :
     burnfrac_mo_g       =>ctem_grd_mo%burnfrac_mo_g,               & !< real, dimension(:) :
     bterm_mo_g          =>ctem_grd_mo%bterm_mo_g,                  & !< real, dimension(:) :
-    lterm_mo_g          =>ctem_grd_mo%lterm_mo_g,                  & !< real, dimension(:) :
+    !lterm_mo_g          =>ctem_grd_mo%lterm_mo_g,                  & !< real, dimension(:) :
     mterm_mo_g          =>ctem_grd_mo%mterm_mo_g,                  & !< real, dimension(:) :
     ch4WetSpec_mo_g     =>ctem_grd_mo%ch4WetSpec_mo_g,             & !< real, dimension(:) :
     wetfdyn_mo_g        =>ctem_grd_mo%wetfdyn_mo_g,                & !< real, dimension(:) :
@@ -4043,7 +4042,7 @@ contains
       wetfpres_mo_t(i,m) = wetfpres_mo_t(i,m) + wetfrac_presrow(i,m) * oneOverDPM
       ch4WetDyn_mo_t(i,m) = ch4WetDyn_mo_t(i,m) + ch4WetDynrow(i,m) * oneOverDPM
       ch4soills_mo_t(i,m) = ch4soills_mo_t(i,m) + ch4soillsrow(i,m) * oneOverDPM
-      lterm_mo_t(i,m) = lterm_mo_t(i,m) + ltermrow(i,m) * oneOverDPM
+      !lterm_mo_t(i,m) = lterm_mo_t(i,m) + ltermrow(i,m) * oneOverDPM
       ! wind_mo_t(i,m) = wind_mo_t(i,m) + (sqrt(uvaccrow_m(i,m)**2.0 + vvaccrow_m(i,m)**2.0))*3.6 !> take mean wind speed and convert to km/h
       ! NOTE: LUC product pools are kept in layer 1.
       fProductDecomp_mo_t(i,m) = fProductDecomp_mo_t(i,m) &
@@ -4258,7 +4257,7 @@ contains
             !> Convert some quantities into per day values
             !wetfdyn_mo_t(i,m)=wetfdyn_mo_t(i,m)*(1./real(monthdays(nt)))
             !wetfpres_mo_t(i,m)=wetfpres_mo_t(i,m)*(1./real(monthdays(nt)))
-            lterm_mo_t(i,m)=lterm_mo_t(i,m)*(1./real(monthdays(nt)))
+            !lterm_mo_t(i,m)=lterm_mo_t(i,m)*(1./real(monthdays(nt)))
             !wind_mo_t(i,m) = wind_mo_t(i,m)*(1./real(monthdays(nt)))
 
           barefrac = 1.0
@@ -4483,7 +4482,7 @@ contains
           smfuncveg_mo_g(i) = smfuncveg_mo_g(i) + smfuncveg_mo_t(i,m) * FAREROT(i,m)
           drgtstrs_mo_g(i) = drgtstrs_mo_g(i) + drgtstrs_mo_t(i,m) * FAREROT(i,m)
           bterm_mo_g(i) = bterm_mo_g(i) + bterm_mo_t(i,m) * FAREROT(i,m)
-          lterm_mo_g(i) = lterm_mo_g(i) + lterm_mo_t(i,m) * FAREROT(i,m)
+          !lterm_mo_g(i) = lterm_mo_g(i) + lterm_mo_t(i,m) * FAREROT(i,m)
           mterm_mo_g(i) = mterm_mo_g(i) + mterm_mo_t(i,m) * FAREROT(i,m)
           litrfall_mo_g(i) = litrfall_mo_g(i) + litrfall_mo_t(i,m) * FAREROT(i,m)
           humiftrs_mo_g(i) = humiftrs_mo_g(i) + humiftrs_mo_t(i,m) * FAREROT(i,m)
@@ -4701,7 +4700,7 @@ contains
           call writeOutput1D(lonLocalIndex,latLocalIndex,'burnfrac_mo_g' ,timeStamp,'burntFractionAll',[burnfrac_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'bterm_mo_g' ,timeStamp,'bterm',[bterm_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'mterm_mo_g' ,timeStamp,'mterm',[mterm_mo_g(i)])
-          call writeOutput1D(lonLocalIndex,latLocalIndex,'lterm_mo_g' ,timeStamp,'lterm',[lterm_mo_g(i)])
+          !call writeOutput1D(lonLocalIndex,latLocalIndex,'lterm_mo_g' ,timeStamp,'lterm',[lterm_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'smfuncveg_mo_g' ,timeStamp,'smfuncveg',[smfuncveg_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'drgtstrs_mo_g' ,timeStamp,'drgtstrs',[drgtstrs_mo_g(i)])
           !call writeOutput1D(lonLocalIndex,latLocalIndex,'betadrgt_mo_g' ,timeStamp,'betadrgt',[betadrgt_mo_g(i)/sum(DLZWROT(i,:,:))])
@@ -5263,7 +5262,7 @@ contains
     betadrgt_yr_l        =>ctem_tile_yr%betadrgt_yr_l,           & !< real, dimension(:,:) :
     bterm_yr_t            =>ctem_tile_yr%bterm_yr_t,               & !< real, dimension(:,:) :
     luc_emc_yr_t          =>ctem_tile_yr%luc_emc_yr_t,             & !< real, dimension(:,:) :
-    lterm_yr_t            =>ctem_tile_yr%lterm_yr_t,               & !< real, dimension(:,:) :
+    !lterm_yr_t            =>ctem_tile_yr%lterm_yr_t,               & !< real, dimension(:,:) :
     lucsocin_yr_t         =>ctem_tile_yr%lucsocin_yr_t,            & !< real, dimension(:,:) :
     mterm_yr_t            =>ctem_tile_yr%mterm_yr_t,               & !< real, dimension(:,:) :
     lucltrin_yr_t         =>ctem_tile_yr%lucltrin_yr_t,            & !< real, dimension(:,:) :
@@ -5381,7 +5380,7 @@ contains
     drgtstrsrow      => vrot%drgtstrs,                           & !< real, dimension(:,:,:) :
     betadrgtrow      => vrot%betadrgt,                           & !< real, dimension(:,:,:) :
     btermrow          => vrot%bterm,                               & !< real, dimension(:,:,:) :
-    ltermrow          => vrot%lterm,                               & !< real, dimension(:,:) :
+    !ltermrow          => vrot%lterm,                               & !< real, dimension(:,:) :
     mtermrow          => vrot%mterm,                               & !< real, dimension(:,:,:) :
     lucemcomrow       => vrot%lucemcom,                            & !< real, dimension(:,:) :
     lucltrinrow       => vrot%lucltrin,                            & !< real, dimension(:,:) :
@@ -5557,7 +5556,7 @@ contains
     lucltrinn_yr_g         =>ctem_grd_yr%lucltrinn_yr_g,             & !< real, dimension(:) :
     lucsocinn_yr_g         =>ctem_grd_yr%lucsocinn_yr_g,             & !< real, dimension(:) :
     burnfrac_yr_g         =>ctem_grd_yr%burnfrac_yr_g,             & !< real, dimension(:) :
-    lterm_yr_g            =>ctem_grd_yr%lterm_yr_g,                & !< real, dimension(:) :
+    !lterm_yr_g            =>ctem_grd_yr%lterm_yr_g,                & !< real, dimension(:) :
     bterm_yr_g            =>ctem_grd_yr%bterm_yr_g,                & !< real, dimension(:) :
     mterm_yr_g            =>ctem_grd_yr%mterm_yr_g,                & !< real, dimension(:) :
     ch4WetSpec_yr_g       =>ctem_grd_yr%ch4WetSpec_yr_g,           & !< real, dimension(:) :
@@ -5769,7 +5768,7 @@ contains
       timharvarea_yr_t(i,m) = timharvarea_yr_t(i,m) + timharvarearot(i,m)
 
       !> Accumulate the variables at the per tile level
-      lterm_yr_t(i,m) = lterm_yr_t(i,m) + ltermrow(i,m) * oneOverDPY
+      !lterm_yr_t(i,m) = lterm_yr_t(i,m) + ltermrow(i,m) * oneOverDPY
       wetfdyn_yr_t(i,m) = wetfdyn_yr_t(i,m) + wetfdynrow(i,m) * oneOverDPY
       luc_emc_yr_t(i,m) = luc_emc_yr_t(i,m) + lucemcomrow(i,m) * oneOverDPY
       lucsocin_yr_t(i,m) = lucsocin_yr_t(i,m) + lucsocinrow(i,m) * oneOverDPY
@@ -6122,7 +6121,7 @@ contains
         smfuncveg_yr_g(i) = smfuncveg_yr_g(i) + smfuncveg_yr_t(i,m) * FAREROT(i,m)
         drgtstrs_yr_g(i) = drgtstrs_yr_g(i) + drgtstrs_yr_t(i,m) * FAREROT(i,m)
         bterm_yr_g(i) = bterm_yr_g(i) + bterm_yr_t(i,m) * FAREROT(i,m)
-        lterm_yr_g(i) = lterm_yr_g(i) + lterm_yr_t(i,m) * FAREROT(i,m)
+        !lterm_yr_g(i) = lterm_yr_g(i) + lterm_yr_t(i,m) * FAREROT(i,m)
         mterm_yr_g(i) = mterm_yr_g(i) + mterm_yr_t(i,m) * FAREROT(i,m)
         luc_emc_yr_g(i) = luc_emc_yr_g(i) + luc_emc_yr_t(i,m) * FAREROT(i,m)
         lucsocin_yr_g(i) = lucsocin_yr_g(i) + lucsocin_yr_t(i,m) * FAREROT(i,m)
@@ -6400,7 +6399,7 @@ contains
         call writeOutput1D(lonLocalIndex,latLocalIndex,'burnfrac_yr_g' ,timeStamp,'burntFractionAll',[burnfrac_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'bterm_yr_g' ,timeStamp,'bterm',[bterm_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'mterm_yr_g' ,timeStamp,'mterm',[mterm_yr_g(i)])
-        call writeOutput1D(lonLocalIndex,latLocalIndex,'lterm_yr_g' ,timeStamp,'lterm',[lterm_yr_g(i)])
+        !call writeOutput1D(lonLocalIndex,latLocalIndex,'lterm_yr_g' ,timeStamp,'lterm',[lterm_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'smfuncveg_yr_g' ,timeStamp,'smfuncveg',[smfuncveg_yr_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'drgtstrs_yr_g' ,timeStamp,'drgtstrs',[drgtstrs_yr_g(i)])
         !call writeOutput1D(lonLocalIndex,latLocalIndex,'betadrgt_yr_g' ,timeStamp,'betadrgt',[betadrgt_yr_g(i)/sum(DLZWROT(i,:,:))])

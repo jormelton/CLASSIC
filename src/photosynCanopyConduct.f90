@@ -8,7 +8,7 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
                                   IL1, IL2, IG, ICC, ISNOW, SLAI, & !In
                                   THFC, THLW, FCANCMX, L2MAX, NOL2PFTS, & !In
                                   REDCOEFF_VCMAX, GLEAFMAS, NGLEAFMAS, Ncycle_on, & !In
-                                  DAYL, DAYL_MAX, ipeatland, & ! In 
+                                  DAYL, DAYL_MAX, peatlandType, & ! In 
                                   VCMAX0, CO2I1, CO2I2, & ! In/Out
                                   RC, AN_VEG, RML_VEG) ! Out
 
@@ -38,7 +38,7 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
   real, intent(in) :: CFLUX(ILG)     !< AERODYNAMIC CONDUCTANCE, M/S
   real, intent(in) :: SLAI(ILG,ICC)  !< SCREEN LEVEL HUMIDITY IN KG/KG - STORAGE LAI. THIS LAI IS USED FOR PHTSYN EVEN IF ACTUAL LAI IS ZERO. ESTIMATE OF NET PHOTOSYNTHESIS BASED ON SLAI IS USED FOR INITIATING LEAF ONSET. SEE PHENOLGY SUBROUTINE FOR MORE DETAILS.
   real, intent(in) :: QA(ILG)        !<
-  integer, intent(in) :: ipeatland(ilg)        !< Peatland flag, non-peatlands are 0.
+  character(8), intent(in) :: peatlandType(ilg) !< Peatland type (else 'None')
   real, intent(in) :: CO2CONC(ILG) !< ATMOS. \f$CO_2\f$ IN PPM, AND THEN CONVERT IT TO PARTIAL PRESSURE, PASCALS, CO2A, FOR USE IN THIS SUBROUTINE
   real, intent(in) :: PRESSG(ILG)      !< ATMOS. PRESSURE, PASCALS
   real, intent(in) :: QSWV(ILG)        !< ABSORBED VISIBLE PART OF SHORTWAVE RADIATION, \f$W/M^2\f$
@@ -468,7 +468,9 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
 
                VCMAX0(I,M) = ALPHA_VCMAX(SORT(M)) * NGLEAFMAS0(I,M) /AILCG(I,M) + & 
                              BETA_VCMAX(SORT(M))
-               if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
+               ! Peatlands have different Vmax values than uplands so use the appropriate
+               ! values depending on upland vs. peatland. Note this is independent of moss cover.
+               if (peatlandType(i) == 'None') then ! Uplands
                   VCMAX0(I,M) = MAX(VCMAX0(I,M),0.5 * VMAX(SORT(M)))
                   VCMAX0(I,M) = MIN(VCMAX0(I,M),1.5 * VMAX(SORT(M)))
                else !peatlands
@@ -478,21 +480,21 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
                if (REDCOEFF_VCMAX(I,M) /= 0.0) VCMAX0(I,M) = VCMAX0(I,M) * REDCOEFF_VCMAX(I,M)
 
             else
-               if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
+               if (peatlandType(i) == 'None') then ! Uplands
                   VCMAX0(I,M) = VMAX(SORT(M))
-               else ! peatlands
+               else !peatlands
                   VCMAX0(I,M) = VMAX_peat(SORT(M))
                end if 
             end if
  
           else
  
-             if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
-                VCMAX0(I,M) = VMAX(SORT(M))
-             else ! peatlands
-                VCMAX0(I,M) = VMAX_peat(SORT(M))
-             end if 
- 
+             if (peatlandType(i) == 'None') then ! Uplands
+                  VCMAX0(I,M) = VMAX(SORT(M))
+             else  !peatlands
+                  VCMAX0(I,M) = VMAX_peat(SORT(M))
+             end if
+
           end if ! N cycle
  
           !! Based on \cite Bauerle2012-c29  and \cite Alton2017-pd
@@ -516,7 +518,7 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
 	          vcmax0(i,m) = vcmax0(i,m)
           else
 	          print * ,'Unknown CTEM PFT in photosynCanopyConduct ',ctempfts(m)
-	          call errorHandler('PHTSYN', - 1)
+	          call errorHandler('PHTSYN', - 4)
           end if
 
           vmaxc(i,m) = vcmax0(i,m) * fpar(i,m)

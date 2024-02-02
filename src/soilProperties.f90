@@ -1,6 +1,6 @@
 
-!> \file
-!! Assigns thermal and hydraulic properties to soil layers based on sand/clay content, or soil type.
+!> \file                                                                                                  ! Rose: changes to be
+!! Assigns thermal and hydraulic properties to soil layers based on sand/clay content, or soil type.      ! Rose: implemented
 !! Also calculates permeable thickness of soil layers, and wet and dry surface albedo for mineral soils.
 !! @author D. Verseghy, M. Lazare, V. Fortin, Y. Wu, J. Melton
 !!
@@ -8,8 +8,8 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
                            THLRAT, HCPS, TCS, THFC, THLW, PSIWLT, &
                            DELZW, ZBOTW, ALGWV, ALGWN, ALGDV, ALGDN, &
                            SAND, CLAY, ORGM, SOCI, DELZ, ZBOT, SDEPTH, &
-                           ISAND, IGDR, NL, NM, IL1, IL2, IM, IG, ipeatland, &
-                           KsatScalaron)
+                           ISAND, IGDR, NL, NM, IL1, IL2, IM, IG, peatlandType, &
+                           mossPresent, KsatScalaron)
   !
   !     * JULY 07/23 - G.MEYER.   Include a switch (KsatScalaron) for an exponential function scalar  
   !     *                         reducing saturated soil hydraulic conductivity with depth that
@@ -54,7 +54,8 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
   !
   !     * INPUT ARRAYS.
   !
-  integer, intent(in) :: ipeatland(nl,nm)  !< Peatland flag: 0 = not a peatland, 1 = bog, 2 = fen
+  character(8), intent(in) :: peatlandType(nl,nm) !< Peatland type (else 'None')
+  character(8), intent(in) :: mossPresent(nl,nm)   !< Type of moss present (else 'None')
   real, intent(in) :: SAND  (NL,NM,IG) !< Percent sand content of soil layer [percent] \f$(X_{sand} )\f$
   real, intent(in) :: CLAY  (NL,NM,IG) !< Percent clay content of soil layer [percent] \f$(X_{clay} )\f$
   real, intent(in) :: ORGM  (NL,NM,IG) !< Percent organic matter content of soil layer [percent]
@@ -68,7 +69,7 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
   !
   real :: VSAND, VORG, VFINE, VTOT, AEXP, ABC, THSAND, THFINE, THORG
   real :: SCALAR
-  !
+
   !---------------------------------------------------------------------
   !
   !>
@@ -228,21 +229,48 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
     do M = 1,IM
       do I = IL1,IL2
         
-        ! Quick warning. Check to make sure only fens and bogs are considered as presently 
-        ! formulated for ipeatland. If other systems are considered (such as moss on uplands), this scheme 
-        ! will need to be adapted so stop the user now.
-        if (ipeatland(i,m) > 2) then 
-          print*,'Error: soilProperties - not yet setup for ipeatland > 2'
-          call errorHandler('soilProperties', - 2)
+        ! Quick warning. Check to make sure only fens and bogs are considered as presently                  
+        ! formulated for peatlandType. If other systems are considered (such as tropical peatlands), this scheme 
+        ! will need to be at least checked over carefully so stop the user now.
+        if (peatlandType(i,m) /= 'None' .and. peatlandType(i,m) /= 'Bog' .and. peatlandType(i,m) /= 'Fen') then                                          
+          print*,'Error: soilProperties - not yet setup for peatland type',peatlandType(i,m)
+          call errorHandler('soilProperties', -2)
         end if 
 
-        if (ISAND(I,M,J) == - 4) then ! Glaciers
+        ! Another couple checks, ISAND, moss, and peatland options should correspond.
+        if (ISAND(I,M,J) > -2 .and. peatlandType(i,m) /= 'None') then 
+          print*,'Error: soilProperties - peatland type:',peatlandType(i,m),' but ISAND /= -2',ISAND(I,M,J)
+          call errorHandler('soilProperties', -3)
+        else if (j == 1 .and. ISAND(I,M,J) /= -2 .and. mossPresent(i,m) /= 'None') then 
+          print*,'Error: soilProperties - moss is present:',mossPresent(i,m),' but ISAND /= -2',ISAND(I,M,J)
+          call errorHandler('soilProperties', -4)
+        end if 
+
+        ! First we check for the special cases that determine how the soil is setup:
+        
+        ! Glaciers
+        if (ISAND(I,M,J) == -4) then ! Glaciers
           TCS(I,M,J) = TCICE
           HCPS(I,M,J) = HCPICE
-        else if (ISAND(I,M,J) == - 3) then ! Bedrock
+
+        ! Bedrock
+        else if (ISAND(I,M,J) == -3) then ! Bedrock
           HCPS(I,M,J) = HCPSND
           TCS(I,M,J) = TCSAND
-        else if (ISAND(I,M,J) == - 2) then ! Organic soils / Peat 
+        
+        ! Organics:
+        !
+        ! There are several options here when dealing with organic soils
+        ! It can be an organic/peat soils (but not treated as a peatland),
+        ! a peatland (using our full peatland scheme), or an upland with 
+        ! moss cover. We now go through each option and setup in turn.
+        !
+        ! Organic soils/peat (but no explicit peat representation or moss
+        !  cover). This simply sets the physical representation as peat but 
+        ! does not consider any of the biogeochemistry.      
+        else if (ISAND(I,M,J) == -2 .and. peatlandType(i,m) == 'None' .and. &
+                mossPresent(i,m) == 'None') then ! Organic soils / Peat 
+          ! This sets up the soils following Letts et al. /cite Letts2000-pg 
           if (j == 1) then
             k = 1
           else if (j == 2 .or. j == 3) then
@@ -260,51 +288,94 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
           HCPS(I,M,J) = HCPOM
           TCS(I,M,J) = TCOM
 
-          ! If tile is a peatland, then set up as such.
-          ! this setup assumes that the soil has 10 cm
-          ! layers in the top 1 meter.
-          ! FLAG: If we don't necessarily want the entire permeable soil column as
-          ! peat, we could include the soil depth here. At the moment we assume all  
-          ! peatlands are peat on top of bedrock.
-          if (ipeatland(i,m) > 0) then ! Peatland flag, 1 = bog, 2 = fen            
-            if (j == 1) then ! First layer is moss
-              thpor(i,m,j)  = thpmoss
-              thlret(i,m,j) = thrmoss
-              thlmin(i,m,j) = thmmoss
-              bi(i,m,j)     = bmoss
-              psisat(i,m,j) = psismoss
-              grksat(i,m,j) = grksmoss
-              hcps(i,m,j) = hcpmoss
-              tcs(i,m,j) = tcom
-            else if (j == 2) then ! Next treated as fibric peat
-              thpor(i,m,j)  = thporg(1)
-              thlret(i,m,j) = throrg(1)
-              thlmin(i,m,j) = thmorg(1)
-              bi(i,m,j)     = borg(1)
-              psisat(i,m,j) = psisorg(1)
-              grksat(i,m,j) = grksorg(1)
-            else if (j >= 3 .and. j <= 5) then ! hemic peat
-              thpor(i,m,j)  = thporg(2)
-              thlret(i,m,j) = throrg(2)
-              thlmin(i,m,j) = thmorg(2)
-              bi(i,m,j)     = borg(2)
-              psisat(i,m,j) = psisorg(2)
-              grksat(i,m,j) = grksorg(2)
-            else ! Remainder are sapric peat
-              thpor(i,m,j)  = thporg(3)
-              thlret(i,m,j) = throrg(3)
-              thlmin(i,m,j) = thmorg(3)
-              bi(i,m,j)     = borg(3)
-              psisat(i,m,j) = psisorg(3)
-              grksat(i,m,j) = grksorg(3)
-            end if
-            thlrat(i,m,j) = 0.5 ** (1.0 / (2.0 * bi(i,m,j) + 3.0))
-          end if
+          ! based on the newly defined values, find thfc, thlw, and psiwlt:
           THFC(I,M,J) = THLRET(I,M,J)
           THLW(I,M,J) = THLMIN(I,M,J)
           PSIWLT(I,M,J) = PSISAT(I,M,J) * (THLMIN(I,M,J) / &
                           THPOR(I,M,J)) ** ( - BI(I,M,J))
 
+        ! Next is explicit peatland simulation. This presently includes a moss
+        ! representation as our peatlands are high-latitude (not tropical)
+        ! The moss representation is assumed to be Sphagnum and the peatlands are bogs or fens. 
+        ! Note: this setup assumes that the soil has 10 cm layers in the top 1 meter.
+        ! We could add some logic to make sure it sets up correctly (COMBAK) - JM Nov 2023.
+        ! FLAG: If we don't necessarily want the entire permeable soil column as
+        ! peat, we could include the soil depth here. At the moment we assume all  
+        ! peatlands are peat on top of bedrock.
+        !
+        else if (ISAND(I,M,J) == -2 .and. &
+                (peatlandType(i,m) == 'Bog' .or. peatlandType(i,m) == 'Fen') .and. &
+                mossPresent(i,m) == 'Sphagnum') then  
+
+          ! First set the thlrat, which is the same for each layer
+          thlrat(i,m,j) = 0.5 ** (1.0 / (2.0 * bi(i,m,j) + 3.0))
+
+          ! Then set the volumetric heat capacity and thermal conductivity. These
+          ! are overwritten for the moss layer (below)
+          HCPS(I,M,J) = HCPOM
+          TCS(I,M,J) = TCOM
+          if (j == 1) then ! First layer is Sphagnum moss                            
+            thpor(i,m,j)  = thpmoss(1)
+            thlret(i,m,j) = thrmoss(1)
+            thlmin(i,m,j) = thmmoss(1)
+            bi(i,m,j)     = bmoss(1)
+            psisat(i,m,j) = psismoss(1)
+            grksat(i,m,j) = grksmoss(1)
+            hcps(i,m,j) = hcpmoss(1)
+            tcs(i,m,j) = tcom
+          else if (j == 2) then ! Next treated as fibric peat
+            thpor(i,m,j)  = thporg(1)
+            thlret(i,m,j) = throrg(1)
+            thlmin(i,m,j) = thmorg(1)
+            bi(i,m,j)     = borg(1)
+            psisat(i,m,j) = psisorg(1)
+            grksat(i,m,j) = grksorg(1)
+          else if (j >= 3 .and. j <= 5) then ! hemic peat
+            thlret(i,m,j) = throrg(2)
+            thlmin(i,m,j) = thmorg(2)
+            bi(i,m,j)     = borg(2)
+            psisat(i,m,j) = psisorg(2)
+            grksat(i,m,j) = grksorg(2)
+            thpor(i,m,j)  = thporg(2)
+          else ! Remainder are sapric peat
+            thlret(i,m,j) = throrg(3)
+            thlmin(i,m,j) = thmorg(3)
+            bi(i,m,j)     = borg(3)
+            psisat(i,m,j) = psisorg(3)
+            grksat(i,m,j) = grksorg(3)
+            thpor(i,m,j)  = thporg(3)
+          end if
+          
+          THFC(I,M,J) = THLRET(I,M,J)
+          THLW(I,M,J) = THLMIN(I,M,J)
+          PSIWLT(I,M,J) = PSISAT(I,M,J) * (THLMIN(I,M,J) / &
+                          THPOR(I,M,J)) ** ( - BI(I,M,J))
+
+        ! Next is upland moss simulation. For absolute clarity,
+        ! we retain the requirement for ISAND to be -2. Note that 
+        ! upland moss simulation only affects the top layer. The rest 
+        ! is treated as mineral soil.
+        else if (ISAND(I,M,J) == -2 .and. peatlandType(i,m) == 'None' .and. &
+                mossPresent(i,m) == 'Feather') then 
+          if (j == 1) then ! First layer is Feather moss                            
+              thpor(i,m,j)  = thpmoss(2)
+              thlret(i,m,j) = thrmoss(2)
+              thlmin(i,m,j) = thmmoss(2)
+              bi(i,m,j)     = bmoss(2)
+              psisat(i,m,j) = psismoss(2)
+              grksat(i,m,j) = grksmoss(2)
+              hcps(i,m,j) = hcpmoss(2)
+              tcs(i,m,j) = tcom
+              thlrat(i,m,j) = 0.5 ** (1.0 / (2.0 * bi(i,m,j) + 3.0))
+              THFC(I,M,J) = THLRET(I,M,J)
+              THLW(I,M,J) = THLMIN(I,M,J)
+              PSIWLT(I,M,J) = PSISAT(I,M,J) * (THLMIN(I,M,J) / &
+                          THPOR(I,M,J)) ** ( - BI(I,M,J))
+          else if (j > 1) then 
+            print*, 'FLAG COMBAK - upland moss on organic soil'
+          end if 
+
+        ! Lastly, we have mineral soils:
         else if (SAND(I,M,J) >= 0.) then ! Mineral soil
           THPOR (I,M,J) = ( - 0.126 * SAND(I,M,J) + 48.9) / 100.0
           THLRET(I,M,J) = 0.04

@@ -25,7 +25,7 @@ subroutine energyBudgetPrep (THLIQC, THLIQG, THICEC, THICEG, TBARC, TBARG, & ! F
                              THPOR, THLMIN, THLRET, THFC, HCPS, TCS, &
                              TA, RHOSNO, TSNOW, ZSNOW, WSNOW, TCAN, &
                              FC, FCS, DELZ, DELZW, ZBOTW, &
-                             ISAND, ipeatland, ILG, IL1, IL2, JL, IG, &
+                             ISAND, peatlandType, ILG, IL1, IL2, JL, IG, &
                              FVEG, TCSATU, TCSATF, FTEMP, FTEMPX, FVAP, &
                              FVAPX, RIB, RIBX, &
                              CFLUX, PSISAT, BI, DSL, DSLC, CEVAPC, TAU, &
@@ -303,7 +303,7 @@ subroutine energyBudgetPrep (THLIQC, THLIQG, THICEC, THICEG, TBARC, TBARG, & ! F
   real, intent(in) :: DELZ(IG)         !< Overall thickness of soil layer [m]
   !
   integer, intent(in) :: ISAND (ILG,IG)!< Sand content flag
-  integer, intent(in) :: ipeatland(ilg) !< Peatland flag: 0 = not a peatland, 1 = bog, 2 = fen
+  character(8), intent(in) :: peatlandType(ilg) !< Peatland type (else 'None')
   !
   !     * INTERNAL WORK FIELDS FOR THIS ROUTINE.
   !
@@ -863,10 +863,10 @@ subroutine energyBudgetPrep (THLIQC, THLIQG, THICEC, THICEG, TBARC, TBARG, & ! F
             TCTOPG(I,J) = TCTOPC(I,J)
           end if
           ! include effect of DSL on thermal conductivity of the top soil layer (if not in a peatland)
-          if (J == 1 .and. ipeatland(i) == 0 .and. DSL(I) > 0) then
+          if (J == 1 .and. peatlandType(i) == 'None' .and. DSL(I) > 0) then
             TCTOPG(I,J) = - ((TCSOIL - TCDRY) / DELTAZ) * DSL(I) + TCSOIL
           end if
-          if (J == 1 .and. ipeatland(i) == 0 .and. DSLC(I) > 0) then
+          if (J == 1 .and. peatlandType(i) == 'None' .and. DSLC(I) > 0) then
             TCTOPC(I,J) = - ((TCSOIL - TCDRY) / DELTAZ) * DSLC(I) + TCSOIL
           end if
         else
@@ -902,10 +902,10 @@ subroutine energyBudgetPrep (THLIQC, THLIQG, THICEC, THICEG, TBARC, TBARG, & ! F
             TCTOPG(I,J) = TCTOPC(I,J)
           end if
           ! include effect of DSL on thermal conductivity of the top soil layer (if not in a peatland)
-          if (J == 1 .and. ipeatland(i) == 0 .and. DSL(I) > 0) then
+          if (J == 1 .and. peatlandType(i) == 'None' .and. DSL(I) > 0) then
             TCTOPG(I,J) = - ((TCSOIL - TCDRY) / DELTAZ) * DSL(I) + TCSOIL
           end if
-          if (J == 1 .and. ipeatland(i) == 0 .and. DSLC(I) > 0) then
+          if (J == 1 .and. peatlandType(i) == 'None' .and. DSLC(I) > 0) then
             TCTOPC(I,J) = - ((TCSOIL - TCDRY) / DELTAZ) * DSLC(I) + TCSOIL
           end if
         end if
@@ -960,7 +960,7 @@ subroutine energyBudgetPrep (THLIQC, THLIQG, THICEC, THICEG, TBARC, TBARG, & ! F
   end do ! loop 500
 
   do i = il1, IL2
-    if (ipeatland(i) == 1 .or. ipeatland(i) == 2) then ! peatlands
+    if (peatlandType(i) /= 'None') then ! peatlands
       ! Find the water table depth for the fen and bog tiles.
       WTABLE(I) = findWaterTable(ig,THLIQG(I,:),thiceg(I,:),thpor(I,:),zbotw(I,:),delzw(I,:),thlret(I,:))
     end if
