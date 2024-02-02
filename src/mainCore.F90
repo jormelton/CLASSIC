@@ -1606,7 +1606,7 @@ contains
                      GGEOGAT, GUSTGAT, REFGAT, BCSNGAT, DEPBGAT,  &
                      DLATGAT, maxAnnualActLyrGAT, FSNOGAT, SNMXGAT, &
                      SDTPGAT, ILMOS, JLMOS, NML, NLAT, NTLD, NMOS, &
-                                         ILG, IGND, ICAN, ICAN + 1, NBS, &
+                     ILG, IGND, ICAN, ICAN + 1, NBS, &
                      TBARROT, THLQROT, THICROT, TPNDROT, ZPNDROT, &
                      TBASROT, ALBSROT, TSNOROT, RHOSROT, SNOROT, &
                      TCANROT, RCANROT, SCANROT, GROROT, CMAIROT, &
@@ -1630,7 +1630,7 @@ contains
                      SPCPROW, TSPCROW, RHSIROW, FCLOROW, DLONROW, &
                      GGEOROW, GUSTROL, REFROT, BCSNROW, DEPBROW,  &
                      DLATROW, maxAnnualActLyrROT, FSNOROT, SNMXROT, &
-                                               SDTPROT)
+                     SDTPROT)
 
     ! Calculate snow fall flux in kg/m2/s. This is used by the CanESM snow processes subroutines.
     if (isnoalb == 1) then

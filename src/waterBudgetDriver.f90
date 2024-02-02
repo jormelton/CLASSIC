@@ -289,7 +289,6 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   real, intent(in) :: CMASSC(ILG)  !< Mass of canopy over bare ground \f$[kg m^{-2}]\f$
   real, intent(in) :: CMASCS(ILG)  !< Mass of canopy over snow \f$[kg m^{-2}]\f$
   real, intent(inout) :: ZSNOW (ILG)  !< Depth of snow pack [m]
-  ! real, intent(in) :: SKACC (ILG)  !< Parameter defining the shape of the snow accumulation curve [m]
   real, intent(in) :: stddevTopography(ILG)  !< Standard deviation of elevation in grid-cell [m]
   real, intent(in) :: RHOSNI(ILG)  !< Density of fresh snow \f$[kg m^{-3}]\f$
   real, intent(in) :: GZEROC(ILG)  !< Subarea heat flux at soil surface \f$[W m^{-2}]\f$
@@ -973,7 +972,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
       ZSNOW(I) = FCS(I) * ZSNOCS(I) + FGS(I) * ZSNOGS(I) + &
                  FC (I) * ZSNOWC(I) + FG (I) * ZSNOWG(I)
       WSNOW(I) = FCS(I) * WSNOCS(I) + FGS(I) * WSNOGS(I)
-	  SNOPREV(I) = MAX(0.,SNO(I))
+	    SNOPREV(I) = MAX(0.,SNO(I))
       SNO(I) = ZSNOW(I) * RHOSNO(I)
       if (SNO(I) < 0.0) SNO(I) = 0.0
       !
@@ -1019,32 +1018,35 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
         WSNOW(I) = 0.0
       end if
 	  
-      ! New snow fractional coverage calculation from CLM5 code. The accumulation curve
-      ! employs a hyperbolic tangent function of the amount of new snow, while the 
-      ! recession curve is a cosine function of the ratio of snow water equivalent (SNO)	
-      ! to an effective maximum value SNOMAX. The published version in Swenson & 
-      ! Lawrence (2012) is incorrect. This version is modified in the radiationDriver 
-      ! subroutine to allow the 0.1 m lower limit for snow layer thickness represented  
-	  ! by SNOLIM. Calculations are performed here at the end of the time step where SNO
-      ! is updated because the change in SNO over the time step is needed. FSNOW is now 
-      ! a prognostic variable, as is the new variable SNOMAX (equation 11 in Swenson & 
-      ! Lawrence 2012) which attempts to reconcile the accumulation and recession curves.
+      !
+      !>
+      !! New snow fractional coverage calculation from CLM5 code. The accumulation curve
+      !! employs a hyperbolic tangent function of the amount of new snow, while the 
+      !! recession curve is a cosine function of the ratio of snow water equivalent (SNO)	
+      !! to an effective maximum value SNOMAX. The published version of Swenson & 
+      !! Lawrence (2012) is incorrect. This version is modified in the radiationDriver 
+      !! subroutine to allow the 0.1 m lower limit for snow layer thickness represented  
+	    !! by SNOLIM. Calculations are performed here at the end of the time step where SNO
+      !! is updated because the change in SNO over the time step is needed. FSNOW is now 
+      !! a prognostic variable, as is the new variable SNOMAX (equation 11 in Swenson & 
+      !! Lawrence 2012) which attempts to reconcile the accumulation and recession curves.
 	  
-      ! If SNO has increased during the time step, employ the accumulation curve for FSNOW
-      ! and update SNOMAX. If SNO has decreased during the time step apply the recession
-      ! curve using SNOMAX calculated the last time SNO increased. Both SNOMAX and the 
-      ! recession curve employ TOPOIND, a topographic index based on stddevTopography, the standard
-      ! deviation of elevation in the grid-cell.
+      !! If SNO has increased during the time step, employ the accumulation curve for FSNOW
+      !! and update SNOMAX. If SNO has decreased during the time step apply the recession
+      !! curve using SNOMAX calculated the last time SNO increased. Both SNOMAX and the 
+      !! recession curve employ TOPOIND, a topographic index based on stddevTopography, the standard
+      !! deviation of elevation in the grid-cell.
 
-      ! When using the default parameters from SL12, there are relatively large negative
-      ! biases in simulated FSNO in western Canada. In SL12, TOPOIND determines the shape of the 
-      ! depletion curve, and thus the magnitude of the correction due to topography. Tests suggest 
-      ! that modifying the numerator from 200 to 300 in EQ(4) of SL12 when calculating TOPOIND yield
-      ! decent FSNOW globally (LWANG).   
+      !! When using the default parameters from SL12, there are relatively large negative
+      !! biases in simulated FSNO in western Canada. In SL12, TOPOIND determines the shape of the 
+      !! depletion curve, and thus the magnitude of the correction due to topography. Tests suggest 
+      !! that modifying the numerator from 200 to 300 in EQ(4) of SL12 when calculating TOPOIND yields
+      !! decent FSNOW globally (L. WANG).   
+      !!
       
       !  TOPOIND = 2.0E2 / MAX(10., stddevTopography(I))           -- default in SL12 
       
-        TOPOIND = 3.0E2 / MAX(10., stddevTopography(I)) 
+      TOPOIND = 3.0E2 / MAX(10., stddevTopography(I)) 
       if (SNO(I) > SNOPREV(I)) then !Use accumulation curve
         FSNOW(I) = MAX(0.,MIN(1.,1. - ((1.0 - TANH(0.1 * &
                    (SNO(I) - SNOPREV(I)))) * (1. - FCS(I) - FGS(I))))) 

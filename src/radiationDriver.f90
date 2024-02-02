@@ -1,7 +1,7 @@
 !> \file
 !> Organizes calculation of radiation-related and other
 !! surface parameters.
-!! @author D. Verseghy, M. Lazare, J. Cole, Y. Wu, J. Melton, P. Bartlett
+!! @author D. Verseghy, M. Lazare, J. Cole, Y. Wu, J. Melton, P. Bartlett, G.Meyer
 !!
 subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASSA
                             ALVSG, ALIRG, ALVSCS, ALIRCS, ALVSSN, ALIRSN, &
@@ -43,7 +43,6 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   !     * SEP 08/21 - P.BARTLETT. Moved main snow-cover fraction calculation to
   !     *                         waterBudgetDriver. Modifications are applied
   !     *                         here to accommodate a 0.1 m minimum snowpack.
-  !     * AUG 30/16 - J.Melton.   Replace ICTEMMOD with ctem_on (logical switch).
   !     * OCT  3/16 - J.Melton    Implementing Yuanqiao Wu's peatland code, added
   !                               ipeatland
   !     * AUG 30/16 - J.Melton    Replace ICTEMMOD with ctem_on (logical switch).
@@ -441,7 +440,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   !
   do I = IL1,IL2
     if (SNO(I) > 0.0) then
-	  if (N == 1) then
+	    if (N == 1) then
         FSNOW(I) = MAX(0.,MIN(1.,TANH(0.1 * SNO(I) / DELT)))  
       end if
       ZSNOW(I) = SNO(I) / RHOSNO(I) / FSNOW(I)

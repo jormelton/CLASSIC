@@ -299,7 +299,7 @@ DELT = 1800.0,
   ! "climatological" snow grain size, SSA = 60 m^2/kg
   REFF0_LAND = 5.452563E-5,
 
-  ZSNMIN=5.E-2,          !FLAG - JM adding in Jason Cole's Albedo.
+  ZSNMIN=1.E-2,          !FLAG - some improvements for modelled snow cover on Tibetan Plateau.
   ZSNMAX1=10.E-2,        !FLAG - JM adding in Jason Cole's Albedo.
   ZSNMAX2=25.E-2,        !FLAG - JM adding in Jason Cole's Albedo.
 
