@@ -418,7 +418,7 @@ contains
 
       !> The call to main_core_driver is the same in both CLASSIC and CanAM.
       !> Changes to it and all common routines must be applicable to both models.
-      call main_core_driver(nltest, NML, runyr, NDAY, ncount, IDAY, lastDOY, leapnow, N)
+      call main_core_driver(nltest, NML, runyr, NDAY, ncount, IDAY, lastDOY, leapnow, N, IMONTH)
 
       if (ncount == nday) then
 

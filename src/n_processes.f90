@@ -469,7 +469,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
           !! C:N for stem mass
           select case (pftkind)
 
-          case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
+          case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
                 'CropC3  ','CropC4  ','BdlEvgSh','BdlDCoSh') !non-grass
 
             if (nstemmass(i,j) > 1.E-3 .and. 1000. * stemmass(i,j) > 1.E-3) &
@@ -607,7 +607,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
               end if
            end if
 
-         case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
+         case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
               'GrassC3 ','GrassC4 ','Sedge   ','BdlEvgSh','BdlDCoSh')
            ! other pfts and bareground, do nothing.
 
@@ -904,7 +904,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
 
       !! stem C:N ratio
       select case (pftkind)
-      case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr',&
+      case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr',&
             'BdlDDrTr','CropC3  ','CropC4  ','BdlEvgSh','BdlDCoSh')
          if (nstemmass(i,j) > 1.E-3 .and. 1000.*stemmass(i,j) > 1.E-3) then
             c2nveg_s(i,j) = stemmass(i,j) * 1000. / nstemmass(i,j)
@@ -980,7 +980,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
 
         select case (pftkind)
 
-        case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
+        case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
               'CropC3  ','CropC4  ','BdlEvgSh','BdlDCoSh')
            !! Excesses above maximum C:N ratios
            if (c2nveg_l(i,j) < 2000. .and. c2nveg_l(i,j) > c2n_lmax(sort(j)))&

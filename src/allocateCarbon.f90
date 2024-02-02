@@ -437,7 +437,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
              afrleaf(i,j) = aleaf(i,j)
  
           end if ! ndl-dcd, bdl-dcd-cold, C3 grasses
-        case ('NdlEvgTr','BdlEvgTr','BdlDDrTr','CropC3  ','CropC4  ','GrassC4 ','BdlEvgSh')
+        case ('NdlEvgTr','CNEvgTr','INEvgTr','BdlEvgTr','BdlDDrTr','CropC3  ','CropC4  ','GrassC4 ','BdlEvgSh')
             ! other pfts, leave unchanged.
           case default
             print * ,'Unknown CTEM PFT in allocateCarbon ',pftkind
@@ -710,8 +710,10 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
         end if
 
         select case (pftkind)
-        case ('NdlEvgTr' , 'NdlDcdTr', 'BdlEvgTr','BdlDCoTr', 'BdlDDrTr', &
+        case ('NdlEvgTr' ,'CNEvgTr','INEvgTr', 'NdlDcdTr', 'BdlEvgTr','BdlDCoTr', 'BdlDDrTr', &
               'CropC3  ','CropC4  ', 'BdlEvgSh', 'BdlDCoSh') ! trees and crops
+
+              
               if (lystemmassmax(i,j) > zero) then
                 ns2t_s_ratio = stemmass_ns(i,j) / lystemmassmax(i,j)
               else

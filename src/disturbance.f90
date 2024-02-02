@@ -16,7 +16,7 @@ contains
   !> Calculates whether fire occurs, burned area, amount of C emitted and litter generated
   !> @author V. Arora, J. Melton, A. Asaadi
 
-  subroutine disturbance (thliq, THLW, THFC, uwind, useTracer, & ! In
+  subroutine disturbance (thliq, THLW, THFC, THPOR, uwind, useTracer, ipeatland, & ! In
                  vwind, lightng, fcancmx, isand, & ! In
                  rmatctem, ilg, il1, il2, sort, & ! In
                  grclarea, thice, popdin, lucemcom, lucemcomn, & ! In
@@ -40,7 +40,10 @@ contains
                  emit_n2o, emit_nh3, emit_pm25, emit_tpm, emit_tc, & ! Out (Secondary)
                  emit_oc, emit_bc, burnvegf, bterm_veg, & ! Out (Secondary)
                  mterm_veg, lterm, smfunc_veg, & ! Out (Secondary)
-                 trackTileAge, dynamicTilingOn, tileAgegat) ! In/Out (logical flags and tile age)
+                 trackTileAge, dynamicTilingOn, tileAgegat, & ! In/Out (logical flags and tile age)
+                 drgtstrs, betadrgt, precip, ta, QACGAT, PRESGAT, &
+                 isi, bui, fwi, ffmc, dmc, dc, IMONTH, NoonTempc, & 
+                 NoonPrecip, NoonWindtot, NoonRhum, snwct) !FWI vars
 
     !     26  Jul 2019  - Add in parts related to the N-cycle
     !     A. Asaadi
@@ -86,11 +89,11 @@ contains
     use classicParams, only : ignd, icc, ican, zero, kk, pi, c2dom, crop, &
                               iccp2, standreplace, tolrance, bmasthrs_fire, &
                               lwrlthrs, hgrlthrs, parmlght, parblght, reparea, popdthrshld, &
-                              f0, maxsprd, frco2glf, frco2blf, &
+                              f0, maxsprd, fwiFire, frco2glf, frco2blf, &
                               frltrglf, frltrblf, frco2stm, frltrstm, frco2rt, frltrrt, &
                               frltrbrn, emif_co2, emif_co, emif_ch4, emif_nmhc, emif_h2, &
                               emif_nox, emif_n2o, emif_nh3, emif_pm25, emif_tpm, emif_tc, emif_oc, emif_bc, &
-                              grass, extnmois_veg, extnmois_duff, iccp1, nol2pfts
+                              grass, extnmois_veg, extnmois_duff, iccp1, nol2pfts, ctempfts
 
     use ctemStatevars, only : c_switch
  
@@ -112,6 +115,7 @@ contains
     real, intent(in) :: thliq(ilg,ignd)    !< liquid soil moisture content
     real, intent(in) :: THLW(ilg,ignd)     !< wilting point soil moisture content
     real, intent(in) :: THFC(ilg,ignd)     !< field capacity soil moisture content
+    real, intent(in) :: THPOR(ilg,ignd)    !< pore volume
     real, intent(in) :: uwind(ilg)         !< wind speed, \f$m/s\f$
     real, intent(in) :: vwind(ilg)         !< wind speed, \f$m/s\f$
     real, intent(in) :: fcancmx(ilg,icc)   !< fractional coverages of ctem's 9 pfts
@@ -129,6 +133,7 @@ contains
     logical, intent(in) :: trackTileAge
     logical, intent(in) :: dynamicTilingOn
     real, intent(inout) :: tileAgegat(ilg)
+    integer, dimension(ilg), intent(in) :: ipeatland        !< Peatland flag: 0 = not a peatland, 1 = bog, 2 = fen
 
     real, intent(inout) :: stemmass(ilg,icc)  !< stem mass for each of the 9 ctem pfts, \f$kg c/m^2\f$
     real, intent(inout) :: stemmass_ns(ilg,icc) !< non-structural stem mass for each of the ctem pfts, \f$kg c/m^2\f$
@@ -204,14 +209,34 @@ contains
     real, intent(out) :: emit_oc(ilg,icc)  !< organic carbon
     real, intent(out) :: emit_bc(ilg,icc)  !< black carbon
 
+    ! variables for FWI calculations S.R.C.
+    real, dimension(ilg), intent(in) :: precip             !< daily precipitation (mm/day)
+    real, dimension(ilg), intent(in) :: ta                  !< air temp, K
+    real, dimension(ilg) :: windtot !< wind speed from u and v components in km/h
+    real, dimension(ilg) :: tempc !< temp in C
+    real, intent(in) :: QACGAT(ilg)     !< specific humidity
+    real, intent(in) :: PRESGAT(ilg)    !< atospheric pressure
+    real, intent(out) :: isi(ilg)     !< Initial Spread Index 
+    real, intent(out) :: bui(ilg)     !< Build-Up Index 
+    real, intent(out) :: fwi(ilg)     !< Fire Weather Index
+    real, intent(inout) :: ffmc(ilg)     !<  Fine Fuel Moisture Code
+    real, intent(inout) :: dmc(ilg)     !<  Duff Moisture Code
+    real, intent(inout) :: dc(ilg)     !< Drought Code
+    integer, intent(in) :: IMONTH        !< Month of the year simulation is in.
+    real, dimension(ilg), intent(in) :: NoonTempc
+    real, dimension(ilg), intent(in) :: NoonPrecip
+    real, dimension(ilg), intent(in) :: NoonWindtot
+    real, dimension(ilg), intent(in) :: NoonRhum
+    integer, dimension(ilg), intent(inout) :: snwct
+
     ! Local
     integer :: i, j, k, m, k1, k2, n
     real :: prbfrhuc(ilg)      !< probability of fire due to human causes
     real :: extnprob(ilg)      !< fire extinguishing probability
     real :: burnarea(ilg)     !< total area burned, \f$km^2\f$
     real :: biomass(ilg,icc)  !< total biomass for fire purposes
-    real :: drgtstrs(ilg,icc) !< soil dryness factor for pfts
-    real :: betadrgt(ilg,ignd)!< dryness term for soil layers
+    real, intent(out) :: drgtstrs(ilg,icc) !< soil dryness factor for pfts
+    real, intent(out) :: betadrgt(ilg,ignd)!< dryness term for soil layers
     real :: avgdryns(ilg)     !< avg. dryness over the vegetated fraction
     real :: fcsum(ilg)        !< total vegetated fraction
     real :: avgbmass(ilg)     !< avg. veg. biomass over the veg. fraction of grid cell
@@ -284,6 +309,8 @@ contains
     real :: barefrac(ilg)         !< bare fraction of each grid cell
     real :: litterTemp(ilg,icc) !< temporary total per pft/per tile litter mass for calculation purposes
 
+    real :: v_in
+ 
     associate( &
     Ncycle_on => c_switch%Ncycle_on                     & !< logical: true if nitrogen cycle is on. 
     )
@@ -398,12 +425,30 @@ contains
 
   !> initialization ends
 
+
   !> Find pft areas before
   do j = 1,icc
     do i = il1,il2
       pftareab(i,j) = fcancmx(i,j) * grclarea(i)  !> area in \f$km^2\f$
     end do ! loop 83
   end do ! loop 82
+
+  !> do FWI calculations if fwiFire is being used
+  if(fwiFire) then
+    do i = il1,il2
+      if (fsnow(i) == 0.) then
+        snwct(i) = snwct(i) + 1
+      else
+        snwct(i) = 0
+      end if
+
+      if (snwct(i) > 3) then
+        call fwicalculation(NoonTempc(i),NoonWindtot(i),NoonPrecip(i),NoonRhum(i), & !in
+                    isi(i), bui(i), fwi(i), & !out
+                    ffmc(i), dmc(i), dc(i), IMONTH) !inout
+      end if
+    end do
+  end if
 
   if (dofire) then !skip the burned area model if using prescribed fire
 
@@ -471,7 +516,7 @@ contains
   do i = il1,il2
     if (fsnow(i) == 0.) then
       do j = 1,ignd
-        if (isand(i,j) > - 2) then
+        if (isand(i,j) > - 3 .and. ipeatland(i) == 0) then !was isand > -2, but added the ipeatland check instead
           betadrgt(i,j) = min(1.0,max(0.0,(thliq(i,j) + thice(i,j) - THLW(i,j))/(THFC(i,j) - THLW(i,j))))
         else
           betadrgt(i,j) = 1.0
@@ -528,8 +573,30 @@ contains
       duffterm_veg = 1.0 - tanh((1.75 * betadrgt(i,1)/extnmois_duff) ** 2)
 
       if (fcancmx(i,j) > zero) then
-        mterm_veg(i,j) = soilterm_veg * (1. - duff_frac_veg(i,j)) + duffterm_veg * duff_frac_veg(i,j)
-      else
+        if(fwiFire) then
+          !> FWI mterm per PFT
+          select case (ctempfts(j))
+          case ('NdlEvgTr','NdlDcdTr','INEvgTr', 'CNEvgTr','BdlEvgTr','BdlDCoTr','BdlDDrTr','GrassC3','GrassC4 ','Sedge','BdlEvgSh','BdlDCoSh') !All Trees
+          !are assumed to have the same ignition probabilities similar to the standard model
+            !For Blackmarr 1972 & De Groot 1987
+            if (snwct(i) > 3) then
+              !mterm_veg(i,j) = min(1.0,max(0.0,(ffmc(i)-66.7)/(78.5-66.7))) !threshold version
+              mterm_veg(i,j) = exp(-25.2+0.34*ffmc(i))/(1+exp(-25.2+0.34*ffmc(i))) !logistic version
+            else
+              mterm_veg(i,j) = 0.0
+            end if
+          case ('CropC3','CropC4')
+            mterm_veg(i,j) = 0.0
+          case default
+            write(6,*)'unkown ctem PFT in disturbance'
+            write(6,*)"i = ",i," j= ",j," PFT = ",ctempfts(j)
+            call errorHandler('disturb',-10)
+          end select
+        else
+          !> standard mterm per PFT
+          mterm_veg(i,j) = soilterm_veg * (1. - duff_frac_veg(i,j)) + duffterm_veg * duff_frac_veg(i,j)
+        end if
+       else
         mterm_veg(i,j) = 0.0   !> no fire likelihood due to moisture if no vegetation
       end if
 
@@ -545,9 +612,8 @@ contains
   do i = il1,il2
 
       !> New approximation of Price and Rind equation. It was developed from a more complete dataset than Prentice and Mackerras.
-      !! Lightning comes in in units of \f$flashes/km^2/yr\f$ so divide by 12 to make per month.
-      c2glgtng(i)=lightng(i) ! FLAG FireMIP lightning is already C2G ! If using 'normal' lightning climatology use line below.
-      ! c2glgtng(i) = 0.219913 * exp(0.0058899 * abs(currlat(i))) * lightng(i)
+      c2glgtng(i)=lightng(i) ! Lightning should already be already C2G
+      ! c2glgtng(i) = 0.219913 * exp(0.0058899 * abs(currlat(i))) * lightng(i) ! If lightning is not C2G this conversion can be used.
 
     betalght(i) = min(1.0,max(0.0,(c2glgtng(i) - lwrlthrs)/(hgrlthrs - lwrlthrs)))
     y(i) = 1.0/( 1.0 + exp((parmlght - betalght(i))/parblght) )
@@ -626,9 +692,9 @@ contains
       if (fire_veg(i,j) ) then
 
         !> soil moisture dependence on fire spread rate
-        betmsprd_veg = (1. - min(1., (drgtstrs(i,j)/extnmois_veg) )) ** 2
-        betmsprd_duff = (1. - min(1., (betadrgt(i,1)/extnmois_duff) )) ** 2
-        smfunc_veg(i,j) = betmsprd_veg * (1 - duff_frac_veg(i,j)) + betmsprd_duff * duff_frac_veg(i,j)
+        betmsprd_veg = (1.0 - min(1.0, (drgtstrs(i,j)/extnmois_veg) )) ** 2.0
+        betmsprd_duff = (1.0 - min(1.0, (betadrgt(i,1)/extnmois_duff) )) ** 2.0
+        smfunc_veg(i,j) = betmsprd_veg * (1.0 - duff_frac_veg(i,j)) + betmsprd_duff * duff_frac_veg(i,j)
 
         !> wind speed, which is gridcell specific
         wind(i) = sqrt(uwind(i) ** 2.0 + vwind(i) ** 2.0)
@@ -646,23 +712,73 @@ contains
 
         !> fire spread rate per PFT
         n = sort(j)
-        sprdrate_veg(i,j) = maxsprd(n) * smfunc_veg(i,j) * wndfunc(i)
+        if(fwiFire) then
+          !> FWI based spread rates are calculated per PFT
+          select case (ctempfts(j))
+          case ('NdlEvgTr','NdlDcdTr','INEvgTr', 'CNEvgTr') ! Needleaf Trees
+            if (snwct(i) > 3) then
+              !From forestry canada fire danger group 1992 eqns. 26, 54
+              sprdrate_veg(i,j) = maxsprd(n) * min(1.0,(((110.0*(1-exp(-0.0282*isi(i)))**1.5)/110.0)*((exp(50.0*log(0.7)*(((1.0/BUI(i))-(1.0/64.0)))))/1.32135)))
+            else
+              sprdrate_veg(i,j) = 0.0
+            end if
+          case('BdlEvgTr','BdlDCoTr','BdlDDrTr','BdlEvgSh','BdlDCoSh') ! Broadleaf trees
+            if (snwct(i) > 3) then
+              !From forestry canada fire danger group 1992 eqns. 26, 54
+              !once normalized these functions are very similar
+              sprdrate_veg(i,j) = maxsprd(n) * min(1.0,(((30.0*(1-exp(-0.0232*isi(i)))**1.6)/30.0)*((exp(50.0*log(0.9)*(((1.0/BUI(i))-(1.0/32.0)))))/1.17895)))
+            else
+              sprdrate_veg(i,j) = 0.0
+            end if
+          case('GrassC3','GrassC4 ','Sedge')
+            if (snwct(i) > 3) then
+              !From forestry canada fire danger group 1992 eqns. 26, 54
+              !again normalized grass spread rated, it lack BUI
+              !but take brown grass into account
+              if ((gleafmas(i,j) + bleafmas(i,j)) > 0.0) then
+                sprdrate_veg(i,j) = &
+                ((maxsprd(n) * min(1.0,((190.0*(1-exp(-0.0310*isi(i)))**1.4)/190.0))) * &
+                (gleafmas(i,j)/(gleafmas(i,j) + bleafmas(i,j)))) + & !for the green fraction
+                (((maxsprd(n) * 1.3) * min(1.0,((250.0*(1-exp(-0.0350*isi(i)))**1.7)/250.0))) * &
+                (bleafmas(i,j)/(gleafmas(i,j) + bleafmas(i,j)))) ! for the brown fraction
+              else
+                sprdrate_veg(i,j) = 0.0
+              end if
+            else
+              sprdrate_veg(i,j) = 0.0
+            end if
+          case('CropC3','CropC4')
+              sprdrate_veg(i,j) = 0.0
+          case default
+            write(6,*)'unkown ctem PFT in disturbance'
+            write(6,*)"i = ",i," j= ",j," PFT = ",ctempfts(j)
+            call errorHandler('disturb',-11)
+          end select
+        else
+          !> standard spread rate is calculated per PFT
+          sprdrate_veg(i,j) = maxsprd(n) * smfunc_veg(i,j) * wndfunc(i)
+        end if
 
         !> area burned in 1 day for that PFT
-        arbn1day_veg(i,j) = (pi * 24.0 * 24.0 * sprdrate_veg(i,j) ** 2)/(4.0 * lbratio(i)) * (1.0 + 1.0 / hbratio(i)) ** 2
+        arbn1day_veg(i,j) = (pi * 24.0 * 24.0 * sprdrate_veg(i,j) ** 2.0)/(4.0 * lbratio(i)) * (1.0 + 1.0 / hbratio(i)) ** 2.0
 
         !> fire extinguishing probability as a function of grid-cell averaged population density
+        if(fwiFire) then
+          !> canada specific supression function
+          v_in = (log(-(log(1-exp(-pi))/pi)))/(log(0.001/0.1))
+          extnprob(i) = max(0.0,1.0 - exp(-pi * (popdin(i) / 0.1) ** v_in))
+        else
+          !> account for low suppression in Savanna regions, see above for
+          !> increase in ignition due to cultural practices
+          extn_par1 = - 0.015 ! Value based on Vivek's testing. Jul 14 2016. old = -0.025 FLAG MOVE TO PARAM !
+          ! change 0.9 to 1.0 in eqn. A78 of Melton and Arora, 2016, GMD competition paper
+          extnprob(i) = max(0.0,1.0 - exp(extn_par1 * popdin(i)))
+        end if
 
-        !> account for low suppression in Savanna regions, see above for
-        !> increase in ignition due to cultural practices
-        extn_par1 = - 0.015 ! Value based on Vivek's testing. Jul 14 2016. old = -0.025 FLAG MOVE TO PARAM !
-
-        ! change 0.9 to 1.0 in eqn. A78 of Melton and Arora, 2016, GMD competition paper
-        extnprob(i) = max(0.0,1.0 - exp(extn_par1 * popdin(i)))
         extnprob(i) = 0.5 + extnprob(i)/2.0
 
         !> area multipler to calculate area burned over the duration of the fire
-        areamult(i) = ((1.0 - extnprob(i)) * (2.0 - extnprob(i)))/ extnprob(i) ** 2
+        areamult(i) = ((1.0 - extnprob(i)) * (2.0 - extnprob(i)))/ extnprob(i) ** 2.0
 
         !> per PFT area burned, \f$km^2\f$
         burnarea_veg(i,j) = arbn1day_veg(i,j) * areamult(i) * (grclarea(i) * fcancmx(i,j) * probfire_veg(i,j))/reparea
@@ -1420,6 +1536,201 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
     return
 
   end subroutine burntobare
+
+  !< test suproutines for FWI calculatison S.R.C.
+  subroutine fwicalculation(NoonTempc,NoonWindtot,NoonPrecip,NoonRhum, & !in
+                            isi, bui, fwi, & !out
+                            ffmc, dmc, dc, IMONTH) !inout
+    implicit none
+    real, intent(in) :: NoonTempc,NoonPrecip,NoonWindtot,NoonRhum !!! four weather variables
+    real, intent(inout) :: ffmc, dmc, dc !!! FFMC, DMC, and DC to be calculated
+    real, intent(out) :: isi, bui, fwi !!! ISI, BUI, FWI, and DSR to be calculated
+    real :: ffmc0, dmc0, dc0, rhum !!! initial or yesterday’s FFMC, DMC, and DC values
+    integer :: mth, day !!! month and day for each observation
+    integer :: io !!! utilit y integer
+    integer, intent(in) :: IMONTH
+    
+    ffmc0 = ffmc !!! use previous values
+    dmc0 = dmc !!! for tomorrow’s
+    dc0 = dc !!! calculation
+
+    call FFMCcalc(NoonTempc,NoonRhum,NoonWindtot,NoonPrecip,ffmc0,ffmc) !!! calculate FFMC
+    if (ffmc <= 0.0 ) ffmc = 0.01
+    call DMCcalc(NoonTempc,NoonRhum,NoonPrecip,dmc0,IMONTH,dmc) !!! calcualte DMC
+    if (dmc <= 0.0 ) dmc = 0.01
+    call DCcalc(NoonTempc,NoonPrecip,dc0,IMONTH,dc) !!! calculate DC
+    if (dc <= 0.0 ) dc = 0.01
+    call ISIcalc(ffmc,NoonWindtot,isi) !!! calcualte ISI
+    if (isi <= 0.0 ) isi = 0.01
+    call BUIcalc(dmc,dc,bui) !!! calculate BLL
+    if (BUI <= 0.0 ) BUI = 0.01
+    call FWIcalc(isi,bui,fwi) !!! calculate FWI
+    if (fwi <= 0.0 ) fwi = 0.01
+
+    return
+  end subroutine
+
+  ! Subroutine FFMC calculation
+  subroutine FFMCcalc(T,H,W,Ro,Fo,ffmc)
+  implicit none
+    real, intent(in) :: T,H,W,Ro,Fo
+    real, intent(out) :: ffmc
+    real :: Mo,Rf,Ed,Ew,M,Kl,Kw,K,Pr,Ra,Re,B,Mr,V,Rd,Dr,Qo,ko,Kd
+
+    Mo = (147.2*(101.0 - Fo))/(59.5 + Fo)
+    if (Ro > 0.5) then
+      rf = Ro - 0.5
+      if(Mo <= 150.0) then
+        Mr = Mo+42.5*Rf*exp(-100.0/(251.0-Mo))*(1.0 - exp(-6.93/Rf))
+      else
+        Mr = (Mo+42.5*Rf*exp(-100.0/(251.0-Mo))*(1.0 - exp(-6.93/Rf))) + (.0015*(Mo - 150.0)**2)*sqrt(Rf)
+      endif
+      if (Mr > 250.0) Mr = 250.0
+      Mo = Mr
+    endif
+    Ed =.942*(H**.679) + (11.0*exp((H-100.0)/10.0))+0.18*(21.1-T) * (1.0 - 1.0/exp(.1150 * H)) !!!!!!!!!!!!!!!!!!!!!here
+    
+    if(Mo > Ed) then
+      Ko = .424*(1.0-(H/100.0)**1.7)+(.0694*sqrt(W))*(1.0- (H/100.0)**8)
+      Kd = Ko * (.581*exp(.0365*T))
+      M = Ed + (mo-ed)/10.0 ** Kd
+    else
+      Ew = .618*(H**.753) + (10.0*exp((H-100.0)/10.0)) + .18*(21.1-T) * (1.0 - 1.0/exp(.115 * H)) !!!!!!!!!!!!!!!!!!!!!!!!here
+      if(Mo < Ew) then
+        Kl = .424*(1.0-((100.0 - H)/100.0)**1.7) + (.0694*sqrt(W)) * (1.0 - ((100.0 - H)/100.0)**8)
+        Kw = Kl * (.581 * exp(.0365 * T))
+        M = Ew - (Ew - Mo)/10.0**Kw
+      else
+        M = Mo
+      endif
+    endif
+    ffmc = (59.5 * (250.0 - m)) / (147.2 + m)
+    if (ffmc > 101.0) ffmc = 101.0
+    if (ffmc <= 0.0) ffmc = 0.0
+
+    return
+  end subroutine
+
+  subroutine DMCcalc(T, H, Ro, Po, I, dmc)
+  implicit none
+    integer, intent(in) :: I
+    real, intent(in) :: T,H,Ro,Po
+    real, intent(out) :: dmc
+    real :: Mo,Rf,Ed,Ew,M,Kl,Kw,K,Pr,Ra,Re,B,Mr,V,Rd,Dr,Qo
+    real :: El(12) = (/6.5,7.5,9.0,12.8,13.9,13.9,12.4,10.9,9.4,8.0,7.0,6.0/)
+
+    if(Ro <= 1.5) then
+      Pr = Po
+    else
+      Re = 0.92*Ro - 1.27
+      Mo = 20.0 + 280.0/exp(0.023*Po)
+      if(Po <= 33.0) then
+        B = 100.0 /(0.5 + 0.3*Po)
+      else
+        B = 6.2 * log(Po) - 17.2
+        if(Po-65.0 <= 0.0) B = 14.0 - 1.3*log(Po)
+      endif
+      Mr = Mo + (1000.0*Re) / (48.77+B*Re)
+      Pr = 43.43 * (5.6348 - log(Mr-20.0))
+    endif
+    if(T >= -1.1) then
+      K = 1.894*(T+1.1) * (100.0-H) * (El(I+1)*0.0001)
+    else
+      K = 0.0
+    endif
+    if(Pr < 0.0) Pr = 0.0
+    dmc = Pr + K
+    if(dmc <= 0.0) dmc = 0.0
+
+  return
+  end subroutine
+
+  ! Subroutine DC calculation
+  subroutine DCcalc (T, Ro, D0, I, dc)
+    implicit none
+    real, intent(in) :: T, Ro
+    real, intent(inout) :: D0
+    real, intent(out) :: dc
+    integer,intent(in) :: I
+    real :: V,Rd,Dr,Qo,Qr
+    real :: Fl(12) = (/-1.6,-1.6,-1.6,0.9,3.8,5.8,6.4,5.0,2.4,0.4,-1.6,-1.6/)
+    
+    if (Ro > 2.8) then
+      Rd = 0.83*Ro - 1.27
+      Qo = 800.0 * exp(-D0/400.0)
+      Qr = Qo + 3.937*Rd
+      Dr = 400.0*log(800.0/Qr)
+      if(Dr > 0.0) then
+        D0 = Dr
+      else
+        D0 = 0.0
+      endif
+    endif
+    if(T < -2.8) then
+      V = Fl(I+1)
+    else
+      V = (0.36*(T+2.8) + Fl(I+1))
+    endif
+    if (V <= 0.0) V = 0.0
+    dc = D0 + 0.5*V
+
+    return
+  end subroutine
+
+  ! Subroutine for ISI
+  subroutine ISICalc(F,W, isi)
+    implicit none
+    real,intent(in) :: F, W
+    real,intent(out):: isi
+    real :: Mo,Rf,Ed,Ew,M,Kl,Kw,K,Pr,Ra,Re,B,Mr,V,Rd,Dr,Qo,Fw,Ff
+
+    Mo = (147.2*(101.0-F)) / (59.5+F)
+    Fw = exp(0.05039*W)
+    Ff = 91.9*exp(-0.1386*Mo) * (1.0+(Mo**5.31)/4.93e7)
+    isi = 0.208 * Fw * Ff
+
+    return
+  end subroutine
+
+  ! Subroutine for BUI
+  subroutine BUICalc(P,D,bui)
+    implicit none
+    real, intent(in) :: P,D
+    real, intent(out):: bui
+
+    if (P <= 0.4*D) then
+      bui = (0.8*P*D) / (P+0.4*D)
+    else
+      bui = P-(1.0-0.8*D/(P+0.4*D))*(0.92+(0.0114*P)**1.7)
+    endif
+
+    if (bui<0.0) bui = 0.0
+
+    return
+  end subroutine
+
+  ! Subroutine for FWI
+  subroutine FWICalc(R,U,fwi)
+    implicit none
+    real, intent(in) :: R,U
+    real, intent(out):: fwi
+    real :: Mo,Rf,Ed,Ew,M,Kl,Kw,K,Pr,Ra,Re,B,Mr,V,Rd,Dr,Qo,Fd
+
+    if (U <= 80.0) then
+      Fd = 0.626*U**0.809 + 2.0
+    else
+      Fd = 1000.0/(25.0+108.64*exp(-0.023*U))
+    endif
+    B = 0.1*R*Fd
+    if(B > 1.0) then
+      fwi = exp(2.72*(0.434*log(B))**0.647)
+    else
+      fwi = B
+    endif
+
+    return
+  end subroutine
+
   !! @}
   !> \namespace disturbance_scheme
   !! Calculates disturbance as both natural and human-influenced fires.

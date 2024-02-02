@@ -110,6 +110,8 @@
             LGHTFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/lightning/global/T63/lightning_noLeapDays_16010101-21001231.nc' , ! Location of the netcdf file containing lightning strike values
             fixedYearLGHT = 2010 ,    ! set the year to use for lightning strikes if transientLGHT is false.
 
+            iniFWI = .true. ,               ! set this to true if FWI fire is on and you want to use the FWI values from the init (.false. resets them do the default values)
+
     ! Competition switches:
         PFTCompetition = .false. ,      ! If true, competition between PFTs for space on a grid cell is implimented
             inibioclim = .false. ,      ! set this to true if competition between pfts is to be implimented and you have the mean climate values

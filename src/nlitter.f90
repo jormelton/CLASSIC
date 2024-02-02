@@ -134,7 +134,7 @@ subroutine nlitter(il1, il2, sort, fcancmx, lfstatus, iday, & !In
              if (bleafmas(i,j) > 0.0)  nlitrveg_l(i,j) = &
                                   (bl2ltr_grass_cflux(i,j) / bleafmas(i,j)) * nbleafmas(i,j)           
 
-          case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
+          case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr', &
                 'CropC3  ','CropC4  ','BdlEvgSh','BdlDCoSh') ! trees and crops   
    
              if (gleafmas(i,j) > 0.0) then
@@ -210,7 +210,8 @@ subroutine nlitter(il1, il2, sort, fcancmx, lfstatus, iday, & !In
               ngleafmas_ns(i,j) = ngleafmas_ns_in(i,j) - gl2bl_grass_nflux_ns(i,j) 
               ngleafmas_s(i,j) = ngleafmas_s_in(i,j) - gl2bl_grass_nflux_s(i,j) 
 
-           case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
+           case ('NdlEvgTr','CNEvgTr','INEvgTr', &
+            'NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
                  'CropC3  ','CropC4  ','BdlEvgSh','BdlDCoSh')
               nlitrveg_l_ns(i,j) = nlitrveg_l(i,j) * (ngleafmas_ns_in(i,j) / ngleafmas_in(i,j))
               nlitrveg_l_s(i,j) = nlitrveg_l(i,j) * (ngleafmas_s_in(i,j) / ngleafmas_in(i,j))
@@ -242,7 +243,7 @@ subroutine nlitter(il1, il2, sort, fcancmx, lfstatus, iday, & !In
               gl2bl_grass_nflux_ns(i,j) = gl2bl_grass_nflux(i,j) * (ngleafmas_ns_in(i,j) / ngleafmas_in(i,j))
               gl2bl_grass_nflux_s(i,j) = gl2bl_grass_nflux(i,j) * (ngleafmas_s_in(i,j) / ngleafmas_in(i,j))
               ngleafmas_s(i,j) = ngleafmas_s_in(i,j) - gl2bl_grass_nflux_s(i,j) 
-           case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
+           case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
                  'CropC3  ','CropC4  ','BdlEvgSh','BdlDCoSh')
               nlitrveg_l(i,j) = nlitrveg_l(i,j) - nlitrveg_l(i,j) &
                                 * abs(ngleafmas_ns(i,j) / nlitrveg_l_ns(i,j))
@@ -275,7 +276,7 @@ subroutine nlitter(il1, il2, sort, fcancmx, lfstatus, iday, & !In
               gl2bl_grass_nflux_ns(i,j) = gl2bl_grass_nflux(i,j) * (ngleafmas_ns_in(i,j) / ngleafmas_in(i,j))
               gl2bl_grass_nflux_s(i,j) = gl2bl_grass_nflux(i,j) * (ngleafmas_s_in(i,j) / ngleafmas_in(i,j))
               ngleafmas_ns(i,j) = ngleafmas_ns_in(i,j) - gl2bl_grass_nflux_ns(i,j) 
-           case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
+           case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
                  'CropC3  ','CropC4  ','BdlEvgSh','BdlDCoSh')
               nlitrveg_l(i,j) = nlitrveg_l(i,j) - nlitrveg_l(i,j) &
                                 * abs(ngleafmas_s(i,j) / nlitrveg_l_s(i,j))
@@ -312,7 +313,7 @@ subroutine nlitter(il1, il2, sort, fcancmx, lfstatus, iday, & !In
                call errorHandler('nlitter', - 5)
            end if
 
-        case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
+        case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
               'CropC3  ','CropC4  ','BdlEvgSh','BdlDCoSh')
            if ((ngleafmas_in(i,j) - ngleafmas(i,j) - nlitrveg_l(i,j)) > ntolerance &
                                                          ) then
@@ -342,7 +343,7 @@ subroutine nlitter(il1, il2, sort, fcancmx, lfstatus, iday, & !In
         case ('GrassC3 ','GrassC4 ','Sedge   ')
            nbleafmas(i,j) = nbleafmas(i,j) + gl2bl_grass_nflux(i,j) - nlitrveg_l(i,j)
          
-        case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
+        case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
               'CropC3  ','CropC4  ','BdlEvgSh','BdlDCoSh')
            nbleafmas(i,j) = 0.0
          
@@ -365,7 +366,7 @@ subroutine nlitter(il1, il2, sort, fcancmx, lfstatus, iday, & !In
               nlitrveg_l(i,j) = nlitrveg_l(i,j) - nlitrveg_l(i,j) &
                                 * abs(nbleafmas(i,j) / nlitrveg_l(i,j))
             
-           case ('NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
+           case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
                  'CropC3  ','CropC4  ','BdlEvgSh','BdlDCoSh')
 
               ! do nothing.

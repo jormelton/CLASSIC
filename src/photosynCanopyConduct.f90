@@ -510,7 +510,7 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
 	          vcmax0(i,m) = vcmax0(i,m) * (dayl(i) / dayl_max(i)) ** 2
           else if ((ctempfts(m) == 'BdlEvgSh') .or. (ctempfts(m) == 'BdlDCoSh')) then ! shrubs
 	          vcmax0(i,m) = vcmax0(i,m) * (dayl(i) / dayl_max(i)) ** 2
-          else if ((ctempfts(m) == 'NdlEvgTr') .or. (ctempfts(m) == 'BdlEvgTr') .or. (ctempfts(m) == 'BdlDDrTr') .or. &
+          else if ((ctempfts(m) == 'CNEvgTr') .or. (ctempfts(m) == 'INEvgTr') .or. (ctempfts(m) == 'NdlEvgTr') .or. (ctempfts(m) == 'BdlEvgTr') .or. (ctempfts(m) == 'BdlDDrTr') .or. &
           (ctempfts(m) == 'CropC3') .or. (ctempfts(m) == 'CropC4') .or. (ctempfts(m) == 'GrassC3') .or. (ctempfts(m) == 'GrassC4') .or. &
           (ctempfts(m) == 'Sedge')) then !evergreens,crops,and grasses
 	          vcmax0(i,m) = vcmax0(i,m)

@@ -397,7 +397,7 @@ contains
       do j = 1,icc ! loop 102
         pftexist(i,j) = .false.
         select case (ctempfts(j))
-        case ('NdlEvgTr') !> needleleaf evergreen
+        case ('NdlEvgTr','CNEvgTr','INEvgTr') !> needleleaf evergreen
           if (tcoldm(i) <= tcoldmax(sort(j)) .and. &
               twarmm(i) <= twarmmax(sort(j)) .and. &
               gdd5(i) >= gdd5lmt(sort(j)) .and. &
@@ -1941,7 +1941,7 @@ contains
           !> If tree and leaves still coming out, or if npp is negative, then do not expand
           if ((lfstatus(i,j) == 1) .or. .not.pftexist(i,j)) then
             select case (ctempfts(J))
-            case ('NdlEvgTr' , 'NdlDcdTr', 'BdlEvgTr','BdlDCoTr', 'BdlDDrTr')
+            case ('NdlEvgTr' ,'CNEvgTr','INEvgTr', 'NdlDcdTr', 'BdlEvgTr','BdlDCoTr', 'BdlDDrTr')
               expansion(i,j) = 0.0
             case ('CropC3  ','CropC4  ','GrassC3 ','GrassC4 ')
               ! no change.

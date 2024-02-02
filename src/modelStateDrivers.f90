@@ -638,7 +638,7 @@ contains
     use classicParams,  only : icc, iccp1, iccp2, nmos, ignd, icp1, nlat, ican, pi, crop, TFREZ, &
                                RSMN, QA50, VPDA, VPDB, PSGA, PSGB, &
                                albdif_lut, albdir_lut, trandif_lut, trandir_lut, &
-                               nsmu, nsalb, nbc, nreff, nswe, nbnd_lut, zero, nTilepres
+                               nsmu, nsalb, nbc, nreff, nswe, nbnd_lut, zero, nTilepres, fwiFire
 
     implicit none
 
@@ -660,6 +660,7 @@ contains
     fertilizeron      => c_switch%fertilizeron,         & !< logical: 
     depositionon      => c_switch%depositionon,         & !< logical: 
     dofire            => c_switch%dofire,               & !< logical: 
+    iniFWI                  => c_switch%iniFWI,               & !< logical: 
     PFTCompetition    => c_switch%PFTCompetition,       & !< logical: 
     inibioclim        => c_switch%inibioclim,           & !< logical: 
     start_bare        => c_switch%start_bare,           & !< logical: 
@@ -706,6 +707,9 @@ contains
     annsrplsrow       => vrot%annsrpls,                 & !< real, dimension(:,:) : annual water surplus (mm) 
     annpcprow         => vrot%annpcp,                   & !< real, dimension(:,:) : annual precipitation (mm) 
     dry_season_lengthrow => vrot%dry_season_length,        & !< real, dimension(:,:) : length of dry season (months) 
+    ffmcrow            => vrot%ffmcrow ,                   & !< real, dimension(:,:) : the fine fuel moisutre code
+    dmcrow            => vrot%dmcrow,                   & !< real, dimension(:,:) : the duff moisture code
+    dcrow             => vrot%dcrow,                     & !< real, dimension(:,:) : the drought code
     litrmassrow       => vrot%litrmass,                 & !< real, dimension(:,:,:,:) : Litter mass for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
     soilcmasrow       => vrot%soilcmas,                 & !< real, dimension(:,:,:,:) : Soil C mass for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
     slopefrac         => vrot%slopefrac,                & !< real, dimension(:,:,:) : 
@@ -1094,6 +1098,27 @@ contains
         nrootmassrow = nrootmass_NSrow + nrootmasssrow
       end if
 
+      if (dofire .and. iniFWI .and. fwiFire) then  !>read in the FWI values
+
+        ffmcrow(:,1) = ncGet1DVar(initid, 'ffmc', start = [lonIndex,latIndex], count = [1,1])!, format = [nlat])
+        dmcrow(:,1) = ncGet1DVar(initid, 'dmc', start = [lonIndex,latIndex], count = [1,1])!, format = [nlat])
+        dcrow(:,1) = ncGet1DVar(initid, 'dc', start = [lonIndex,latIndex], count = [1,1])!, format = [nlat])
+
+        !> Take the first tile value now and put it over the other tiles
+        do m = 1,nmos
+          ffmcrow(:,m) = ffmcrow(:,1)
+          dmcrow(:,m) = dmcrow(:,1)
+          dcrow(:,m) = dcrow(:,1)
+        end do
+
+      else if ((dofire .and. fwiFire) .and. .not. iniFWI) then ! set them to default starting values
+
+        ffmcrow = 85.0
+        dmcrow = 6.0
+        dcrow = 15.0
+
+      end if
+
       if (PFTCompetition .and. inibioclim) then  ! read in the bioclimatic parameters
 
         twarmmrow = ncGet1DVar(initid, 'twarmm', start = [lonIndex,latIndex], count = [1,1])
@@ -1214,7 +1239,7 @@ contains
 
     use ctemStateVars,  only : c_switch, vrot, tracer
     use classStateVars, only : class_rot
-    use classicParams,  only : icc, nmos, ignd, icp1, modelpft, iccp2, TFREZ, iccp1
+    use classicParams,  only : icc, nmos, ignd, icp1, modelpft, iccp2, TFREZ, iccp1, fwiFire
 
     implicit none
 
@@ -1278,6 +1303,9 @@ contains
     annsrpls          => vrot%annsrpls,                 & !< real, dimension(:,:) : annual water surplus (mm) 
     annpcp            => vrot%annpcp,                   & !< real, dimension(:,:) : annual precipitation (mm) 
     dry_season_length => vrot%dry_season_length,        & !< real, dimension(:,:) : length of dry season (months) 
+    ffmcrow            => vrot%ffmcrow ,                   & !< real, dimension(:,:) : the fine fuel moisutre code
+    dmcrow            => vrot%dmcrow,                   & !< real, dimension(:,:) : the duff moisture code
+    dcrow             => vrot%dcrow,                     & !< real, dimension(:,:) : the drought code
     litrmassrow       => vrot%litrmass,                 & !< real, dimension(:,:,:,:) : 
     soilcmasrow       => vrot%soilcmas,                 & !< real, dimension(:,:,:,:) : 
     grwtheffrow       => vrot%grwtheff,                 & !< real, dimension(:,:,:) : growth efficiency. change in biomass per year per unit max.
@@ -1446,6 +1474,13 @@ contains
         call ncPut3DVar(rsid, 'bnf_ant', bnf_antrow, start = [lonIndex, latIndex, 1, 1], count = [1, 1, icc, nmos])
         call ncPut3DVar(rsid, 'nlitrmass', nlitrmassrow, start = [lonIndex, latIndex, 1, 1], count = [1, 1, iccp2, nmos])
         call ncPut3DVar(rsid, 'soilnmas', soilnmasrow, start = [lonIndex, latIndex, 1, 1], count = [1, 1, iccp2, nmos])
+      end if
+
+      !> write out FWI regardless of if fire is active
+      if (fwiFire) then  !>read in the FWI values
+        call ncPutVar(rsid, 'ffmc', realValues = reshape(ffmcrow(1:1,1:1), [1]),start = [lonIndex,latIndex], count = [1,1])
+        call ncPutVar(rsid, 'dmc', realValues = reshape(dmcrow(1:1,1:1), [1]),start = [lonIndex,latIndex], count = [1,1])
+        call ncPutVar(rsid, 'dc', realValues = reshape(dcrow(1:1,1:1), [1]),start = [lonIndex,latIndex], count = [1,1])
       end if
 
       if (PFTCompetition) then

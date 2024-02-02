@@ -422,6 +422,7 @@ module classicParams
   real :: popdthrshld                 !< threshold of population density (people/km2) [Kloster et al., biogeosci. 2010]
   real :: f0                          !< Fire spread rate in the absence of wind
   real, dimension(kk) :: maxsprd      !< max. fire spread rate, km/hr
+  logical :: fwiFire
   real, dimension(kk) :: frco2glf     !< fraction of green leaf biomass converted to gases due to combustion
   real, dimension(kk) :: frco2blf     !< fraction of brown leaf biomass converted to gases due to combustion
   real, dimension(kk) :: frltrglf     !< fraction of green leaf biomass becoming litter after combustion
@@ -928,6 +929,7 @@ contains
         popdthrshld, &
         f0, &
         maxsprd, &
+        fwiFire, &
         frco2glf, &
         frco2blf, &
         frltrglf, &
@@ -1159,7 +1161,7 @@ contains
     do i = 1,icc
       pftkind = ctempfts(i)
       select case (pftkind)
-      case ('NdlEvgTr','NdlDcdTr', 'BdlEvgTr','BdlDCoTr', 'BdlDDrTr')
+      case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr', 'BdlEvgTr','BdlDCoTr', 'BdlDDrTr')
         numtreepfts = numtreepfts + 1
       case ('BdlDCoSh','BdlEvgSh')  ! FLAG NEED FIX.
         numshrubs = numshrubs + 1
