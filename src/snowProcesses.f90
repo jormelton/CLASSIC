@@ -213,7 +213,7 @@ contains
 
     real, intent(inout) :: ALBSGAT(:)  !< Snow albedo \f$[ ]\f$
     real, intent(inout) :: RHOSGAT(:)  !< Density of snow \f$[kg m^{-3} ]\f$
-    real, intent(inout) :: BCSNGAT(:)  !< Black carbon mixing ratio in snow \f$[kg m^{-3} ]\f$
+    real, intent(inout) :: BCSNGAT(:)  !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$
 
     real, intent(out) :: REFGAT(:)  !< Snow grain size (for ISNOALB=1 option)  \f$[m]\f$
     real, intent(out) :: TZSGAT(:)   !< Vertical temperature gradient in a snow pack \f$[ K m^{-1} ]\f$
@@ -2287,6 +2287,7 @@ contains
           !             * numerically robust.
           !
           bcsno(i) = min(bcsno(i),1.)
+          bcsno(i) = max(bcsno(i),0.) ! to avoid bcsno becomes negative when snow depth reaches 10m.
         else
           bcsno(i) = 0.
         end if

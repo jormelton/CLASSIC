@@ -162,7 +162,7 @@ contains
     real, intent(in)    :: ASIDAT(ILG)  !< Assigned value of near-IR albedo of snow pack –
     !< optional [ ]
     real, intent(in)    :: REFSN (ILG)  !< Snow grain size  [m]
-    real, intent(in)    :: BCSN  (ILG)  !< Black carbon mixing ratio \f$[kg m^{-3}]\f$
+    real, intent(in)    :: BCSN  (ILG)  !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$
     real, intent(in)    :: CSZ   (ILG)  !< Cosine of solar zenith angle  [  ]
     real, intent(in)    :: SNO   (ILG)  !< Mass of snow pack \f$[kg m^{-2}]\f$
     real, intent(in)    :: RHOSNO(ILG)  !< Density of snow pack  \f$[kg m^{-3}]\f$

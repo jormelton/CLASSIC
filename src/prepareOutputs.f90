@@ -165,7 +165,7 @@ contains
     FDLROW => class_rot%FDLROW,                         & !< real, dimension(:) : Downwelling longwave sky radiation \f$[W m^{-2} ]\f$
     RHOSROW => class_rot%RHOSROW,                       & !< real, dimension(:) : Density of snow \f$[kg m^{-3}]\f$
     SNOROW => class_rot%SNOROW,                         & !< real, dimension(:) : Mass of snow pack \f$[kg m^{-2}]\f$
-    BCSNROW => class_rot%BCSNROW,                       & !< Black carbon mixing ratio \f$[kg m^{-3}]\f$
+    BCSNROW => class_rot%BCSNROW,                       & !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$
     CDHROW => class_rot%CDHROW,                         & !< real, dimension(:) : Surface drag coefficient for heat [ ]
     CDMROW => class_rot%CDMROW,                         & !< real, dimension(:) : Surface drag coefficient for momentum [ ]
     HFSROW => class_rot%HFSROW,                         & !< real, dimension(:) : Diagnosed total surface sensible heat flux over modelled area \f$[W m^{-2} ]\f$
@@ -610,6 +610,7 @@ contains
     real, dimension(nltest) :: FLINACC !< Downwelling longwave radiation above surface \f$[W m^{-2} ]\f$
     real, dimension(nltest) :: FLUTACC !< Upwelling longwave radiation from surface \f$[W m^{-2} ]\f$
     real, dimension(nltest) :: FSINACC !< Downwelling shortwave radiation above surface \f$[W m^{-2} ]\f$
+    real, dimension(nltest) :: FSUPACC !< Upward solar radiation flux in air \f$[W m^{-2} ]\f$
     real, dimension(nltest) :: GROACC  !< Vegetation growth index [ ]
     real, dimension(nltest) :: GTACC   !< Diagnosed effective surface black-body temperature [K]
     real, dimension(nltest) :: HFSACC  !< Diagnosed total surface sensible heat flux over modelled area \f$[W m^{-2} ]\f$
@@ -631,7 +632,7 @@ contains
     real, dimension(nltest) :: SCANACC !< Intercepted frozen water stored on canopy \f$[kg m^{-2} ]\f$
     real, dimension(nltest) :: ZSNACC  !< Depth of snow pack \f$[ m ]\f$
     real, dimension(nltest) :: SNOACC  !< Mass of snow pack \f$[kg m^{-2} ]\f$
-    real, dimension(nltest) :: BCSNACC !< Black carbon mixing ratio \f$[kg m^{-3}]\f$
+    real, dimension(nltest) :: BCSNACC !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$
     real, dimension(nltest) :: FSNOACC !< Fractional cover of snow pack \f$[fraction]\f$
     real, dimension(nltest) :: TAACC   !< Air temperature at reference height [K]
     real, dimension(nltest) :: TCANACC !< Vegetation canopy temperature [K] (accumulated)
@@ -676,7 +677,7 @@ contains
     THICROT=> class_rot%THICROT,                        & !< real, dimension(:,:,:) : Volumetric frozen water content of soil layers \f$[m^3 m^{-3} ]\f$ 
     THLQROT=> class_rot%THLQROT,                        & !< real, dimension(:,:,:) : Volumetric liquid water content of soil layers \f$[m^3 m^{-3} ]\f$ 
     SNOROT => class_rot%SNOROT,                         & !< real, dimension(:,:) : Mass of snow pack \f$[kg m^{-2}]\f$ 
-    BCSNROW => class_rot%BCSNROW,                       & !< Black carbon mixing ratio \f$[kg m^{-3}]\f$ 
+    BCSNROW => class_rot%BCSNROW,                       & !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$  
     FSNOROT => class_rot%FSNOROT,                         & !< real, dimension(:,:) : Mass of snow pack \f$[kg m^{-2}]\f$ 
     HFSROT => class_rot%HFSROT,                         & !< real, dimension(:,:) : Diagnosed total surface sensible heat flux over modelled area \f$[W m^{-2} ]\f$ 
     QEVPROT => class_rot%QEVPROT,                       & !< real, dimension(:,:) : Diagnosed total surface latent heat flux over modelled area \f$[W m^{-2} ]\f$ 
@@ -726,7 +727,7 @@ contains
     ROFNACC_M => class_rot%ROFNACC_M,                   & !< real, dimension(:,:) : Liquid water runoff from snowpack \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
     ZSNACC_M  => class_rot%ZSNACC_M,                    & !< real, dimension(:,:) : Depth of snow pack \f$[ m ]\f$
     SNOACC_M  => class_rot%SNOACC_M,                    & !< real, dimension(:,:) : Mass of snow pack \f$[kg m^{-2}]\f$ (accumulated)
-    BCSNACC_M  => class_rot%BCSNACC_M,                  & !< Black carbon mixing ratio \f$[kg m^{-3}]\f$ (accumulated)
+    BCSNACC_M  => class_rot%BCSNACC_M,                  & !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$
     FSNOACC_M => class_rot%FSNOACC_M,                   & !< real, dimension(:,:) : Fractional snow coverage [ ] (accumulated)
     OVRACC_M  => class_rot%OVRACC_M,                    & !< real, dimension(:,:) : Overland flow from top of soil column \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
     wtableACC_M => class_rot%wtableACC_M,               & !< real, dimension(:,:) : Depth of water table in soil [m]
@@ -751,7 +752,8 @@ contains
     UVACC_M  => class_rot%UVACC_M,                      & !< real, dimension(:,:) : Wind speed \f$[m s^{-1} ]\f$ (accumulated)
     PRESACC_M => class_rot%PRESACC_M,                   & !< real, dimension(:,:) : Surface air pressure [Pa] (accumulated)
     QAACC_M   => class_rot%QAACC_M,                     & !< real, dimension(:,:) : Specific humidity at reference height \f$[kg kg^{-1} ]\f$ (accumulated)
-    ALTOTACC_M => class_rot%ALTOTACC_M,                 & !< real, dimension(:,:) : Broadband albedo [-] (accumulated) 
+    ALTOTACC_M => class_rot%ALTOTACC_M,                 & !< real, dimension(:,:) : Broadband albedo [-] (from accumulated fluxes) 
+    FSUPACC_M => class_rot%FSUPACC_M,                   & !< real, dimension(:,:) : Diagnosed outgoing solar radiation (accumulated)
     ALSNOACC_M => class_rot%ALSNOACC_M,                 & !< real, dimension(:,:) : Snow albedo [-] (accumulated) 
     EVAPACC_M   => class_rot%EVAPACC_M,                 & !< real, dimension(:,:) : Diagnosed total surface water vapour flux over modelled area \f$[kg m^{-2} s^{-1} ]\f$ (accumulated) 
     TRANSPACC_M => class_rot%TRANSPACC_M,               & !< real, dimension(:,:) : Transpiration over modelled area \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
@@ -763,11 +765,13 @@ contains
     )
 
     ! Accumulate output data for diurnally averaged fields. Both grid mean and mosaic mean
-    do I = 1,NLTEST
-      do M = 1,NMTEST
+    do I = 1,NLTEST ! loop 75
+      do M = 1,NMTEST ! loop 50
         if (FSSROW(I) > 0.) then
-          ALTOTACC_M(I,M) = ALTOTACC_M(I,M) + (FSSROW(I) - (FSGVROT(I,M) &
-                            + FSGSROT(I,M) + FSGGROT(I,M)))/FSSROW(I)
+          !ALTOTACC_M(I,M) = ALTOTACC_M(I,M) + (FSSROW(I) - (FSGVROT(I,M) &
+          !                  + FSGSROT(I,M) + FSGGROT(I,M)))/FSSROW(I)
+	        FSUPACC_M(I,M) = FSUPACC_M(I,M) + FSSROW(I) - &
+                            FSGVROT(I,M) - FSGSROT(I,M) - FSGGROT(I,M)
           ALSNOACC_M(I,M) = ALSNOACC_M(I,M) + ALBSROT(I,M)
           ALVSACC_M(I,M) = ALVSACC_M(I,M) + ALVSROT(I,M)
           ALIRACC_M(I,M) = ALIRACC_M(I,M) + ALIRROT(I,M)
@@ -830,6 +834,14 @@ contains
         QAACC_M(I,M) = QAACC_M(I,M) + QAROW(I) ! not per tile
       end do ! loop 50
     end do ! loop 75
+	
+    do I = 1,NLTEST ! loop 90
+      do M = 1,NMTEST ! loop 80
+	      if (FSINACC_M(I,M) > 0.) then
+          ALTOTACC_M(I,M) = FSUPACC_M(I,M) / FSINACC_M(I,M)
+         end if		  
+      end do ! loop 80	
+    end do ! loop 90
 
     if (NCOUNT == NDAY) then
 
@@ -887,6 +899,7 @@ contains
           SCANACC(I) = SCANACC(I) + SCANACC_M(I,M) * FAREROT(I,M)
           GROACC(I) = GROACC(I) + GROACC_M(I,M) * FAREROT(I,M)
           FSINACC(I) = FSINACC(I) + FSINACC_M(I,M) * FAREROT(I,M)
+		      FSUPACC(I) = FSUPACC(I) + FSUPACC_M(I,M) * FAREROT(I,M)
           FLINACC(I) = FLINACC(I) + FLINACC_M(I,M) * FAREROT(I,M)
           FLUTACC(I) = FLUTACC(I) + FLUTACC_M(I,M) * FAREROT(I,M)
           TAACC(I) = TAACC(I) + TAACC_M(I,M) * FAREROT(I,M)
@@ -908,7 +921,7 @@ contains
 
       do i = 1,nltest
         if (altotcntr_d(i) > 0) then
-          ALTOTACC(I) = ALTOTACC(I)/real(altotcntr_d(i))
+          !ALTOTACC(I) = ALTOTACC(I)/real(altotcntr_d(i)) ! No longer required because albedo is based on the sum of fluxes
           ALSNOACC(I) = ALSNOACC(I)/real(altotcntr_d(i))
           ALVSACC(I) = ALVSACC(I)/real(altotcntr_d(i))
           ALIRACC(I) = ALIRACC(I)/real(altotcntr_d(i))
@@ -1264,13 +1277,14 @@ contains
     ALIRACC_MO        => class_out%ALIRACC_MO,          & !< real, dimension(:) : 
     FLUTACC_MO        => class_out%FLUTACC_MO,          & !< real, dimension(:) : 
     FSINACC_MO        => class_out%FSINACC_MO,          & !< real, dimension(:) : Surface Downwelling Shortwave Radiative flux in air [$W m^{-2}$] 
+    FSUPACC_MO        => class_out%FSUPACC_MO,          & !< real, dimension(:) : Reflected solar radiation flux in air [$W m^{-2}$]
     FLINACC_MO        => class_out%FLINACC_MO,          & !< real, dimension(:) : 
     HFSACC_MO         => class_out%HFSACC_MO,           & !< real, dimension(:) : 
     QEVPACC_MO        => class_out%QEVPACC_MO,          & !< real, dimension(:) : 
     groundHeatFlux_MO => class_out%groundHeatFlux_MO,   & !< real, dimension(:) : Heat flux at soil surface \f$[W m^{-2} ]\f$ 
     SCAN_MO           => class_out%SCAN_MO,             & !< real, dimension(:) : Intercepted frozen water stored on canopy \f$[kg m^{-2} ]\f$ 
     RCAN_MO           => class_out%RCAN_MO,             & !< real, dimension(:) : Intercepted liquid water stored on canopy \f$[kg m^{-2} ]\f$ 
-    BCSNACC_MO        => class_out%BCSNACC_MO,          & !< real, dimension(:) : Black carbon mixing ratio \f$[kg m^{-3} ]\f$ 
+    BCSNACC_MO        => class_out%BCSNACC_MO,          & !< real, dimension(:) : Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$ 
     SNOACC_MO         => class_out%SNOACC_MO,           & !< real, dimension(:) : Mass of snow pack \f$[kg m^{-2} ]\f$ 
     FSNOACC_MO         => class_out%FSNOACC_MO,           & !< real, dimension(:) : Fractional snow cover [ ] 
     ZSNACC_MO         => class_out%ZSNACC_MO,           & !< real, dimension(:) : Depth of snow pack \f$[ m ]\f$ 
@@ -1329,6 +1343,9 @@ contains
       !     ALIRACC_MO(I)=ALIRACC_MO(I)+ALIRROT(I,M)*FAREROT(I,M)*FSIHROW(I)
       FLUTACC_MO(I) = FLUTACC_MO(I) + SBC * GTROT(I,M) ** 4 * FAREROT(I,M)
       FSINACC_MO(I) = FSINACC_MO(I) + FSSROW(I) * FAREROT(I,M)
+      FSUPACC_MO(I) = FSUPACC_MO(I) + (FSSROW(I) - &
+                      FSGVROT(I,M) - FSGSROT(I,M) - FSGGROT(I,M)) * &
+                      FAREROT(I,M)
       FLINACC_MO(I) = FLINACC_MO(I) + FDLROW(I) * FAREROT(I,M)
       HFSACC_MO(I) = HFSACC_MO(I) + HFSROT(I,M) * FAREROT(I,M)
       QEVPACC_MO(I) = QEVPACC_MO(I) + QEVPROT(I,M) * FAREROT(I,M)
@@ -1372,8 +1389,8 @@ contains
       EVAPACC_MO(I) = EVAPACC_MO(I) + QFSROT(I,M) * FAREROT(I,M) ! Only evaporation
 
       if (FSSROW(I) > 0.0) then
-        ALTOTACC_MO(I) = ALTOTACC_MO(I) + ( (FSSROW(I) - (FSGVROT(I,M) + FSGSROT(I,M) + FSGGROT(I,M))) &
-                         /FSSROW(I) ) * FAREROT(I,M)
+!        ALTOTACC_MO(I) = ALTOTACC_MO(I) + ( (FSSROW(I) - (FSGVROT(I,M) + FSGSROT(I,M) + FSGGROT(I,M))) &
+!                         /FSSROW(I) ) * FAREROT(I,M)
         ALSNOACC_MO(I) = ALSNOACC_MO(I) + ALBSROT(I,M)
         if (M == 1) altotcntr_m(i) = altotcntr_m(i) + 1 ! s.r.c. added if statement to prevent per-tile indexing
       end if
@@ -1392,6 +1409,11 @@ contains
       end do ! loop 823
 
     end do ! loop 821
+	
+    ! Albedo calculated using the sum of fluxes and assuming I = 1 as in above loop.
+	  if (FSINACC_MO(1) > 0.) then
+      ALTOTACC_MO(1) = FSUPACC_MO(1) / FSINACC_MO(1) 
+    end if
 
     ! Check if the active layer has become more shallow or deepened.
     ACTLYR_MAX_MO(I) = max(ACTLYR_MAX_MO(I),ACTLYR_tmp)
@@ -1405,6 +1427,7 @@ contains
         NDMONTH = (monthend(NT + 1) - monthend(NT)) * NDAY
 
         ! These are presently not being outputted but the code is kept in place if the need arises.
+		! They will have to be changed to use the sum of fluxes rather than averaging the albedo.
         !             IF (FSINACC_MO(I)>0.0) THEN
         !                 ALVSACC_MO(I)=ALVSACC_MO(I)/(FSINACC_MO(I)*0.5)
         !                 ALIRACC_MO(I)=ALIRACC_MO(I)/(FSINACC_MO(I)*0.5)
@@ -1416,7 +1439,7 @@ contains
         ! Albedo is only counted when sun is above horizon so it uses its own counter.\
 
         if (altotcntr_m(i) > 0) then
-          ALTOTACC_MO(I) = ALTOTACC_MO(I)/real(altotcntr_m(i))
+        !  ALTOTACC_MO(I) = ALTOTACC_MO(I)/real(altotcntr_m(i)) No longer needed because albedo is based on the sum of fluxes
           ALSNOACC_MO(I) = ALSNOACC_MO(I)/real(altotcntr_m(i))
         else
           ALTOTACC_MO(I) = 0.
@@ -1425,6 +1448,7 @@ contains
 
         FLUTACC_MO(I) = FLUTACC_MO(I)/real(NDMONTH)
         FSINACC_MO(I) = FSINACC_MO(I)/real(NDMONTH)
+		    FSUPACC_MO(I) = FSUPACC_MO(I)/real(NDMONTH)
         FLINACC_MO(I) = FLINACC_MO(I)/real(NDMONTH)
         HFSACC_MO(I) = HFSACC_MO(I)/real(NDMONTH)
         QEVPACC_MO(I) = QEVPACC_MO(I)/real(NDMONTH)

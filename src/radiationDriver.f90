@@ -1,7 +1,7 @@
 !> \file
 !> Organizes calculation of radiation-related and other
 !! surface parameters.
-!! @author D. Verseghy, M. Lazare, J. Cole, Y. Wu, J. Melton, G. Meyer
+!! @author D. Verseghy, M. Lazare, J. Cole, Y. Wu, J. Melton, P. Bartlett, G.Meyer
 !!
 subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASSA
                             ALVSG, ALIRG, ALVSCS, ALIRCS, ALVSSN, ALIRSN, &
@@ -40,6 +40,9 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
 
   !     * APR  4/22 - G.Meyer     Pass additional variables to groundAlbedo for DSL
   !     *                         ground evaporation parameterization
+  !     * SEP 08/21 - P.BARTLETT. Moved main snow-cover fraction calculation to
+  !     *                         waterBudgetDriver. Modifications are applied
+  !     *                         here to accommodate a 0.1 m minimum snowpack.
   !     * OCT  3/16 - J.Melton    Implementing Yuanqiao Wu's peatland code, added
   !                               ipeatland
   !     * AUG 30/16 - J.Melton    Replace ICTEMMOD with ctem_on (logical switch).
@@ -130,6 +133,8 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
 
   use, intrinsic :: iso_fortran_env, only: r8=>real64
   use snowAlbedoTransmissMod, only : snowAlbedoTransmiss
+ 
+  use classicParams,     only : DELT
 
   implicit none
   !
@@ -232,7 +237,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   real, intent(out) :: WTRG  (ILG)  !< Diagnosed residual water transferred into or
   !! out of the soil \f$[kg m^{-2} s^{-1}]\f$
   real, intent(out) :: CMAI  (ILG)  !< Aggregated mass of vegetation canopy \f$[kg m^{-2}]\f$
-  real, intent(out) :: FSNOW (ILG)  !< Diagnosed fractional snow coverage [ ]
+  real, intent(inout) :: FSNOW(ILG) !< Simulated fractional snow coverage [ ]
   !
   real, intent(out) :: FROOT (ILG,IG)   !< Fraction of total transpiration contributed by soil layer over snow-free subarea  [  ]
   real, intent(out) :: FROOTS(ILG,IG)   !< Fraction of total transpiration contributed
@@ -427,17 +432,23 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   !!
   !     * CALCULATION OF SNOW DEPTH ZSNOW AND FRACTIONAL SNOW COVER
   !     * FSNOW; INITIALIZATION OF COMPUTATIONAL ARRAYS.
+  !     * MODIFIED VERSION OF SWENSON & LAWRENCE (2012) FROM CLM.
+  !     * MOST CALCULATIONS ARE AT THE END OF waterBudgetDriver.
+  !     * HERE FSNOW IS INITIALIZED FOR THE FIRST TIME STEP AND
+  !     * IS ADJUSTED TO KEEP ZSNOW IN THE SNOW COVERED FRACTION
+  !     * GREATER THAN OR EQUAL TO 0.1 m.  
   !
   do I = IL1,IL2
     if (SNO(I) > 0.0) then
-      ZSNOW(I) = SNO(I) / RHOSNO(I)
-      if (ZSNOW(I) >= (SNOLIM(I) - 0.00001)) then
-        FSNOW(I) = 1.0
-      else
-        FSNOW(I) = ZSNOW(I) / SNOLIM(I)
-        ZSNOW(I) = SNOLIM(I)
-        WSNOW(I) = WSNOW(I) / FSNOW(I)
+	    if (N == 1) then
+        FSNOW(I) = MAX(0.,MIN(1.,TANH(0.1 * SNO(I) / DELT)))  
       end if
+      ZSNOW(I) = SNO(I) / RHOSNO(I) / FSNOW(I)
+      if (ZSNOW(I) < (SNOLIM(I) - 0.00001)) then
+        FSNOW(I) = MAX(0.,MIN(1.,SNO(I) / RHOSNO(I) / SNOLIM(I)))
+        ZSNOW(I) = SNOLIM(I)
+      end if
+      WSNOW(I) = WSNOW(I) / FSNOW(I)
     else
       ZSNOW(I) = 0.0
       FSNOW(I) = 0.0
