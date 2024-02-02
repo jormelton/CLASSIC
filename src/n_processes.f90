@@ -378,7 +378,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
   humstepmoss_bulk = 0.0
   ltrestepmoss_bulk = 0.0 
   socres_moss_bulk = 0.0
-  if (mossPresent(i) /= 'None') then
+  if (any(mossPresent /= 'None')) then
       litrmsmoss_bulk = sum(litrmsmoss, dim=2)
       upMossSoilC_bulk = sum(upMossSoilC, dim=2)
       humstepmoss_bulk = sum(humstepmoss, dim=2)
@@ -572,7 +572,8 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
      end do ! loop 90
   end do ! loop 80
 
-  if (mossPresent(i) /= 'None') then ! Find the C:N for the moss pools
+  do i = il1, il2
+   if (mossPresent(i) /= 'None') then ! Find the C:N for the moss pools
       ! live moss
       if (Nmossmas(i) > 1.E-3 .and. 1000. * Cmossmas(i) > 1.E-3) &
          c2nMoss_live(i) = Cmossmas(i) * 1000. / Nmossmas(i)
@@ -582,7 +583,8 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
       ! SOM
       if (upMossSoilN(i) > 1.E-3 .and. 1000. * upMossSoilC_bulk(i) > 1.E-3) &
          c2nMoss_humus(i) = upMossSoilC_bulk(i) * 1000. / upMossSoilN(i)
-  end if 
+   end if 
+  end do 
 
   !> **B.** Save initial pool sizes to check conservation of N
   do j = 1,iccp1
