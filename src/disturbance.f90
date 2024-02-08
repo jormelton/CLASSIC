@@ -254,7 +254,6 @@ contains
     real :: burnarea_veg(ilg,icc) !< per PFT area burned over fire duration
     logical :: fire_veg(ilg,icc)  !< fire occuring logical, Vivek
     real :: soilterm_veg, duffterm_veg, betmsprd_veg, betmsprd_duff      ! temporary variables
-    real :: tracerLitTemp, tracerEmitTemp ! temp tracer variables
     real :: fractionPFTburned  !< temp variable.
     real :: stcaemls_ns(ilg,icc)  !< non-structural stem carbon emission losses, \f$kg c/m^2\f$
     real :: stcaemls_s(ilg,icc)   !< structural stem carbon emission losses, \f$kg c/m^2\f$
@@ -281,6 +280,16 @@ contains
     real :: nstemltdt_s(ilg,icc)  !< N structural stem litter generated due to disturbance \f$(g N/m^2)\f$
     real :: nrootltdt_ns(ilg,icc) !< N non-structural root litter generated due to disturbance \f$(g N/m^2)\f$
     real :: nrootltdt_s(ilg,icc)  !< N structural root litter generated due to disturbance \f$(g N/m^2)\f$
+
+    real :: tracer_glfltrdt(ilg,icc)  !< tracer green leaf litter generated due to disturbance, 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracer_blfltrdt(ilg,icc)  !< tracer brown leaf litter generated due to disturbance, 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracer_stemltdt(ilg,icc)  !< tracer stem litter generated due to disturbance, 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracer_rootltdt(ilg,icc)  !< tracer root litter generated due to disturbance, 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracer_glcaemls(ilg,icc)  !< tracer green leaf carbon emission losses, 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracer_blcaemls(ilg,icc)  !< tracer brown leaf carbon emission losses, 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracer_stcaemls(ilg,icc)  !< tracer stem carbon emission losses, 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracer_rtcaemls(ilg,icc)  !< tracer root carbon emission losses, 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracer_ltrcemls(ilg,icc)  !< tracer litter carbon emissions losses, 14C: \f$ng ^{14}C/m^2\f$
 
     real :: barefrac(ilg)         !< bare fraction of each grid cell
     real :: litterTemp(ilg,icc) !< temporary total per pft/per tile litter mass for calculation purposes
@@ -337,6 +346,15 @@ contains
         rtniemls_s(i,j)  = 0.0
         ltrcemls(i,j) = 0.0
         ltrnemls(i,j) = 0.0
+        tracer_glfltrdt(i,j) = 0.0
+        tracer_blfltrdt(i,j) = 0.0
+        tracer_stemltdt(i,j) = 0.0
+        tracer_rootltdt(i,j) = 0.0
+        tracer_glcaemls(i,j) = 0.0
+        tracer_blcaemls(i,j) = 0.0
+        tracer_stcaemls(i,j) = 0.0
+        tracer_rtcaemls(i,j) = 0.0
+        tracer_ltrcemls(i,j) = 0.0
 
         emit_co2(i,j) = 0.0
         emit_co(i,j) = 0.0
@@ -746,32 +764,43 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
           end if
 
           glfltrdt(i,j) = frltrglf(n) * gleafmas(i,j) * fractionPFTburned
+          if (useTracer /= 'None') tracer_glfltrdt(i,j) = frltrglf(n) * &
+                                            tracerGLeafMass(i,j) * fractionPFTburned
           glfltrdt_ns(i,j) = frltrglf(n) * gleafmas_ns(i,j) * fractionPFTburned
           glfltrdt_s(i,j)  = frltrglf(n) * gleafmas_s(i,j)  * fractionPFTburned
           blfltrdt(i,j) = frltrblf(n) * bleafmas(i,j) * fractionPFTburned
+          if (useTracer /= 'None') tracer_blfltrdt(i,j) = frltrblf(n) * &
+                                            tracerBLeafMass(i,j) * fractionPFTburned
           stemltdt(i,j) = frltrstm(n) * stemmass(i,j) * fractionPFTburned
+          if (useTracer /= 'None') tracer_stemltdt(i,j) = frltrstm(n) * &
+                                            tracerStemMass(i,j) * fractionPFTburned
           stemltdt_ns(i,j) = frltrstm(n) * stemmass_ns(i,j) * fractionPFTburned
           stemltdt_s(i,j)  = frltrstm(n) * stemmass_s(i,j)  * fractionPFTburned
           rootltdt(i,j) = frltrrt(n)  * rootmass(i,j) * fractionPFTburned
+          if (useTracer /= 'None') tracer_rootltdt(i,j) = frltrrt(n)  * &
+                                            tracerRootMass(i,j) * fractionPFTburned
           rootltdt_ns(i,j) = frltrrt(n) * rootmass_ns(i,j) * fractionPFTburned
           rootltdt_s(i,j)  = frltrrt(n) * rootmass_s(i,j)  * fractionPFTburned
           glcaemls(i,j) = frco2glf(n) * gleafmas(i,j) * fractionPFTburned
+          if (useTracer /= 'None') tracer_glcaemls(i,j) = frco2glf(n) * tracerGLeafMass(i,j) * fractionPFTburned
           glcaemls_ns(i,j) = frco2glf(n) * gleafmas_ns(i,j) * fractionPFTburned
           glcaemls_s(i,j)  = frco2glf(n) * gleafmas_s(i,j)  * fractionPFTburned
           blcaemls(i,j) = frco2blf(n) * bleafmas(i,j) * fractionPFTburned
+          if (useTracer /= 'None') tracer_blcaemls(i,j) = frco2blf(n) * tracerBLeafMass(i,j) * fractionPFTburned
           stcaemls(i,j) = frco2stm(n) * stemmass(i,j) * fractionPFTburned
+          if (useTracer /= 'None') tracer_stcaemls(i,j) = frco2stm(n) * tracerStemMass(i,j) * fractionPFTburned
           stcaemls_ns(i,j) = frco2stm(n) * stemmass_ns(i,j) * fractionPFTburned
           stcaemls_s(i,j)  = frco2stm(n) * stemmass_s(i,j)  * fractionPFTburned
           rtcaemls(i,j) = frco2rt(n)  * rootmass(i,j) * fractionPFTburned
+          if (useTracer /= 'None') tracer_rtcaemls(i,j) = frco2rt(n)  * tracerRootMass(i,j) * fractionPFTburned
           rtcaemls_ns(i,j) = frco2rt(n)  * rootmass_ns(i,j) * fractionPFTburned
           rtcaemls_s(i,j)  = frco2rt(n)  * rootmass_s(i,j)  * fractionPFTburned
 
-          ! The burned litter comes from the first layer
-          ! FLAG COMBAK perlayC, here again we temporarily want to mimic the bulk C pools behaviour
-          ! so take the burnt litter from all soil depths 
-          ! ltrcemls(i,j)= frltrbrn(n) *litrmass(i,j,1) * fractionPFTburned
           ltrcemls(i,j)= frltrbrn(n) * sum(litrmass(i,j,:)) * fractionPFTburned
-          ! end FLAG 
+          if (useTracer /= 'None') tracer_ltrcemls(i,j)= frltrbrn(n) * &
+                                           sum(tracerLitrMass(i,j,:)) * fractionPFTburned
+
+        if (useTracer /= 'None') tracer_ltrcemls(i,j)=ltrcemls(i,j)
 
           if (Ncycle_on) then
               nglfltrdt(i,j)   = frltrglf(n) * ngleafmas(i,j)   * fractionPFTburned
@@ -801,23 +830,24 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
           gleafmas_ns(i,j) = gleafmas_ns(i,j)- glfltrdt_ns(i,j)- glcaemls_ns(i,j)
           gleafmas_s(i,j)  = gleafmas_s(i,j) - glfltrdt_s(i,j) - glcaemls_s(i,j)
           gleafmas(i,j) = gleafmas_ns(i,j) + gleafmas_s(i,j)
+          if (useTracer /= 'None') tracerGLeafMass(i,j) = tracerGLeafMass(i,j) - &
+                                         tracer_glfltrdt(i,j) - tracer_glcaemls(i,j)
           bleafmas(i,j) = bleafmas(i,j) - blfltrdt(i,j) - blcaemls(i,j)
+          if (useTracer /= 'None') tracerBLeafMass(i,j) =  tracerBLeafMass(i,j) - &
+                                          tracer_blfltrdt(i,j) - tracer_blcaemls(i,j)
           stemmass_ns(i,j) = stemmass_ns(i,j)- stemltdt_ns(i,j)- stcaemls_ns(i,j)
           stemmass_s(i,j)  = stemmass_s(i,j) - stemltdt_s(i,j) - stcaemls_s(i,j)
           stemmass(i,j) = stemmass_ns(i,j) + stemmass_s(i,j)
+          if (useTracer /= 'None') tracerStemMass(i,j) = tracerStemMass(i,j) - &
+                                           tracer_stemltdt(i,j) - tracer_stcaemls(i,j)
           rootmass_ns(i,j) = rootmass_ns(i,j)- rootltdt_ns(i,j)- rtcaemls_ns(i,j)
           rootmass_s(i,j)  = rootmass_s(i,j) - rootltdt_s(i,j) - rtcaemls_s(i,j)
           rootmass(i,j) = rootmass_ns(i,j) + rootmass_s(i,j)
+          if (useTracer /= 'None') tracerRootMass(i,j) = tracerRootMass(i,j) - &
+                                           tracer_rootltdt(i,j) - tracer_rtcaemls(i,j)
 
           ! The burned litter is placed on the top litter layer except for the root litter which
           ! goes into litter layers according to the root distribution.
-          !FLAG COMBAK perLayC need to remove the litter burned in proportion to the rootmass 
-          ! proportion per layer. This is temporary until we use the per layer detrital pools
-          ! fully.      
-          ! litrmass(i,j,1) = litrmass(i,j,1) + glfltrdt(i,j) + blfltrdt(i,j) + stemltdt(i,j) &
-          !                 + rootltdt(i,j) * rmatctem(i,j,1) - ltrcemls(i,j)
-          !litrmass(i,j,1) = litrmass(i,j,1) + glfltrdt(i,j) + blfltrdt(i,j) + stemltdt(i,j) &
-          !                + rootltdt(i,j) * rmatctem(i,j,1) - ltrcemls(i,j) * rmatctem(i,j,1)
 
           !ltrcemls is now distributed across the layers based on the fraction of the total
           !per-pft and per-tile litter fraction in each layer rather than using rmatctem
@@ -830,14 +860,34 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
                             + rootltdt(i,j) * rmatctem(i,j,1)
           end if
 
+          if (useTracer /= 'None') then
+            if (litterTemp(i,j) > 0.) then
+              tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_glfltrdt(i,j) + &
+                                      tracer_blfltrdt(i,j) + tracer_stemltdt(i,j) + &
+                                      tracer_rootltdt(i,j) * rmatctem(i,j,1) - &
+                                      tracer_ltrcemls(i,j) * (litrmass(i,j,1)/litterTemp(i,j))
+            else 
+              tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_glfltrdt(i,j) + &
+                                      tracer_blfltrdt(i,j) + tracer_stemltdt(i,j) + &
+                                      tracer_rootltdt(i,j) * rmatctem(i,j,1) 
+            end if 
+          end if 
+
           do k = 2,ignd
-          ! litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k)
-          ! litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k) - ltrcemls(i,j) * rmatctem(i,j,k)
             if(litterTemp(i,j) > 0.0) then
               litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k) - ltrcemls(i,j) * (litrmass(i,j,k)/litterTemp(i,j))
             else
               litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k)
             end if
+            if (useTracer /= 'None') then
+              if (litterTemp(i,j) > 0.) then
+                tracerLitrMass(i,j,k) = tracerLitrMass(i,j,k) + tracer_rootltdt(i,j) * rmatctem(i,j,k) - &
+                                      tracer_ltrcemls(i,j) * (litrmass(i,j,k)/litterTemp(i,j))
+              else 
+                tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_rootltdt(i,j) * rmatctem(i,j,k) 
+              end if 
+            end if 
+
           end do
           
           ! end FLAG
@@ -859,48 +909,6 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
                               + glniemls(i,j) + blniemls(i,j) + stniemls(i,j) + rtniemls(i,j)
                               !- ltrnemls(i,j) + ltrnemls(i,j)
           end if !Ncycle_on
-
-          if (useTracer /= 'None') then
-
-            ! The burned litter comes out of the first litter layer. Update it first here
-            ! as later we change the tracerLitrMass value so doing it later would change
-            ! the result.
-            tracerLitTemp = frltrbrn(n) * tracerLitrMass(i,j,1) * fractionPFTburned
-            tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) - tracerLitTemp
-
-            ! Update the tracer pools for fire losses. Need to calculte the litter and emissions
-            ! terms since they are dependent upon pool size.
-            tracerLitTemp = frltrglf(n) * tracerGLeafMass(i,j) * fractionPFTburned
-            tracerEmitTemp = frco2glf(n) * tracerGLeafMass(i,j) * fractionPFTburned
-            tracerGLeafMass(i,j) = tracerGLeafMass(i,j) - tracerLitTemp - tracerEmitTemp
-
-            ! Add the green leaf litter to top litter layer
-            tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracerLitTemp
-
-            tracerLitTemp = frltrblf(n) * tracerBLeafMass(i,j) * fractionPFTburned
-            tracerEmitTemp = frco2blf(n) * tracerBLeafMass(i,j) * fractionPFTburned
-            tracerBLeafMass(i,j) = tracerBLeafMass(i,j) - tracerLitTemp - tracerEmitTemp
-
-            ! Add the brown leaf litter to top litter layer
-            tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracerLitTemp
-
-            tracerLitTemp = frltrstm(n) * tracerStemMass(i,j) * fractionPFTburned
-            tracerEmitTemp = frco2stm(n) * tracerStemMass(i,j) * fractionPFTburned
-            tracerStemMass(i,j) = tracerStemMass(i,j) - tracerLitTemp - tracerEmitTemp
-
-            ! Add the stem litter to top litter layer
-            tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracerLitTemp
-
-            tracerLitTemp = frltrrt(n) * tracerRootMass(i,j) * fractionPFTburned
-            tracerEmitTemp = frco2rt(n) * tracerRootMass(i,j) * fractionPFTburned
-            tracerRootMass(i,j) = tracerRootMass(i,j) - tracerLitTemp - tracerEmitTemp
-
-            ! Add the root litter,which goes into litter layers according to the root distribution.
-            do k = 1,ignd
-              tracerLitrMass(i,j,k) = tracerLitrMass(i,j,k) + tracerLitTemp * rmatctem(i,j,k)
-            end do
-
-          end if
 
           !> Output the burned area per PFT (the units here are burned fraction of each PFTs area. So
           !> if a PFT has 50% gridcell cover and 50% of that burns it will have a burnvegf of 0.5 (which
@@ -1020,7 +1028,7 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
     ! FLAG for the optimization of popd effect on fire I am taking the lterm out as the 'temp' var. So I have made tmp be dimension
     ! ilg and I overwrite the lterm (which is written to an output file) here in its place.
 
-    lterm = temp
+    !lterm = temp
 
     !this alters tile age based upon the area burned
     if(trackTileAge .or. dynamicTilingOn) tileAgegat(:) = tileAgegat(:)*(1-prsfireareagat(:))

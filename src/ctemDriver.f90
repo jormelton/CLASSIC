@@ -1322,8 +1322,8 @@ contains
     real :: rgmoss(ilg)          !< moss growth respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real :: rmveg(ilg,icc)       !<
     real :: frac                 !< temp var.
-    real :: tracerRG             !< Tracer growth respiration (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
-    real :: tracerRM             !<  Tracer total maintenance respiration (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real :: tracerRG(ilg,icc)    !< Tracer growth respiration (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real :: tracerRM(ilg,icc)    !<  Tracer total maintenance respiration (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
 
     !--------
 
@@ -1342,7 +1342,8 @@ contains
     rmlveg = 0.
     anveg = 0.
     gppveg = 0.
-    nppveg = 0. ! Vivek
+    nppveg = 0. 
+    tracerRM = 0.
     do j = 1,icc
       do i = il1,il2
 
@@ -1401,26 +1402,35 @@ contains
             rmrTracer(i,j) = rmrTracer(i,j) + (bnf_nat(i,j) + bnf_ant(i,j))*(C_cost_bnf_s/1000.*963.62)
           end if
 
-          tracerRM = tracerRML(i,j) + rmrTracer(i,j) + rmsTracer(i,j)
+          tracerRM(i,j) = tracerRML(i,j) + rmrTracer(i,j) + rmsTracer(i,j)
         
           !> Now we can find the tracerGPP by multiplying the gppveg value by the
           !! tracerValue.
           tracerGPP(i,j) = gppveg(i,j) * tracerValue(i)
           
           !> And from that calculate the tracerNPP, which is what we are needing.
-          tracerNPP(i,j) = tracerGPP(i,j) - tracerRM
+          tracerNPP(i,j) = tracerGPP(i,j) - tracerRM(i,j)
           if (tracerNPP(i,j) < 0 .and. nppveg(i,j) > 0.) print*,'Mismatch!',j,tracerNPP(i,j),nppveg(i,j)
+
         end if
+
+      end do ! loop 280
+    end do ! loop 270
 
         !> Now that we know maintenance respiration from leaf, stem, and root
         !! and gpp, we can find growth respiration for each vegetation type
-        call growthRespiration(i,j,sort,useTracer,nppveg(i,j),tracerNPP(i,j),&
-                              rgveg(i,j),tracerRG)
+        if (useTracer /= 'None') then 
+          call growthRespiration(il1,il2,sort,useTracer,nppveg,rgveg,tracerNPP,tracerRG)
+        else 
+          call growthRespiration(il1,il2,sort,useTracer,nppveg,rgveg)
+        end if 
 
+    do j = 1,icc
+      do i = il1,il2
+        ! Now update the NPP for the costs of growth respiration
         nppveg(i,j) = nppveg(i,j) - rgveg(i,j)
+        if (useTracer /= 'None') tracerNPP(i,j) =  tracerNPP(i,j) - tracerRG(i,j)  
 
-        if (useTracer /= 'None') tracerNPP(i,j) =  tracerGPP(i,j) - tracerRG  
-        
         !> Calculate grid/tile-averaged rates of rm, rg, npp, and gpp
         rml(i) = rml(i) + fcancmx(i,j) * rmlveg(i,j)
         rms(i) = rms(i) + fcancmx(i,j) * rmsveg(i,j)
@@ -1432,8 +1442,8 @@ contains
         autores(i) = rg(i) + rm(i)
         autoresveg(i,j) = rmveg(i,j) + rgveg(i,j)
 
-      end do ! loop 280
-    end do ! loop 270
+      end do 
+    end do
 
     !
     !>    Add moss GPP and rml to the grid/tile average C fluxes

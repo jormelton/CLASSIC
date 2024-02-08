@@ -184,7 +184,7 @@ contains
 
     !these are the switched
     logical, intent(in) :: Ncycle_on
-    integer, intent(in) :: useTracer
+    character(6), intent(in) :: useTracer
 
     !declare input variables that control the subroutine
     integer, intent(in), dimension(nlat,nmos) :: controlVector !< the control vector specified in the initializtion file
@@ -554,7 +554,7 @@ contains
     flhrlossrow = flhrloss_nsrow + flhrloss_srow
 
     !> if tracers are on we also copy all the related variables 
-    if (useTracer > 0) then
+    if (useTracer /= 'None') then
         tracerGLeafMassrot = weightedAvg3d(tracerGLeafMassrot,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
         tracerBLeafMassrot = weightedAvg3d(tracerBLeafMassrot,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
         tracerStemMassrot = weightedAvg3d(tracerStemMassrot,icc,nlat,nmos,outputIndex,headTile,inputLength,inputIndex,FAREROT,mode)
@@ -683,7 +683,7 @@ contains
 
     !these are the switches
     logical, intent(in) :: Ncycle_on
-    integer, intent(in) :: useTracer
+    character(6), intent(in) :: useTracer
 
     !setup the intputs for class state vars
     real, intent(inout), dimension(nlat,nmos,ignd) :: DLZWROT !< Permeable thickness of soil layer [m]

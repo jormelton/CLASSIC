@@ -12,6 +12,7 @@ module tracerModule
   public :: decay14C
   public :: fractionate13C
   public :: convertTracerUnits
+  public :: convertTracerOutput_Scalar
   public :: convertTracerOutput
   public :: checkTracerBalance
 
@@ -166,8 +167,16 @@ contains
     tracerSoilCMass   => tracer%soilCMassgat,           & !< real(:,:,:): Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$  
     tracerMossCMass   => tracer%mossCMassgat,           & !< real(:): Tracer mass in moss biomass, 14C: \f$ng ^{14}C/m^2\f$  
     tracerMossLitrMass => tracer%mossLitrMassgat,       & !< real(:): Tracer mass in moss litter, 14C: \f$ng ^{14}C/m^2\f$  
-    spinfast          => c_switch%spinfast              & !< integer: Set this to a higher number up to 10 to spin up 
+    spinfast          => c_switch%spinfast,              & !< integer: Set this to a higher number up to 10 to spin up 
                                                           !! soil carbon pool faster
+    gleafmas          => vgat%gleafmas,                 & !< real(:,:): Green leaf mass for each of the CTEM PFTs, \f$kg c/m^2\f$
+    bleafmas          => vgat%bleafmas,                 & !< real(:,:): Brown leaf mass for each of the CTEM PFTs, \f$kg c/m^2\f$
+    stemmass          => vgat%stemmass,                 & !< real(:,:): Stem mass for each of the CTEM PFTs, \f$kg c/m^2\f$
+    rootmass          => vgat%rootmass,                 & !< real(:,:): Root mass for each of the CTEM PFTs, \f$kg c/m^2\f$
+    litrmass          => vgat%litrmass,                 & !< real(:,:,:): Litter for each of the CTEM PFTs, \f$kg c/m^2\f$
+    soilcmas          => vgat%soilcmas,                 & !< real(:,:,:): Soil C mass for each of the CTEM PFTs, \f$kg c/m^2\f$
+    Cmossmas          => vgat%Cmossmas,                 & !< real(:): Moss live C mass, \f$kg c/m^2\f$
+    litrmsmoss        => vgat%litrmsmoss                & !< real(:): Green leaf mass for each of the CTEM PFTs, \f$kg c/m^2\f$
     )
     !----------
     ! begin calculations
@@ -180,12 +189,18 @@ contains
       else 
         tracerMossCMass(i) = 0.
       end if 
+    
+      ! If there is too little 14C, compared to the amount of total C (i.e. Delta 14C <= -1000), then
+      ! set the 14C pool to zero.    
+      if (convertTracerOutput_Scalar(tracerMossCMass(i),Cmossmas(i)) <= -1000.) tracerMossCMass(i) = 0.  
 
       if (tracerMossLitrMass(i) > zero) then 
         tracerMossLitrMass(i) = ((tracerMossLitrMass(i) + 1.) * dfac) - 1.
       else 
         tracerMossLitrMass(i) = 0.
       end if 
+
+      if (convertTracerOutput_Scalar(tracerMossLitrMass(i),litrmsmoss(i)) <= -1000.) tracerMossLitrMass(i) = 0.
 
       do j = 1,iccp2
         if (j <= icc) then
@@ -196,11 +211,15 @@ contains
             tracerGLeafMass(i,j) = 0.
           end if 
 
+          if (convertTracerOutput_Scalar(tracerGLeafMass(i,j),gleafmas(i,j)) <= -1000.) tracerGLeafMass(i,j) = 0.
+
           if (tracerBLeafMass(i,j) > zero) then 
             tracerBLeafMass(i,j) = ((tracerBLeafMass(i,j) + 1.) * dfac) - 1.
           else 
             tracerBLeafMass(i,j) = 0.
           end if 
+
+          if (convertTracerOutput_Scalar(tracerBLeafMass(i,j),bleafmas(i,j)) <= -1000.) tracerBLeafMass(i,j) = 0.
 
           if (tracerStemMass(i,j) > zero) then
             tracerStemMass(i,j) = ((tracerStemMass(i,j) + 1.) * dfac) - 1.
@@ -208,11 +227,16 @@ contains
             tracerStemMass(i,j) = 0.
           end if 
 
+          if (convertTracerOutput_Scalar(tracerStemMass(i,j),stemmass(i,j)) <= -1000.) tracerStemMass(i,j) = 0.
+
           if (tracerRootMass(i,j) > zero) then
             tracerRootMass(i,j) = ((tracerRootMass(i,j) + 1.) * dfac) - 1.
           else 
             tracerRootMass(i,j) = 0.
           end if 
+
+          if (convertTracerOutput_Scalar(tracerRootMass(i,j),rootmass(i,j)) <= -1000.) tracerRootMass(i,j) = 0.
+
         end if
         do k = 1,ignd
           if (tracerLitrMass(i,j,k) > zero) then
@@ -221,6 +245,8 @@ contains
             tracerLitrMass(i,j,k) = 0.
           end if 
 
+          if (convertTracerOutput_Scalar(tracerLitrMass(i,j,k),litrmass(i,j,k)) <= -1000.) tracerLitrMass(i,j,k) = 0.
+
           if (tracerSoilCMass(i,j,k) > zero) then
             do l = 1,spinfast 
               tracerSoilCMass(i,j,k) = ((tracerSoilCMass(i,j,k) + 1.) * dfac) - 1.
@@ -228,10 +254,13 @@ contains
           else 
             tracerSoilCMass(i,j,k) = 0.
           end if 
+
+          if (convertTracerOutput_Scalar(tracerSoilCMass(i,j,k),soilcmas(i,j,k)) <= -1000.) tracerSoilCMass(i,j,k) = 0.
+
         end do
       end do
     end do
-
+ 
     end associate
   end subroutine decay14C
   !! @}
@@ -382,7 +411,7 @@ contains
       ! using the total C pool. A value of -1000 is used when there are no 14C present.
       do k = 1, counter
         if (cPoolVal(k) > 0.) then 
-          convertTracerOutput(k) = ((tracerVal(k) / cPoolVal(k)) - 1.) * 1000. 
+          convertTracerOutput(k) =((tracerVal(k) / cPoolVal(k)) - 1.) * 1000.
         else 
           convertTracerOutput(k) = -1000.
         end if 
@@ -402,6 +431,71 @@ contains
 
     end associate
   end function convertTracerOutput
+  !! @}
+
+    ! -------------------------------------------------------
+  !> \ingroup tracermodule
+  !! @{
+  !> Converts the units of the tracers, depending on the tracer
+  !! being simulated, for scalars
+  !!
+  !! If the tracer is a simple tracer, no conversion of units is needed.
+  !! If the tracer is \f$^{14}C\f$ then we undo the conversion from convertTracerUnits.
+  !!
+  !! @author Joe Melton
+  function convertTracerOutput_Scalar (tracerVal,cPoolVal)
+
+    use ctemStateVars, only : c_switch, tracer
+
+    implicit none
+
+    real      :: convertTracerOutput_Scalar
+    real, intent(in) :: tracerVal   !< Tracer pool
+    real, intent(in) :: cPoolVal    !< Total C pool
+
+    associate( &
+    useTracer         => c_switch%useTracer             & !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                                          !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                                          !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                                          !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                                          !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                                          !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
+    )
+
+    ! ------------------------
+
+
+    select case (useTracer)
+
+    case ('Simple') ! Simple tracer
+
+      ! Simple tracer, no conversion of units needed.
+      convertTracerOutput_Scalar = tracerVal  
+
+    case ('14C') ! 14C
+
+      ! Incoming units are 1E12 * 14C/C ratio so convert back to \Delta ^{14}C
+      ! using the total C pool. A value of -1000 is used when there are no 14C present.
+      if (cPoolVal > 0.) then 
+        convertTracerOutput_Scalar =((tracerVal / cPoolVal) - 1.) * 1000.
+      else 
+        convertTracerOutput_Scalar = -1000.
+      end if 
+
+    case ('13C') ! 13C
+
+      print * ,'convertTracerOutput_Scalar: Error, 13C not implemented (useTracer == 13C used)'
+      call errorHandler('tracer', 2)
+
+    case default
+
+      print * ,'Error,entered convertTracerOutput_Scalar with a non-valid useTracer value', useTracer
+      call errorHandler('tracer',1)
+
+    end select
+
+    end associate
+  end function convertTracerOutput_Scalar
   !! @}
   ! -------------------------------------------------------
   !> \ingroup tracermodule

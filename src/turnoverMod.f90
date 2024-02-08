@@ -333,11 +333,11 @@ contains
               gleafmas(i,m) = 0.0
               gleafmas_ns(i,m) = 0.0
               gleafmas_s(i,m)  = 0.0
-            end if
-
-            if (useTracer /= 'None' .and. tracerGLeafMass(i,m) < 0.) then
-              tracerLeafLitr(i,m) = tracerLeafLitr(i,m) + tracerGLeafMass(i,m)
-              tracerGLeafMass(i,m) = 0.0
+              if (useTracer /= 'None') then
+                ! If the total pools are being reset, enforce this on the tracer.
+                tracerLeafLitr(i,m) = tracerLeafLitr(i,m) + tracerGLeafMass(i,m)
+                tracerGLeafMass(i,m) = 0.0
+              end if 
             end if
 
           case ('Grass')
@@ -348,11 +348,11 @@ contains
             if (bleafmas(i,m) < 0.0) then
               leaflitr(i,m) = leaflitr(i,m) + bleafmas(i,m)
               bleafmas(i,m) = 0.0
-            end if
-
-            if (useTracer /= 'None' .and. tracerBLeafMass(i,m) < 0.) then
-              tracerLeafLitr(i,m) = tracerLeafLitr(i,m) + tracerBLeafMass(i,m)
-              tracerBLeafMass(i,m) = 0.0
+              if (useTracer /= 'None') then
+                ! If the total pools are being reset, enforce this on the tracer.
+                tracerLeafLitr(i,m) = tracerLeafLitr(i,m) + tracerBLeafMass(i,m)
+                tracerBLeafMass(i,m) = 0.0
+              end if
             end if
 
           case default
@@ -381,11 +381,10 @@ contains
           stemmass(i,j) = 0.0
           stemmass_ns(i,j) = 0.0
           stemmass_s(i,j)  = 0.0
-        end if
-
-        if (useTracer /= 'None' .and. tracerStemMass(i,j) < 0.) then
-          tracerStemLitr(i,j) = tracerStemLitr(i,j) + tracerStemMass(i,j)
-          tracerStemMass(i,j) = 0.0
+          if (useTracer /= 'None') then
+            tracerStemLitr(i,j) = tracerStemLitr(i,j) + tracerStemMass(i,j)
+            tracerStemMass(i,j) = 0.0
+          end if
         end if
 
         !rootmass(i,j) = rootmass(i,j) - rootlitr(i,j)
@@ -401,11 +400,10 @@ contains
           rootmass(i,j) = 0.0
           rootmass_ns(i,j) = 0.0
           rootmass_s(i,j)  = 0.0
-        end if
-
-        if (useTracer /= 'None' .and. tracerRootMass(i,j) < 0.) then
-          tracerRootLitr(i,j) = tracerRootLitr(i,j) + tracerRootMass(i,j)
-          tracerRootMass(i,j) = 0.0
+          if (useTracer /= 'None') then
+            tracerRootLitr(i,j) = tracerRootLitr(i,j) + tracerRootMass(i,j)
+            tracerRootMass(i,j) = 0.0
+          end if
         end if
 
       end do ! loop 790
@@ -428,6 +426,7 @@ contains
             if (useTracer /= 'None') tracerLitrMass(i,j,k) = tracerLitrMass(i,j,k) + tracerLeafLitr(i,j) + tracerStemLitr(i,j) &
                                 + tracerRootLitr(i,j) * rmatctem(i,j,k) &
                                 + tracerReproCost(i,j) * deltat / 963.62
+
           else ! the lower soil layers get the roots,in the proportion that they
                ! are in the unfrozen soil column.
             litrmass(i,j,k)=litrmass(i,j,k) + rootlitr(i,j) * rmatctem(i,j,k)

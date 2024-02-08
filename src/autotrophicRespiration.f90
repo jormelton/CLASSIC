@@ -233,15 +233,15 @@ contains
   !! @{
   !> Calculates growth respiration for all PFTs
   !> @author Vivek Arora and Joe Melton
-  subroutine growthRespiration(i,j,sort,useTracer,nppveg,tracerNPP,&
-                                rgveg,tracerRG)
+  subroutine growthRespiration(il1,il2,sort,useTracer,nppveg,rgveg, &
+                                tracerNPP,tracerRG)
 
     use classicParams,     only : icc,grescoef,zero
 
     implicit none
 
-    integer, intent(in) :: i        !< ilg position
-    integer, intent(in) :: j        !< pft
+    integer, intent(in) :: il1        !< ilg position
+    integer, intent(in) :: il2        !< pft
     integer, intent(in) :: sort(:)  !< index for correspondence between biogeochem pfts and the number of values in parameters vectors in run params file.   
     character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
                                     !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
@@ -249,18 +249,24 @@ contains
                                     !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
                                     !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
                                     !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.   
-    real, intent(in) :: nppveg      !< NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(in) :: tracerNPP   !< tracer NPP for individual pfts, (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
-    real, intent(out) :: tracerRG   !< Tracer growth respiration (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
-    real, intent(out) :: rgveg      !< PFT level growth respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in) :: nppveg(:,:)                !< NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real, intent(out) :: rgveg(:,:)                !< PFT level growth respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in), optional :: tracerNPP(:,:)   !< tracer NPP for individual pfts, (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real, intent(out), optional :: tracerRG(:,:)   !< Tracer growth respiration (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
   
-    if (nppveg > zero) then
-      rgveg = grescoef(sort(j)) * nppveg 
-      if (useTracer /= 'None') tracerRG = grescoef(sort(j)) * tracerNPP
-    else
-      rgveg = 0.0
-      if (useTracer /= 'None') tracerRG = 0.
-    end if
+    integer :: i,j ! counters
+
+    do i = il1,il2
+      do j = 1, icc 
+        if (nppveg(i,j) > zero) then
+          rgveg(i,j) = grescoef(sort(j)) * nppveg(i,j)
+          if (useTracer /= 'None') tracerRG(i,j) = grescoef(sort(j)) * tracerNPP(i,j)
+        else
+          rgveg(i,j) = 0.0
+          if (useTracer /= 'None') tracerRG(i,j) = 0.
+        end if
+      end do
+    end do
   
   end subroutine growthRespiration
   !! @}
