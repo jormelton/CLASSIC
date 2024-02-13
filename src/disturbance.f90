@@ -293,7 +293,8 @@ contains
 
     real :: barefrac(ilg)         !< bare fraction of each grid cell
     real :: litterTemp(ilg,icc) !< temporary total per pft/per tile litter mass for calculation purposes
-
+    real :: tracerlitterTemp(ilg,icc) !< temporary total per pft/per tile tracer litter mass for calculation purposes
+    
     associate( &
     Ncycle_on => c_switch%Ncycle_on                     & !< logical: true if nitrogen cycle is on. 
     )
@@ -795,13 +796,10 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
           if (useTracer /= 'None') tracer_rtcaemls(i,j) = frco2rt(n)  * tracerRootMass(i,j) * fractionPFTburned
           rtcaemls_ns(i,j) = frco2rt(n)  * rootmass_ns(i,j) * fractionPFTburned
           rtcaemls_s(i,j)  = frco2rt(n)  * rootmass_s(i,j)  * fractionPFTburned
-
           ltrcemls(i,j)= frltrbrn(n) * sum(litrmass(i,j,:)) * fractionPFTburned
           if (useTracer /= 'None') tracer_ltrcemls(i,j)= frltrbrn(n) * &
                                            sum(tracerLitrMass(i,j,:)) * fractionPFTburned
-
-        if (useTracer /= 'None') tracer_ltrcemls(i,j)=ltrcemls(i,j)
-
+         
           if (Ncycle_on) then
               nglfltrdt(i,j)   = frltrglf(n) * ngleafmas(i,j)   * fractionPFTburned
               nglfltrdt_ns(i,j)= frltrglf(n) * ngleafmas_ns(i,j)* fractionPFTburned
@@ -861,11 +859,14 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
           end if
 
           if (useTracer /= 'None') then
-            if (litterTemp(i,j) > 0.) then
+            tracerlitterTemp = sum(tracerLitrMass(i,j,:))
+            if (tracerlitterTemp(i,j) > 0.) then
+           
               tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_glfltrdt(i,j) + &
                                       tracer_blfltrdt(i,j) + tracer_stemltdt(i,j) + &
                                       tracer_rootltdt(i,j) * rmatctem(i,j,1) - &
-                                      tracer_ltrcemls(i,j) * (litrmass(i,j,1)/litterTemp(i,j))
+                                      tracer_ltrcemls(i,j) * (tracerLitrMass(i,j,1)/tracerlitterTemp(i,j))
+
             else 
               tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_glfltrdt(i,j) + &
                                       tracer_blfltrdt(i,j) + tracer_stemltdt(i,j) + &
@@ -875,14 +876,15 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
 
           do k = 2,ignd
             if(litterTemp(i,j) > 0.0) then
-              litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k) - ltrcemls(i,j) * (litrmass(i,j,k)/litterTemp(i,j))
+              litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k) - &
+                                   ltrcemls(i,j) * (litrmass(i,j,k)/litterTemp(i,j))
             else
               litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k)
             end if
             if (useTracer /= 'None') then
-              if (litterTemp(i,j) > 0.) then
+              if (tracerlitterTemp(i,j) > 0.) then
                 tracerLitrMass(i,j,k) = tracerLitrMass(i,j,k) + tracer_rootltdt(i,j) * rmatctem(i,j,k) - &
-                                      tracer_ltrcemls(i,j) * (litrmass(i,j,k)/litterTemp(i,j))
+                                      tracer_ltrcemls(i,j) * (tracerLitrMass(i,j,k)/tracerlitterTemp(i,j))
               else 
                 tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_rootltdt(i,j) * rmatctem(i,j,k) 
               end if 
