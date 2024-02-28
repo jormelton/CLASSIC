@@ -1160,7 +1160,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                             TSTEP, TVIRTS, EVBETA, Q0SAT, RESID, &
                             DCFLXM, CFLUXM, WZERO, TRTOPG, AC, BC, &
                             LZZ0, LZZ0T, FM, FH, ITER, NITER, JEVAP, KF, &
-                            mossPresent, co2conc, pressg, coszs, Cmossmas, dmoss, &
+                            mossPresent, co2conc, pressg, Cmossmas, dmoss, &
                             angsmoss, rmlgsmoss, iday, DAYL, pdd, RSOIL)
     !
     call snowTempUpdate(GSNOWG, TSNOGS, WSNOGS, RHOSGS, QMELTG, & ! Formerly TSPOST
@@ -1519,7 +1519,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                             TSTEP, TVIRTS, EVBETA, Q0SAT, RESID, &
                             DCFLXM, CFLUXM, WZERO, TRTOPG, AC, BC, &
                             LZZ0, LZZ0T, FM, FH, ITER, NITER, JEVAP, KF, &
-                            mossPresent, co2conc, pressg, coszs, Cmossmas, dmoss, &
+                            mossPresent, co2conc, pressg, Cmossmas, dmoss, &
                             angmoss, rmlgmoss, iday, DAYL, pdd, RSOIL)
     !
     call soilHeatFluxCleanup(TBARG, G12G, G23G, TPONDG, GZEROG, QFREZG, GCONST, & ! Formerly TNPOST
