@@ -839,6 +839,8 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
                nuptakeveg_nh4, nuptakeveg_no3, ndemandmoss_npp) ! Out
 
   !> **K.** Call the plant N allocation subroutine
+  !! The N contribution to moss from their symbiotic cyanobacteria is calculated
+  !! here and added to the moss N pool.
   call nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, & ! In
                  lfthrs, radj, iday, ntchlveg, ntchsveg, ntchrveg, & ! In
                  tltrleaf, ndemandveg_l_npp, ndemandmoss_npp, & ! In
@@ -846,7 +848,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
                  nuptakeveg_nh4, nuptakeveg_no3, depToMoss, & ! In
                  gleafmas, rootmass_ns, mossPresent, Cmossmas, & ! In
                  re_alloc_sr2l, leafns2s, stemns2s, rootns2s, tbar, isand, & ! In
-                 ngleafmas, ngleafmas_ns, ngleafmas_s, & ! In/Out
+                 ngleafmas, ngleafmas_ns, ngleafmas_s, Nmossmas, & ! In/Out
                  nstemmass, nstemmass_ns, nstemmass_s, nrootmass, nrootmass_ns, & ! In/Out
                  nrootmass_s, nleafns2sveg, nstemns2sveg, nrootns2sveg, & ! In/Out
                  nntchveg_l, nntchveg_s, nntchveg_r, nallocveg_l, nallocveg_s, & ! Out

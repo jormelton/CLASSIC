@@ -2017,7 +2017,7 @@ contains
         latloc = projLatInd
       end if
 
-      if (fertilizeron .and. transientFER) then
+      if (fertilizeron .and. transientFER) then ! Get each years value
 
         ! Find the requested years in the file.
         arrindex = fndloc(fileTime,real(readMetStartYear,kind=r8),1)
@@ -2042,7 +2042,7 @@ contains
         allocate(FERTime(ntimes))
         FERTime = int(fileTime(arrindex:arrindex2))
 
-      else
+      else if (fertilizeron .and. .not. transientFER) then ! Get one year's value
 
         ! Find the requested year in the file.
         arrindex = fndloc(fileTime,real(fixedYearFER,kind=r8),1)
@@ -2051,6 +2051,11 @@ contains
         i = 1 ! offline nlat is always 1 so just set
         nfertilrow(:,i) = ncGet1DVar(ferid, trim(ferVarName), start = [lonloc,latloc,arrindex], count = [1,1,1])
         
+      else if (.not. fertilizeron) then ! No fertilizer applied.
+        
+        i = 1 ! offline nlat is always 1 so just set
+        nfertilrow(:,i) = 0.
+
       end if
 
     case ('DEP') ! Nitrogen Deposition
@@ -2072,7 +2077,7 @@ contains
         latloc = projLatInd
       end if
 
-      if (depositionon .and. transientDEP) then
+      if (depositionon .and. transientDEP) then ! reads in differing values each year
 
         ! Find the requested years in the file.
         arrindex = fndloc(fileTime,real(readMetStartYear,kind=r8),1)
@@ -2097,7 +2102,7 @@ contains
         allocate(DEPTime(ntimes))
         DEPTime = int(fileTime(arrindex:arrindex2))
 
-      else
+      else if (depositionon .and. .not. transientDEP) then ! reads in set year
 
         ! Find the requested year in the file.
         arrindex = fndloc(fileTime,real(fixedYearDEP,kind=r8),1)
@@ -2105,6 +2110,11 @@ contains
         ! We read in only the suggested year
         i = 1 ! offline nlat is always 1 so just set
         ndepositrow(:,i) = ncGet1DVar(depid, trim(depVarName), start = [lonloc,latloc,arrindex], count = [1,1,1])
+      
+      else if (.not. depositionon) then ! deposition is off.
+
+        i = 1 ! offline nlat is always 1 so just set
+        ndepositrow(:,i) = 0
 
       end if
 

@@ -12,9 +12,9 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg,  & ! In
                      gleafmas, rootmass_ns, mossPresent, Cmossmas, & ! In
                      re_alloc_sr2l, leafns2s, & ! In
                      stemns2s, rootns2s, tbar, isand, & ! In
-                     ngleafmas, ngleafmas_ns, ngleafmas_s, nstemmass, nstemmass_ns, & ! In/Out
-                     nstemmass_s, nrootmass, nrootmass_ns, nrootmass_s, nleafns2sveg, & ! In/Out
-                     nstemns2sveg, nrootns2sveg, & ! In/Out
+                     ngleafmas, ngleafmas_ns, ngleafmas_s, Nmossmas, & ! In/Out
+                     nstemmass, nstemmass_ns, nstemmass_s, nrootmass, nrootmass_ns, & ! In/Out
+                     nrootmass_s, nleafns2sveg, nstemns2sveg, nrootns2sveg, & ! In/Out
                      nntchveg_l, nntchveg_s, nntchveg_r, nallocveg_l, nallocveg_s, & ! Out
                      nallocveg_r, nresorpedveg_s, nresorpedveg_r, nre_allocveg_s2l, & ! Out
                      nre_allocveg_r2l, bnf_nat, bnf_ant, bnf_moss, nstress) ! Out
@@ -72,6 +72,7 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg,  & ! In
   real,intent(inout),dimension(ilg,icc) :: nleafns2sveg      !< nitrogen flux from non-structural to structural leaf nitrogen, \f$g N m^{-2} day^{-1}\f$
   real,intent(inout),dimension(ilg,icc) :: nstemns2sveg      !< nitrogen flux from non-structural to structural stem nitrogen, \f$g N m^{-2} day^{-1}\f$
   real,intent(inout),dimension(ilg,icc) :: nrootns2sveg      !< nitrogen flux from non-structural to structural root nitrogen, \f$g N m^{-2} day^{-1}\f$
+  real,intent(inout), dimension(ilg) :: Nmossmas           !< moss biomass N pool, \f$g N/m^2\f$
 
   real,intent(out),dimension(ilg,icc) :: nallocveg_l         !< nitrogen allocation to leaf for each PFT, \f$g N m^{-2} day^{-1}\f$
   real,intent(out),dimension(ilg,icc) :: nallocveg_s         !< nitrogen allocation to stem for each PFT, \f$g N m^{-2} day^{-1}\f$
@@ -245,7 +246,11 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg,  & ! In
             call errorHandler('nallocate', -3)      
          end if 
          ! Same here, this is just something to make sure it compiles!
-         if(C_cost_mossBNF > 0.) bnf_moss(i) = min(bnf_moss(i),0.1*1000.*Cmossmas(i)/C_cost_mossBNF)
+         if(C_cost_mossBNF > 0.) bnf_moss(i) = max(0., min(bnf_moss(i),0.1*1000.*Cmossmas(i)/C_cost_mossBNF))
+
+         ! Now we add the bnf_moss to the moss N pool
+         Nmossmas(i) = Nmossmas(i) + bnf_moss(i)
+
       end if 
    end do 
 
