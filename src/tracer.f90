@@ -68,7 +68,7 @@ contains
     integer, intent(in) :: ilg !< number of grid cells in this latitude band.
 
     real, intent(out) :: tracerValue(ilg) !< Temporary variable containing the tracer CO2 value to be used. (14C: $f1E12 ^{14}C/C\$f)
-    real, intent(in) :: tracerCO2(:)      !< Tracer CO2 value read in from tracerCO2File, (simple: ppm, 14C: $f\Delta ^{14}C\$f)
+    real, intent(in) :: tracerCO2(:)      !< Tracer CO2 value read in from tracerCO2File, (simple: ppm, 14C: $f1E12 ^{14}C/C\$f)
 
     ! Local
     integer :: i, j, k

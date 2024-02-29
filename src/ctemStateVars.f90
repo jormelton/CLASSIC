@@ -1555,6 +1555,9 @@ module ctemStateVars
     real, dimension(nlat,nmos) :: tileAge_yr !<
     real, dimension(nlat,nmos,icc) :: smfuncveg_yr !<
     real, dimension(nlat,nmos,icc) :: veghght_yr   !<
+    real, dimension(nlat,nmos,icc) :: tracerGLeafMass_yr    !<
+    real, dimension(nlat,nmos,icc) :: tracerStemMass_yr    !<
+    real, dimension(nlat,nmos,icc) :: tracerRootMass_yr    !<
 
     ! allocated with nlat, nmos, iccp2, ignd:
     real, dimension(nlat,nmos,iccp2,ignd) :: litrmass_yr !<
@@ -1639,6 +1642,9 @@ module ctemStateVars
     real, dimension(nlat) :: rootmass_yr_g !<
     real, dimension(nlat) :: rootmass_NS_yr_g  !<
     real, dimension(nlat) :: rootmasss_yr_g   !<
+    real, dimension(nlat) :: tracerGLeafMass_yr_g    !<
+    real, dimension(nlat) :: tracerStemMass_yr_g    !<
+    real, dimension(nlat) :: tracerRootMass_yr_g    !<
     real, dimension(nlat) :: nh4_mass_yr_g    !<
     real, dimension(nlat) :: no3_mass_yr_g    !<
     real, dimension(nlat) :: ngleafmas_yr_g   !<
@@ -1793,6 +1799,9 @@ module ctemStateVars
     real, dimension(nlat,nmos) :: rootmass_yr_t !<
     real, dimension(nlat,nmos) :: rootmass_NS_yr_t !<
     real, dimension(nlat,nmos) :: rootmasss_yr_t  !<
+    real, dimension(nlat,nmos) :: tracerGLeafMass_yr_t    !<
+    real, dimension(nlat,nmos) :: tracerStemMass_yr_t    !<
+    real, dimension(nlat,nmos) :: tracerRootMass_yr_t    !<
     real, dimension(nlat,nmos) :: npp_yr_t      !<
     real, dimension(nlat,nmos) :: gpp_yr_t      !<
     real, dimension(nlat,nmos) :: vcmax0_yr_t     !<
@@ -2722,6 +2731,9 @@ contains
       ctem_grd_yr%rootmass_yr_g(i) = 0.0
       ctem_grd_yr%rootmass_NS_yr_g(i) = 0.0
       ctem_grd_yr%rootmasss_yr_g(i) = 0.0
+      ctem_grd_yr%tracerGLeafMass_yr_g(i) = 0.0
+      ctem_grd_yr%tracerStemMass_yr_g(i) = 0.0
+      ctem_grd_yr%tracerRootMass_yr_g(i) = 0.0
       ctem_grd_yr%litrmass_yr_g(i,1:ignd)=0.0
       ctem_grd_yr%soilcmas_yr_g(i,1:ignd)=0.0
       ctem_grd_yr%litres_yr_g(i,1:ignd)=0.0
@@ -2863,6 +2875,9 @@ contains
         ctem_tile_yr%rootmass_yr_t(i,m) = 0.0
         ctem_tile_yr%rootmass_NS_yr_t(i,m) = 0.0
         ctem_tile_yr%rootmasss_yr_t(i,m) = 0.0
+        ctem_tile_yr%tracerGLeafMass_yr_t(i,m) = 0.0
+        ctem_tile_yr%tracerStemMass_yr_t(i,m) = 0.0
+        ctem_tile_yr%tracerRootMass_yr_t(i,m) = 0.0
         ctem_tile_yr%litrmass_yr_t(i,m,1:ignd)=0.0
         ctem_tile_yr%soilcmas_yr_t(i,m,1:ignd)=0.0
         ctem_tile_yr%litres_yr_t(i,m,1:ignd)=0.0
@@ -3004,6 +3019,9 @@ contains
           ctem_yr%rootmass_yr(i,m,j) = 0.0
           ctem_yr%rootmass_NS_yr(i,m,j) = 0.0
           ctem_yr%rootmasss_yr(i,m,j) = 0.0
+          ctem_yr%tracerGLeafMass_yr(i,m,j) = 0.0
+          ctem_yr%tracerStemMass_yr(i,m,j) = 0.0
+          ctem_yr%tracerRootMass_yr(i,m,j) = 0.0
           ctem_yr%litrmass_yr(i,m,j,1:ignd)=0.0
           ctem_yr%soilcmas_yr(i,m,j,1:ignd)=0.0
           ctem_yr%litres_yr(i,m,j,1:ignd)=0.0

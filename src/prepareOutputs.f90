@@ -2968,7 +2968,7 @@ contains
                                resetMonthEnd, ctem_mo, tracer
     use classicParams,  only : icc, iccp1, nmon, mmday, monthend, monthdays, iccp2, ignd, convertkgN, convertg2kg, convertkgC
     use outputManager,  only : writeOutput1D, consecDays
-    use tracerModule, only : convertTracerOutput
+    use tracerModule, only : convertTracerOutput, convertTracerOutput_Scalar
 
     implicit none
 
@@ -3895,6 +3895,7 @@ contains
               end if 
             end do
             if (useTracer /= 'None') then 
+             ! if (j==5 .or. j==9) print*,j,tracerGLeafMass_mo(i,m,j),gleafmas_mo(i,m,j),convertTracerOutput_Scalar(tracerGLeafMass_mo(i,m,j),gleafmas_mo(i,m,j))
               tracerGLeafMass_mo_t(i,m) = tracerGLeafMass_mo_t(i,m) + tracerGLeafMass_mo(i,m,j) * fcancmxrow(i,m,j)
               tracerStemMass_mo_t(i,m) = tracerStemMass_mo_t(i,m) + tracerStemMass_mo(i,m,j) * fcancmxrow(i,m,j)
               tracerRootMass_mo_t(i,m) = tracerRootMass_mo_t(i,m) + tracerRootMass_mo(i,m,j) * fcancmxrow(i,m,j)
@@ -4756,7 +4757,7 @@ contains
                                resetYearEnd, vgat, tracer
     use classicParams,  only : icc, iccp1, iccp2, ignd, nlat, nmos, convertkgN, convertg2kg
     use outputManager,  only : writeOutput1D, consecDays
-    use tracerModule, only : convertTracerOutput
+    use tracerModule, only : convertTracerOutput,convertTracerOutput_Scalar
 
     implicit none
 
@@ -4837,6 +4838,9 @@ contains
     rootmass_yr         =>ctem_yr%rootmass_yr,                     & !< real, dimension(:,:,:) :
     rootmass_NS_yr       =>ctem_yr%rootmass_NS_yr,                 & !< real, dimension(:,:,:) :
     rootmasss_yr        =>ctem_yr%rootmasss_yr,                    & !< real, dimension(:,:,:) :
+    tracerGLeafMass_yr  =>ctem_yr%tracerGLeafMass_yr,              & !< real, dimension(:,:,:) :
+    tracerStemMass_yr   =>ctem_yr%tracerStemMass_yr,              & !< real, dimension(:,:,:) :
+    tracerRootMass_yr   =>ctem_yr%tracerRootMass_yr,               & !< real, dimension(:,:,:) :
     cc_yr               =>ctem_yr%cc_yr,                           & !< real, dimension(:,:) :
     mm_yr               =>ctem_yr%mm_yr,                           & !< real, dimension(:,:) :
     npp_yr              =>ctem_yr%npp_yr,                          & !< real, dimension(:,:,:) :
@@ -4959,6 +4963,9 @@ contains
     rootmass_yr_t         =>ctem_tile_yr%rootmass_yr_t,            & !< real, dimension(:,:) :
     rootmass_NS_yr_t       =>ctem_tile_yr%rootmass_NS_yr_t,        & !< real, dimension(:,:) :
     rootmasss_yr_t        =>ctem_tile_yr%rootmasss_yr_t,           & !< real, dimension(:,:) :
+    tracerGLeafMass_yr_t  =>ctem_tile_yr%tracerGLeafMass_yr_t,      & !< real, dimension(:,:) :
+    tracerStemMass_yr_t   =>ctem_tile_yr%tracerStemMass_yr_t,      & !< real, dimension(:,:) :
+    tracerRootMass_yr_t   =>ctem_tile_yr%tracerRootMass_yr_t,       & !< real, dimension(:,:) :
     npp_yr_t              =>ctem_tile_yr%npp_yr_t,                 & !< real, dimension(:,:) :
     gpp_yr_t              =>ctem_tile_yr%gpp_yr_t,                 & !< real, dimension(:,:) :
     vcmax0_yr_t           =>ctem_tile_yr%vcmax0_yr_t,              & !< real, dimension(:,:) :
@@ -5246,6 +5253,9 @@ contains
     c2n_wp_yr_g           =>ctem_grd_yr%c2n_wp_yr_g,               & !< real, dimension(:) :
     c2n_litr_yr_g         =>ctem_grd_yr%c2n_litr_yr_g,             & !< real, dimension(:) :
     c2n_humus_yr_g        =>ctem_grd_yr%c2n_humus_yr_g,            & !< real, dimension(:) :
+    tracerGLeafMass_yr_g  =>ctem_grd_yr%tracerGLeafMass_yr_g,      & !< real, dimension(:) :
+    tracerStemMass_yr_g  =>ctem_grd_yr%tracerStemMass_yr_g,      & !< real, dimension(:) :
+    tracerRootMass_yr_g  =>ctem_grd_yr%tracerRootMass_yr_g,      & !< real, dimension(:) :
     gleafmas_yr_g         =>ctem_grd_yr%gleafmas_yr_g,             & !< real, dimension(:) :
     gleafmas_NS_yr_g       =>ctem_grd_yr%gleafmas_NS_yr_g,         & !< real, dimension(:) :
     gleafmass_yr_g        =>ctem_grd_yr%gleafmass_yr_g,            & !< real, dimension(:) :
@@ -5571,6 +5581,11 @@ contains
           veghght_yr(i,m,j) = veghghtrow(i,m,j)
           vgbiomas_yr(i,m,j) = vgbiomas_vegrow(i,m,j)
           totcmass_yr(i,m,j) = vgbiomas_yr(i,m,j)
+          if (useTracer /= 'None') then 
+            tracerGLeafMass_yr(i,m,j) = tracerGLeafMassrot(i,m,j)
+            tracerStemMass_yr(i,m,j) = tracerStemMassrot(i,m,j)
+            tracerRootMass_yr(i,m,j) = tracerRootMassrot(i,m,j)
+          end if 
           do k = 1,ignd
             litrmass_yr(i,m,j,k) = litrmassrow(i,m,j,k)
             soilcmas_yr(i,m,j,k) = soilcmasrow(i,m,j,k)
@@ -5650,6 +5665,11 @@ contains
           rootmass_NS_yr_t(i,m) = rootmass_NS_yr_t(i,m) + rootmass_NS_yr(i,m,j) * fcancmxrow(i,m,j)
           rootmasss_yr_t(i,m) = rootmasss_yr_t(i,m) + rootmasss_yr(i,m,j) * fcancmxrow(i,m,j)
 
+          if (useTracer /= 'None') then
+            tracerGLeafMass_yr_t(i,m) = tracerGLeafMass_yr_t(i,m) + tracerGLeafMass_yr(i,m,j) * fcancmxrow(i,m,j)
+            tracerStemMass_yr_t(i,m) = tracerStemMass_yr_t(i,m) + tracerStemMass_yr(i,m,j) * fcancmxrow(i,m,j)
+            tracerRootMass_yr_t(i,m) = tracerRootMass_yr_t(i,m) + tracerRootMass_yr(i,m,j) * fcancmxrow(i,m,j)
+          end if 
           if (Ncycle_on) then
             nh4_mass_yr_t(i,m) = nh4_mass_yr_t(i,m) + nh4_mass_yr(i,m,j) * fcancmxrow(i,m,j)
             no3_mass_yr_t(i,m) = no3_mass_yr_t(i,m) + no3_mass_yr(i,m,j) * fcancmxrow(i,m,j)
@@ -5851,6 +5871,11 @@ contains
         rootmass_yr_g(i) = rootmass_yr_g(i) + rootmass_yr_t(i,m) * FAREROT(i,m)
         rootmass_NS_yr_g(i) = rootmass_NS_yr_g(i) + rootmass_NS_yr_t(i,m) * FAREROT(i,m)
         rootmasss_yr_g(i) = rootmasss_yr_g(i) + rootmasss_yr_t(i,m) * FAREROT(i,m)
+        if (useTracer /= 'None') then
+          tracerGLeafMass_yr_g(i) = tracerGLeafMass_yr_g(i) + tracerGLeafMass_yr_t(i,m) * FAREROT(i,m)
+          tracerStemMass_yr_g(i) = tracerStemMass_yr_g(i) + tracerStemMass_yr_t(i,m) * FAREROT(i,m)
+          tracerRootMass_yr_g(i) = tracerRootMass_yr_g(i) + tracerRootMass_yr_t(i,m) * FAREROT(i,m)
+        end if 
         do k = 1,ignd
           litrmass_yr_g(i,k) = litrmass_yr_g(i,k) + litrmass_yr_t(i,m,k) * FAREROT(i,m)
           soilcmas_yr_g(i,k) = soilcmas_yr_g(i,k) + soilcmas_yr_t(i,m,k) * FAREROT(i,m)
@@ -6112,11 +6137,16 @@ contains
 
       if (useTracer /= 'None') then
         ! The tracer units are converted, if necessary, to allow easier comparison with observations.
-        !call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerGLeafMass' ,timeStamp,'cLeafTracer',[tracerGLeafMassrot(i,m,:)])
-        !call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerStemMass' ,timeStamp,'cStemTracer',[tracerStemMassrot(i,m,:)])
-        !call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerRootMass' ,timeStamp,'cRootTracer',[tracerRootMassrot(i,m,:)])        
-        call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerLitrMass_yr' ,timeStamp,'cLitterTracer',[convertTracerOutput(tracerLitrMass_yr_g(i,:),litrmass_yr_g(i,:))])
-        call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerSoilCMass_yr' ,timeStamp,'cSoilTracer',[convertTracerOutput(tracerSoilCMass_yr_g(i,:),soilcmas_yr_g(i,:))])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerGLeafMass_yr_g' ,&
+            timeStamp,'cLeafTracer',[convertTracerOutput_Scalar(tracerGLeafMass_yr_g(i),gleafmas_yr_g(i))])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerStemMass_yr_g' ,&
+            timeStamp,'cStemTracer',[convertTracerOutput_Scalar(tracerStemMass_yr_g(i),stemmass_yr_g(i))])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerRootMass_yr_g' ,&
+            timeStamp,'cRootTracer',[convertTracerOutput_Scalar(tracerRootMass_yr_g(i),rootmass_yr_g(i))])        
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerLitrMass_yr' ,&
+            timeStamp,'cLitterTracer',[convertTracerOutput(tracerLitrMass_yr_g(i,:),litrmass_yr_g(i,:))])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'tracerSoilCMass_yr' ,&
+            timeStamp,'cSoilTracer',[convertTracerOutput(tracerSoilCMass_yr_g(i,:),soilcmas_yr_g(i,:))])
       end if
 
       ! Make the bulk litter and soil C pool and respiration temporary variables:
