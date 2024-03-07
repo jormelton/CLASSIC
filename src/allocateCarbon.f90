@@ -954,8 +954,8 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
                 ! empty tracer pools. 
                 ! If we originally had any tracer, then check for proportional change
                 chg = abs((tracerGLeafMass(i,j)/ temp) - (gleafmas(i,j) / oldvalleaf))
-                if (chg > zero) then 
-                  ! Recale the tracer by the amount that the total C pools were 
+                if (chg > 1.E-3) then ! limit is 0.1%
+                  ! Rescale the tracer by the amount that the total C pools were 
                   ! adjusted due to the NS/S changes.
                   tracerGLeafMass(i,j) = temp  *  gleafmas(i,j) / oldvalleaf
                 end if
@@ -978,8 +978,8 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
                 ! empty tracer pools. 
                 ! If we originally had any tracer, then check for proportional change
                 chg = abs((tracerRootMass(i,j)/ temp) - (rootmass(i,j) / oldvalroot))
-                if (chg > zero) then 
-                  ! Recale the tracer by the amount that the total C pools were 
+                if (chg > 1.E-3) then ! limit is 0.1%
+                  ! Rescale the tracer by the amount that the total C pools were 
                   ! adjusted due to the NS/S changes.
                   tracerRootMass(i,j) = temp  *  rootmass(i,j) / oldvalroot
                 end if
@@ -1002,9 +1002,9 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
                 ! empty tracer pools. 
                 ! If we originally had any tracer, then check for proportional change
                 chg = abs((tracerStemMass(i,j)/ temp) - (stemmass(i,j) / oldvalstem))
-                if (chg > zero) then 
-                  ! Recale the tracer by the amount that the total C pools were 
-                  ! adjusted due to the NS/S changes.
+                if (chg > 1.E-3) then ! limit is 0.1%
+                  !Rescale the tracer by the amount that the total C pools were 
+                  !adjusted due to the NS/S changes. 
                   tracerStemMass(i,j) = temp  *  stemmass(i,j) / oldvalstem
                 end if
               end if 

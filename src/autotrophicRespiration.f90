@@ -187,6 +187,8 @@ contains
           rmsveg(i,j) = stemmass(i,j) * livstmfr(i,j) * q10funcStem &
                         * (bsrtstem(sort(j)) / ldoy)
 
+          !> convert kg c/m2.day -> u mol co2/m2.sec
+          rmsveg(i,j) = rmsveg(i,j) * 963.62
 
           if (useTracer /= 'None') then
             ! If our tracers are present then calculate the tracer flux values,
@@ -195,9 +197,6 @@ contains
                               * (bsrtstem(sort(j)) / ldoy) * 963.62
 
           end if
-
-          !> convert kg c/m2.day -> u mol co2/m2.sec
-          rmsveg(i,j) = rmsveg(i,j) * 963.62
 
           !> root respiration
           if (.not. consq10) then

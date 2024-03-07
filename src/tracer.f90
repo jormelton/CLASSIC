@@ -518,6 +518,7 @@ contains
     integer, intent(in) :: il2 !< other variables: il2=ilg
 
     integer :: i, j, k
+    real :: limit
 
     associate( &
     tracerGLeafMass   => tracer%gLeafMassgat,           & !< real(:,:): Tracer mass in the green leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$  
@@ -554,13 +555,13 @@ contains
       print * ,' *** ^^^ *** ^^^ *** ^^^ *** ^^^ *** ^^^ *** ^^^ '
       call errorHandler('checkTracerBalance', 1)
     end if
-
+    limit = tolrance * 1E-9
     do i = il1,il2
       do j = 1,iccp2
         if (j <= icc) then
 
           ! green leaf mass
-          if (abs(tracerGLeafMass(i,j) - gleafmas_s(i,j) - gleafmas_ns(i,j)) > tolrance) then
+          if (abs(tracerGLeafMass(i,j) - gleafmas_s(i,j) - gleafmas_ns(i,j)) > limit) then
             print * ,'checkTracerBalance: Tracer balance fail for green leaf mass'
             print * ,i,'PFT',j,'tracerGLeafMass',tracerGLeafMass(i,j), &
                     'gleafmas',gleafmas_s(i,j) + gleafmas_ns(i,j)
@@ -568,7 +569,7 @@ contains
           end if
 
           ! brown leaf mass
-          if (abs(tracerBLeafMass(i,j) - bleafmas(i,j)) > tolrance) then
+          if (abs(tracerBLeafMass(i,j) - bleafmas(i,j)) > limit) then
             print * ,'checkTracerBalance: Tracer balance fail for brown leaf mass'
             print * ,i,'PFT',j,'tracerBLeafMass',tracerBLeafMass(i,j), &
                     'bleafmas',bleafmas(i,j)
@@ -576,7 +577,7 @@ contains
           end if
 
           ! stem mass
-          if (abs(tracerStemMass(i,j) - stemmass_s(i,j) - stemmass_ns(i,j)) > tolrance) then
+          if (abs(tracerStemMass(i,j) - stemmass_s(i,j) - stemmass_ns(i,j)) > limit) then
             print * ,'checkTracerBalance: Tracer balance fail for stem mass'
             print * ,i,'PFT',j,'tracerStemMass',tracerStemMass(i,j), &
                     'stemmass',stemmass_s(i,j) + stemmass_ns(i,j)
@@ -584,7 +585,7 @@ contains
           end if
 
           ! root mass
-          if (abs(tracerRootMass(i,j) - rootmass_s(i,j) - rootmass_ns(i,j)) > tolrance) then
+          if (abs(tracerRootMass(i,j) - rootmass_s(i,j) - rootmass_ns(i,j)) > limit) then
             print * ,'checkTracerBalance: Tracer balance fail for root mass'
             print * ,i,'PFT',j,'tracerRootMass',tracerRootMass(i,j), &
                     'rootmass',rootmass_s(i,j) + rootmass_ns(i,j)
@@ -594,14 +595,14 @@ contains
 
         do k = 1,ignd
           ! litter mass
-          if (abs(tracerLitrMass(i,j,k) - litrmass(i,j,k)) > tolrance) then
+          if (abs(tracerLitrMass(i,j,k) - litrmass(i,j,k)) > limit) then
             print*,'checkTracerBalance: Tracer balance fail for litter mass'
             print*,i,'PFT',j,'layer',k,'tracerLitrMass',tracerLitrMass(i,j,k), &
                       'litrmass',litrmass(i,j,k)
             call errorHandler('checkTracerBalance',-1)
           end if
           ! soil C mass
-          if (abs(tracerSoilCMass(i,j,k) - soilcmas(i,j,k)) > tolrance) then
+          if (abs(tracerSoilCMass(i,j,k) - soilcmas(i,j,k)) > limit) then
             print*,'checkTracerBalance: Tracer balance fail for soil C mass'
             print*,i,'PFT',j,'layer',k,'tracerSoilCMass',tracerSoilCMass(i,j,k), &
                       'soilcmas',soilcmas(i,j,k)

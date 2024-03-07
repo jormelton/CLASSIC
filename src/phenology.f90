@@ -1064,14 +1064,14 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
 
           ! Calc how much tracer is moved from the roots to the leaves
           if (rootmass(i,j) > 0.) then 
-            tracerroottoleaf = tracerRootMass(i,j) / oldroot * re_alloc_r2l(i,j) / 1000.
+            tracerroottoleaf = (1. - rootmass(i,j) / oldroot) * tracerRootMass(i,j)
           else 
             tracerroottoleaf = 0.
           end if 
           tracerRootMass(i,j) = tracerRootMass(i,j) - tracerroottoleaf
           ! Now for the stems:
           if (stemmass(i,j) > 0.) then 
-            tracerstemtoleaf = tracerStemMass(i,j) / oldstem * re_alloc_s2l(i,j) / 1000.
+            tracerstemtoleaf = (1. - stemmass(i,j) / oldstem) * tracerStemMass(i,j)
           else 
             tracerstemtoleaf = 0.
           end if 
