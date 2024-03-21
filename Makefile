@@ -129,7 +129,7 @@ else ifeq ($(mode), serial_intel)
 	LFLAGS = -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lcurl
 else ifeq ($(mode), serial_gnu)
 	# Serial gfortran compiler for ECCC systems.
-	COMPILER = gfortran
+	COMPILER = $(COMPILER_PATH)/bin/gfortran
 	ODIR = objectFiles$(label)
 	# Fortran Flags.
 	FFLAGS = -Dwithout_agcm_ -O3 -g $(R8) -ffree-line-length-none -fbacktrace -ffpe-trap=invalid,zero,overflow -fbounds-check -J$(ODIR)
@@ -137,9 +137,9 @@ else ifeq ($(mode), serial_gnu)
 		FFLAGS = -Dwithout_agcm_ -O0 -g $(R8) -ffree-line-length-none -finit-real=snan -fbacktrace -ffpe-trap=invalid,zero,overflow -fbounds-check -J$(ODIR) #-Wall -Wextra
 	endif
 	# Include Flags.
-	IFLAGS = -I/usr/lib64/gfortran/modules
+	IFLAGS = -I$(COMPILER_PATH)/include
 	# Library Flags.
-	LFLAGS = -lnetcdff
+	LFLAGS = -L$(COMPILER_PATH)/lib -lnetcdff -lnetcdf
 else ifeq ($(mode), parallel)
 	# MPI wrapper to the default parallel Fortran compiler.
 	COMPILER = mpif90

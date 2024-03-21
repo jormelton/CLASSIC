@@ -216,6 +216,8 @@ subroutine waterInfiltrateUnsat (WMOVE, TMOVE, LZF, NINF, ZF, TRMDR, R, TR, & ! 
         TMOVE(I,1) = TR(I)
         WMOVE(I,1) = R(I) * TRMDR(I)
         WADD(I) = WMOVE(I,1)
+      else 
+        WADD(I) = 0. ! FLAG temp fix JM Mar 2024
       end if
     end if
   end do ! loop 250
