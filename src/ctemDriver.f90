@@ -1422,8 +1422,8 @@ contains
           !! be coming from the atmosphere. Any extra is taken to increase the respiratory costs in proportion to
           !! their amount of the total tracerRM. We only do this to the root and stem costs as the leaf is 
           !! already pinned to that from the total C pools.
-          if (nppveg(i,j) > 0.) then 
-            if (tracerNPP(i,j) / nppveg(i,j) >  tracerValue(i)) then   
+          if (abs(nppveg(i,j)) > 0.) then 
+            if (tracerNPP(i,j) < 0 .and. nppveg(i,j) > 0. .or. abs(tracerNPP(i,j) / nppveg(i,j)) >  tracerValue(i)) then   
               extratracer = max(0., (tracerNPP(i,j) - nppveg(i,j) * tracerValue(i)))
               tracerNPP(i,j) = nppveg(i,j) * tracerValue(i)
               tracerRespRootStem = rmrTracer(i,j) + rmsTracer(i,j)
@@ -1433,7 +1433,6 @@ contains
               end if 
             end if 
           end if 
-          
           
           if (tracerNPP(i,j) < 0 .and. nppveg(i,j) > 0.) print*,'Mismatch in tracer/total NPP!',j,tracerNPP(i,j),nppveg(i,j)
 

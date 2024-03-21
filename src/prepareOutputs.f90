@@ -3895,7 +3895,6 @@ contains
               end if 
             end do
             if (useTracer /= 'None') then 
-             ! if (j==5 .or. j==9) print*,j,tracerGLeafMass_mo(i,m,j),gleafmas_mo(i,m,j),convertTracerOutput_Scalar(tracerGLeafMass_mo(i,m,j),gleafmas_mo(i,m,j))
               tracerGLeafMass_mo_t(i,m) = tracerGLeafMass_mo_t(i,m) + tracerGLeafMass_mo(i,m,j) * fcancmxrow(i,m,j)
               tracerStemMass_mo_t(i,m) = tracerStemMass_mo_t(i,m) + tracerStemMass_mo(i,m,j) * fcancmxrow(i,m,j)
               tracerRootMass_mo_t(i,m) = tracerRootMass_mo_t(i,m) + tracerRootMass_mo(i,m,j) * fcancmxrow(i,m,j)
