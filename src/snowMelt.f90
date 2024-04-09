@@ -102,6 +102,7 @@ subroutine snowMelt (ZSNOW, TSNOW, QMELT, R, TR, GZERO, RALB, & ! Formrly TMELT
   !! snow pack to 0 C.
   !!
   do I = IL1,IL2 ! loop 100
+  !print *,'1-SM:ZSN=',ZSNOW(I),'QMELT=',QMELT(I)
     if (FI(I) > 0.) then
       if (QMELT(I) > 0. .and. ZSNOW(I) > 0.) then
         HTCS(I) = HTCS(I) - FI(I) * HCPSNO(I) * (TSNOW(I) + TFREZ) * &
@@ -109,6 +110,7 @@ subroutine snowMelt (ZSNOW, TSNOW, QMELT, R, TR, GZERO, RALB, & ! Formrly TMELT
         HADD = QMELT(I) * DELT
         HCONV = (0.0 - TSNOW(I)) * HCPSNO(I) * ZSNOW(I) + &
                 CLHMLT * RHOSNO(I) * ZSNOW(I)
+ ! print *,'2-SM:HADD=',HADD,'HCONV=',HCONV
         if (HADD <= HCONV) then
           ZMELT = HADD / ((0.0 - TSNOW(I)) * HCPSNO(I) + &
                   CLHMLT * RHOSNO(I))
@@ -133,7 +135,7 @@ subroutine snowMelt (ZSNOW, TSNOW, QMELT, R, TR, GZERO, RALB, & ! Formrly TMELT
           WSNOW (I) = 0.0
           HTCS (I) = HTCS(I) - FI(I) * (QMELT(I) - CLHMLT * RMELTS * &
                      RHOW)
-        end if
+       end if
         !>
         !! After the IF block, the diagnostic variable HMFN
         !! describing melting or freezing of water in the snow

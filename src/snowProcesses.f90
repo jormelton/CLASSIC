@@ -10,6 +10,7 @@ module snowProcesses
   ! subroutines contained in this module:
 
   public  :: snowAging            ! Original two-band snow aging scheme
+  public  :: fsnowSL12            ! FSNOW SL12 scheme
   public  :: snowProcessesDriver  ! Handles scheme from CanESM
   public  :: rdsdry
   public  :: rdswet
@@ -187,9 +188,105 @@ contains
     !
     return
   end subroutine snowAging
-  !! @}
-  !> \ingroup snowProcesses_snowProcessesDriver
-  !! @{
+ !! @}
+ !> \ingroup fsnowSL12
+ !! @{
+ !> \file
+!! Fsnow scheme from Swenson & Lawrence (2012), used in CLM5.The accumulation curve
+!! employs a hyperbolic tangent function of the amount of new snow, while the 
+!! recession curve is a cosine function of the ratio of snow water equivalent (SNO)        
+!! to an effective maximum value SNOMAX.FSNOW is now a prognostic variable, as is the 
+!! new variable SNOMAX (equation 11 in SL12) which attempts to reconcile the accumulation
+!! and recession curves.
+
+ ! If SNO has increased during the time step, employ the accumulation curve for FSNOW
+ ! and update SNOMAX. If SNO has decreased during the time step apply the recession
+ ! curve using SNOMAX calculated the last time SNO increased. Both SNOMAX and the 
+ ! recession curve employ TOPOIND, a topographic index based on stddevTopography, the standard
+ ! deviation of elevation in the grid-cell.
+ ! When using the default parameters from SL12, there are relatively large negative
+ ! biases in simulated FSNO in western Canada. In SL12, TOPOIND determines the shape of the 
+ ! depletion curve, and thus the magnitude of the correction due to topography. Tests suggest 
+ ! that modifying the numerator from 200 to 300 in EQ(4) of SL12 when calculating TOPOIND yield
+ ! decent FSNOW globally.   
+
+ subroutine fsnowSL12(SNO, FSNOW, SNOMAX, SNOPRE, FSNOPRE, stddevTopography, ILG, IL1, IL2, N)
+
+  use classicParams, only : PI, DELT
+  
+  implicit none
+
+  ! * INTEGER CONSTANTS.
+  !
+  integer, intent(in) :: ILG, IL1, IL2, N
+  integer :: I
+
+  !     * INPUT/OUTPUT ARRAYS.
+
+  real, intent(in) :: stddevTopography(ILG)  !< Standard deviation of elevation in grid-cell [m]
+  real, intent(in) :: SNO      (ILG)  !< Mass of snow pack \f$[kg m^{-2}]\f$
+  real, intent(out) :: SNOPRE  (ILG)  !< Mass of snow pack in previous time step \f$[kg m^{-2}]\f$
+  real, intent(out) :: FSNOPRE (ILG)  !< Previous time step Fraction of entire grid-cell covered by snow [ ]
+!  real, intent(in) :: FCS   (ILG) !< Subarea fractional coverage of modelled area [ ]
+!  real, intent(in) :: FGS   (ILG) !< Subarea fractional coverage of modelled area [ ]
+  real, intent(inout) :: SNOMAX(ILG)  !< Effective maximum snow mass used in recession curve \f$[kg m^{-2}]\f$
+  real, intent(inout) :: FSNOW (ILG)  !< Fraction of entire grid-cell covered by snow [ ]
+  !
+
+  ! * INTERNAL WORK ARRAYS!
+!  real :: SNOPRE(ILG), FSNOPRE(ILG)
+
+  ! * TEMPORARY VARIABLE FOR TOPOGRAPHIC INDEX
+  real :: TOPOIND!
+
+  !  TOPOIND = 2.0E2 / MAX(10., stddevTopography(I))           -- default in SL12 
+
+  do I = IL1,IL2
+     TOPOIND = 3.0E2 / MAX(10., stddevTopography(I))
+     
+     if (N == 1) then
+       SNOPRE(I) = MAX(0., SNO(I))
+       FSNOPRE(I) = MAX(0., FSNOW(I))
+     endif
+     
+     if (SNO(I) > 0.0) then
+!     print *,'N=',N,' SNOPRE=',SNOPRE(I),' SNO=',SNO(I)
+!     print *,'N=',N,' FSNPRE=',FSNOPRE(I),' FSNOW=',FSNOW(I)
+     ! FSNOW is calculated below, SNO is updated from waterBudgetDriver
+     
+        if (SNO(I) > SNOPRE(I)) then !Use accumulation curve
+           FSNOW(I) = MAX(0.,MIN(1.,1. - ((1.0 - TANH(0.1 * &
+                    (SNO(I) - SNOPRE(I)))) * (1. - FSNOPRE(I)))))
+           SNOMAX(I) = MAX(0.,SNO(I) / (0.5 * (COS(PI * (1. - &
+                     MAX(FSNOW(I),1.E-6))** (1. / TOPOIND)) + 1.)))
+        else !if (SNO(I) < SNOPRE(I)) then
+ !       if (SNO(I) > 0. .and. SNOMAX(I) == 0.) then !Should only be possible in first time step
+ !         SNOMAX(I) = MAX(0.,SNOPRE(I) / (0.5 * (COS(PI * (1. - &
+ !                     MAX(FSNOW(I),1.E-6)) ** (1. / TOPOIND)) + 1.)))
+ !       end if
+ !       if (SNO(I) > SNOMAX(I)) then !In case of SNO increase in calcLandSurfParams
+ !         FSNOW(I) = MAX(0.,MIN(1.,1. - ((1.0 - TANH(0.1 * &
+ !                  (SNO(I) - SNOMAX(I)))) * (1. - FSNOPRE(I)))))
+ !         SNOMAX(I) = MAX(0.,SNO(I) / (0.5 * (COS(PI * (1. - &
+ !                     MAX(FSNOW(I),1.E-6)) ** (1. / TOPOIND)) + 1.)))
+ !       end if
+        FSNOW(I) = MAX(0.,MIN(1.,1. - ((1./PI) * ACOS(2. * SNO(I) / &
+                   SNOMAX(I) - 1.)) ** TOPOIND))
+       end if
+     else   
+     FSNOW(I) = 0.0
+     end if
+     
+ !    print *,'2N=',N,' FSNPRE=',FSNOPRE(I),' FSNOW=',FSNOW(I)
+     SNOPRE(I) = MAX(0., SNO(I))
+     FSNOPRE(I) = MAX(0., FSNOW(I))
+  end do
+
+  return
+end subroutine fsnowSL12             
+ !! @}
+ !> \ingroup snowProcesses_snowProcessesDriver
+ !! @{
   subroutine snowProcessesDriver (NML, SNOGAT, TSNOGAT, DEPBGAT, ROFNGAT, & ! in
                              ZSNOW, TCSNOW, GSNOW, PCSNGAT, WSNOGAT, blackCdepon, & ! in
                              ALBSGAT, RHOSGAT, BCSNGAT, & ! in/out

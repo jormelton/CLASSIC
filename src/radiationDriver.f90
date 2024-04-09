@@ -14,8 +14,8 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
                             CWLCPS, CWFCPS, RC, RCS, RBCOEF, FROOT, &
                             FROOTS, ZPLIMC, ZPLIMG, ZPLMCS, ZPLMGS, ZSNOW, &
                             WSNOW, ALVS, ALIR, HTCC, HTCS, HTC, &
-                            ALTG, ALSNO, TRSNOWC, TRSNOWG, &
-                            WTRC, WTRS, WTRG, CMAI, FSNOW, &
+                            ALTG, ALSNO, TRSNOWC, TRSNOWG, WTRC, WTRS, WTRG, &
+                            CMAI, FSNOW, SNOMAX, SNOPRE, FSNOPRE, stddevTopography,&
                             FCANMX, ZOLN, ALVSC, ALIRC, PAIMAX, PAIMIN, &
                             CWGTMX, ZRTMAX, RSMIN, QA50, VPDA, VPDB, &
                             PSIGA, PSIGB, PAIDAT, HGTDAT, ACVDAT, ACIDAT, &
@@ -134,8 +134,9 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
 
   use, intrinsic :: iso_fortran_env, only: r8=>real64
   use snowAlbedoTransmissMod, only : snowAlbedoTransmiss
+  use snowProcesses, only : fsnowSL12
  
-  use classicParams,     only : DELT
+  use classicParams,     only : DELT, PI
 
   implicit none
   !
@@ -239,6 +240,10 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   !! out of the soil \f$[kg m^{-2} s^{-1}]\f$
   real, intent(out) :: CMAI  (ILG)  !< Aggregated mass of vegetation canopy \f$[kg m^{-2}]\f$
   real, intent(inout) :: FSNOW(ILG) !< Simulated fractional snow coverage [ ]
+  real, intent(inout) :: SNOMAX(ILG)  !< Effective maximum snow mass used in recession curve \f$[kg m^{-2}]\f$
+  real, intent(inout) :: SNOPRE  (ILG)  !< Mass of snow pack in previous time step \f$[kg m^{-2}]\f$
+  real, intent(inout) :: FSNOPRE  (ILG)  !< Previous time step Fraction of entire grid-cell covered by snow [ ]
+  real, intent(in) :: stddevTopography(ILG)  !< Standard deviation of elevation in grid-cell [m]
   !
   real, intent(out) :: FROOT (ILG,IG)   !< Fraction of total transpiration contributed by soil layer over snow-free subarea  [  ]
   real, intent(out) :: FROOTS(ILG,IG)   !< Fraction of total transpiration contributed
@@ -400,7 +405,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
           GROWA (ILG), GROWN (ILG), GROWB (ILG), &
           RRESID(ILG), SRESID(ILG), FRTOT (ILG), &
           TRVS  (ILG), TRIR  (ILG), RCT   (ILG), &
-          GC    (ILG), PAICAN(ILG), PAICNS(ILG)
+          GC    (ILG), PAICAN(ILG), PAICNS(ILG) 
   !
   !------------------------------------------------------------------
   !>
@@ -433,23 +438,23 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   !!
   !     * CALCULATION OF SNOW DEPTH ZSNOW AND FRACTIONAL SNOW COVER
   !     * FSNOW; INITIALIZATION OF COMPUTATIONAL ARRAYS.
-  !     * MODIFIED VERSION OF SWENSON & LAWRENCE (2012) FROM CLM.
-  !     * MOST CALCULATIONS ARE AT THE END OF waterBudgetDriver.
-  !     * HERE FSNOW IS INITIALIZED FOR THE FIRST TIME STEP AND
-  !     * IS ADJUSTED TO KEEP ZSNOW IN THE SNOW COVERED FRACTION
-  !     * GREATER THAN OR EQUAL TO 0.1 m.  
   !
-  do I = IL1,IL2
-    if (SNO(I) > 0.0) then
-	  if (N == 1) then
-        FSNOW(I) = MAX(0.,MIN(1.,TANH(0.1 * SNO(I) / DELT)))  
-      end if
-      ZSNOW(I) = SNO(I) / RHOSNO(I) / FSNOW(I)
-      if (ZSNOW(I) < (SNOLIM(I) - 0.00001)) then
-        FSNOW(I) = MAX(0.,MIN(1.,SNO(I) / RHOSNO(I) / SNOLIM(I)))
-        ZSNOW(I) = SNOLIM(I)
-      end if
-      WSNOW(I) = WSNOW(I) / FSNOW(I)
+    
+  call fsnowSL12(SNO, FSNOW, SNOMAX, SNOPRE, FSNOPRE, stddevTopography, ILG, IL1, IL2, N)
+ 
+   do I = IL1,IL2
+     if (SNO(I) > 0.0 ) then !.and. RHOSNO(I) >0.0) then
+        ZSNOW(I) = SNO(I) / RHOSNO(I) / FSNOW(I)
+        if (ZSNOW(I) < (SNOLIM(I) - 0.00001)) then
+          FSNOW(I) = MAX(0.,MIN(1.,SNO(I) / RHOSNO(I) / SNOLIM(I)))
+          ZSNOW(I) = SNOLIM(I)
+        end if 
+      WSNOW(I) = WSNOW(I) / MAX(FSNOW(I),1.E-6)
+
+!   Print *,'RD N=',N,' FSNOW=',FSNOW(I),' SNO=',SNO(I) !' Fsum=',FCS(I)+FGS(I)
+!   Print *,'N=',N,' SNOMAX=',SNOMAX(I),' ZSN=',ZSNOW(I)
+!   print *,'N=',N,' RHOS=',RHOSNO(I),' WSNO=',WSNOW(I)   
+
     else
       ZSNOW(I) = 0.0
       FSNOW(I) = 0.0

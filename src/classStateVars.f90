@@ -207,6 +207,8 @@ module classStateVars
     real, dimension(ilg) :: ZSNOW   !<
     real, dimension(ilg) :: FSNOW   !<
     real, dimension(ilg) :: SNWMAX  !<
+    real, dimension(ilg) :: SNOPRE  !<
+    real, dimension(ilg) :: FSNOPRE !<
     real, dimension(ilg) :: stddevTopography  !< standadrd deviation of elevation \f$[m]\f$ 
     real, dimension(ilg) :: FSVF    !<
     real, dimension(ilg) :: FSVFS   !<

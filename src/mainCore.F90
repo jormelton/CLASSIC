@@ -254,6 +254,8 @@ contains
     wtableGAT => class_gat%wtableGAT,                   & !< real, dimension(:) : Depth of water table in soil [m]
     maxAnnualActLyrGAT => class_gat%maxAnnualActLyrGAT, & !< real, dimension(:) : Active layer depth maximum over the e-folding period specified by parameter eftime (m).
     SNMXGAT => class_gat%SNMXGAT,                       & !< real, dimension(:) : Effective maximum SWE used to reconcile snow accumulation and recession curves [kg m^{-2} ]\f$
+    SNOPRE => class_gat%SNOPRE,                         & !< real, dimension(:) : Effective maximum SWE used to reconcile snow accumulation and recession curves [kg m^{-2} ]\f$
+    FSNOPRE => class_gat%FSNOPRE,                       & !< real, dimension(:) : Effective maximum SWE used to reconcile snow accumulation and recession curves [kg m^{-2} ]\f$
     SDTPGAT => class_gat%SDTPGAT,                       & !< real, dimension(:) : Standard deviation of elevation [m]
     QLWOGAT => class_gat%QLWOGAT,                       & !< real, dimension(:) :
     SFRHGAT => class_gat%SFRHGAT,                       & !< real, dimension(:) :
@@ -1660,6 +1662,7 @@ contains
                                  HCPSGAT, THPGAT, DLZWGAT, TBARGAT, ZPNDGAT, TPNDGAT, &
                                  DELZ, FCS, FGS, FC, FG, &
                                  1, NML, ILG, IGND, N)
+!   print *, 'N=',N, ' FCS=',FCS(1),' FGS=',FGS(1)                         
 #endif
 
     ! ctemg2 takes variables in the 'row' format (nlat, nmos, ...)
@@ -1856,8 +1859,8 @@ contains
                          CWLCPS, CWFCPS, RC, RCS, RBCOEF, FROOT, &
                          FROOTS, ZPLIMC, ZPLIMG, ZPLMCS, ZPLMGS, ZSNOW, &
                          WSNOGAT, ALVSGAT, ALIRGAT, HTCCGAT, HTCSGAT, HTCGAT, &
-                         ALTG, ALSNO, TRSNOWC, TRSNOWG, &
-                         WTRCGAT, WTRSGAT, WTRGGAT, CMAIGAT, FSNOGAT, &
+                         ALTG, ALSNO, TRSNOWC, TRSNOWG, WTRCGAT, WTRSGAT, WTRGGAT, &
+                         CMAIGAT, FSNOGAT, SNMXGAT, SNOPRE, FSNOPRE, SDTPGAT, &
                          FCANGAT, LNZ0GAT, ALVCGAT, ALICGAT, PAMXGAT, PAMNGAT, &
                          CMASGAT, ROOTGAT, RSMNGAT, QA50GAT, VPDAGAT, VPDBGAT, &
                          PSGAGAT, PSGBGAT, PAIDGAT, HGTDGAT, ACVDGAT, ACIDGAT, &
@@ -1960,7 +1963,7 @@ contains
                            THPGAT, THRGAT, THMGAT, BIGAT, PSISGAT, GRKSGAT, &
                            THRAGAT, THFCGAT, DRNGAT, HCPSGAT, DELZ, &
                            DLZWGAT, ZBTWGAT, XSLPGAT, GRKFGAT, WFSFGAT, WFCIGAT, &
-                           ISNDGAT, IGDRGAT, SNMXGAT, FSNOGAT, SDTPGAT, &
+                           ISNDGAT, IGDRGAT, &
                            IWF, ILG, 1, NML, N, &
                            JLAT, ICAN, IGND, IGND + 1, IGND + 2, &
                            NLANDCS, NLANDGS, NLANDC, NLANDG, NLANDI, &

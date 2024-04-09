@@ -337,6 +337,8 @@ subroutine checkWaterBudget (ISFC, PCPR, EVAP, RUNOFF, WLOST, RAICAN, SNOCAN, & 
         IPTBAD = I
       end if
     end if
+    !print *, 'Lp300:FI=',FI(I),' ZSN=',ZSNOW(I),' XSNO=',XSNOW(I)
+    !print *, 'Lp300:ISFC=',ISFC,' FCS=',FCS(I),' FGS=',FGS(I)
   end do ! loop 300
 
   if (IPTBAD /= 0) then

@@ -27,7 +27,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
                               THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, &
                               THLRAT, THFC, XDRAIN, HCPS, DELZ, &
                               DELZW, ZBOTW, XSLOPE, GRKFAC, WFSURF, WFCINT, &
-                              ISAND, IGDR, SNOMAX, FSNOW, stddevTopography, &
+                              ISAND, IGDR, &
                               IWF, ILG, IL1, IL2, N, &
                               JL, IC, IG, IGP1, IGP2, &
                               NLANDCS, NLANDGS, NLANDC, NLANDG, NLANDI, &
@@ -168,8 +168,6 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   real, intent(inout) :: TBASE (ILG)  !< Temperature of bedrock in third soil layer [K]
   real, intent(inout) :: TRUNOF(ILG)  !< Temperature of total runoff [K]
   real, intent(inout) :: WSNOW (ILG)  !< Liquid water content of snow pack \f$[kg m^{-2}]\f$
-  real, intent(inout) :: SNOMAX(ILG)  !< Effective maximum snow mass used in recession curve \f$[kg m^{-2}]\f$
-  real, intent(inout) :: FSNOW (ILG)  !< Fraction of entire grid-cell covered by snow [ ]
   !
   !     * DIAGNOSTIC ARRAYS.
   !
@@ -289,8 +287,6 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   real, intent(in) :: CMASSC(ILG)  !< Mass of canopy over bare ground \f$[kg m^{-2}]\f$
   real, intent(in) :: CMASCS(ILG)  !< Mass of canopy over snow \f$[kg m^{-2}]\f$
   real, intent(inout) :: ZSNOW (ILG)  !< Depth of snow pack [m]
-  ! real, intent(in) :: SKACC (ILG)  !< Parameter defining the shape of the snow accumulation curve [m]
-  real, intent(in) :: stddevTopography(ILG)  !< Standard deviation of elevation in grid-cell [m]
   real, intent(in) :: RHOSNI(ILG)  !< Density of fresh snow \f$[kg m^{-3}]\f$
   real, intent(in) :: GZEROC(ILG)  !< Subarea heat flux at soil surface \f$[W m^{-2}]\f$
   real, intent(in) :: GZEROG(ILG)  !< Subarea heat flux at soil surface \f$[W m^{-2}]\f$
@@ -383,7 +379,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
           WLSTCS(ILG), WLSTGS(ILG), RAC   (ILG), RACS  (ILG), &
           SNC   (ILG), SNCS  (ILG), TSNOWC(ILG), TSNOWG(ILG), &
           DT    (ILG), ZERO  (ILG), RALB  (ILG), ZFAV  (ILG), &
-          THLINV(ILG), SNOPREV(ILG)
+          THLINV(ILG)
   !
   integer :: LZFAV (ILG)
   !
@@ -436,10 +432,6 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !     * INTERNAL SCALARS.
   !
   real :: SNOROF, WSNROF
-  !
-  !     * TEMPORARY VARIABLE FOR TOPOGRAPHIC INDEX
-  !
-  real :: TOPOIND
   !
   !-----------------------------------------------------------------------
   !>
@@ -510,6 +502,9 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !
   !     * CALCULATIONS FOR CANOPY OVER SNOW.
   !
+!       write(6,5000) 'N=',N,'NLANDCS=',NLANDCS,'NLANDGS=',NLANDGS,'NLANDC=',NLANDC,'NLANDG=',NLANDG
+!5000   format(A2,I8,2x,2(A8,I8,2x),2(A7,I8,2x))
+
   if (NLANDCS > 0) then
     call canopyWaterUpdate(EVAPCS, SUBLCS, RAICNS, SNOCNS, TCANS, THLQCS, & ! Formerly CANVAP
                            TBARCS, ZSNOCS, WLSTCS, CHCAPS, QFCF, QFCL, QFN, QFC, &
@@ -939,6 +934,9 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !! calls to abort are performed if they are greater than zero.
   !!
   do I = IL1,IL2
+!     print *
+!      write(6,5010) 'N=',N,'ZSNOCS=',ZSNOCS(I),'ZSNOGS=',ZSNOGS(I),'ZSNOWC=',ZSNOWC(I),'ZSNOWG=',ZSNOWG(I)
+!5010  format(A2,I8,2x,4(A7,F9.3,2x))
     if (ZSNOCS(I) > 0. .or. ZSNOGS(I) > 0. .or. &
         ZSNOWC(I) > 0. .or. ZSNOWG(I) > 0.) then
       if (ZSNOCS(I) > 0. .or. ZSNOGS(I) > 0.) then
@@ -973,8 +971,10 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
       ZSNOW(I) = FCS(I) * ZSNOCS(I) + FGS(I) * ZSNOGS(I) + &
                  FC (I) * ZSNOWC(I) + FG (I) * ZSNOWG(I)
       WSNOW(I) = FCS(I) * WSNOCS(I) + FGS(I) * WSNOGS(I)
-	  SNOPREV(I) = MAX(0.,SNO(I))
       SNO(I) = ZSNOW(I) * RHOSNO(I)
+!      write(6,5440) 'wd-N=',N,'TSNOW=',TSNOW(I),'SNO=',SNO(I),'WSNOW=',WSNOW(I),'RHOSNO=',RHOSNO(I),'ZSN=',ZSNOW(I)
+!5440  format(A5,I8,2x,A6,F9.3,2x,A4,F10.3,2x,A6,F17.8,2x,A7,F7.3,2x,A3,F8.5)
+
       if (SNO(I) < 0.0) SNO(I) = 0.0
       !
       !           * LIMIT SNOW MASS TO A MAXIMUM OF 10 METRES TO AVOID
@@ -1000,6 +1000,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
         WSNOW(I) = WSNOW(I) - WSNROF
         ZSNOW(I) = 10.0
       end if
+!      write(6,5440) 'wd-N=',N,'TSNOW=',TSNOW(I),'SNO=',SNO(I),'WSNOW=',WSNOW(I),'RHOSNO=',RHOSNO(I),'ZSN=',ZSNOW(I)
       if (SNO(I) < 1.0E-2 .and. SNO(I) > 0.0) then
         TOVRFL(I) = (TOVRFL(I) * OVRFLW(I) + TSNOW(I) * (SNO(I) + &
                     WSNOW(I)) / DELT) / (OVRFLW(I) + (SNO(I) + WSNOW(I)) / &
@@ -1013,57 +1014,13 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
         PCPG(I) = PCPG(I) + (SNO(I) + WSNOW(I)) / DELT
         HTCS(I) = HTCS(I) - TSNOW(I) * (SPHICE * SNO(I) + SPHW * &
                   WSNOW(I)) / DELT
+!      write(6,5440) 'wd-N=',N,'TSNOW=',TSNOW(I),'SNO=',SNO(I),'WSNOW=',WSNOW(I),'RHOSNO=',RHOSNO(I),'ZSN=',ZSNOW(I)
         TSNOW(I) = 0.0
         RHOSNO(I) = 0.0
         SNO(I) = 0.0
         WSNOW(I) = 0.0
       end if
 	  
-      ! New snow fractional coverage calculation from CLM5 code. The accumulation curve
-      ! employs a hyperbolic tangent function of the amount of new snow, while the 
-      ! recession curve is a cosine function of the ratio of snow water equivalent (SNO)	
-      ! to an effective maximum value SNOMAX. The published version in Swenson & 
-      ! Lawrence (2012) is incorrect. This version is modified in the radiationDriver 
-      ! subroutine to allow the 0.1 m lower limit for snow layer thickness represented  
-	  ! by SNOLIM. Calculations are performed here at the end of the time step where SNO
-      ! is updated because the change in SNO over the time step is needed. FSNOW is now 
-      ! a prognostic variable, as is the new variable SNOMAX (equation 11 in Swenson & 
-      ! Lawrence 2012) which attempts to reconcile the accumulation and recession curves.
-	  
-      ! If SNO has increased during the time step, employ the accumulation curve for FSNOW
-      ! and update SNOMAX. If SNO has decreased during the time step apply the recession
-      ! curve using SNOMAX calculated the last time SNO increased. Both SNOMAX and the 
-      ! recession curve employ TOPOIND, a topographic index based on stddevTopography, the standard
-      ! deviation of elevation in the grid-cell.
-
-      ! When using the default parameters from SL12, there are relatively large negative
-      ! biases in simulated FSNO in western Canada. In SL12, TOPOIND determines the shape of the 
-      ! depletion curve, and thus the magnitude of the correction due to topography. Tests suggest 
-      ! that modifying the numerator from 200 to 300 in EQ(4) of SL12 when calculating TOPOIND yield
-      ! decent FSNOW globally (LWANG).   
-      
-      !  TOPOIND = 2.0E2 / MAX(10., stddevTopography(I))           -- default in SL12 
-      
-        TOPOIND = 3.0E2 / MAX(10., stddevTopography(I)) 
-      if (SNO(I) > SNOPREV(I)) then !Use accumulation curve
-        FSNOW(I) = MAX(0.,MIN(1.,1. - ((1.0 - TANH(0.1 * &
-                   (SNO(I) - SNOPREV(I)))) * (1. - FCS(I) - FGS(I))))) 
-        SNOMAX(I) = MAX(0.,SNO(I) / (0.5 * (COS(PI * (1. - &
-                    MAX(FSNOW(I),1.E-6))** (1. / TOPOIND)) + 1.)))
-      else if (SNO(I) < SNOPREV(I)) then
-        if (SNO(I) > 0. .and. SNOMAX(I) == 0.) then !Should only be possible in first time step
-          SNOMAX(I) = MAX(0.,SNOPREV(I) / (0.5 * (COS(PI * (1. - &
-                      MAX(FSNOW(I),1.E-6)) ** (1. / TOPOIND)) + 1.)))
-        end if
-        if (SNO(I) > SNOMAX(I)) then !In case of SNO increase in calcLandSurfParams
-          FSNOW(I) = MAX(0.,MIN(1.,1. - ((1.0 - TANH(0.1 * &
-                   (SNO(I) - SNOMAX(I)))) * (1. - FCS(I) - FGS(I))))) 
-          SNOMAX(I) = MAX(0.,SNO(I) / (0.5 * (COS(PI * (1. - & 
-                      MAX(FSNOW(I),1.E-6)) ** (1. / TOPOIND)) + 1.)))
-        end if
-        FSNOW(I) = MAX(0.,MIN(1.,1. - ((1./PI) * ACOS(2. * SNO(I) / &
-                   SNOMAX(I) - 1.)) ** TOPOIND))
-      end if
     else
       TSNOW(I) = 0.0
       RHOSNO(I) = 0.0
@@ -1074,6 +1031,8 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
     !
     if (TSNOW(I) < 0.0) KPTBAD = I
     if ((TSNOW(I) - TFREZ) > 1.0E-3) LPTBAD = I
+
+  !print *,'L650:',' SNO=',SNO(I),' ZSN=',ZSNOW(I)
   end do ! loop 650
   !
   if (JPTBAD /= 0) then
