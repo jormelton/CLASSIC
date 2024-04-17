@@ -9,7 +9,7 @@ end: 2014
 ZRFH: 20 # Real height is 11 m, but CLASSIC tends to grow vegetation taller than that so increase to prevent fails.
 ZRFM: 20 # Real height is 16 m, but CLASSIC tends to grow vegetation taller than that so increase to prevent fails.
 PFTs: "0.2 NdlEvgTr, 0.24 Sedge, 0.14 BdlEvgSh, 0.13 BdlDCoSh" # use same naming convention as in run_parameters.txt/model code.
-leap: ".false." #.true. if the meteorology contains leap years
+leap: ".true." #.true. if the meteorology contains leap years
 peatland: "false"
 landscape_state: "undisturbed"
 doi: "10.17190/AMF/1246153"
