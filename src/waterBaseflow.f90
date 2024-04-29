@@ -289,6 +289,9 @@ subroutine waterBaseflow (THLIQX, THICEX, TBARWX, ZPOND, TPOND, & ! Formerly WEN
               WMOVE(I,K) = 0.0
             end if
           end if
+        else 
+          ZMAT(I,K,J) = 0. ! FLAG temp fix, this was hitting line 404 with NANs. JM Mar 2024
+          WMOVE(I,K) = 0. ! FLAG temp fix, this was hitting line 299 with NANs. JM Mar 2024
         end if
       end do
     end do

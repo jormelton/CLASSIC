@@ -37,6 +37,8 @@ contains
                      tracergLeafMassgat, tracerBLeafMassgat, tracerStemMassgat, & ! Out
                      tracerRootMassgat, tracerLitrMassgat, tracerSoilCMassgat, & ! Out
                      tracerMossCMassgat, tracerMossLitrMassgat, & ! Out
+                     tracerStmhrlosgat, tracerRothrlosgat, & ! Out
+                     tracerFlHrlossgat, & ! Out
                      twarmmgat, tcoldmgat, gdd5gat, & ! Out
                      ariditygat, srplsmongat, defctmongat, anndefctgat, & ! Out
                      annsrplsgat, annpcpgat, dry_season_lengthgat, & ! Out
@@ -58,6 +60,8 @@ contains
                      tracergLeafMassrot, tracerBLeafMassrot, tracerStemMassrot, &! In
                      tracerRootMassrot, tracerLitrMassrot, tracerSoilCMassrot, &! In
                      tracerMossCMassrot, tracerMossLitrMassrot, & ! In
+                     tracerStmhrlosrot, tracerRothrlosrot, & ! In
+                     tracerFlHrlossrot, & ! In
                      twarmmrow, tcoldmrow, gdd5row, & ! In
                      aridityrow, srplsmonrow, defctmonrow, anndefctrow, & ! In
                      annsrplsrow, annpcprow, dry_season_lengthrow, & ! In
@@ -112,6 +116,9 @@ contains
     real, intent(out) :: tracerrootMassgat(ilg,icc)       !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
     real, intent(out) :: tracerlitrMassgat(ilg,iccp2,ignd)       !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
     real, intent(out) :: tracersoilCMassgat(ilg,iccp2,ignd)      !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
+    real, intent(out) :: tracerrothrlosgat(ilg,icc)    
+    real, intent(out) :: tracerstmhrlosgat(ilg,icc)    
+    real, intent(out) :: tracerFlHrlossgat(ilg,icc)  
     real, intent(out) :: twarmmgat(ilg)
     real, intent(out) :: tcoldmgat(ilg)
     real, intent(out) :: gdd5gat(ilg)
@@ -186,6 +193,9 @@ contains
     real, intent(in) :: tracerrootMassrot(nlat,nmos,icc)       !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
     real, intent(in) :: tracerlitrMassrot(nlat,nmos,iccp2,ignd)       !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
     real, intent(in) :: tracersoilCMassrot(nlat,nmos,iccp2,ignd)      !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
+    real, intent(in) :: tracerrothrlosrot(nlat,nmos,icc)     
+    real, intent(in) :: tracerstmhrlosrot(nlat,nmos,icc)     
+    real, intent(in) :: tracerFlHrlossrot(nlat,nmos,icc) 
     real, intent(in)  :: twarmmrow(nlat)
     real, intent(in)  :: tcoldmrow(nlat)
     real, intent(in)  :: gdd5row(nlat)
@@ -275,6 +285,9 @@ contains
         tracerbLeafMassgat(k,l) = tracerbLeafMassrot(ilmos(k),jlmos(k),l)
         tracerStemMassgat(k,l) = tracerStemMassrot(ilmos(k),jlmos(k),l)
         tracerRootMassgat(k,l) = tracerRootMassrot(ilmos(k),jlmos(k),l)
+        tracerstmhrlosgat(k,l) = tracerstmhrlosrot(ilmos(k),jlmos(k),l)
+        tracerrothrlosgat(k,l) = tracerrothrlosrot(ilmos(k),jlmos(k),l)
+        tracerFlHrlossgat(k,l) = tracerFlHrlossrot(ilmos(k),jlmos(k),l)
         pandaysgat(k,l)  = pandaysrow(ilmos(k),jlmos(k),l)
         lfstatusgat(k,l) = lfstatusrow(ilmos(k),jlmos(k),l)
         pstemmassgat(k,l) = pstemmassrow(ilmos(k),jlmos(k),l)
@@ -367,12 +380,12 @@ contains
                      rootmass_NSrow, rootmasssrow, litrmassrow, gleafmasrow, &
                      gleafmas_NSrow, gleafmassrow, &
                      bleafmasrow, soilcmasrow, ailcbrow, flhrlossrow, flhrloss_nsrow, flhrloss_srow, &
-                     pandaysrow, lfstatusrow, grwtheffrow, lystmmasrow, &
+                     tracerFlHrlossrot, pandaysrow, lfstatusrow, grwtheffrow, lystmmasrow, &
                      lyrotmasrow, lmaxtrow, smaxtrow, rmaxtrow, &
                      lygleafmasmaxrow, lystemmassmaxrow, lyrootmassmaxrow, &
                      tymaxlairow, vgbiomasrow, &
-                     gavgltmsrow, stmhrlosrow, bmasvegrow, &
-                     colddays_leaffallrow, colddays_harvestrow, rothrlosrow, &
+                     gavgltmsrow, stmhrlosrow, tracerStmhrlosrot, bmasvegrow, &
+                     colddays_leaffallrow, colddays_harvestrow, rothrlosrow, tracerRothrlosrot, &
                      alvsctmrow, alirctmrow, gavglairow, npprow, &
                      neprow, nepCMIProw, hetroresrow, autoresrow, soilresprow, &
                      rmrow, rgrow, nbprow, litresrow, &
@@ -464,12 +477,12 @@ contains
                      litrmassgat, gleafmasgat, &
                      gleafmasgat_ns, gleafmasgat_s, &
                      bleafmasgat, soilcmasgat, ailcbgat, flhrlossgat, flhrloss_nsgat, flhrloss_sgat, &
-                     pandaysgat, lfstatusgat, grwtheffgat, lystmmasgat, &
+                     tracerFlHrlossgat,pandaysgat, lfstatusgat, grwtheffgat, lystmmasgat, &
                      lyrotmasgat, lmaxtgat, smaxtgat, rmaxtgat, &
                      lygleafmasmaxgat, lystemmassmaxgat, lyrootmassmaxgat, &
                      tymaxlaigat, vgbiomasgat, &
-                     gavgltmsgat, stmhrlosgat, bmasveggat, &
-                     colddays_leaffallgat, colddays_harvestgat, rothrlosgat, &
+                     gavgltmsgat, stmhrlosgat, tracerStmhrlosgat, bmasveggat, &
+                     colddays_leaffallgat, colddays_harvestgat, rothrlosgat, tracerRothrlosgat, &
                      alvsctmgat, alirctmgat, gavglaigat, nppgat, &
                      nepgat, nepCMIPgat, hetroresgat, autoresgat, soilrespgat, &
                      rmgat, rggat, nbpgat, litresgat, &
@@ -585,6 +598,7 @@ contains
                          gleafmassrow(nlat,nmos,icc), bleafmasrow(nlat,nmos,icc), &
                          ailcbrow(nlat,nmos,icc), flhrlossrow(nlat,nmos,icc), &
                          flhrloss_nsrow(nlat,nmos,icc), flhrloss_srow(nlat,nmos,icc), &
+                         tracerFlHrlossrot(nlat,nmos,icc), &
                          litrmassrow(nlat,nmos,iccp2,ignd), &
                          soilcmasrow(nlat,nmos,iccp2,ignd)
 
@@ -605,8 +619,8 @@ contains
                          tymaxlairow(nlat,nmos,icc), &
                          vgbiomasrow(nlat,nmos), &
                          gavgltmsrow(nlat,nmos), &
-                         stmhrlosrow(nlat,nmos,icc), bmasvegrow(nlat,nmos,icc), &
-                         rothrlosrow(nlat,nmos,icc), &
+                         stmhrlosrow(nlat,nmos,icc), tracerStmhrlosrot(nlat,nmos,icc), bmasvegrow(nlat,nmos,icc), &
+                         rothrlosrow(nlat,nmos,icc), tracerRothrlosrot(nlat,nmos,icc), &
                          alvsctmrow(nlat,nmos,ican), alirctmrow(nlat,nmos,ican), &
                          gavglairow(nlat,nmos)
     !
@@ -694,6 +708,7 @@ contains
                         gleafmasgat_s(ilg,icc), bleafmasgat(ilg,icc), &
                         ailcbgat(ilg,icc), flhrlossgat(ilg,icc), &
                         flhrloss_nsgat(ilg,icc), flhrloss_sgat(ilg,icc), &
+                        tracerFlHrlossgat(ilg,icc), &
                         litrmassgat(ilg,iccp2,ignd), &
                         soilcmasgat(ilg,iccp2,ignd)
 
@@ -711,8 +726,8 @@ contains
                         lyrootmassmaxgat(ilg,icc), tymaxlaigat(ilg,icc), &
                         vgbiomasgat(ilg), &
                         gavgltmsgat(ilg), &
-                        stmhrlosgat(ilg,icc), bmasveggat(ilg,icc), &
-                        rothrlosgat(ilg,icc), alvsctmgat(ilg,ican), &
+                        stmhrlosgat(ilg,icc), tracerStmhrlosgat(ilg,icc), bmasveggat(ilg,icc), &
+                        rothrlosgat(ilg,icc), tracerRothrlosgat(ilg,icc), alvsctmgat(ilg,ican), &
                         alirctmgat(ilg,ican), gavglaigat(ilg)
     !
     real, intent(in) :: nppgat(ilg), nepgat(ilg), nepCMIPgat(ilg), &
@@ -797,23 +812,23 @@ contains
                         peatSoilCgat(ilg), pddgat(ilg)
 
     ! allocated with nlat,nmos,...:
-    real, intent(out) :: tracermossCMassrot(nlat,nmos)     !< Tracer mass in moss biomass, \f$kg C/m^2\f$
-    real, intent(out) :: tracermossLitrMassrot(nlat,nmos)   !< Tracer mass in moss litter, \f$kg C/m^2\f$
-    real, intent(out) :: tracergLeafMassrot(nlat,nmos,icc)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(out) :: tracerbLeafMassrot(nlat,nmos,icc)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(out) :: tracerstemMassrot(nlat,nmos,icc)       !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(out) :: tracerrootMassrot(nlat,nmos,icc)       !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(out) :: tracerlitrMassrot(nlat,nmos,iccp2,ignd)       !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-    real, intent(out) :: tracersoilCMassrot(nlat,nmos,iccp2,ignd)      !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
+    real, intent(out) :: tracermossCMassrot(nlat,nmos)    
+    real, intent(out) :: tracermossLitrMassrot(nlat,nmos) 
+    real, intent(out) :: tracergLeafMassrot(nlat,nmos,icc)
+    real, intent(out) :: tracerbLeafMassrot(nlat,nmos,icc)
+    real, intent(out) :: tracerstemMassrot(nlat,nmos,icc) 
+    real, intent(out) :: tracerrootMassrot(nlat,nmos,icc) 
+    real, intent(out) :: tracerlitrMassrot(nlat,nmos,iccp2,ignd)
+    real, intent(out) :: tracersoilCMassrot(nlat,nmos,iccp2,ignd)
 
-    real, intent(in) :: tracermossCMassgat(ilg)      !< Tracer mass in moss biomass, \f$kg C/m^2\f$
-    real, intent(in) :: tracermossLitrMassgat(ilg)   !< Tracer mass in moss litter, \f$kg C/m^2\f$
-    real, intent(in) :: tracergLeafMassgat(ilg,icc)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(in) :: tracerbLeafMassgat(ilg,icc)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(in) :: tracerstemMassgat(ilg,icc)       !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(in) :: tracerrootMassgat(ilg,icc)       !< Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(in) :: tracerlitrMassgat(ilg,iccp2,ignd)       !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
-    real, intent(in) :: tracersoilCMassgat(ilg,iccp2,ignd)      !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
+    real, intent(in) :: tracermossCMassgat(ilg)    
+    real, intent(in) :: tracermossLitrMassgat(ilg) 
+    real, intent(in) :: tracergLeafMassgat(ilg,icc)
+    real, intent(in) :: tracerbLeafMassgat(ilg,icc)
+    real, intent(in) :: tracerstemMassgat(ilg,icc) 
+    real, intent(in) :: tracerrootMassgat(ilg,icc) 
+    real, intent(in) :: tracerlitrMassgat(ilg,iccp2,ignd)   
+    real, intent(in) :: tracersoilCMassgat(ilg,iccp2,ignd)  
 
     integer, intent(in) :: nml
     integer, intent(in)  :: ilmos(ilg), jlmos(ilg) !     gather-scatter index arrays.
@@ -1069,6 +1084,7 @@ contains
         flhrlossrow(ilmos(k),jlmos(k),l)  = flhrlossgat(k,l)
         flhrloss_nsrow(ilmos(k),jlmos(k),l)  = flhrloss_nsgat(k,l)
         flhrloss_srow(ilmos(k),jlmos(k),l)  = flhrloss_sgat(k,l)
+        tracerFlHrlossrot(ilmos(k),jlmos(k),l)  = tracerFlHrlossgat(k,l)
         pandaysrow(ilmos(k),jlmos(k),l)   = pandaysgat(k,l)
         lfstatusrow(ilmos(k),jlmos(k),l)  = lfstatusgat(k,l)
         grwtheffrow(ilmos(k),jlmos(k),l)  = grwtheffgat(k,l)
@@ -1082,8 +1098,10 @@ contains
         lyrootmassmaxrow(ilmos(k),jlmos(k),l) = lyrootmassmaxgat(k,l)
         tymaxlairow(ilmos(k),jlmos(k),l)  = tymaxlaigat(k,l)
         stmhrlosrow(ilmos(k),jlmos(k),l)  = stmhrlosgat(k,l)
+        tracerStmhrlosrot(ilmos(k),jlmos(k),l)  = tracerStmhrlosgat(k,l)
         bmasvegrow(ilmos(k),jlmos(k),l)   = bmasveggat(k,l)
         rothrlosrow(ilmos(k),jlmos(k),l)  = rothrlosgat(k,l)
+        tracerRothrlosrot(ilmos(k),jlmos(k),l)  = tracerRothrlosgat(k,l)
         veghghtrow(ilmos(k),jlmos(k),l)   = veghghtgat(k,l)
         rootdpthrow(ilmos(k),jlmos(k),l)  = rootdpthgat(k,l)
         tltrleafrow(ilmos(k),jlmos(k),l)  = tltrleafgat(k,l)

@@ -138,6 +138,8 @@ contains
         print * ,'Aborting'
         stop ! can use stop here as not in MPI part of code.
       end if
+    else 
+      consecDays = 1. ! If not files being written, this still needs to be set.
     end if
 
   end subroutine generateNetCDFFile
@@ -221,7 +223,7 @@ contains
         validGroup = .true.
       else if (c_switch%PFTCompetition .and. trim(descriptor%group) == "PFTCompetition") then
         validGroup = .true.
-      else if (c_switch%useTracer > 0 .and. trim(descriptor%group) == "tracer") then
+      else if (c_switch%useTracer /= 'None' .and. trim(descriptor%group) == "tracer") then
         validGroup = .true.
       else if (c_switch%Ncycle_on .and. trim(descriptor%group) == "ncycle") then
         validGroup = .true.

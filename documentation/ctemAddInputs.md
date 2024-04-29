@@ -202,7 +202,7 @@ Peatlands are simulated following the parameterization of Wu et al. (2016) \cite
           ipeatland:units = "-" ;
           ipeatland:long_name = "Peatland flag: 0 = not a peatland, 1= bog, 2 = fen" ;
 
-There are several prognostic variables that are associated with the peatland areas of the gridcell. These may be initialized to zero prior to a spinup.
+There are several prognostic variables that are associated with the moss covered / peatland areas of the gridcell. These may be initialized to zero prior to a spinup.
 
         float Cmossmas(tile, lat, lon) ;
           Cmossmas:_FillValue = -999.f ;
