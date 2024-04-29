@@ -53,11 +53,12 @@ contains
     integer, intent(in) :: sort(icc)    !< index for correspondence between 9 pfts and 12 values in the parameter vectors
     integer, intent(in) :: isand(ilg,ignd) !< flag for bedrock or ice in a soil layer
     logical, intent(in) :: leapnow        !< true if this year is a leap year. Only used if the switch 'leap' is true.
-    integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-    !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-    !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-    !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-    !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+    character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                          !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                          !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                          !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                          !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                          !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     real, intent(in) :: fcan(ilg,icc)     !< fractional coverage of ctem's 9 pfts over the given sub-area
     real, intent(in) :: fct(ilg)          !< sum of all fcan fcan & fct are not used at this time but could be used at some later stage
     real, intent(in) :: stemmass(ilg,icc) !< stem biomass for the 9 pfts in \f$kg c/m^2\f$
@@ -70,10 +71,10 @@ contains
     real, intent(inout) :: rmsveg(ilg,icc)   !< Maintenance respiration for stem for the CTEM pfts (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real, intent(inout) :: rmrveg(ilg,icc)   !< Maintenance respiration for root for the CTEM pfts (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
 
-    real, intent(in) :: tracerStemMass(:,:)  !< Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(in) :: tracerRootMass(:,:)  !< Tracer mass in the root for each of the CTEM pfts, \f$kg c/m^2\f$
-    real, intent(out) :: rmsTracer(ilg,icc)  !< Tracer maintenance respiration for stem for the CTEM pfts (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(out) :: rmrTracer(ilg,icc)  !< Tracer maintenance respiration for root for the CTEM pfts both (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in) :: tracerStemMass(:,:)  !< Tracer mass in the stem for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(in) :: tracerRootMass(:,:)  !< Tracer mass in the root for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(out) :: rmsTracer(ilg,icc)  !< Tracer maintenance respiration for stem for the CTEM pfts (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real, intent(out) :: rmrTracer(ilg,icc)  !< Tracer maintenance respiration for root for the CTEM pfts both (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
 
     real :: tempq10r(ilg,icc)
     real :: tempq10s(ilg)
@@ -84,6 +85,7 @@ contains
     real :: livstmfr(ilg,icc)
     real :: livrotfr(ilg,icc)
     real :: tot_rmat(ilg,icc)
+    real :: ldoy              !< last day of the year
     logical consq10
 
     !---------------------------------------------------
@@ -95,6 +97,13 @@ contains
     !> q10 - if using a constant temperature independent value, i.e.
     !> if consq10 is set to true
     q10 = 2.00
+
+    !> Find last doy
+    if (leapnow) then
+      ldoy = 366.
+    else
+      ldoy = 365.
+    end if 
 
     ! ---------------------------------------------------
 
@@ -175,28 +184,19 @@ contains
           !! al. 2009 New Phytologist or Atkin et al. 2000 New Phyto for
           !! an example.). Long-term acclimation to temperature could be occuring
           !! see King et al. 2006 Nature SOM for a possible approach. JM.
-          if (leapnow) then
-            rmsveg(i,j) = stemmass(i,j) * livstmfr(i,j) * q10funcStem &
-                          * (bsrtstem(sort(j)) / 366.0)
-          else
-            rmsveg(i,j) = stemmass(i,j) * livstmfr(i,j) * q10funcStem &
-                          * (bsrtstem(sort(j)) / 365.0)
-          end if
-
-          if (useTracer > 0) then
-            ! If our tracers are present then calculate the tracer flux values,
-            ! include here the conversion from  kg C/m2.day -> u mol CO2/m2.sec
-            if (leapnow) then
-              rmsTracer(i,j) = tracerStemMass(i,j) * livstmfr(i,j) * q10funcStem &
-                               * (bsrtstem(sort(j)) / 366.0) * 963.62
-            else
-              rmsTracer(i,j) = tracerStemMass(i,j) * livstmfr(i,j) * q10funcStem &
-                               * (bsrtstem(sort(j)) / 365.0) * 963.62
-            end if
-          end if
+          rmsveg(i,j) = stemmass(i,j) * livstmfr(i,j) * q10funcStem &
+                        * (bsrtstem(sort(j)) / ldoy)
 
           !> convert kg c/m2.day -> u mol co2/m2.sec
           rmsveg(i,j) = rmsveg(i,j) * 963.62
+
+          if (useTracer /= 'None') then
+            ! If our tracers are present then calculate the tracer flux values,
+            ! include here the conversion from  ng 14C/m2.day -> amol 14CO2/m2.sec
+            rmsTracer(i,j) = tracerStemMass(i,j) * livstmfr(i,j) * q10funcStem &
+                              * (bsrtstem(sort(j)) / ldoy) * 963.62
+
+          end if
 
           !> root respiration
           if (.not. consq10) then
@@ -207,29 +207,19 @@ contains
 
           q10funcRoot = q10 ** (0.1 * (roottemp(i,j) - 288.16))
 
-          if (leapnow) then
-            rmrveg(i,j) = rootmass(i,j) * livrotfr(i,j) * q10funcRoot &
-                          * (bsrtroot(sort(j))/366.0)
-          else
-            rmrveg(i,j) = rootmass(i,j) * livrotfr(i,j) * q10funcRoot &
-                          * (bsrtroot(sort(j))/365.0)
-          end if
+
+          rmrveg(i,j) = rootmass(i,j) * livrotfr(i,j) * q10funcRoot &
+                        * (bsrtroot(sort(j))/ldoy)
 
           !> convert kg c/m2.day -> u mol co2/m2.sec
           rmrveg(i,j) = rmrveg(i,j) * 963.62
 
-          if (useTracer > 0) then
+          if (useTracer /= 'None') then
             ! If our tracers are present then calculate the tracer flux values
-            ! include here the conversion from  kg C/m2.day -> u mol CO2/m2.sec
-            if (leapnow) then
-              rmrTracer(i,j) = tracerRootMass(i,j) * livrotfr(i,j) * q10funcRoot &
-                               * (bsrtroot(sort(j))/366.0) * 963.62
-            else
-              rmrTracer(i,j) = tracerRootMass(i,j) * livrotfr(i,j) * q10funcRoot &
-                               * (bsrtroot(sort(j))/365.0) * 963.62
-            end if
+            ! include here the conversion from  ng 14C/m2.day -> amol 14CO2/m2.sec
+            rmrTracer(i,j) = tracerRootMass(i,j) * livrotfr(i,j) * q10funcRoot &
+                              * (bsrtroot(sort(j))/ldoy) * 963.62
           end if
-
         end if ! fcan check.
       end do ! loop 210
     end do ! loop 200
@@ -242,43 +232,41 @@ contains
   !! @{
   !> Calculates growth respiration for all PFTs
   !> @author Vivek Arora and Joe Melton
-  subroutine growthRespiration(il1,il2,ilg,sort,useTracer,nppveg,tracerNPP,&
-                                rgveg,tracerRG)
+  subroutine growthRespiration(il1,il2,sort,useTracer,nppveg,rgveg, &
+                                tracerNPP,tracerRG)
 
     use classicParams,     only : icc,grescoef,zero
 
     implicit none
 
-    integer, intent(in) :: il1      !< il1=1
-    integer, intent(in) :: il2      !< il2=ilg (no. of grid cells in latitude circle)
-    integer, intent(in) :: ilg      !< nlat * nmos 
+    integer, intent(in) :: il1        !< ilg position
+    integer, intent(in) :: il2        !< pft
     integer, intent(in) :: sort(:)  !< index for correspondence between biogeochem pfts and the number of values in parameters vectors in run params file.   
-    integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-    !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-    !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-    !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-    !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.   
-    real, intent(in) :: nppveg(:,:)  !< NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(in) :: tracerNPP(:,:) !< tracer NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(out) :: tracerRG(ilg,icc)    !< Tracer growth respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(out) :: rgveg(ilg,icc)   !< PFT level growth respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    
-    integer :: j,i
+    character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                    !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                    !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                    !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                    !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                    !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.   
+    real, intent(in) :: nppveg(:,:)                !< NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real, intent(out) :: rgveg(:,:)                !< PFT level growth respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
+    real, intent(in), optional :: tracerNPP(:,:)   !< tracer NPP for individual pfts, (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+    real, intent(out), optional :: tracerRG(:,:)   !< Tracer growth respiration (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
+  
+    integer :: i,j ! counters
 
-    do j = 1,icc
-      do i = il1,il2
+    do i = il1,il2
+      do j = 1, icc 
         if (nppveg(i,j) > zero) then
           rgveg(i,j) = grescoef(sort(j)) * nppveg(i,j)
-          if (useTracer > 0) then          
-            tracerRG(i,j) = 0.
-            if (tracerNPP(i,j) > 0.) tracerRG(i,j) = grescoef(sort(j)) * tracerNPP(i,j)
-          end if 
+          if (useTracer /= 'None') tracerRG(i,j) = grescoef(sort(j)) * tracerNPP(i,j)
         else
           rgveg(i,j) = 0.0
+          if (useTracer /= 'None') tracerRG(i,j) = 0.
         end if
-      end do 
-    end do 
-    
+      end do
+    end do
+  
   end subroutine growthRespiration
   !! @}
   ! ---------------------------------------------------------------------------------------------------

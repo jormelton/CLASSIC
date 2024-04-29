@@ -678,11 +678,12 @@ contains
     ! Associate names with CTEM variables defined in derived types.
 
     spinfast          => c_switch%spinfast,             & !< integer: set this to a higher number up to 10 to spin up
-    useTracer         => c_switch%useTracer,            & !< integer: Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-                                                          !!          useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-                                                          !!          the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-                                                          !!          useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-                                                          !!          useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme. 
+    useTracer         => c_switch%useTracer,            & !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                                          !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                                          !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                                          !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                                          !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                                          !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme. 
     useStaticPeatDep  => c_switch%useStaticPeatDep,     & !< True will keep the peat depth at the sdep value. This is used for spinup to ensure
                                                           !! that the disequilibrium between the peatland and the driving climate, time period 
                                                           !! since the peatland initiation, or sub-grid heterogeneity impacts don't adversely impact the ability 
@@ -1415,29 +1416,36 @@ contains
     timharvareagat   => vgat%timharvareagat,            & !< real(ilg)
     prsfireareagat   => vgat%prsfireareagat,            & !< real(ilg)
 
-    tracerMossCMassrot   => tracer%mossCMassrot,        & !< real, dimension(:,:) : Tracer mass in moss biomass, \f$kg C/m^2\f$ 
-    tracerMossLitrMassrot => tracer%mossLitrMassrot,    & !< real, dimension(:,:) : Tracer mass in moss litter, \f$kg C/m^2\f$ 
+    tracerMossCMassrot   => tracer%mossCMassrot,        & !< real, dimension(:,:) : Tracer mass in moss biomass, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerMossLitrMassrot => tracer%mossLitrMassrot,    & !< real, dimension(:,:) : Tracer mass in moss litter, 14C: \f$ng ^{14}C/m^2\f$ 
 
-    tracerGLeafMassrot   => tracer%gLeafMassrot,        & !< real, dimension(:,:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerBLeafMassrot   => tracer%bLeafMassrot,        & !< real, dimension(:,:,:) : Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerStemMassrot    => tracer%stemMassrot,         & !< real, dimension(:,:,:) : Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerRootMassrot    => tracer%rootMassrot,         & !< real, dimension(:,:,:) : Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$ 
+    tracerGLeafMassrot   => tracer%gLeafMassrot,        & !< real, dimension(:,:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerBLeafMassrot   => tracer%bLeafMassrot,        & !< real, dimension(:,:,:) : Tracer mass in the brown leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerStemMassrot    => tracer%stemMassrot,         & !< real, dimension(:,:,:) : Tracer mass in the stem for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerRootMassrot    => tracer%rootMassrot,         & !< real, dimension(:,:,:) : Tracer mass in the roots for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerRothrlosrot    => tracer%rothrlosrot,         & !< real, dimension(:,:,:) : tracer root death as crops are harvested, 14C: \f$ng ^{14}C/m^2/d\f$
+    tracerStmhrlosrot    => tracer%stmhrlosrot,         & !< real, dimension(:,:,:) : tracer stem harvest loss for crops, 14C: \f$ng ^{14}C/m^2/d\f$
+    tracerFlHrlossrot    => tracer%FlHrLossrot,         & !< real, dimension(:,:,:) : Tracer fall & harvest loss for bdl dcd plants and crops, respectively, \f$tracer units/m^2/d\f$.
 
     ! allocated with nlat, nmos, iccp2, ignd:
-    tracerLitrMassrot    => tracer%litrMassrot,         & !< real, dimension(:,:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerSoilCMassrot   => tracer%soilCMassrot,        & !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerCO2rot         => tracer%tracerCO2rot,        & !< real, dimension(:,:) : Atmopspheric tracer CO2 concentration (units vary) 
+    tracerLitrMassrot    => tracer%litrMassrot,         & !< real, dimension(:,:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerSoilCMassrot   => tracer%soilCMassrot,        & !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerCO2rot         => tracer%tracerCO2rot,        & !< real, dimension(:,:) : Atmospheric tracer CO2 concentration (units vary) 
 
     ! allocated with ilg, ...:
-    tracerMossCMassgat   => tracer%mossCMassgat,        & !< real, dimension(:) : Tracer mass in moss biomass, \f$kg C/m^2\f$ 
-    tracerMossLitrMassgat => tracer%mossLitrMassgat,    & !< real, dimension(:) : Tracer mass in moss litter, \f$kg C/m^2\f$ 
+    tracerMossCMassgat   => tracer%mossCMassgat,        & !< real, dimension(:) : Tracer mass in moss biomass, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerMossLitrMassgat => tracer%mossLitrMassgat,    & !< real, dimension(:) : Tracer mass in moss litter, 14C: \f$ng ^{14}C/m^2\f$ 
     tracerCO2gat          => tracer%tracerCO2gat,       & !< real, dimension(:) : Atmopspheric tracer CO2 concentration (units vary) 
 
     ! allocated with ilg, icc:
-    tracerGLeafMassgat   => tracer%gLeafMassgat,        & !< real, dimension(:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerBLeafMassgat   => tracer%bLeafMassgat,        & !< real, dimension(:,:) : Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerStemMassgat    => tracer%stemMassgat,         & !< real, dimension(:,:) : Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerRootMassgat    => tracer%rootMassgat,         & !< real, dimension(:,:) : Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$ 
+    tracerGLeafMassgat   => tracer%gLeafMassgat,        & !< real, dimension(:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerBLeafMassgat   => tracer%bLeafMassgat,        & !< real, dimension(:,:) : Tracer mass in the brown leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerStemMassgat    => tracer%stemMassgat,         & !< real, dimension(:,:) : Tracer mass in the stem for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerRootMassgat    => tracer%rootMassgat,         & !< real, dimension(:,:) : Tracer mass in the roots for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerRothrlosgat    => tracer%rothrlosgat,         & !< real, dimension(:,:) : tracer root death as crops are harvested, 14C: \f$ng ^{14}C/m^2/d\f$
+    tracerStmhrlosgat    => tracer%stmhrlosgat,         & !< real, dimension(:,:) : tracer stem harvest loss for crops, 14C: \f$ng ^{14}C/m^2/d\f$
+    tracerFlHrlossgat    => tracer%FlHrLossgat,         & !< real, dimension(:,:) : Tracer fall & harvest loss for bdl dcd plants and crops, respectively, \f$tracer units/m^2/d\f$.
+
     ! allocated with ilg, iccp2, ignd:
     tracerLitrMassgat    => tracer%litrMassgat,         & !< real, dimension(:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
     tracerSoilCMassgat   => tracer%soilCMassgat,         & !< real, dimension(:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
@@ -1479,11 +1487,15 @@ contains
                             lfstatusrow, litrmassrow, litrmsmossrow, lygleafmasmaxrow, lyrootmassmaxrow, lyrotmasrow, &
                             lystemmassmaxrow, lystmmasrow, maxAnnualActLyrROT, nbleafmasrow,ngleafmas_NSrow, ngleafmassrow, &
                             nh4_massrow, nlitrmassrow, no3_massrow, nrootmass_NSrow, nrootmasssrow, nstemmass_NSrow, &
-                            nstemmasssrow, pandaysrow, peatSoilCrow, rootmass_NSrow, rootmasssrow, rothrlosrow, slopefracrow, &
-                            soilcmasrow, soilnmasrow, stemmass_NSrow, stemmasssrow, stmhrlosrow, tracerBLeafMassrot, tracerGLeafMassrot, &
-                            tracerLitrMassrot, tracerMossCMassrot, tracerMossLitrMassrot, tracerRootMassrot, tracerSoilCMassrot, tracerStemMassrot, &
-                            tymaxlairow, RSMNROT, QA50ROT, VPDAROT, VPDBROT, PSGAROT, PSGBROT, ngleafmasrow, nstemmassrow, &
-                            nrootmassrow, soilpHrow, gleafmasrow, stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
+                            nstemmasssrow, pandaysrow, peatSoilCrow, rootmass_NSrow, &
+                            rootmasssrow, rothrlosrow, slopefracrow, &
+                            soilcmasrow, soilnmasrow, stemmass_NSrow, stemmasssrow, stmhrlosrow, &
+                            tracerBLeafMassrot, tracerGLeafMassrot, tracerLitrMassrot, &
+                            tracerMossCMassrot, tracerMossLitrMassrot, tracerRootMassrot, &
+                            tracerSoilCMassrot, tracerStemMassrot, &
+                            tymaxlairow, RSMNROT, QA50ROT, VPDAROT, VPDBROT, PSGAROT, PSGBROT,&
+                            ngleafmasrow, nstemmassrow, nrootmassrow, soilpHrow, gleafmasrow, &
+                            stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
                             WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
                             useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, tileAgegat, NDAY, NCOUNT,veghghtrow)
     end if
@@ -1545,7 +1557,9 @@ contains
                    peatlandTypegat, mossPresentgat, maxAnnualActLyrGAT, & ! Out
                    tracergLeafMassgat, tracerBLeafMassgat, tracerStemMassgat, & ! Out
                    tracerRootMassgat, tracerLitrMassgat, tracerSoilCMassgat, & ! Out
-                   tracerMossCMassgat, tracerMossLitrMassgat, & ! Out                     
+                   tracerMossCMassgat, tracerMossLitrMassgat, & ! Out 
+                   tracerStmhrlosgat, tracerRothrlosgat, & ! Out  
+                   tracerFlHrlossgat, & ! Out                  
                    twarmmgat, tcoldmgat, gdd5gat, & ! Out
                    ariditygat, srplsmongat, defctmongat, anndefctgat, & ! Out
                    annsrplsgat, annpcpgat, dry_season_lengthgat, & ! Out
@@ -1567,6 +1581,8 @@ contains
                    tracergLeafMassrot, tracerBLeafMassrot, tracerStemMassrot, &! In
                    tracerRootMassrot, tracerLitrMassrot, tracerSoilCMassrot, &! In
                    tracerMossCMassrot, tracerMossLitrMassrot, & ! In
+                   tracerStmhrlosrot, tracerRothrlosrot, & ! In 
+                   tracerFlHrlossrot, & ! In
                    twarmmrow, tcoldmrow, gdd5row, & ! In
                    aridityrow, srplsmonrow, defctmonrow, anndefctrow, & ! In
                    annsrplsrow, annpcprow, dry_season_lengthrow, & ! In
@@ -2056,12 +2072,13 @@ contains
                   gleafmasgat, gleafmasgat_ns, gleafmasgat_s, & ! In/Out
                   bleafmasgat, soilcmasgat, ailcggat, ailcgat, & ! In/Out
                   zolncgat, rmatctemgat, rmatcgat, ailcbgat, & ! In/Out
-                  flhrlossgat, flhrloss_nsgat, flhrloss_sgat, pandaysgat, lfstatusgat, grwtheffgat, & ! In/Out
+                  flhrlossgat, flhrloss_nsgat, flhrloss_sgat, tracerFlHrlossgat, pandaysgat, lfstatusgat, grwtheffgat, & ! In/Out
                   lystmmasgat, lyrotmasgat, lmaxtgat, smaxtgat, rmaxtgat, & ! In/Out
                   lygleafmasmaxgat, lystemmassmaxgat, lyrootmassmaxgat, & ! In/Out
                   tymaxlaigat, vgbiomasgat, & ! In/Out
-                  gavgltmsgat, gavgscmsgat, stmhrlosgat, slaigat, & ! In/Out
-                  bmasveggat, cmasvegcgat, colddays_leaffallgat, colddays_harvestgat, rothrlosgat, & ! In/Out
+                  gavgltmsgat, gavgscmsgat, stmhrlosgat, tracerStmhrlosgat, slaigat, & ! In/Out
+                  bmasveggat, cmasvegcgat, colddays_leaffallgat, & ! In/Out
+                  colddays_harvestgat, rothrlosgat, tracerRothrlosgat, & ! In/Out
                   fcangat, alvsctmgat, alirctmgat, gavglaigat, &! In/Out
                   Cmossmasgat, litrmsmossgat, upMossSoilCgat, peatdepgat, peatSoilCgat, fcancmxgat, &! In/Out
                   geremortgat, intrmortgat, pstemmassgat, pgleafmassgat, &! In/Out
@@ -2154,7 +2171,7 @@ contains
         end do
 
         ! Once a year,calculate the 14C lost to decay if using the 14C tracer.
-        if (useTracer == 2 .and. &
+        if (useTracer == '14C' .and. &
             iday == lastdoy .and. ncount == nday) call decay14C(1,nml)
 
       end if  ! if (ncount==nday)
@@ -2291,12 +2308,12 @@ contains
                 rootmass_NSrow, rootmasssrow, litrmassrow, gleafmasrow, &
                 gleafmas_NSrow, gleafmassrow, &
                 bleafmasrow, soilcmasrow, ailcbrow, flhrlossrow, flhrloss_nsrow, flhrloss_srow, &
-                pandaysrow, lfstatusrow, grwtheffrow, lystmmasrow, &
+                tracerFlHrlossrot, pandaysrow, lfstatusrow, grwtheffrow, lystmmasrow, &
                 lyrotmasrow, lmaxtrow, smaxtrow, rmaxtrow, &
                 lygleafmasmaxrow, lystemmassmaxrow, lyrootmassmaxrow, &
                 tymaxlairow, vgbiomasrow, &
-                gavgltmsrow, stmhrlosrow, bmasvegrow, &
-                colddays_leaffallrow, colddays_harvestrow, rothrlosrow, &
+                gavgltmsrow, stmhrlosrow, tracerStmhrlosrot, bmasvegrow, &
+                colddays_leaffallrow, colddays_harvestrow, rothrlosrow, tracerRothrlosrot, &
                 alvsctmrow, alirctmrow, gavglairow, npprow, &
                 neprow, nepCMIProw, hetroresrow, autoresrow, soilcresprow, &
                 rmrow, rgrow, nbprow, litresrow, &
@@ -2389,12 +2406,12 @@ contains
                 litrmassgat, gleafmasgat, &
                 gleafmasgat_ns, gleafmasgat_s, &
                 bleafmasgat, soilcmasgat, ailcbgat, flhrlossgat, flhrloss_nsgat, flhrloss_sgat, &
-                pandaysgat, lfstatusgat, grwtheffgat, lystmmasgat, &
+                tracerFlHrlossgat,pandaysgat, lfstatusgat, grwtheffgat, lystmmasgat, &
                 lyrotmasgat, lmaxtgat, smaxtgat, rmaxtgat, &
                 lygleafmasmaxgat, lystemmassmaxgat, lyrootmassmaxgat, &
                 tymaxlaigat, vgbiomasgat, &
-                gavgltmsgat, stmhrlosgat, bmasveggat, &
-                colddays_leaffallgat, colddays_harvestgat, rothrlosgat, &
+                gavgltmsgat, stmhrlosgat, tracerStmhrlosgat, bmasveggat, &
+                colddays_leaffallgat, colddays_harvestgat, rothrlosgat, tracerRothrlosgat, &
                 alvsctmgat, alirctmgat, gavglaigat, nppgat, &
                 nepgat, nepCMIPgat, hetroresgat, autoresgat, soilcrespgat, &
                 rmgat, rggat, nbpgat, litresgat, &
