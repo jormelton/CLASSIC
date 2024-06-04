@@ -725,7 +725,9 @@ contains
     associate(allLocalTime => c_switch%allLocalTime)   !< Switch that determines if the timezone is shifted for the met data. Set in job options file.
 
     !> Do a circular shift to the arrays (except Fss!) to adjust for the timezone
-    !! but only if you have the meteorology relative to Greenwich.
+    !! but only if you have the meteorology relative to Greenwich. Add time
+    !! adjustment for Fss, when numberPhysInMet is 2 and linear interpolation
+    !! is used for metFss.
     if (.not. allLocalTime) then 
       metFdl = cshift(metFdl,int(timeZoneOffset))
       metPre = cshift(metPre,int(timeZoneOffset))
@@ -735,6 +737,7 @@ contains
       metPres = cshift(metPres,int(timeZoneOffset))
       if (allocated(metfracFsf)) metfracFsf = cshift(metfracFsf,int(timeZoneOffset))
       if (allocated(metFracSnow)) metFracSnow = cshift(metFracSnow,int(timeZoneOffset))
+      if (numberPhysInMet == 2) metFss = cshift(metFss,int(timeZoneOffset))
     end if 
 
     !> Transfer the present contents of the met*** arrays to temp ones.
