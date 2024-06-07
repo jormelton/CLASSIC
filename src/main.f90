@@ -342,7 +342,10 @@ contains
         if (ctem_on .and. doMethane .and. (transientOBSWETF .or. fixedYearOBSWETF /= - 9999)) then
           call updateInput('OBSWETF',runyr,imonth = imonth,iday = iday,dom = DOM)
         end if
-  
+      
+        ! Update the black carbon deposition flux if we are using it.
+        if (isnoalb == 1 .and. blackCdepon) call updateInput('BlackCarbon',runyr,imonth = imonth,iday = iday,dom = DOM)
+
         ! Check if this is the first day of the year
         if (iday == 1) then
 
