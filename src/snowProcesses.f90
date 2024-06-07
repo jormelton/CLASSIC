@@ -10,6 +10,7 @@ module snowProcesses
   ! subroutines contained in this module:
 
   public  :: snowAging            ! Original two-band snow aging scheme
+  public  :: fsnowDefault         ! FSNOW Default scheme
   public  :: fsnowSL12            ! FSNOW SL12 scheme
   public  :: snowProcessesDriver  ! Handles scheme from CanESM
   public  :: rdsdry
@@ -189,6 +190,46 @@ contains
     return
   end subroutine snowAging
  !! @}
+ !> \ingroup fsnoDefault
+ !! @{
+ !> \file
+ subroutine fsnowDefault(SNO, FSNOW, ZSNOW, WSNOW, RHOSNO, SNOLIM, ILG, IL1, IL2)
+
+  implicit none
+
+  ! * INTEGER CONSTANTS.
+  !
+  integer, intent(in) :: ILG, IL1, IL2
+  integer :: I
+
+  !     * INPUT/OUTPUT ARRAYS.
+
+  real, intent(in) :: SNO      (ILG)  !< Mass of snow pack \f$[kg m^{-2}]\f$
+  real, intent(in) :: SNOLIM(ILG)  !< Limiting snow depth below which coverage is < 100% \f$[m] (z_{s,lim})\f$
+  real, intent(out) :: FSNOW (ILG)  !< Fraction of entire grid-cell covered by snow [ ]
+  real, intent(in) :: RHOSNO(ILG)  !< Density of snow pack \f$[kg m^{-3}] (\rho_s)\f$
+  real, intent(out) :: ZSNOW (ILG)  !< Depth of snow pack \f$[m] (z_s)\f$
+  real, intent(out) :: WSNOW (ILG)  !< Liquid water content of snow pack \f$[kg m^{-2}]\f$
+ 
+   do I = IL1,IL2
+     if (SNO(I) > 0.0) then
+      ZSNOW(I) = SNO(I) / RHOSNO(I)
+       if (ZSNOW(I) >= (SNOLIM(I) - 0.00001)) then
+         FSNOW(I) = 1.0
+       else
+         FSNOW(I) = ZSNOW(I) / SNOLIM(I)
+         ZSNOW(I) = SNOLIM(I)
+         WSNOW(I) = WSNOW(I) / FSNOW(I)
+       end if
+     else
+      ZSNOW(I) = 0.0
+      FSNOW(I) = 0.0
+     end if
+   end do  
+  
+   return
+ end subroutine fsnowDefault
+ !! @}
  !> \ingroup fsnowSL12
  !! @{
  !> \file
@@ -210,7 +251,7 @@ contains
  ! that modifying the numerator from 200 to 300 in EQ(4) of SL12 when calculating TOPOIND yield
  ! decent FSNOW globally.   
 
- subroutine fsnowSL12(SNO, FSNOW, SNOMAX, SNOPRE, FSNOPRE, stddevTopography, ILG, IL1, IL2, N)
+ subroutine fsnowSL12(SNO, FSNOW, ZSNOW, WSNOW, RHOSNO, SNOLIM, SNOMAX, SNOPRE, FSNOPRE, stddevTopography, ILG, IL1, IL2, N)
 
   use classicParams, only : PI, DELT
   
@@ -225,12 +266,14 @@ contains
 
   real, intent(in) :: stddevTopography(ILG)  !< Standard deviation of elevation in grid-cell [m]
   real, intent(in) :: SNO      (ILG)  !< Mass of snow pack \f$[kg m^{-2}]\f$
+  real, intent(in) :: SNOLIM(ILG)  !< Limiting snow depth below which coverage is < 100% \f$[m] (z_{s,lim})\f$
   real, intent(out) :: SNOPRE  (ILG)  !< Mass of snow pack in previous time step \f$[kg m^{-2}]\f$
   real, intent(out) :: FSNOPRE (ILG)  !< Previous time step Fraction of entire grid-cell covered by snow [ ]
-!  real, intent(in) :: FCS   (ILG) !< Subarea fractional coverage of modelled area [ ]
-!  real, intent(in) :: FGS   (ILG) !< Subarea fractional coverage of modelled area [ ]
-  real, intent(inout) :: SNOMAX(ILG)  !< Effective maximum snow mass used in recession curve \f$[kg m^{-2}]\f$
-  real, intent(inout) :: FSNOW (ILG)  !< Fraction of entire grid-cell covered by snow [ ]
+  real, intent(out) :: SNOMAX(ILG)  !< Effective maximum snow mass used in recession curve \f$[kg m^{-2}]\f$
+  real, intent(out) :: FSNOW (ILG)  !< Fraction of entire grid-cell covered by snow [ ]
+  real, intent(in) :: RHOSNO(ILG)  !< Density of snow pack \f$[kg m^{-3}] (\rho_s)\f$
+  real, intent(out) :: ZSNOW (ILG)  !< Depth of snow pack \f$[m] (z_s)\f$
+  real, intent(out) :: WSNOW (ILG)  !< Liquid water content of snow pack \f$[kg m^{-2}]\f$
   !
 
   ! * INTERNAL WORK ARRAYS!
@@ -243,6 +286,7 @@ contains
 
   do I = IL1,IL2
      TOPOIND = 3.0E2 / MAX(10., stddevTopography(I))
+!     TOPOIND = 2.0E2 / MAX(10., stddevTopography(I))         !  -- default in SL12 
      
      if (N == 1) then
        SNOPRE(I) = MAX(0., SNO(I))
@@ -252,32 +296,40 @@ contains
      if (SNO(I) > 0.0) then
 !     print *,'N=',N,' SNOPRE=',SNOPRE(I),' SNO=',SNO(I)
 !     print *,'N=',N,' FSNPRE=',FSNOPRE(I),' FSNOW=',FSNOW(I)
+!     print *,'N=',N,' SNOMAX=',SNOMAX(I)
      ! FSNOW is calculated below, SNO is updated from waterBudgetDriver
      
         if (SNO(I) > SNOPRE(I)) then !Use accumulation curve
+!     print *, 'accumulation curve...'
            FSNOW(I) = MAX(0.,MIN(1.,1. - ((1.0 - TANH(0.1 * &
                     (SNO(I) - SNOPRE(I)))) * (1. - FSNOPRE(I)))))
            SNOMAX(I) = MAX(0.,SNO(I) / (0.5 * (COS(PI * (1. - &
                      MAX(FSNOW(I),1.E-6))** (1. / TOPOIND)) + 1.)))
-        else !if (SNO(I) < SNOPRE(I)) then
- !       if (SNO(I) > 0. .and. SNOMAX(I) == 0.) then !Should only be possible in first time step
- !         SNOMAX(I) = MAX(0.,SNOPRE(I) / (0.5 * (COS(PI * (1. - &
- !                     MAX(FSNOW(I),1.E-6)) ** (1. / TOPOIND)) + 1.)))
- !       end if
- !       if (SNO(I) > SNOMAX(I)) then !In case of SNO increase in calcLandSurfParams
- !         FSNOW(I) = MAX(0.,MIN(1.,1. - ((1.0 - TANH(0.1 * &
- !                  (SNO(I) - SNOMAX(I)))) * (1. - FSNOPRE(I)))))
- !         SNOMAX(I) = MAX(0.,SNO(I) / (0.5 * (COS(PI * (1. - &
- !                     MAX(FSNOW(I),1.E-6)) ** (1. / TOPOIND)) + 1.)))
- !       end if
+        else if (SNO(I) < SNOPRE(I)) then
+!     print *,'depletion curve...'
         FSNOW(I) = MAX(0.,MIN(1.,1. - ((1./PI) * ACOS(2. * SNO(I) / &
                    SNOMAX(I) - 1.)) ** TOPOIND))
-       end if
+!     print *, 'sno/snomax=',SNO(I)/SNOMAX(I),  ACOS(2. * SNO(I)/SNOMAX(I) - 1.)      
+!     print *, 'TOPOind=',TOPOIND, SNOMAX(I),SNO(I),FSNOW(I)      
+       else if (SNO(I) == SNOPRE(I)) then
+!     print *, 'No change....'               
+       FSNOW(I)=FSNOPRE(I)
+       SNOMAX(I) = MAX(0.,SNO(I) / (0.5 * (COS(PI * (1. - &
+                     MAX(FSNOW(I),1.E-6))** (1. / TOPOIND)) + 1.)))     
+       endif
+
+       ZSNOW(I) = SNO(I) / RHOSNO(I) / FSNOW(I)
+        if (ZSNOW(I) < (SNOLIM(I) - 0.00001)) then
+          FSNOW(I) = MAX(0.,MIN(1.,SNO(I) / RHOSNO(I) / SNOLIM(I)))
+          ZSNOW(I) = SNOLIM(I)
+        end if
+      WSNOW(I) = WSNOW(I) / MAX(FSNOW(I),1.E-6)
      else   
      FSNOW(I) = 0.0
+     ZSNOW(I) = 0.0
      end if
      
- !    print *,'2N=',N,' FSNPRE=',FSNOPRE(I),' FSNOW=',FSNOW(I)
+!     print *,'2N=',N,' FSNPRE=',FSNOPRE(I),' FSNOW=',FSNOW(I)
      SNOPRE(I) = MAX(0., SNO(I))
      FSNOPRE(I) = MAX(0., FSNOW(I))
   end do

@@ -1124,6 +1124,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   end do ! loop 700
   !
   if (IPTBAD /= 0) then
+    write(6,*) IPTBAD,JL,TBAR(IPTBAD,1)
     write(6,6600) IPTBAD,JL,TBAR(IPTBAD,1)
 6600 format('0AT (I,J) = (',I3,',',I3,'),TBAR(1) = ',F10.5)
     call errorHandler('waterBudgetDriver2', - 1)

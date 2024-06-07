@@ -230,10 +230,7 @@ contains
 
     !> If using the four band albedo parameterization, read in the look up table for the 
     !! parameters. If black carbon deposition is desired, read in the BC deposition flux
-    if (isnoalb == 1) then
-      call getInput('FourBandAlbedo')
-      if (blackCdepon) call getInput('BlackCarbon',longitude,latitude)
-    end if
+    if (isnoalb == 1) call getInput('FourBandAlbedo')
     
     if (ctem_on) then
       !> Read in the inputs for a run with biogeochemical component turned on
@@ -242,6 +239,7 @@ contains
       if (useTracer > 0) call getInput('tracerCO2',longitude,latitude) ! tracer atmospheric values
       if (.not. projectedGrid) then
         ! regular lon/lat grid
+        if (blackCdepon) call getInput('BlackCarbon',longitude,latitude) !BC deposition flux
         if (dofire) call getInput('POPD',longitude,latitude) ! Population density
         if (dofire) call getInput('LGHT',longitude,latitude) ! Cloud-to-ground lightning frequency
         if (doMethane .and. transientOBSWETF .or. fixedYearOBSWETF /= - 9999) call getInput('OBSWETF',longitude,latitude) ! Observed wetland distribution
@@ -252,6 +250,7 @@ contains
         end if
       else
         ! Projected grids use the lon and lat indexes, not the actual coordinates
+        if (blackCdepon) call getInput('BlackCarbon',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) !BC deposition flux
         if (dofire) call getInput('POPD',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! Population density
         if (dofire) call getInput('LGHT',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! Cloud-to-ground lightning frequency
         if (doMethane .and. transientOBSWETF .or. fixedYearOBSWETF /= - 9999) &

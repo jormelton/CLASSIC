@@ -376,6 +376,7 @@ contains
       end if 
 
       fclorow(i) = xdiffus(i,1) ! all tiles are the same for offline
+    !  print *,'I=',I,' fss=',fssrow(i),' fracfsf=',fracfsfrow(i)
     end do
 
     end associate

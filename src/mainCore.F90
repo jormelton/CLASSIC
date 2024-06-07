@@ -753,6 +753,8 @@ contains
                                                           !!          if any of these switches is set to 1, the value of the
                                                           !!          corresponding parameter calculated by class is overridden by
                                                           !!          a user-supplied input value. 
+    ifsnow            => c_switch%ifsnow,               & !< integer: if ifsnow is set to 0, the original default snow cover fraction
+                                                          !!          scheme is used. if it is set to 1, the SL12 scheme is used.
     isnoalb           => c_switch%isnoalb,              & !< integer: if isnoalb is set to 0, the original two-band snow albedo algorithms are used.
                                                           !!          if it is set to 1, the new four-band routines are used.
     blackCdepon       => c_switch%blackCdepon,          & !< logical: If true, include consideration of black carbon deposition in snow processes (4-band scheme)  
@@ -1880,7 +1882,7 @@ contains
                          IDAY, ILG, 1, NML, NBS, &
                          JLAT, N, ICAN, ICAN + 1, IGND, IDISP, IZREF, &
                          IWF, IPAI, IHGT, IALC, IALS, IALG, &
-                         ISNOALB, alvsctmgat, alirctmgat, ipeatlandgat, &
+                         IFSNOW, ISNOALB, alvsctmgat, alirctmgat, ipeatlandgat, &
                          DSL, LAIPAIRatio, LAISPAISRatio)
 
     !-----------------------------------------------------------------------

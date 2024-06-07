@@ -1313,7 +1313,8 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
     call soilHeatFluxPrep(A1, A2, B1, B2, C2, GDENOM, GCOEFF, & ! Formerly TNPREP
                           GCONST, CPHCHG, IWATER, &
                           TBAR, TCTOPC, TCBOTC, &
-                          FC, ZPOND, TBAR1P, DELZ, TCSNOW, ZSNOW, &
+                          !FC, ZPOND, TBAR1P, DELZ, TCSNOW, ZSNOW, &      
+                          FC, ZPOND, TBAR1P, DELZ, TCSNOW, ZERO, &      !replace ZSNOW with ZERO
                           ISAND, ILG, IL1, IL2, JL, IG)
     ISNOW = 0
 
@@ -1500,7 +1501,8 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
     call soilHeatFluxPrep(A1, A2, B1, B2, C2, GDENOM, GCOEFF, & ! Formerly TNPREP
                           GCONST, CPHCHG, IWATER, &
                           TBAR, TCTOPG, TCBOTG, &
-                          FG, ZPOND, TBAR1P, DELZ, TCSNOW, ZSNOW, &
+                          !FG, ZPOND, TBAR1P, DELZ, TCSNOW, ZSNOW, &     
+                          FG, ZPOND, TBAR1P, DELZ, TCSNOW, ZERO, &     !replace ZSNOW with ZERO
                           ISAND, ILG, IL1, IL2, JL, IG)
     ISNOW = 0
     call energBalNoVegSolve(ISNOW, FG, & ! Formerly TSOLVE

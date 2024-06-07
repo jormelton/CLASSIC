@@ -458,6 +458,7 @@ module classStateVars
     real, dimension(nlat) :: GUSTROL !<
     real, dimension(nlat) :: DEPBROW !< Black carbon deposition flux \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(nlat) :: BCSNROW !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$
+    real, dimension(nlat) :: REFROW 
     real, dimension(nlat) :: ALIRROW !<
     real, dimension(nlat) :: ALVSROW !<
     real, dimension(nlat) :: CDHROW  !<
@@ -738,7 +739,9 @@ module classStateVars
     real, dimension(nlat,nmos) :: ZSNACC_M              !< Depth of snow pack \f$[ m ]\f$
     real, dimension(nlat,nmos) :: SNOACC_M              !< Mass of snow pack \f$[kg m^{-2} ]\f$
     real, dimension(nlat,nmos) :: FSNOACC_M              !< Fractional cover of snow pack \f$[fraction]\f$
-    real, dimension(nlat,nmos) :: BCSNACC_M             !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$ 
+    real, dimension(nlat,nmos) :: BCSNACC_M             !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$
+    real, dimension(nlat,nmos) :: BCSNOACC_M            !< Black carbon mixing ratio \f$[kg m^{-3}]\f$
+    real, dimension(nlat,nmos) :: REFACC_M              !< Sniw grain size \f$[ m ]\f$ 
     real, dimension(nlat,nmos) :: OVRACC_M              !< Overland flow from top of soil column \f$[kg m^{-2} s^{-1}]\f$
     real, dimension(nlat,nmos) :: ROFSACC_M              !< Interflow from sides of soil column \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(nlat,nmos) :: ROFBACC_M              !< Base flow from bottom of soil column \f$[kg m^{-2} s^{-1} ]\f$
@@ -1006,6 +1009,8 @@ contains
         class_rot%SNOACC_M(i,m) = 0.
         class_rot%FSNOACC_M(i,m) = 0.
         class_rot%BCSNACC_M(i,m) = 0.
+        class_rot%BCSNOACC_M(i,m) = 0.
+        class_rot%REFACC_M(i,m) = 0.
         class_rot%OVRACC_M(i,m) = 0.
         class_rot%ROFSACC_M(i,m) = 0.
         class_rot%ROFBACC_M(i,m) = 0.

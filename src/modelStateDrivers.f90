@@ -1832,7 +1832,6 @@ contains
       end if
 
     case ('LUC') ! Land use change
-
       lengthOfFile = ncGetDimLen(lucid, 'time')
       allocate(fileTime(lengthOfFile))
 
@@ -1855,6 +1854,7 @@ contains
       if (numPFTsinFile /= icc) stop ('getInput says: LUC file does not have expected number of PFTs')
 
       if (lnduseon) then
+  print *, 'lnduseon=',lnduseon  !Libo              
         ! Find the requested years in the file.
         arrindex = fndloc(fileTime,real(readMetStartYear,kind=r8),1)
         if (arrindex == 0) stop ('getInput says: The LUC file does not contain first requested year')
@@ -2212,6 +2212,7 @@ contains
 
       ! Units expected are "kg/m2/s"
 
+   print *,'blackCtransientDep=',blackCtransientDep
       if (blackCtransientDep) then  ! Get a multiyear timeseries of BC dep.    
       
         ! Find the beginning and end day in the file.
@@ -2235,7 +2236,6 @@ contains
 
         allocate(BCDepFromFile(ntimes))
         BCDepFromFile = ncGet1DVar(bcid,trim(bcDepVarName),start = [lonloc,latloc,arrindex], count = [1,1,ntimes])
-
         allocate(BCDepTime(ntimes))
         BCDepTime = fileTime(arrindex:arrindex2)
 
@@ -2325,6 +2325,11 @@ contains
     DEPBROW         => class_rot%DEPBROW,               & !< real, dimension(:) : Black carbon deposition flux \f$[kg m^{-2} s^{-1} ]\f$
     wetfrac_presgat => vgat%wetfrac_pres                & !< real, dimension(:) : 
     )
+   
+!     if (projectedGrid .and. ((.NOT. PRESENT(projLonInd)) .or. (.NOT. PRESENT(projLatInd)))) then
+!	print * ,'your getInput statement for ',trim(inputRequested),' may not be setup to handle a projected grid (see: main.f90)'
+!	call errorHandler('getInput', - 2)
+!     end if
 
     select case (trim(inputRequested))
 
@@ -2450,6 +2455,7 @@ contains
       ! This file is daily so we need to find the day we are looking for.
       ! imonth is starting at 0 so add 1 always.
 
+     print *,'case LGHT:', transientLGHT
       if (transientLGHT) then
         LGHTTimeNow = real(yearNeeded,kind=r8) * 10000. + real(imonth + 1) * 100. + real(dom)
       else ! we only need the day
@@ -2500,12 +2506,13 @@ contains
 
       ! This file is daily so we need to find the day we are looking for.
       ! imonth is starting at 0 so add 1 always.
-
+     print *,'case BC:', blackCtransientDep
       if (blackCtransientDep) then
         BCdepTimeNow = real(yearNeeded,kind=r8) * 10000. + real(imonth + 1) * 100. + real(dom)
       else ! we only need the day
         BCdepTimeNow = iday
       end if
+ print *,'BCdepTimeNow=',BCdepTimeNow
 
       ! Find the requested year in the file.
       arrindex = fndloc(BCDepTime,BCdepTimeNow,1)
@@ -2514,11 +2521,15 @@ contains
         call abandonCell('updateInput says: The BC dep file does not contain requested time: '//seqstring)
       else
         DEPBROW(1) = BCDepFromFile(arrindex)
+     print *, 'DEPBROW=',DEPBROW(1)
+
         ! Since BC dep is the same for all tiles, and nlat is always 1 offline, then we
         ! can just pass the same values across all ilg.
         do m = 1,size(DEPBROW)
           DEPBROW(m) = DEPBROW(1)
         end do
+    print *, 'DEPBROW=',DEPBROW(1)
+
       end if
 
     case default
@@ -2697,7 +2708,7 @@ contains
     metQa = ncGet1DVar(metQaId,trim(metQaVarName),start = [lonloc,latloc,firstIndex], count = [1,1,validTimestep])
     metUv = ncGet1DVar(metUvId,trim(metUvVarName),start = [lonloc,latloc,firstIndex], count = [1,1,validTimestep])
     metPres = ncGet1DVar(metPresId,trim(metPresVarName),start = [lonloc,latloc,firstIndex], count = [1,1,validTimestep])
-
+    
     end associate
   end subroutine getMet
 
@@ -2789,15 +2800,16 @@ contains
     !> The meteorological data is then passed to the instantaneous variables
     !! from the larger variables that store the run's met data read in earlier.
     i = 1 ! always 1 offline
-    FSSROW(I)   = metFss(metTimeIndex)
+    FSSROW(I)   =  metFss(metTimeIndex)
+    !FSSROW(I)   = max(0., metFss(metTimeIndex))
     if (allocated(metfracFsf)) then 
-      fracFSFROW(I)  = metfracFsf(metTimeIndex) 
+      fracFSFROW(I)  = max(0., metfracFsf(metTimeIndex))
     else
       fracFSFROW(I) = -9999. ! Flag used to denote no real value. 
-    end if 
+    end if
     FDLROW(i)   = metFdl(metTimeIndex)
 
-    if (.not. allocated(metSnow)) then ! No snow given so just operate on the total P.
+     if (.not. allocated(metSnow)) then ! No snow given so just operate on the total P.
       PREROW(i)   = max(0., metPre(metTimeIndex))
     else ! We have the snow so find the rain from the total.
       PREROW(i)   = max(0., metPre(metTimeIndex))
@@ -2807,7 +2819,7 @@ contains
 
     TAROW(i)    = metTa(metTimeIndex) ! This is converted from the read-in degree C to K in main_driver !
     QAROW(i)    = metQa(metTimeIndex)
-    
+
     ! To prevent a divide by zero in atmosphericVarsCalc, we set this lower limit on the specific humidity.
     if (QAROW(i) == 0.) then
       QAROW(i) = 1.E-6
@@ -2817,6 +2829,9 @@ contains
 
     UVROW(i)    = metUv(metTimeIndex)
     PRESROW(i)  = metPres(metTimeIndex)
+    
+!    print *, 'yr,day,hr,imin = ',iyear, iday, ihour, imin
+!    print *, 'fss=',FSSROW(I),' fdl=',FDLROW(I)
 
     ! Sanity check the values read in. This is in C so > 100 or < -100 is unreasonable.
     if (TAROW(i) > 100. .or. TAROW(i) < -100.) then
@@ -2870,6 +2885,14 @@ contains
     FSDBROL(I,:,2) = FSDBROL(I,:,1)*0.75
     FSDBROL(I,:,3) = FSDBROL(I,:,1)*0.23
     FSDBROL(I,:,4) = FSDBROL(I,:,1)-FSDBROL(I,:,2)-FSDBROL(I,:,3)
+
+  !  print *    
+  !  print *, 'yr,day,hr,imin = ',iyear, iday, ihour, imin
+  !  print *, 'fss= ',FSSROW(I),'  fd=',fracFSFROW(I)
+  !  write(6,1100) FSDBROL(I,:,1:4)
+!1100 format('fsdb = ',4F8.3)
+!    write(6,1200) FSFBROL(I,:,1:4)
+!1200 format('fsfb = ',4F8.3)
 
     !if (allocated(metfracFsf)) then
       ! If we have the diffuse radiation read in from an external file, we could assign it to the 

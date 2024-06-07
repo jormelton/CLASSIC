@@ -108,12 +108,24 @@ contains
     !! total precip. using precipDistribution. Later in atmosphericVarsCalc we apply
     !! the fraction of precipitation that is snow to the total to find out how much
     !! of the total is snow vs. rain.
-    call precipDistribution(metPre)
+
+    ! call precipDistribution(metPre)
+    if (numberPhysInMet == 2) then
+      call stepInterpolation(metPre)
+    else
+      call precipDistribution(metPre)
+    end if
+    
     !! Note we use the stepInterpolation and thus have constant fractions of snow vs.
     !! rain within any met forcing timestep, e.g. 6 hours, for each physics timestep.
     if (allocated(metFracSnow)) call stepInterpolation(metFracSnow)
 
-    call diurnalDistribution(metFss, latitude, arrayDOYs)
+    ! call diurnalDistribution(metFss, latitude, arrayDOYs)
+    if (numberPhysInMet == 2) then
+      call linearInterpolation(metFss)
+    else
+      call diurnalDistribution(metFss, latitude, arrayDOYs)
+    end if
 
     !> metfracFsf is the fraction of total incoming SW that is diffuse so we use
     !! linear interpolation
@@ -681,7 +693,6 @@ contains
     else ! Because of how cshift works,this needs to be negative.
       timeZone = - timeZone
     end if
-
   end function timeZone
   !! @}
 
@@ -713,6 +724,7 @@ contains
       metQa = cshift(metQa,int(timeZoneOffset))
       metUv = cshift(metUv,int(timeZoneOffset))
       metPres = cshift(metPres,int(timeZoneOffset))
+      if (numberPhysInMet == 2) metFss = cshift(metFss,int(timeZoneOffset))
       if (allocated(metfracFsf)) metfracFsf = cshift(metfracFsf,int(timeZoneOffset))
       if (allocated(metFracSnow)) metFracSnow = cshift(metFracSnow,int(timeZoneOffset))
     end if 

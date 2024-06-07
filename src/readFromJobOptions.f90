@@ -198,6 +198,7 @@ contains
     integer, pointer :: IALC
     integer, pointer :: IALS
     integer, pointer :: IALG
+    integer, pointer :: ifsnow
     integer, pointer :: isnoalb
     character(:), pointer :: alb4BandParamsFile
     character(:), pointer :: blackCarbonFile
@@ -308,6 +309,7 @@ contains
         IALC, &
         IALS, &
         IALG, &
+        ifsnow, &
         isnoalb, &
         alb4BandParamsFile, &
         blackCdepon, &
@@ -415,6 +417,7 @@ contains
     IALC            => c_switch%IALC
     IALS            => c_switch%IALS
     IALG            => c_switch%IALG
+    ifsnow          => c_switch%ifsnow
     isnoalb         => c_switch%isnoalb
     alb4BandParamsFile => c_switch%alb4BandParamsFile
     blackCarbonFile => c_switch% blackCarbonFile

@@ -35,7 +35,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
                             IDAY, ILG, IL1, IL2, NBS, &
                             JL, N, IC, ICP1, IG, IDISP, IZREF, &
                             IWF, IPAI, IHGT, IALC, IALS, IALG, &
-                            ISNOALB, ALVSCTM, ALIRCTM, ipeatland, &
+                            IFSNOW, ISNOALB, ALVSCTM, ALIRCTM, ipeatland, &
                             DSL, LAIPAIRatio, LAISPAISRatio) 
 
   !     * APR  4/22 - G.Meyer     Pass additional variables to groundAlbedo for DSL
@@ -134,8 +134,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
 
   use, intrinsic :: iso_fortran_env, only: r8=>real64
   use snowAlbedoTransmissMod, only : snowAlbedoTransmiss
-  use snowProcesses, only : fsnowSL12
- 
+  use snowProcesses, only : fsnowSL12, fsnowDefault
   use classicParams,     only : DELT, PI
 
   implicit none
@@ -146,6 +145,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
                          IPAI, IHGT, IALC, IALS, IALG, N, NBS
   integer :: I, J
 
+  integer, intent(in) :: IFSNOW  !< Switch to model snow cover fraction using the default or SL12 scheme
   integer, intent(in) :: ISNOALB !< Switch to model snow albedo in two or more wavelength bands
   !
   !     * OUTPUT ARRAYS.
@@ -439,26 +439,30 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   !     * CALCULATION OF SNOW DEPTH ZSNOW AND FRACTIONAL SNOW COVER
   !     * FSNOW; INITIALIZATION OF COMPUTATIONAL ARRAYS.
   !
-    
-  call fsnowSL12(SNO, FSNOW, SNOMAX, SNOPRE, FSNOPRE, stddevTopography, ILG, IL1, IL2, N)
- 
+  
+  if (ifsnow == 1) then  
+    call fsnowSL12(SNO, FSNOW, ZSNOW, WSNOW, RHOSNO, SNOLIM, SNOMAX, SNOPRE, FSNOPRE, stddevTopography, ILG, IL1, IL2, N)
+  else
+    call fsnowDefault(SNO, FSNOW, ZSNOW, WSNOW, RHOSNO, SNOLIM, ILG, IL1, IL2)
+  end if
+
    do I = IL1,IL2
-     if (SNO(I) > 0.0 ) then !.and. RHOSNO(I) >0.0) then
-        ZSNOW(I) = SNO(I) / RHOSNO(I) / FSNOW(I)
-        if (ZSNOW(I) < (SNOLIM(I) - 0.00001)) then
-          FSNOW(I) = MAX(0.,MIN(1.,SNO(I) / RHOSNO(I) / SNOLIM(I)))
-          ZSNOW(I) = SNOLIM(I)
-        end if 
-      WSNOW(I) = WSNOW(I) / MAX(FSNOW(I),1.E-6)
+  !   if (SNO(I) > 0.0 ) then !.and. RHOSNO(I) >0.0) then
+  !      ZSNOW(I) = SNO(I) / RHOSNO(I) / FSNOW(I)
+  !      if (ZSNOW(I) < (SNOLIM(I) - 0.00001)) then
+  !        FSNOW(I) = MAX(0.,MIN(1.,SNO(I) / RHOSNO(I) / SNOLIM(I)))
+  !        ZSNOW(I) = SNOLIM(I)
+  !      end if 
+  !    WSNOW(I) = WSNOW(I) / MAX(FSNOW(I),1.E-6)
 
-!   Print *,'RD N=',N,' FSNOW=',FSNOW(I),' SNO=',SNO(I) !' Fsum=',FCS(I)+FGS(I)
-!   Print *,'N=',N,' SNOMAX=',SNOMAX(I),' ZSN=',ZSNOW(I)
-!   print *,'N=',N,' RHOS=',RHOSNO(I),' WSNO=',WSNOW(I)   
+  ! Print *,'RD N=',N,' FSNOW=',FSNOW(I),' SNO=',SNO(I) !' Fsum=',FCS(I)+FGS(I)
+  ! Print *,'N=',N,' SNOMAX=',SNOMAX(I),' ZSN=',ZSNOW(I)
+  ! print *,'N=',N,' RHOS=',RHOSNO(I),' WSNO=',WSNOW(I)   
 
-    else
-      ZSNOW(I) = 0.0
-      FSNOW(I) = 0.0
-    end if
+   ! else
+   !   ZSNOW(I) = 0.0
+   !   FSNOW(I) = 0.0
+   ! end if
     !
     ALVSCN(I) = 0.0
     ALIRCN(I) = 0.0
@@ -481,7 +485,8 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
     TRSNOWG(I,1:NBS) = 0.0
     ALTG(I,1:NBS)    = 0.0
     ALSNO(I,1:NBS)   = 0.0
-
+!  print *, 'radiationD - FSDB= ', FSDB(I,1:NBS)
+!  print *, 'radiationD - FSFB= ', FSFB(I,1:NBS)
   end do ! loop 100
   !
   ! ===================== CTEM =====================================\
@@ -567,9 +572,20 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
       ALTG(I,2) = ALIR(I)
       ALTG(I,3) = ALIR(I)
       ALTG(I,4) = ALIR(I)
+! write(6,1050) ALTG(I,1:4)
+!1050 format('radiationD - ALTG2b = ',4F8.3)
     end do ! I
   else if (ISNOALB == 1) then
     do I = IL1,IL2
+!    write(6,999) FC(I),FG(I),FCS(I),FGS(I)
+!999 format('radiationD - FC/FG/FCS/FGS = ',4F8.4)
+!    write(6,1000) ALSNO(I,1:4)
+!1000 format('radiationD - ALSNO = ',4F8.3)
+!    write(6,1100) ALVSCN(I),ALVSG(I),ALVSCS(I)
+!1100 format('radiationD - ALVSCN/ALVSG/ALVSCS/ = ',3F8.3)
+!    write(6,1200) ALIRCN(I),ALIRG(I),ALIRCS(I)
+!1200 format('radiationD - ALIRCN/ALIRG/ALIRCS/ = ',3F8.3)
+
       ALTG(I,1) = FC(I) * ALVSCN(I) + FG(I) * ALVSG(I) + FCS(I) * ALVSCS(I) + &
                   FGS(I) * ALSNO(I,1)
       ALTG(I,2) = FC(I) * ALIRCN(I) + FG(I) * ALIRG(I) + FCS(I) * ALIRCS(I) + &
@@ -578,7 +594,10 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
                   FGS(I) * ALSNO(I,3)
       ALTG(I,4) = FC(I) * ALIRCN(I) + FG(I) * ALIRG(I) + FCS(I) * ALIRCS(I) + &
                   FGS(I) * ALSNO(I,4)
+!    write(6,1400) ALTG(I,1:4)
+!1400 format('radiationD - ALTG4b = ',4F8.3)
     end do ! I
+
   end if ! ISNOALB
   return
 end subroutine radiationDriver

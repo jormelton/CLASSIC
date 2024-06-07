@@ -296,7 +296,7 @@ subroutine energyWaterBalanceCheck (ISTEP, CTVSTP, CTSSTP, CT1STP, CT2STP, CT3ST
       end do ! loop 150
       WTGSTP(I) = WTGSTP(I) + ZPOND(I) * RHOW
     
-!      write(6,5440) 'ISTEP=1','N=',N,'WTSSTP=',WTSSTP(I),'TSNOW=',TSNOW(I),'SNO=',SNO(I),'WSNOW=',WSNOW(I)
+   !  write(6,5440) 'ISTEP=1','N=',N,'WTSSTP=',WTSSTP(I),'TSNOW=',TSNOW(I),'SNO=',SNO(I),'WSNOW=',WSNOW(I)
     end do ! loop 200
     !
     do I = IL1,IL2
