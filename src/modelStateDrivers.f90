@@ -1854,7 +1854,6 @@ contains
       if (numPFTsinFile /= icc) stop ('getInput says: LUC file does not have expected number of PFTs')
 
       if (lnduseon) then
-  print *, 'lnduseon=',lnduseon  !Libo              
         ! Find the requested years in the file.
         arrindex = fndloc(fileTime,real(readMetStartYear,kind=r8),1)
         if (arrindex == 0) stop ('getInput says: The LUC file does not contain first requested year')
@@ -2212,7 +2211,6 @@ contains
 
       ! Units expected are "kg/m2/s"
 
-   print *,'blackCtransientDep=',blackCtransientDep
       if (blackCtransientDep) then  ! Get a multiyear timeseries of BC dep.    
       
         ! Find the beginning and end day in the file.
@@ -2455,7 +2453,6 @@ contains
       ! This file is daily so we need to find the day we are looking for.
       ! imonth is starting at 0 so add 1 always.
 
-     print *,'case LGHT:', transientLGHT
       if (transientLGHT) then
         LGHTTimeNow = real(yearNeeded,kind=r8) * 10000. + real(imonth + 1) * 100. + real(dom)
       else ! we only need the day
@@ -2506,13 +2503,11 @@ contains
 
       ! This file is daily so we need to find the day we are looking for.
       ! imonth is starting at 0 so add 1 always.
-     print *,'case BC:', blackCtransientDep
       if (blackCtransientDep) then
         BCdepTimeNow = real(yearNeeded,kind=r8) * 10000. + real(imonth + 1) * 100. + real(dom)
       else ! we only need the day
         BCdepTimeNow = iday
       end if
- print *,'BCdepTimeNow=',BCdepTimeNow
 
       ! Find the requested year in the file.
       arrindex = fndloc(BCDepTime,BCdepTimeNow,1)
@@ -2521,14 +2516,12 @@ contains
         call abandonCell('updateInput says: The BC dep file does not contain requested time: '//seqstring)
       else
         DEPBROW(1) = BCDepFromFile(arrindex)
-     print *, 'DEPBROW=',DEPBROW(1)
 
         ! Since BC dep is the same for all tiles, and nlat is always 1 offline, then we
         ! can just pass the same values across all ilg.
         do m = 1,size(DEPBROW)
           DEPBROW(m) = DEPBROW(1)
         end do
-    print *, 'DEPBROW=',DEPBROW(1)
 
       end if
 
