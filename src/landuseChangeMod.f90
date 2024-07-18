@@ -239,11 +239,12 @@ contains
     logical, intent(in) ::  interpol  !< if todfrac & yesfrac are provided then interpol must be set to false so that
     !< this subroutine doesn't do its own interpolation using pfcancmx and nfcancmx
     !< which are year end values
-    integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-    !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-    !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-    !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-    !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+    character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                      !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                      !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                      !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                      !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                      !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     real, intent(in) :: grclarea(nilg)       !< gcm grid cell area, km2
     logical, intent(in) :: PFTCompetition   !< true if the competition subroutine is on.
     real, intent(in) :: todfrac(nilg,icc)    !< today's fractional coverage of all pfts
@@ -288,12 +289,12 @@ contains
     real, intent(inout) :: no3_mass_g(nilg)
     real, intent(inout) :: nfcancmx(nilg,icc)   !< next max. fractional coverages of ctem's 9 pfts.
     real, intent(inout) :: fcanmx(nilg,icp1)    !< fractional coverages of class 4 pfts (these are found based on new fcancmxs)
-    real, intent(inout) :: tracerGLeafMass(:,:)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerBLeafMass(:,:)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerStemMass(:,:)       !< Tracer mass in the stem for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerRootMass(:,:)       !< Tracer mass in the roots for each of the CTEM pfts, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerLitrMass(:,:,:)     !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$tracer C units/m^2\f$
-    real, intent(inout) :: tracerSoilCMass(:,:,:)    !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
+    real, intent(inout) :: tracerGLeafMass(nilg,icc)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerBLeafMass(nilg,icc)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerStemMass(nilg,icc)       !< Tracer mass in the stem for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerRootMass(nilg,icc)       !< Tracer mass in the roots for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerLitrMass(nilg,iccp2,ignd)     !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$
+    real, intent(inout) :: tracerSoilCMass(nilg,iccp2,ignd)    !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$
 
     real, intent(out) :: lucemcom(nilg) !< luc related carbon emission losses from combustion u-mol co2/m2.sec
     real, intent(out) :: lucltrin(nilg) !< luc related input to litter pool, u-mol co2/m2.sec
@@ -394,6 +395,33 @@ contains
     real :: ntotdnms2(nilg)   !< total N mass (dead) soil N after luc treatment
     real :: ntotdnh4ms(nilg)  !<
     real :: ntotdno3ms(nilg)  !<
+    real :: tracer_totlmass(nilg) !< Tracer total c mass (live), 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracer_totdmas1(nilg) !< Tracer total c mass (dead) litter, 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracer_totdmas2(nilg) !< Tracer total c mass (dead) soil c, 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracer_totcmass(nilg) !< Total c mass (live+dead), 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracer_abvgmass(nilg,icc)   !< Tracer above-ground biomass, 14C: \f$ng ^{14}C/m^2\f$
+    real :: tracer_redubmas1      !< Tracer version of redubmas1
+    real :: tracer_redubmas2      !< Tracer version of redubmas2
+    real :: tracer_chopedbm(nilg) !< Tracer version of chopped off biomass
+    real :: tracer_combustc(nilg,icc)   !< total tracer carbon from deforestation- combustion
+    real :: tracer_paperc(nilg,icc)     !< total tracer carbon from deforestation- paper
+    real :: tracer_furnturc(nilg,icc)   !< total tracer carbon from deforestation- furniture
+    real :: tracer_grsumcom(nilg) !< grid sum of combustion tracer carbon for all pfts that are chopped
+    real :: tracer_grsumpap(nilg) !< grid sum of paper tracer carbon for all pfts that are chopped
+    real :: tracer_grsumfur(nilg) !< grid sum of furniture tracer carbon for all pfts that are chopped
+    real :: tracer_incrlitr             !< Tracer version of incrlitr
+    real :: tracer_incrsolc             !< Tracer version of incrsolc
+    real :: tracer_grsumlit(nilg,ignd)   !< grid sum of litter tracer carbon for all pfts that are chopped
+    real :: tracer_grsumsoc(nilg,ignd)   !< grid sum of soil c tracer carbon for all pfts that are chopped
+    real :: tracer_grdencom(nilg) !< grid averaged densities for combustion tracer carbon
+    real :: tracer_grdenpap(nilg) !< grid averaged densities for paper tracer carbon
+    real :: tracer_grdenfur(nilg) !< grid averaged densities for furniture tracer carbon
+    real :: tracer_grdenlit(nilg,ignd) !< grid averaged densities for litter carbon
+    real :: tracer_grdensoc(nilg,ignd) !< grid averaged densities for soil c carbon    
+    real :: tracer_ntotlmas(nilg) !< total tracer C mass (live) after luc treatment
+    real :: tracer_ntotdms1(nilg) !< total tracer C mass (dead) litter after luc treatment
+    real :: tracer_ntotdms2(nilg) !< total tracer C mass (dead) soil C after luc treatment
+    real :: tracer_ntotcmas(nilg) !< total tracer C mass (live+dead) after luc treatment
     real :: pftarrays(nilg,icc - numcrops) !<
     integer :: indexpos(nilg,icc - numcrops) !<
 
@@ -518,14 +546,18 @@ contains
           fraciord(i,j) = 0   ! fractional coverage increase or decrease
           !                           ! increase +1, decrease -1
           abvgmass(i,j) = 0.0 ! above-ground biomass
+          tracer_abvgmass(i,j) = 0.
           abvgnmass(i,j) = 0.0  ! above-ground N biomass
           treatind(i,j) = 0   ! treatment index for combust, paper, & furniture
           combustc(i,j) = 0.0 ! total carbon from deforestation- combustion
           combustn(i,j) = 0.0 ! total nitrogen from deforestation- combustion
+          tracer_combustc(i,j) = 0. ! total tracer carbon from deforestation- combustion
           paperc(i,j) = 0.0   ! total carbon from deforestation- paper
           papern(i,j)   = 0.0 ! total nitrogen from deforestation- paper
+          tracer_paperc(i,j) = 0.0   ! total tracer carbon from deforestation- paper
           furnturc(i,j) = 0.0 ! total carbon from deforestation- furniture
           furnturn(i,j) = 0.0 ! total nitrogen from deforestation- furniture
+          tracer_furnturc(i,j) = 0.0 ! total carbon from deforestation- furniture
         end do ! loop 270
 
         pvgbioms(i) = vgbiomas(i)  ! store grid average quantities in
@@ -552,11 +584,14 @@ contains
 
         grsumcom(i) = 0.0          ! grid sum of combustion carbon for all
         grsumncom(i) = 0.0         ! grid sum of combustion nitrogen for all
+        tracer_grsumcom(i) = 0.0   ! grid sum of combustion tracer carbon for all
         ! pfts that are chopped
         grsumpap(i) = 0.0          ! similarly for paper,
         grsumnpap(i) = 0.0
+        tracer_grsumpap(i) = 0.0
         grsumfur(i) = 0.0          ! furniture,
         grsumnfur(i) = 0.0
+        tracer_grsumfur(i) = 0.0
         grsumnlit(i) = 0.0
         grsumson(i) = 0.0
         grsumnh4(i) = 0.0
@@ -566,6 +601,10 @@ contains
             grsumsoc(i,k)=0.0          ! soil c
             grdenlit(i,k)=0.0          ! grid averaged densities for litter, and
             grdensoc(i,k)=0.0          ! soil c
+            tracer_grsumlit(i,k)=0.0   ! grid sum of combustion tracer carbon for all chopped PFT's litter, and
+            tracer_grsumsoc(i,k)=0.0   ! tracer soil c     
+            tracer_grdenlit(i,k)=0.0       
+            tracer_grdensoc(i,k)=0.0
         end do
         grdennlit(i) = 0.0
         grdenson(i)  = 0.0
@@ -574,19 +613,26 @@ contains
 
         grdencom(i) = 0.0          ! grid averaged densities for combustion carbon,
         grdenncom(i) = 0.0
+        tracer_grdencom(i) = 0.0
         grdenpap(i) = 0.0          ! paper,
         grdennpap(i) = 0.0
+        tracer_grdenpap(i) = 0.0
         grdenfur(i) = 0.0          ! furniture,
         grdennfur(i) = 0.0
+        tracer_grdenfur(i) = 0.0
 
         totcmass(i) = 0.0          ! total c mass (live+dead)
         totnmass(i) = 0.0          ! total N mass (live+dead)
+        tracer_totcmass(i) = 0.
         totlmass(i) = 0.0          ! total c mass (live)
+        tracer_totlmass(i) = 0.
         totlnmass(i) = 0.0         ! total N mass (live)
         totdmas1(i) = 0.0          ! total c mass (dead) litter
         totdnmas1(i) = 0.0         ! total N mass (dead) litter
+        tracer_totdmas1(i) = 0.
         totdmas2(i) = 0.0          ! total c mass (dead) soil c
         totdnmas2(i)  = 0.0        ! total N mass (dead) soil N
+        tracer_totdmas2(i) = 0.
         totdnh4mas(i) = 0.0
         totdno3mas(i) = 0.0
 
@@ -596,12 +642,16 @@ contains
 
         ntotcmas(i) = 0.0          ! total c mass (live+dead)
         ntotnmas(i) = 0.0          ! total N mass (live+dead)
+        tracer_ntotcmas(i) = 0.0
         ntotlmas(i) = 0.0          ! total c mass (live)
         ntotlnmas(i) = 0.0         ! total N mass (live)
+        tracer_ntotlmas(i) = 0.
         ntotdms1(i) = 0.0          ! total c mass (dead) litter
         ntotdnms1(i) = 0.0         ! total N mass (dead) litter
+        tracer_ntotdms1(i) = 0.
         ntotdms2(i) = 0.0          ! total c mass (dead) soil c
         ntotdnms2(i)   = 0.0       ! total N mass (dead) soil N
+        tracer_ntotdms2(i) = 0.
         ntotdnh4ms(i) = 0.0
         ntotdno3ms(i) = 0.0
         ntotdnh4ms(i) = 0.0
@@ -616,6 +666,7 @@ contains
 
         bareiord(i) = 0
         chopedbm(i) = 0.0
+        tracer_chopedbm(i) = 0.
         chopednbm(i) = 0.0
 
         !> initialization ends
@@ -697,12 +748,14 @@ contains
                         + (fcancmy(i,j) * (gleafmas(i,j) + bleafmas(i,j) &
                         + stemmass(i,j) + rootmass(i,j)) * grclarea(i) &
                         * km2tom2)
-          if (Ncycle_on) then
-             totlnmass(i) = totlnmass(i) &
+          if (Ncycle_on)  totlnmass(i) = totlnmass(i) &
                             + (fcancmy(i,j) * (ngleafmas(i,j) + nbleafmas(i,j) &
                             + nstemmass(i,j) + nrootmass(i,j)) * grclarea(i) &
                             * km2tom2)
-          end if !for Ncycle_on
+          if (useTracer /= 'None') tracer_totlmass(i) = tracer_totlmass(i) &
+                        + (fcancmy(i,j) * (tracerGLeafMass(i,j) + tracerBLeafMass(i,j) &
+                        + tracerStemMass(i,j) + tracerRootMass(i,j)) * grclarea(i) &
+                        * km2tom2)            
         end do ! loop 320
 
         do j = 1,iccp2
@@ -718,8 +771,12 @@ contains
           do k = 1,ignd
             totdmas1(i)=totdmas1(i)+ &
                        (term*litrmass(i,j,k)*grclarea(i)*km2tom2)
+            if (useTracer /= 'None') tracer_totdmas1(i)=tracer_totdmas1(i)+ &
+                                          (term*tracerLitrMass(i,j,k)*grclarea(i)*km2tom2)
             totdmas2(i)=totdmas2(i)+ &
                        (term*soilcmas(i,j,k)*grclarea(i)*km2tom2)
+            if (useTracer /= 'None') tracer_totdmas2(i)=tracer_totdmas2(i)+ &
+                                          (term*tracerSoilCMass(i,j,k)*grclarea(i)*km2tom2) 
           end do           
 
           if (Ncycle_on) then
@@ -742,6 +799,9 @@ contains
         totnmass(i) = totlnmass(i) + totdnmas1(i) + totdnmas2(i) + &
                       totdnh4mas(i) + totdno3mas(i)
         end if
+        if (useTracer /= 'None') tracer_totcmass(i) =  tracer_totlmass(i) + &
+                                          tracer_totdmas1(i) + tracer_totdmas2(i)
+
         ! bare fractions cannot be negative
         if (pbarefra(i) < 0.0 .and. abs(pbarefra(i)) < 1.0e-05) then
           pbarefra(i) = 0.0
@@ -766,6 +826,8 @@ contains
           do m = reindexPFTs(j,1),reindexPFTs(j,2)
             abvgmass(i,m) = gleafmas(i,m) + bleafmas(i,m) + stemmass(i,m)
             if (Ncycle_on) abvgnmass(i,m) = ngleafmas(i,m) + nbleafmas(i,m) + nstemmass(i,m)
+            if (useTracer /= 'None') tracer_abvgmass(i,m) = tracerGLeafMass(i,m) + &
+                                           tracerBLeafMass(i,m) + tracerStemMass(i,m)
             select case (classpfts(j))
             case ('Crops', 'Grass') ! Crops and Grass
               treatind(i,m) = 3
@@ -857,7 +919,7 @@ contains
                nrootmass(i,j) = nrootmass_ns(i,j) + nrootmass_s(i,j)
                
             end if !for Ncycle_on
-            if (useTracer > 0) then ! Now same operation for tracer
+            if (useTracer /= 'None') then ! Now same operation for tracer
               tracerGLeafMass(i,j) = tracerGLeafMass(i,j) * term
               tracerBLeafMass(i,j) = tracerBLeafMass(i,j) * term
               tracerStemMass(i,j) = tracerStemMass(i,j) * term
@@ -879,12 +941,11 @@ contains
           do k = 1,ignd
             litrmass(i,iccp1,k)=litrmass(i,iccp1,k)*term
             soilcmas(i,iccp1,k)=soilcmas(i,iccp1,k)*term
-            if (useTracer > 0) then ! Now same operation for tracer
+            if (useTracer /= 'None') then ! Now same operation for tracer
               tracerLitrMass(i,iccp1,k) = tracerLitrMass(i,iccp1,k) * term
               tracerSoilCMass(i,iccp1,k) = tracerSoilCMass(i,iccp1,k) * term
             end if
-          end do ! loop 582
-          ! COMBAK PERLAY
+          end do ! loop 582          
           if (Ncycle_on) then
              nlitrmass(i,iccp1)= nlitrmass(i,iccp1)* term
              soilnmas(i,iccp1) = soilnmas(i,iccp1) * term
@@ -929,20 +990,24 @@ contains
                  end if
               end if !for Ncycle_on
 
+              if (useTracer /= 'None') tracer_redubmas1 = &
+                                      (fcancmy(i,m) - fcancmx(i,m)) * &
+                                      grclarea(i) * tracer_abvgmass(i,m) * km2tom2
+
               !> rootmass needs to be chopped as well and all of it goes to the litter/paper pool
               redubmas2 = (fcancmy(i,m) - fcancmx(i,m)) * grclarea(i) &
                           * rootmass(i,m) * km2tom2
-              if (Ncycle_on) then
-                 redunbmas2 = (fcancmy(i,m) - fcancmx(i,m)) * grclarea(i)  &
+              if (Ncycle_on) redunbmas2 = (fcancmy(i,m) - fcancmx(i,m)) * grclarea(i)  &
                               * nrootmass(i,m) * km2tom2
-              end if !for Ncycle_on
+              if (useTracer /= 'None') tracer_redubmas2 = &
+                                          (fcancmy(i,m) - fcancmx(i,m)) * grclarea(i) * &
+                                          tracerRootMass(i,m) * km2tom2
 
               !> keep adding chopped off biomass for each pft to get the total for a grid cell for diagnostics
               chopedbm(i) = chopedbm(i) + redubmas1 + redubmas2
-              if (Ncycle_on) then
-                 chopednbm(i) = chopednbm(i) + redunbmas1 + redunbmas2
-              end if !for Ncycle_on
-
+              if (Ncycle_on)  chopednbm(i) = chopednbm(i) + redunbmas1 + redunbmas2
+              if (useTracer /= 'None') tracer_chopedbm(i) = tracer_chopedbm(i) + &
+                                          tracer_redubmas1 + tracer_redubmas2
               !> find what's burnt,and what's converted to paper & furniture
               combustc(i,m) = combust(treatind(i,m)) * redubmas1
               paperc(i,m) = paper(treatind(i,m)) * redubmas1 + redubmas2
@@ -952,6 +1017,11 @@ contains
                  papern(i,m)   = paper(treatind(i,m))     * redunbmas1 + redunbmas2
                  furnturn(i,m) = furniture(treatind(i,m)) * redunbmas1
               end if !for Ncycle_on
+              if (useTracer /= 'None') then 
+                tracer_combustc(i,m) = combust(treatind(i,m)) * tracer_redubmas1
+                tracer_paperc(i,m) = paper(treatind(i,m)) * tracer_redubmas1 + tracer_redubmas2
+                tracer_furnturc(i,m) = furniture(treatind(i,m)) * tracer_redubmas1
+              end if 
 
               !> keep adding all this for a given grid cell
               grsumcom(i) = grsumcom(i) + combustc(i,m)
@@ -962,6 +1032,11 @@ contains
                  grsumnpap(i) = grsumnpap(i) + papern(i,m)
                  grsumnfur(i) = grsumnfur(i) + furnturn(i,m)
               endif !for Ncycle_on
+              if (useTracer /= 'None') then
+                tracer_grsumcom(i) = tracer_grsumcom(i) + tracer_combustc(i,m)
+                tracer_grsumpap(i) = tracer_grsumpap(i) + tracer_paperc(i,m)
+                tracer_grsumfur(i) = tracer_grsumfur(i) + tracer_furnturc(i,m)
+              end if                 
 
               !> litter from the chopped off fraction of the chopped
               !> off pft needs to be assimilated, and so does soil c/n from
@@ -970,12 +1045,19 @@ contains
               do k = 1,ignd
                 incrlitr=(fcancmy(i,m)-fcancmx(i,m))*grclarea(i) &
                         *litrmass(i,m,k)*km2tom2
+                if (useTracer /= 'None') tracer_incrlitr=(fcancmy(i,m)-fcancmx(i,m))*&
+                                              grclarea(i)*tracerLitrMass(i,m,k)*km2tom2
 
                 incrsolc=(fcancmy(i,m)-fcancmx(i,m))*grclarea(i) &
                         *soilcmas(i,m,k)*km2tom2
+                if (useTracer /= 'None') tracer_incrsolc=(fcancmy(i,m)-fcancmx(i,m))*&
+                                              grclarea(i)*tracerSoilCMass(i,m,k)*km2tom2
 
                 grsumlit(i,k)=grsumlit(i,k)+incrlitr
+                if (useTracer /= 'None') tracer_grsumlit(i,k)=tracer_grsumlit(i,k)+tracer_incrlitr
+
                 grsumsoc(i,k)=grsumsoc(i,k)+incrsolc
+                if (useTracer /= 'None') tracer_grsumsoc(i,k)=tracer_grsumsoc(i,k)+tracer_incrsolc
               end do 
               
               if (Ncycle_on) then
@@ -1004,12 +1086,19 @@ contains
           do k = 1,ignd
             redubmas1=(pbarefra(i)-barefrac(i))*grclarea(i) &
                       *litrmass(i,iccp1,k)*km2tom2
-
+            if (useTracer /= 'None') tracer_redubmas1=(pbarefra(i)-barefrac(i))*grclarea(i) &
+                                                      *tracerLitrMass(i,iccp1,k)*km2tom2
             redubmas2=(pbarefra(i)-barefrac(i))*grclarea(i) &
                       *soilcmas(i,iccp1,k)*km2tom2
+            if (useTracer /= 'None') tracer_redubmas2=(pbarefra(i)-barefrac(i))*grclarea(i) &
+                                                      *tracerSoilCMass(i,iccp1,k)*km2tom2
 
             grsumlit(i,k)=grsumlit(i,k)+redubmas1
+            if (useTracer /= 'None') tracer_grsumlit(i,k)=tracer_grsumlit(i,k)+tracer_redubmas1
+
             grsumsoc(i,k)=grsumsoc(i,k)+redubmas2
+            if (useTracer /= 'None') tracer_grsumsoc(i,k)=tracer_grsumsoc(i,k)+tracer_redubmas2
+
           end do
           
           if (Ncycle_on) then
@@ -1078,11 +1167,20 @@ contains
         !! convert the available c/n into density
         !!
         grdencom(i) = grsumcom(i)/(grclarea(i) * km2tom2)
+        if (useTracer /= 'None') tracer_grdencom(i) = tracer_grsumcom(i)/(grclarea(i) * km2tom2)
+
         grdenpap(i) = grsumpap(i)/(grclarea(i) * km2tom2)
+        if (useTracer /= 'None') tracer_grdenpap(i) = tracer_grsumpap(i)/(grclarea(i) * km2tom2)
+
         grdenfur(i) = grsumfur(i)/(grclarea(i) * km2tom2)
+        if (useTracer /= 'None') tracer_grdenfur(i) = tracer_grsumfur(i)/(grclarea(i) * km2tom2)
+
         do k = 1,ignd
           grdenlit(i,k)=grsumlit(i,k)/(grclarea(i)*km2tom2)
+          if (useTracer /= 'None') tracer_grdenlit(i,k)=tracer_grsumlit(i,k)/(grclarea(i)*km2tom2)
+
           grdensoc(i,k)=grsumsoc(i,k)/(grclarea(i)*km2tom2)
+          if (useTracer /= 'None') tracer_grdensoc(i,k)=tracer_grsumsoc(i,k)/(grclarea(i)*km2tom2)
         end do
         
         if (Ncycle_on) then
@@ -1101,9 +1199,9 @@ contains
         !!      contributions are added to the normal litter and soil C pools below.
         litrmass(i,iccp2,1)=litrmass(i,iccp2,1)+grdenpap(i)
         soilcmas(i,iccp2,1)=soilcmas(i,iccp2,1)+grdenfur(i)
-        if (useTracer > 0) then ! Now same operation for tracer
-          tracerLitrMass(i,iccp2,1) = tracerLitrMass(i,iccp2,1) + grdenpap(i)
-          tracerSoilCMass(i,iccp2,1) = tracerSoilCMass(i,iccp2,1) + grdenfur(i)
+        if (useTracer /= 'None') then ! Now same operation for tracer
+          tracerLitrMass(i,iccp2,1) = tracerLitrMass(i,iccp2,1) + tracer_grdenpap(i)
+          tracerSoilCMass(i,iccp2,1) = tracerSoilCMass(i,iccp2,1) + tracer_grdenfur(i)
         end if
         if (Ncycle_on) then
           nlitrmass(i,iccp2)=nlitrmass(i,iccp2)+grdennpap(i)
@@ -1122,9 +1220,9 @@ contains
                 nh4_mass(i,j)  = nh4_mass(i,j)  + grdennh4(i)
                 no3_mass(i,j)  = no3_mass(i,j)  + grdenno3(i)
             end if
-            if (useTracer > 0) then ! Now same operation for tracer
-              tracerLitrMass(i,j,:) = tracerLitrMass(i,j,:) + grdenlit(i,:)
-              tracerSoilCMass(i,j,:) = tracerSoilCMass(i,j,:) + grdensoc(i,:)
+            if (useTracer /= 'None') then ! Now same operation for tracer
+              tracerLitrMass(i,j,:) = tracerLitrMass(i,j,:) + tracer_grdenlit(i,:)
+              tracerSoilCMass(i,j,:) = tracerSoilCMass(i,j,:) + tracer_grdensoc(i,:)
             end if
           else
             gleafmas(i,j) = 0.0
@@ -1155,7 +1253,7 @@ contains
               nh4_mass(i,j)    = 0.0
               no3_mass(i,j)    = 0.0
             end if
-            if (useTracer > 0) then ! Now same operation for tracer
+            if (useTracer /= 'None') then ! Now same operation for tracer
               tracerGLeafMass(i,j) = 0.
               tracerBLeafMass(i,j) = 0.
               tracerStemMass(i,j) = 0.
@@ -1176,9 +1274,9 @@ contains
             nh4_mass(i,iccp1)  = nh4_mass(i,iccp1)  + grdennh4(i)
             no3_mass(i,iccp1)  = no3_mass(i,iccp1)  + grdenno3(i)
           end if
-          if (useTracer > 0) then ! Now same operation for tracer
-            tracerLitrMass(i,iccp1,:) = tracerLitrMass(i,iccp1,:) + grdenlit(i,:)
-            tracerSoilCMass(i,iccp1,:) = tracerSoilCMass(i,iccp1,:) + grdensoc(i,:)
+          if (useTracer /= 'None') then ! Now same operation for tracer
+            tracerLitrMass(i,iccp1,:) = tracerLitrMass(i,iccp1,:) + tracer_grdenlit(i,:)
+            tracerSoilCMass(i,iccp1,:) = tracerSoilCMass(i,iccp1,:) + tracer_grdensoc(i,:)
           end if
         else
           litrmass(i,iccp1,:)=0.0 ! set all soil layers to 0
@@ -1189,7 +1287,7 @@ contains
             nh4_mass(i,iccp1)  = 0.0
             no3_mass(i,iccp1)  = 0.0
           end if
-          if (useTracer > 0) then ! Now same operation for tracer
+          if (useTracer /= 'None') then ! Now same operation for tracer
             tracerLitrMass(i,iccp1,:) = 0.0 ! set all soil layers to 0
             tracerSoilCMass(i,iccp1,:) = 0.0
           end if
@@ -1210,6 +1308,9 @@ contains
             if (fcancmx(i,j) > zero) then
               litrmass(i,j,1)=litrmass(i,j,1)+lucemcom(i)
               if (Ncycle_on) nlitrmass(i,j) = nlitrmass(i,j) + lucemcomn(i)
+              ! For the tracer, just use the tracer_grdencom since we aren't going to track the 
+              ! tracer emitted and lucemcom is just the value of grdencom.
+              if (useTracer /= 'None')tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_grdencom(i)
             end if
           end do
           lucemcom(i) = 0.0
@@ -1228,12 +1329,14 @@ contains
                         (fcancmx(i,j) * (gleafmas(i,j) + bleafmas(i,j) + &
                         stemmass(i,j) + rootmass(i,j)) * grclarea(i) &
                         * km2tom2)
-          if (Ncycle_on) then
-              ntotlnmas(i) = ntotlnmas(i)+ &
-                             (fcancmx(i,j) * (ngleafmas(i,j) + nbleafmas(i,j) + &
-                             nstemmass(i,j) + nrootmass(i,j)) * grclarea(i) &
-                             * km2tom2)
-          end if
+          if (Ncycle_on)  ntotlnmas(i) = ntotlnmas(i)+ &
+                              (fcancmx(i,j) * (ngleafmas(i,j) + nbleafmas(i,j) + &
+                              nstemmass(i,j) + nrootmass(i,j)) * grclarea(i) &
+                              * km2tom2)
+          if (useTracer /= 'None') tracer_ntotlmas(i) = tracer_ntotlmas(i) + &
+                                        (fcancmx(i,j) * (tracerGLeafMass(i,j) + tracerBLeafMass(i,j) + &
+                                        tracerStemMass(i,j) + tracerRootMass(i,j)) * grclarea(i) &
+                                        * km2tom2)
         end do ! loop 700
 
         do j = 1,iccp2
@@ -1245,10 +1348,12 @@ contains
             term = 1.0
           end if
           do k = 1,ignd
-            ntotdms1(i)=ntotdms1(i)+ &
-                       (term*litrmass(i,j,k)*grclarea(i)*km2tom2)
-            ntotdms2(i)=ntotdms2(i)+ &
-                       (term*soilcmas(i,j,k)*grclarea(i)*km2tom2)
+            ntotdms1(i) = ntotdms1(i) + (term * litrmass(i,j,k) * grclarea(i) * km2tom2)
+            if (useTracer /= 'None') tracer_ntotdms1(i) = tracer_ntotdms1(i) + &
+                                          (term * tracerLitrMass(i,j,k) * grclarea(i) * km2tom2)
+            ntotdms2(i) = ntotdms2(i) + (term * soilcmas(i,j,k) * grclarea(i) * km2tom2)
+            if (useTracer /= 'None') tracer_ntotdms2(i) = tracer_ntotdms2(i) + &
+                                          (term * tracerSoilCMass(i,j,k) * grclarea(i) * km2tom2)
           end do
           if (Ncycle_on) then
             ntotdnms1(i) = ntotdnms1(i) + &
@@ -1265,10 +1370,10 @@ contains
         end do ! loop 710
 
         ntotcmas(i) = ntotlmas(i) + ntotdms1(i) + ntotdms2(i)
-        if (Ncycle_on) then
-           ntotnmas(i) = ntotlnmas(i) + ntotdnms1(i) + ntotdnms2(i) &
+        if (Ncycle_on) ntotnmas(i) = ntotlnmas(i) + ntotdnms1(i) + ntotdnms2(i) &
                          + ntotdnh4ms(i) + ntotdno3ms(i)
-        end if
+        if (useTracer /= 'None') tracer_ntotcmas(i) = tracer_ntotlmas(i) + tracer_ntotdms1(i) + tracer_ntotdms2(i)
+
         !>
         !> total litter mass (before + input from chopped off biomass) and after must be same
         !>
@@ -1311,7 +1416,16 @@ contains
            call errorHandler('luc', - 13)
         endif
 
-
+        if(useTracer /= 'None' .and. abs(tracer_totdmas1(i)+ tracer_grsumpap(i) - tracer_ntotdms1(i)) > tolrnce1 ) then
+           write(6, * )'at grid cell = ',i
+           write(6, * )'total tracer litter does not balance after luc'
+           write(6, * )'tracer_totdmas1(i) = ',tracer_totdmas1(i)
+           write(6, * )'tracer_grsumpap(i) = ',tracer_grsumpap(i)
+           write(6, * )'tracer_totdmas1(i) + tracer_grsumpap(i) = ', &
+                      tracer_totdmas1(i) + tracer_grsumpap(i)
+           write(6, * )'tracer_ntotdms1(i) = ',tracer_ntotdms1(i)
+           call errorHandler('luc', - 14)
+        endif
         !>
         !> for conservation totcmass(i) must be equal to ntotcmas(i) plus combustion carbon losses
         !>
@@ -1346,6 +1460,15 @@ contains
            write(6, * )'totnmass(i) = ',totnmass(i)
            write(6, * )'ntotnmas(i) = ',ntotnmas(i)
            write(6, * )'grsumncom(i)= ',grsumncom(i)
+           call errorHandler('luc', - 15)
+        end if
+
+        if (useTracer /= 'None' .and. abs(tracer_totcmass(i) - tracer_ntotcmas(i) - tracer_grsumcom(i)) > tolrnce1) then
+           write(6, * )'at grid cell = ',i
+           write(6, * )'total tracer C does not balance after luc'
+           write(6, * )'tracer_totcmass(i) = ',tracer_totcmass(i)
+           write(6, * )'tracer_ntotcmas(i) = ',tracer_ntotcmas(i)
+           write(6, * )'tracer_grsumcom(i)= ',tracer_grsumcom(i)
            call errorHandler('luc', - 15)
         end if
         !>

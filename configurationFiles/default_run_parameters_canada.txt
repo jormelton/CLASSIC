@@ -34,7 +34,7 @@ testl2max = 4 ,
 
 ! modelpft assigns the PFTs to their position in the kk sized matrix for CLASS and CTEM:
 modelpft(1:4)  = 1,     1,     1,     1,     ! CLASS PFT 1 NDL (NdlTr)
-!               EVG    DCD  phold1  phold2
+!               EVG    DCD  CNEvgTr  INEvgTr
 modelpft(5:8) = 1,     1,     1,     1,        ! CLASS PFT 2 BDL (BdlTr)
 !               EVG  DCD-CLD DCD-DRY phold3
 modelpft(9:12)= 1,     1,     0,     0,         ! CLASS PFT 3 CROP (Crop)
@@ -49,7 +49,7 @@ classpfts = 'NdlTr' , 'BdlTr', 'Crops', 'Grass', 'BdlSh',
 
 ! List of CTEM PFTs
 ! **Note: 'BdlDCoTr' should be specified before 'BdlDDrTr' due to some code in competition.
-ctempfts = 'NdlEvgTr', 'NdlDcdTr', 'INEvgTr', 'CNEvgTr', 'BdlEvgTr','BdlDCoTr', 'BdlDDrTr', 'BdlDCoTr', 'CropC3','CropC4','GrassC3','GrassC4 ','Sedge','BdlEvgSh','BdlDCoSh',
+ctempfts = 'NdlEvgTr', 'NdlDcdTr', 'CNEvgTr', 'INEvgTr', 'BdlEvgTr','BdlDCoTr', 'BdlDDrTr', 'BdlDCoTr', 'CropC3','CropC4','GrassC3','GrassC4 ','Sedge','BdlEvgSh','BdlDCoSh',
 
 ! Array telling which vegetation type is c4
 isc4(1:4)  = .false., .false., .false., .false.,

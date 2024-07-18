@@ -293,6 +293,8 @@ subroutine waterFlowNonInfiltrate (IVEG, THLIQ, THICE, TBARW, FDT, TFDT, BASFLW,
       else
         FDT(I,IGDR(I) + 1) = 0.0
       end if
+    else 
+      FDT = 0. ! FLAG temp fix for FDT values of NAN being encountered later. JM Mar 2024.
     end if
   end do ! loop 150
   !
@@ -345,14 +347,14 @@ subroutine waterFlowNonInfiltrate (IVEG, THLIQ, THICE, TBARW, FDT, TFDT, BASFLW,
         if (J < IGDR(I)) then
           if (THPOR(I,J) > 0.0 .and. THPOR(I,J + 1) > 0.0 .and. &
               ISAND(I,J + 1) > - 3) then
-  !> Following Mackay et al. (2021), we use first-order Lagrange linear interpolation 
-  ! rather than the old method of simple averaging.
-               DTHLDZ = 2.0 * (THLIQ(I,J + 1) - THLIQ(I,J)) / &
-                       (DELZW(I,J + 1) + DELZW(I,J))
-              THLBND = THLIQ(I,J) + 0.5 * DTHLDZ * DELZW(I,J)
-              DTHPDZ = 2.0 * (THPORF(I,J + 1) - THPORF(I,J)) / &
-                       (DELZW(I,J + 1) + DELZW(I,J))
-              THPBND = THPORF(I,J) + 0.5 * DTHPDZ * DELZW(I,J)
+            !> Following Mackay et al. (2021), we use first-order Lagrange linear interpolation 
+            ! rather than the old method of simple averaging.
+              DTHLDZ = 2.0 * (THLIQ(I,J + 1) - THLIQ(I,J)) / &
+                      (DELZW(I,J + 1) + DELZW(I,J))
+            THLBND = THLIQ(I,J) + 0.5 * DTHLDZ * DELZW(I,J)
+            DTHPDZ = 2.0 * (THPORF(I,J + 1) - THPORF(I,J)) / &
+                      (DELZW(I,J + 1) + DELZW(I,J))
+            THPBND = THPORF(I,J) + 0.5 * DTHPDZ * DELZW(I,J)
             BBND = (BI(I,J) + BI(I,J + 1)) / 2.0
             GRSBND = GRKSATF(I,J) * GRKSATF(I,J + 1) * (DELZW(I,J) + &
                      DELZW(I,J + 1)) / (GRKSATF(I,J) * DELZW(I,J + 1) + &
@@ -379,6 +381,8 @@ subroutine waterFlowNonInfiltrate (IVEG, THLIQ, THICE, TBARW, FDT, TFDT, BASFLW,
           if (LZF(I) > 0 .and. J < LZF(I)) FDT(I,J + 1) = 0.0
           if (LZF(I) > 0 .and. J == LZF(I) .and. FDT(I,J + 1) &
               < 0.0) FDT(I,J + 1) = 0.0
+        else 
+          FDT(I,J+1) = 0. ! FLAG temp fix JM Mar 2024
         end if
       end if
     end do

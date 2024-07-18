@@ -28,7 +28,7 @@ module modelStateDrivers
   integer, dimension(:), allocatable :: CO2Time           !< The time (years) from the CO2File
   real, dimension(:), allocatable :: CO2FromFile          !< The array of CO2 values (ppm) from the CO2File
   integer, dimension(:), allocatable :: tracerCO2Time     !< The time (years) from the tracerCO2File
-  real, dimension(:), allocatable :: tracerCO2FromFile    !< The array of tracerCO2 values (varied units) from the tracerCO2File
+  real, dimension(:), allocatable :: tracerCO2FromFile    !< The array of tracerCO2 values ($f\Delta ^{14}C\$f) from the tracerCO2File
   integer, dimension(:), allocatable :: CH4Time           !< The time (years) from the CH4File
   real, dimension(:), allocatable :: CH4FromFile          !< The array of CH4 values (ppm) from the CH4File
   integer, dimension(:), allocatable :: POPDTime          !< The time (years) from the population density file
@@ -178,7 +178,7 @@ contains
     fertilizeron            => c_switch%fertilizeron,         & !< logical: 
     depositionon            => c_switch%depositionon,         & !< logical: 
     transientOBSWETF        => c_switch%transientOBSWETF,     & !< logical: 
-    useTracer               => c_switch%useTracer,            & !< integer: 
+    useTracer               => c_switch%useTracer,            & !< character(6): 
     fixedYearLUC            => c_switch%fixedYearLUC,         & !< integer: 
     fixedYearFER            => c_switch%fixedYearFER,         & !< integer: 
     fixedYearDEP            => c_switch%fixedYearDEP,         & !< integer: 
@@ -502,7 +502,7 @@ contains
         call checkTimeUnits(ch4id,CH4File)  ! Check that the file has the expected time units      
         ch4VarName = ncGetVarName(ch4id)
       end if
-      if (useTracer > 0) then
+      if (useTracer /= 'None') then
         tracerco2id = ncOpen(tracerCO2File,nf90_nowrite)
         call checkTimeUnits(tracerco2id,tracerCO2File)  ! Check that the file has the expected time units      
         ! 14C has different values depending on latitudional bands. The expected
@@ -511,7 +511,7 @@ contains
         ! and Northern Hemisphere (30-90°N). Since at this stage of
         ! CLASSIC we don't know the latitude of the cell being simulated
         ! we need to get tracerco2VarName later for 14C simulations.
-        if (useTracer /= 2) tracerco2VarName = ncGetVarName(tracerco2id)
+        if (useTracer /= '14C') tracerco2VarName = ncGetVarName(tracerco2id)
 
       end if
       if (dofire) then
@@ -668,11 +668,12 @@ contains
     inibioclim        => c_switch%inibioclim,           & !< logical: 
     start_bare        => c_switch%start_bare,           & !< logical: 
     lnduseon          => c_switch%lnduseon,             & !< logical: 
-    useTracer         => c_switch%useTracer,            & !< integer: useTracer = 0, the tracer code is not used.
-                                                          !!          useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the
-                                                          !!                        tracer values in the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-                                                          !!          useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-                                                          !!          useTracer = 3 [Not implemented yet means the tracer is 13C and will then call a 13C fractionation scheme. 
+    useTracer         => c_switch%useTracer,            & !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                                          !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                                          !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                                          !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                                          !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                                          !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     isnoalb           => c_switch%isnoalb,              & !< integer: 
     dynamicTilingOn     => c_switch%dynamicTilingOn,        & !< logical:
     prescribedFire      => c_switch%prescribedFire,        & !< logical:
@@ -761,14 +762,17 @@ contains
     controlVector     => vrot%controlVector,            & !< integer, dimension(nlat,nmos)
     tileAgerow        => vrot%tileAgerow,               & ! !< real, dimension(nlat,nmos)
 
-    tracerGLeafMass   => tracer%gLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerBLeafMass   => tracer%bLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerStemMass    => tracer%stemMassrot,            & !< real, dimension(:,:,:) : Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerRootMass    => tracer%rootMassrot,            & !< real, dimension(:,:,:) : Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerLitrMass    => tracer%litrMassrot,            & !< real, dimension(:,:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerSoilCMass   => tracer%soilCMassrot,           & !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerMossCMass   => tracer%mossCMassrot,           & !< real, dimension(:,:) : Tracer mass in moss biomass, \f$kg C/m^2\f$ 
-    tracerMossLitrMass => tracer%mossLitrMassrot,       & !< real, dimension(:,:) : Tracer mass in moss litter, \f$kg C/m^2\f$ 
+    tracerGLeafMass   => tracer%gLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerBLeafMass   => tracer%bLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the brown leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerStemMass    => tracer%stemMassrot,            & !< real, dimension(:,:,:) : Tracer mass in the stem for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerRootMass    => tracer%rootMassrot,            & !< real, dimension(:,:,:) : Tracer mass in the roots for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerLitrMass    => tracer%litrMassrot,            & !< real, dimension(:,:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerSoilCMass   => tracer%soilCMassrot,           & !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerMossCMass   => tracer%mossCMassrot,           & !< real, dimension(:,:) : Tracer mass in moss biomass, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerMossLitrMass => tracer%mossLitrMassrot,       & !< real, dimension(:,:) : Tracer mass in moss litter, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerStmhrlos    => tracer%stmhrlosrot,            & !< real, dimension(:,:) : Tracer stem harvest loss for crops, 14C: \f$ng ^{14}C/m^2\f$
+    tracerRothrlos    => tracer%rothrlosrot,            & !< real, dimension(:,:) : Tracer root death for crops, 14C: \f$ng ^{14}C/m^2\f$
+    tracerFlHrloss    => tracer%FlHrLossrot,            & !< real, dimension(:,:) : Tracer fall & harvest loss for bdl dcd plants and crops, respectively, 14C: \f$ng ^{14}C/m^2\f$          
     FCANROT           => class_rot%FCANROT,             & !< real, dimension(:,:,:) : Maximum fractional coverage of modelled 
     FAREROT           => class_rot%FAREROT,             & !< real, dimension(:,:)   :
     RSMNROT           => class_rot%RSMNROT,             & !< real, dimension(:,:,:) : 
@@ -1084,7 +1088,7 @@ contains
       flhrlossrow = flhrloss_nsrow + flhrloss_srow
 
       ! If a tracer is being used, read in those values.
-      if (useTracer > 0) then
+      if (useTracer /= 'None') then
         tracerGLeafMass = ncGet3DVar(initid, 'tracerGLeafMass', start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos], format = [nlat,nmos,icc])
         tracerBLeafMass = ncGet3DVar(initid, 'tracerBLeafMass', start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos], format = [nlat,nmos,icc])
         tracerStemMass = ncGet3DVar(initid, 'tracerStemMass', start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos], format = [nlat,nmos,icc])
@@ -1093,6 +1097,9 @@ contains
         tracerSoilCMass = ncGet4DVar(initid, 'tracerSoilCMass', start = [lonIndex,latIndex,1,1,1], count = [1,1,iccp2,ignd,nmos], format = [nlat,nmos,iccp2,ignd])
         tracerMossCMass = ncGet2DVar(initid, 'tracerMossCMass', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
         tracerMossLitrMass = ncGet2DVar(initid, 'tracerMossLitrMass', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
+        tracerStmhrlos = ncGet3DVar(initid, 'tracerStmhrlos', start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos], format = [nlat,nmos,icc])
+        tracerRothrlos = ncGet3DVar(initid, 'tracerRothrlos', start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos], format = [nlat,nmos,icc])
+        tracerFlHrloss = ncGet3DVar(initid, 'tracerFlHrloss', start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos], format = [nlat,nmos,icc])
       end if
 
       lfstatusrow = ncGet3DVar(initid, 'lfstatus', start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos], format = [nlat,nmos,icc])
@@ -1179,7 +1186,7 @@ contains
 
       if (PFTCompetition .and. start_bare) then
 
-        ! If useTracer > 0 then the tracer values are left initialized at what they were read in as.
+        ! If useTracer /= 'None' then the tracer values are left initialized at what they were read in as.
         do i = 1,nlat
           do m = 1,nmos
             do j = 1,icc
@@ -1283,9 +1290,14 @@ contains
     depositionon      => c_switch%depositionon,         & !< logical: 
     PFTCompetition    => c_switch%PFTCompetition,       & !< logical: 
     lnduseon          => c_switch%lnduseon,             & !< logical: 
-    useTracer         => c_switch%useTracer,            & !< integer: 
-    dynamicTilingOn     => c_switch%dynamicTilingOn,        & !< logical:
-    trackTileAge      => c_switch%trackTileAge,    & !< logical:
+    useTracer         => c_switch%useTracer,            & !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                                          !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                                          !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                                          !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                                          !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                                          !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
+    dynamicTilingOn   => c_switch%dynamicTilingOn,      & !< logical:
+    trackTileAge      => c_switch%trackTileAge,         & !< logical:
     peatlandTyperow   => vrot%peatlandType,             & !< character(8), dimension(:,:) : Peatland type (else 'None')
     fcancmxrow        => vrot%fcancmx,                  & !< real, dimension(:,:,:) :! 
     gleafmasrow       => vrot%gleafmas,                 & !< real, dimension(:,:,:) :! 
@@ -1343,14 +1355,17 @@ contains
     upMossSoilC       => vrot%upMossSoilC,              & !< real, dimension(:,:,:) : Moss soil C mass (non-peat), \f$kg C/m^2\f$
     dmoss             => vrot%dmoss,                    & !< real, dimension(:,:) : depth of living moss (m) 
     peatSoilC         => vrot%peatSoilC,                & !< real, dimension(:,:) : peat soil C mass, \f$kg C/m^2\f$ 
-    tracerGLeafMass   => tracer%gLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerBLeafMass   => tracer%bLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the brown leaf pool for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerStemMass    => tracer%stemMassrot,            & !< real, dimension(:,:,:) : Tracer mass in the stem for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerRootMass    => tracer%rootMassrot,            & !< real, dimension(:,:,:) : Tracer mass in the roots for each of the CTEM pfts, \f$kg c/m^2\f$ 
-    tracerLitrMass    => tracer%litrMassrot,            & !< real, dimension(:,:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerSoilCMass   => tracer%soilCMassrot,           & !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
-    tracerMossCMass   => tracer%mossCMassrot,           & !< real, dimension(:,:) : Tracer mass in moss biomass, \f$kg C/m^2\f$ 
-    tracerMossLitrMass => tracer%mossLitrMassrot,       & !< real, dimension(:,:) : Tracer mass in moss litter, \f$kg C/m^2\f$ 
+    tracerGLeafMass   => tracer%gLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerBLeafMass   => tracer%bLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the brown leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerStemMass    => tracer%stemMassrot,            & !< real, dimension(:,:,:) : Tracer mass in the stem for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerRootMass    => tracer%rootMassrot,            & !< real, dimension(:,:,:) : Tracer mass in the roots for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerLitrMass    => tracer%litrMassrot,            & !< real, dimension(:,:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerSoilCMass   => tracer%soilCMassrot,           & !< real, dimension(:,:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerMossCMass   => tracer%mossCMassrot,           & !< real, dimension(:,:) : Tracer mass in moss biomass, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerMossLitrMass => tracer%mossLitrMassrot,       & !< real, dimension(:,:) : Tracer mass in moss litter, 14C: \f$ng ^{14}C/m^2\f$ 
+    tracerStmhrlos    => tracer%stmhrlosrot,            & !< real, dimension(:,:) : Tracer stem harvest loss for crops,, 14C: \f$ng ^{14}C/m^2\f$
+    tracerRothrlos    => tracer%rothrlosrot,            & !< real, dimension(:,:) : Tracer root death for crops, 14C: \f$ng ^{14}C/m^2\f$
+    tracerFlHrloss    => tracer%FlHrLossrot,            & !< real, dimension(:,:) : Tracer fall & harvest loss for bdl dcd plants and crops, respectively, 14C: \f$ng ^{14}C/m^2\f$          
     nh4_massrow       => vrot%nh4_mass,                 & !< real, dimension(:,:,:) : ammonium mass (\f$g N/m^2\f$) 
     no3_massrow       => vrot%no3_mass,                 & !< real, dimension(:,:,:) : nitrate mass (\f$g N/m^2\f$) 
     ngleafmasrow      => vrot%ngleafmas,                & !< real, dimension(:,:,:) : 
@@ -1469,8 +1484,8 @@ contains
       call ncPut2DVar(rsid, 'peatSoilC', peatSoilC,start = [lonIndex,latIndex,1], count = [1,1,nmos])
       call ncPut2DVar(rsid, 'dmoss', dmoss,start = [lonIndex,latIndex,1], count = [1,1,nmos])
 
-      ! If a tracer is being used,read in those values.
-      if (useTracer > 0) then
+      ! If a tracer is being used,write out those values.
+      if (useTracer /= 'None') then
         call ncPut3DVar(rsid, 'tracerGLeafMass', tracerGLeafMass,start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
         call ncPut3DVar(rsid, 'tracerBLeafMass', tracerBLeafMass,start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
         call ncPut3DVar(rsid, 'tracerStemMass', tracerStemMass,start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
@@ -1483,6 +1498,9 @@ contains
         end do
         call ncPut2DVar(rsid, 'tracerMossCMass', tracerMossCMass,start = [lonIndex,latIndex,1], count = [1,1,nmos])
         call ncPut2DVar(rsid, 'tracerMossLitrMass', tracerMossLitrMass,start = [lonIndex,latIndex,1], count = [1,1,nmos])
+        call ncPut3DVar(rsid, 'tracerStmhrlos', tracerStmhrlos,start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
+        call ncPut3DVar(rsid, 'tracerRothrlos', tracerRothrlos,start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
+        call ncPut3DVar(rsid, 'tracerFlHrloss', tracerFlHrloss,start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
       end if
 
       if (Ncycle_on) then
@@ -1600,11 +1618,12 @@ contains
     blackCtransientDep => c_switch%blackCtransientDep,  & ! logical: If true, allow time-varying black carbon deposition flux in snow processes (4-band scheme)
     fixedYearBCDep  => c_switch%fixedYearBCDep,         & ! integer: set the year to use for black carbon deposition flux if blackCtransientDep is false.
     leap            => c_switch%leap,                   & !< logical: 
-    useTracer       => c_switch%useTracer,              & !< integer: useTracer = 0, the tracer code is not used.
-                                                          !!          useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the
-                                                          !!                        tracer values in the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-                                                          !!          useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-                                                          !!          useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme. 
+    useTracer       => c_switch%useTracer,              & !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                                          !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                                          !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                                          !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                                          !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                                          !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme. 
     metLoop         => c_switch%metLoop,                & !< integer: 
     co2concrow      => vrot%co2conc,                    & !< real, dimension(:,:) : 
     tracerco2conc   => tracer%tracerCO2rot,             & !< real, dimension(:,:) : 
@@ -1681,7 +1700,7 @@ contains
 
       fileTime = ncGetTime(tracerCO2id, 'time', start = 1, count = lengthOfFile)
 
-      if (useTracer == 2) then
+      if (useTracer == '14C') then
         ! 14C has different values depending on latitudional bands. The expected
         ! input file is from CMIP6 and it splits the bands as follows:
         ! Southern Hemisphere (30-90°S), Tropics (30°S-30°N),
@@ -1700,7 +1719,7 @@ contains
       tracerCO2Time = aint(fileTime)/10000
 
       if (transientCO2) then
-        ! We read in the whole CO2 times series and store it.
+        ! We read in the whole traer CO2 times series and store it.
         allocate(tracerCO2FromFile(lengthOfFile))
         tracerCO2FromFile = ncGet1DVar(tracerCO2id,trim(tracerco2VarName),start = [1], count = [lengthOfFile])
 
@@ -1716,7 +1735,7 @@ contains
           tracerco2conc(:,j) = ncGet1DVar(tracerco2id,trim(tracerco2VarName),start = [arrindex], count = [1])
         end do 
       end if
-
+      
       ! Convert the units of the tracer depending on the tracer being simulated.
       tracerco2conc = convertTracerUnits(tracerco2conc)
 
@@ -2418,7 +2437,7 @@ contains
 
       ! Convert the units of the tracer depending on the tracer being simulated.
       tracerco2conc = convertTracerUnits(tracerco2conc)
-
+      
     case ('CH4')
 
       ! Find the requested year in the file.
@@ -3019,6 +3038,8 @@ contains
 
     if (allocated(CO2Time))       deallocate(CO2Time)
     if (allocated(CO2FromFile))   deallocate(CO2FromFile)
+    if (allocated(tracerCO2Time)) deallocate(tracerCO2Time)
+    if (allocated(tracerCO2FromFile)) deallocate(tracerCO2FromFile)
     if (allocated(CH4Time))       deallocate(CH4Time)
     if (allocated(CH4FromFile))   deallocate(CH4FromFile)
     if (allocated(POPDTime))      deallocate(POPDTime)
