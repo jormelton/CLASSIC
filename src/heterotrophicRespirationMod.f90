@@ -41,11 +41,12 @@ contains
     integer, intent(in) :: isand(:,:) !< flag for soil/bedrock/ice/glacier
     character(8), intent(in) :: peatlandType(ilg) !< Peatland type (else 'None')
     character(8), intent(in) :: mossPresent(:) !< Type of moss present (else 'None')   
-    integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-                                  !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the 
-                                  !! tracer values in the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-                                  !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-                                  !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+    character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                      !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                      !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                      !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                      !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                      !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     real, intent(in) :: fcancmx(:,:)      !< max. fractional coverage of CTEM's pfts, but this can be
                                           !< modified by land-use change, and competition between pfts
     real, intent(in) :: litrmass(:,:,:)   !< litter mass for each of the ctem pfts + bare + LUC product pools, \f$(kg C/m^2)\f$

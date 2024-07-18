@@ -1123,7 +1123,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
     n = sort(j)
     do i = il1,il2
       if (fcancmx(i,j) > 0.0) then
-        if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
+        if (peatlandType(i) == 'None') then ! Uplands
           term = 1.0 - exp( -1.0 / (lastDOY * lfespany(n)))
           nrmlloss(i,j) = gleafmas(i,j) * term
           nrmlloss_ns(i,j) = gleafmas_ns(i,j) * term
@@ -1303,7 +1303,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
 
           !> we assume life span of brown grass is 10% that of green grass
           !! but this is an adjustable parameter.
-          if (ipeatland(i) /= 1 .and. ipeatland(i) /= 2) then ! Uplands
+          if (peatlandType(i) == 'None') then ! Uplands
             term = 1.0 - exp( -1.0 / (0.10 * lastDOY * lfespany(n)))
             nrmlloss(i,j) = bleafmas(i,j) * term
             if (useTracer /= 'None') tracerNrmlLoss(i,j) = tracerBLeafMass(i,j) * term

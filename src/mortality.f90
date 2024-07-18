@@ -60,7 +60,6 @@ contains
     integer, intent(in) :: il1    !< il1=1
     integer, intent(in) :: il2    !< il2=ilg
     integer, intent(in) :: iday   !< day of the year
-    integer, intent(in) :: ipeatland(ilg) !< Peatland flag, non-peatlands are 0.
     character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
                                       !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
                                       !! pools and fluxes. The simple tracer then requires that the tracer values in
