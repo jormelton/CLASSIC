@@ -108,12 +108,32 @@ contains
     !! total precip. using precipDistribution. Later in atmosphericVarsCalc we apply
     !! the fraction of precipitation that is snow to the total to find out how much
     !! of the total is snow vs. rain.
-    call precipDistribution(metPre)
+
+    !! Modified disaggregation, when only 2 physics time steps are in the meteorological
+    !! forcing time steps (e.g., when interpolating from hourly forcings to half-hourly
+    !! model time steps), so that in this case  the step interpolation is used for 
+    !! precipitation instead of the random distribution.
+    if (numberPhysInMet == 2) then
+      call stepInterpolation(metPre)
+    else
+      call precipDistribution(metPre)
+    end if  
+
     !! Note we use the stepInterpolation and thus have constant fractions of snow vs.
     !! rain within any met forcing timestep, e.g. 6 hours, for each physics timestep.
     if (allocated(metFracSnow)) call stepInterpolation(metFracSnow)
 
-    call diurnalDistribution(metFss, latitude, arrayDOYs)
+    !! Modified disaggregation, when only 2 physics time steps are in the meteorological
+    !! forcing time steps (e.g., when interpolating from hourly forcings to half-hourly
+    !! model time steps), so that in this case the linear interpolation is used for the 
+    !! shortwave radiation instead of the diurnal distribution.
+    !! Note: another possibility would be to use the step interpolation instead of linear
+    !! interpolation.
+    if (numberPhysInMet == 2) then
+      call linearInterpolation(metFss)
+    else
+      call diurnalDistribution(metFss, latitude, arrayDOYs)
+    end if  
 
     !> metfracFsf is the fraction of total incoming SW that is diffuse so we use
     !! linear interpolation
@@ -705,7 +725,9 @@ contains
     associate(allLocalTime => c_switch%allLocalTime)   !< Switch that determines if the timezone is shifted for the met data. Set in job options file.
 
     !> Do a circular shift to the arrays (except Fss!) to adjust for the timezone
-    !! but only if you have the meteorology relative to Greenwich.
+    !! but only if you have the meteorology relative to Greenwich. Add time
+    !! adjustment for Fss, when numberPhysInMet is 2 and linear interpolation
+    !! is used for metFss.
     if (.not. allLocalTime) then 
       metFdl = cshift(metFdl,int(timeZoneOffset))
       metPre = cshift(metPre,int(timeZoneOffset))
@@ -715,6 +737,7 @@ contains
       metPres = cshift(metPres,int(timeZoneOffset))
       if (allocated(metfracFsf)) metfracFsf = cshift(metfracFsf,int(timeZoneOffset))
       if (allocated(metFracSnow)) metFracSnow = cshift(metFracSnow,int(timeZoneOffset))
+      if (numberPhysInMet == 2) metFss = cshift(metFss,int(timeZoneOffset))
     end if 
 
     !> Transfer the present contents of the met*** arrays to temp ones.
