@@ -116,8 +116,8 @@ subroutine atmosphericVarsCalc (VPD, TADP, PADRY, RHOAIR, RHOSNI, RPCP, TRPCP, &
   !! and SPCP.
   !!
   do I = IL1,IL2 ! loop 100
-    EA = QA(I) * PRESSG(I) / (0.622 + 0.378 * QA(I))
     EASAT = calcEsat(TA(I))
+    EA = MIN(QA(I) * PRESSG(I) / (0.622 + 0.378 * QA(I)),EASAT)
     VPD(I) = MAX(0.0,(EASAT - EA) / 100.0)
     PADRY(I) = PRESSG(I) - EA
     RHOAIR(I) = PADRY(I) / (RGAS * TA(I)) + EA / (RGASV * TA(I))

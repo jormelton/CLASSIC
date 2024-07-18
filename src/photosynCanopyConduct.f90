@@ -346,7 +346,7 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
     do I = IL1,IL2
       VPD(I) = 0.0
       EASAT  = calcEsat(TCAN(I))
-      EA     = QA(I) * PRESSG(I) / (0.622 + 0.378 * QA(I))
+      EA     = MIN(QA(I) * PRESSG(I) / (0.622 + 0.378 * QA(I)),EASAT)
       RH(I)  = EA / EASAT
       VPD(I) = EASAT - EA
       VPD(I) = MAX(0.0,VPD(I))
