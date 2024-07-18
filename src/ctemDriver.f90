@@ -1116,7 +1116,7 @@ contains
                   litrmass, soilcmas)! In/Out
     
     if (useTracer /= "None") call turbation(il1, il2, delzw, zbotw, isand, &
-                                      maxAnnualActLyr, spinfast, ipeatland, &! In
+                                      maxAnnualActLyr, spinfast, peatlandType, &! In
                                       tracerLitrMass, tracerSoilCMass) ! In/Out
 
     ! if (any(mossPresent /= 'None')) call turbation(il1, il2, delzw, zbotw, isand, &

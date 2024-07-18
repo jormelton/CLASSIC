@@ -1027,6 +1027,12 @@ contains
           call errorHandler('read_initialstate', - 2)
         end if 
 
+        ! Check if there is any issue with moss and tracer options
+        if (mossPresentrow(i,j) /= 'None' .and. useTracer /= 'None') then
+          print*,'Not set up yet for moss and tracer! Aborting'
+          call errorHandler('read_initialstate', - 3)
+        end if 
+
         ! Assign the character peatlandType from the temporary integer read in
         if (ipeatland(i,j) == 0) then
           peatlandTyperow(i,j) = 'None'

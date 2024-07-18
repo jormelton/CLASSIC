@@ -5693,7 +5693,7 @@ contains
     nvgbiomas_yr_g        =>ctem_grd_yr%nvgbiomas_yr_g,            & !< real, dimension(:) :
     fNnetland_yr_g        =>ctem_grd_yr%fNnetland_yr_g,            & !< real, dimension(:) :
     tracerLitrMass_yr_g    => ctem_grd_yr%tracerLitrMass_yr_g,     & !< real, dimension(:,:) : Tracer mass in the litter pool, 14C:\f$ng ^{14}C/m^2\f$
-    tracerSoilCMass_yr_g   => ctem_grd_yr%tracerSoilCMass_yr_g     & !< real, dimension(:,:) : Tracer mass in the soil carbon pool, 14C:\f$ng ^{14}C/m^2\f$
+    tracerSoilCMass_yr_g   => ctem_grd_yr%tracerSoilCMass_yr_g,    & !< real, dimension(:,:) : Tracer mass in the soil carbon pool, 14C:\f$ng ^{14}C/m^2\f$
     dlzwrot                => class_rot%dlzwrot                    & !< real, dimension(:,:,:) : Permeable thickness of soil layer [m] 
     )
 

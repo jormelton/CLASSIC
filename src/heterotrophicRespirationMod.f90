@@ -624,11 +624,12 @@ contains
     integer, intent(in) ::  spinfast        !< spinup factor for soil carbon whose default value is 1. as this factor increases the
                                             !< soil c pool will come into equilibrium faster. reasonable value for spinfast is
                                             !< between 5 and 10. when spinfast/=1 then the balcar subroutine is not run.
-    integer, intent(in) :: useTracer !< Switch for use of a model tracer. If useTracer is 0 then the tracer code is not used.
-                                    !! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the tracer values in
-                                    !!               the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
-                                    !! useTracer = 2 means the tracer is 14C and will then call a 14C decay scheme.
-                                    !! useTracer = 3 means the tracer is 13C and will then call a 13C fractionation scheme.
+    character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
+                                      !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
+                                      !! pools and fluxes. The simple tracer then requires that the tracer values in
+                                      !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
+                                      !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
+                                      !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     character(8), intent(in) :: peatlandType(ilg) !< Peatland type (else 'None')
     character(8), intent(in) :: mossPresent(ilg)   !< Type of moss present (else 'None')
     logical, intent(in) :: leapnow            !< true if this year is a leap year. Only used if the switch 'leap' is true.

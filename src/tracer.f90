@@ -199,9 +199,9 @@ contains
       else 
         tracerMossLitrMass(i) = 0.
       end if 
-
-      if (convertTracerOutput_Scalar(tracerMossLitrMass(i),litrmsmoss(i)) <= -1000.) tracerMossLitrMass(i) = 0.
-
+      do k = 1,ignd
+        if (convertTracerOutput_Scalar(tracerMossLitrMass(i),litrmsmoss(i,k)) <= -1000.) tracerMossLitrMass(i) = 0.
+      end do 
       do j = 1,iccp2
         if (j <= icc) then
 
