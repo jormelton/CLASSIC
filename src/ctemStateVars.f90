@@ -343,12 +343,12 @@ module ctemStateVars
     real, dimension(nlat,nmos,ignd) :: betadrgt        !< biomass term for fire probabilty calc
 
     real :: SRHrow(nlat,nmos), &
-                        isirow(nlat,nmos), &
-                        buirow(nlat,nmos), &
-                        fwirow(nlat,nmos), &
-                        ffmcrow(nlat,nmos), &
-                        dmcrow(nlat,nmos), &
-                        dcrow(nlat,nmos)
+                        isirow(nlat,nmos), &        !< The initial spead index (ISI) used by FWI fire, unitless
+                        buirow(nlat,nmos), &        !< The build up index (BUI) used by FWI fire, unitless
+                        fwirow(nlat,nmos), &        !< The fire weather index (FWI) used by FWI fire, unitless
+                        ffmcrow(nlat,nmos), &       !< The fine fuel moisture code (FFMC) used by FWI fire, unitless
+                        dmcrow(nlat,nmos), &        !< The duff moisture code (DMC) used by FWI fire, unitless
+                        dcrow(nlat,nmos)            !< The drought code (DC) used by FWI fire, unitless
 
     real, dimension(nlat,nmos,icc) :: mterm        !< moisture term for fire probabilty calc
     real, dimension(nlat,nmos,icc) :: bmasveg      !< total(gleaf + stem + root) biomass for each ctem pft, \f$kg c/m^2\f$
