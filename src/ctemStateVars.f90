@@ -53,12 +53,14 @@ module ctemStateVars
     !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
     character(350) :: tracerCO2file !< Tracer CO2 file, this file needs to be correctly chosen for the useTracer option. It uses the transientCO2
     !! and fixedYearCO2 switches to determine how it is read in.
+    integer :: tracertimeAdjust !< Number of years to adjust the time sought in the tracerCO2file
     integer :: readMetStartYear !< First year of meteorological forcing to read in from the met file
     integer :: readMetEndYear   !< Last year of meteorological forcing to read in from the met file
 
     logical :: transientCO2     !< use \f$CO_2\f$ time series, if false, fixedYearCO2 is used
     character(350) :: CO2File   !< Location of the netcdf file containing atmospheric \f$CO_2\f$ values
     integer :: fixedYearCO2     !< set the year to use for atmospheric \f$CO_2\f$ if transientCO2 is false. (ppmv)
+    integer :: co2timeAdjust    !< Number of years to adjust the time sought in the CO2file
 
     logical :: useStaticPeatDep !< True will keep the peat depth at the sdep value. This is used for spinup to ensure
                                 !! that the disequilibrium between the peatland and the driving climate, time period 
@@ -3380,10 +3382,12 @@ contains
     print *, 'spinfast ', c_switch%spinfast
     print *, 'useTracer ', c_switch%useTracer
     print *, 'tracerCO2file ', c_switch%tracerCO2file
+    print *, 'tracertimeAdjust', c_switch%tracertimeAdjust
     print *, 'readMetStartYear ', c_switch%readMetStartYear
     print *, 'readMetEndYear ', c_switch%readMetEndYear
     print *, 'transientCO2 ', c_switch%transientCO2
     print *, 'CO2File ', c_switch%CO2File
+    print *, 'co2timeAdjust', c_switch%co2timeAdjust
     print *, 'fixedYearCO2 ', c_switch%fixedYearCO2
     print *, 'doMethane ', c_switch%doMethane
     print *, 'transientCH4 ', c_switch%transientCH4

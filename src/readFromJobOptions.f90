@@ -125,7 +125,9 @@ contains
     integer, pointer :: spinfast
     character(:), pointer :: useTracer
     character(:), pointer :: tracerCO2file
+    integer, pointer :: tracertimeAdjust
     logical, pointer :: transientCO2
+    integer, pointer :: co2timeAdjust
     character(:), pointer :: CO2File
     integer, pointer :: fixedYearCO2
     logical, pointer :: useStaticPeatDep
@@ -249,8 +251,10 @@ contains
         spinfast, &
         useTracer, &
         tracerCO2file, &
+        tracertimeAdjust, &
         transientCO2, &
         CO2File, &
+        co2timeAdjust, &
         fixedYearCO2, &
         doPeatoutputs, &
         useStaticPeatDep, &
@@ -368,9 +372,11 @@ contains
     spinfast        => c_switch%spinfast
     useTracer       => c_switch%useTracer
     tracerCO2file   => c_switch%tracerCO2file
+    tracertimeAdjust=> c_switch%tracertimeAdjust
     transientCO2    => c_switch%transientCO2
     CO2File         => c_switch%CO2File
     iniFWI          => c_switch%iniFWI
+    co2timeAdjust   => c_switch%co2timeAdjust
     fixedYearCO2    => c_switch%fixedYearCO2
     doPeatoutputs   => c_switch%doPeatoutputs
     useStaticPeatDep=> c_switch%useStaticPeatDep

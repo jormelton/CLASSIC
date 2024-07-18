@@ -1450,7 +1450,7 @@ contains
     tracerLitrMassgat    => tracer%litrMassgat,         & !< real, dimension(:,:,:) : Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
     tracerSoilCMassgat   => tracer%soilCMassgat,         & !< real, dimension(:,:,:) : Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$ 
         
-    SRH => vgat%SRH, &
+    SRH => vgat%SRH, &      ! @rsc - please give these labels for clarity
     isi => vgat%isi, &
     bui => vgat%bui, &
     fwi => vgat%fwi, &

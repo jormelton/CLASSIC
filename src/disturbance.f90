@@ -320,7 +320,7 @@ contains
     real :: litterTemp(ilg,icc) !< temporary total per pft/per tile litter mass for calculation purposes
     real :: tracerlitterTemp(ilg,icc) !< temporary total per pft/per tile tracer litter mass for calculation purposes
     
-    real :: v_in
+    real :: v_in  !< Exponent term of Canada specific supression function
  
     associate( &
     Ncycle_on => c_switch%Ncycle_on                     & !< logical: true if nitrogen cycle is on. 

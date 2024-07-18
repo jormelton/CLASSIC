@@ -116,6 +116,7 @@ contains
     fertilizeron      => c_switch%fertilizeron,         & !< logical:
     depositionon      => c_switch%depositionon,         & !< logical: 
     transientCO2      => c_switch%transientCO2,         & !< logical: 
+    co2timeAdjust     => c_switch%co2timeAdjust,        & !< integer: Number of years to adjust the year sought in the CO2file
     doMethane         => c_switch%doMethane,            & !< logical: 
     transientCH4      => c_switch%transientCH4,         & !< logical: 
     transientPOPD     => c_switch%transientPOPD,        & !< logical: 
@@ -130,9 +131,10 @@ contains
     projectedGrid     => c_switch%projectedGrid,        & !< logical: True if you have a projected lon lat grid, false if not. 
                                                           !!          Projected grids can only have regions referenced by the indexes,  
                                                           !!          not coordinates, when running a sub-region 
-    dynamicTilingOn     => c_switch%dynamicTilingOn,        & !< logical:
+    dynamicTilingOn   => c_switch%dynamicTilingOn,      & !< logical:
     timberHarvest     => c_switch%timberHarvest,        & !< logical:
-    prescribedFire      => c_switch%prescribedFire,      & !< logical:
+    prescribedFire    => c_switch%prescribedFire,       & !< logical:
+    tracertimeAdjust  => c_switch%tracertimeAdjust,     & !< integer: Number of years to adjust the year sought in the tracerCO2file
 
     ! ROW:
     peatlandTyperow     => vrot%peatlandType,                 & !< integer, dimension(:,:) : This is first set in read_from_ctm. 
@@ -237,7 +239,7 @@ contains
     
     if (ctem_on) then
       !> Read in the inputs for a run with biogeochemical component turned on
-      call getInput('CO2') ! CO2 atmospheric concentration
+      call getInput('CO2',timeAdjustment = co2timeAdjust) ! CO2 atmospheric concentration
       if (doMethane) call getInput('CH4') ! CH4 atmospheric concentration
       if (useTracer /= 'None') call getInput('tracerCO2',longitude,latitude) ! tracer atmospheric values
       if (.not. projectedGrid) then
@@ -269,8 +271,8 @@ contains
 
     end if
 
-    if(timberHarvest) call getInput('TIMHAR',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! annual fractional area harvested
-    if(prescribedFire) call getInput('PRSFIRE',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! annual fractional area burned
+    if(timberHarvest) call getInput('TimberHarvest',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! annual fractional area harvested
+    if(prescribedFire) call getInput('PrescribedFire',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! annual fractional area burned
 
     !> Read in the meteorological forcing data to a suite of arrays
     if (.not. projectedGrid) then
@@ -316,15 +318,14 @@ contains
     !! area (see the manual section on “Data Requirements”).
 
     runyr = readMetStartYear  ! Initialize the runyr as the first year of met forcing.
-
+     
     ! start up the main model loop
 
     mainModelLoop: do while (run_model)
-
+      
       leapnow = .false.
       ! Check if this year is a leap year, and if so adjust the monthdays, monthend and mmday values.
       if (leap) call findLeapYears(iyear,leapnow,lastDOY)
-
       !
       !> Update the meteorological forcing data for current time step
       !
@@ -363,8 +364,9 @@ contains
           ! If needed, update values that were read in from the accessory input files (popd, wetlands, lightning...)
           if (ctem_on) then
   
-            if (transientCO2) call updateInput('CO2',runyr)
-            if (useTracer /= 'None' .and. transientCO2) call updateInput('tracerCO2',runyr)
+            if (transientCO2 .or. co2timeAdjust /= 0) call updateInput('CO2',runyr,timeAdjustment=co2timeAdjust)
+            if (useTracer /= 'None' .and. (tracertimeAdjust /= 0 .or. transientCO2)) &
+                        call updateInput('tracerCO2', runyr, timeAdjustment=tracertimeAdjust)
             if (doMethane .and. transientCH4) call updateInput('CH4',runyr)
             if (dofire .and. transientPOPD) call updateInput('POPD',runyr)
             if (lnduseon) then
@@ -384,13 +386,13 @@ contains
 
             !read in fire and harvest forcing if needed
             if (timberHarvest) then
-              call updateInput('TIMHAR', runyr, imonth = imonth, iday = iday, dom = DOM)
+              call updateInput('TimberHarvest', runyr, imonth = imonth, iday = iday, dom = DOM)
             else
               timharvrow = 0.0
             end if
 
             if (prescribedFire) then
-              call updateInput('PRSFIRE', runyr, imonth = imonth, iday = iday, dom = DOM)
+              call updateInput('PrescribedFire', runyr, imonth = imonth, iday = iday, dom = DOM)
             else
               prsfirerow = 0.0
             end if
@@ -500,8 +502,9 @@ contains
 
         write( * , * )'IYEAR = ',IYEAR,'runyr = ',runyr,'Loop count = ',lopcount,'/',metLoop
 
-        if (dynamicTilingOn .or. (nmos > 3)) then
-          ! If dynamic tiling is on or more than 3 tiles are used 
+        if (dynamicTilingOn .or. (nmos > 3) .or. tracertimeAdjust /= 0) then
+          ! If dynamic tiling is on, or more than 3 tiles are used, or we want a fast
+          ! run due to the tracer needing a long run then 
           ! only write to the restart file if it's the last timestep 
           ! as the file is large and computationally expensive to write
           if (lopcount == metLoop) then
