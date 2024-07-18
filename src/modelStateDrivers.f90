@@ -1490,7 +1490,7 @@ contains
   !! as well as the input values into memory.
   !> @author Joe Melton, Ed Chan
 
-  subroutine getInput (inputRequested, longitude, latitude, projLonInd, projLatInd)
+  subroutine getInput (inputRequested, longitude, latitude, projLonInd, projLatInd, timeAdjustment)
 
     use fileIOModule
     use generalUtils,  only : findLeapYears
@@ -1506,6 +1506,7 @@ contains
     real, intent(in), optional :: latitude
     integer, intent(in), optional :: projLonInd
     integer, intent(in), optional :: projLatInd
+    integer, intent(in), optional :: timeAdjustment ! adjustment to shift the year if needed (yrs) 
 
     integer :: lengthOfFile
     integer :: lonloc, latloc
@@ -1518,12 +1519,14 @@ contains
     integer :: ipnt, albdim
     real, dimension(:,:,:), allocatable :: tmpalb
     integer :: isalb, ismu, isgs, iswe, ibc
+    integer :: useyear                              ! Year that is searched for in the dataset.
 
     associate( &
     readMetStartYear => c_switch%readMetStartYear,      & !< integer: First year of meteorological forcing to read in from the met file 
     readMetEndYear   => c_switch%readMetEndYear,        & !< integer: Last year of meteorological forcing to read in from the met file 
     projectedGrid   => c_switch%projectedGrid,          & !< logical: 
     transientCO2    => c_switch%transientCO2,           & !< logical: 
+    tracertimeAdjust=> c_switch%tracertimeAdjust,       & !< integer:
     fixedYearCO2    => c_switch%fixedYearCO2,           & !< integer: 
     transientCH4    => c_switch%transientCH4,           & !< logical: 
     fixedYearCH4    => c_switch%fixedYearCH4,           & !< integer: 
@@ -1563,6 +1566,17 @@ contains
     fcancmxrow      => vrot%fcancmx                     & !< real, dimension(:,:,:) : 
     )
 
+    !> Some datasets for some particular purposes might need to be
+    !! different years than the rest of the model inputs. If so, the 
+    !! optional argument 'timeAdjustment' can be used to shift a dataset.
+    !! If nothing is given for timeAdjustment, then the usual yearNeeded value is used.
+    !! Presently set up for tracerCO2.
+    if (present(timeAdjustment)) then
+      useyear = readMetStartYear + timeAdjustment
+    else 
+      useyear = readMetStartYear
+    end if 
+
     select case (trim(inputRequested))
 
       !> For each of the time varying inputs in this subroutine, we take in the whole dataset
@@ -1577,14 +1591,14 @@ contains
       allocate(fileTime(lengthOfFile))
 
       fileTime = ncGetTime(CO2id, 'time', start = 1, count = lengthOfFile)
-
+      
       ! Parse these into just years (expected format is "day as %Y%m%d.%f")
       fileTime=aint(fileTime/10000)
 
       if (transientCO2) then
 
         ! Find the requested years in the file.
-        arrindex = fndloc(fileTime,real(readMetStartYear,kind=r8),1)
+        arrindex = fndloc(fileTime,real(useyear,kind=r8),1)
         if (arrindex == 0) stop ('getInput says: The CO2 file does not contain first requested year')
 
         ! Sometimes it is correct to have transient CO2 but otherwise have constant conditiions (recycling MET),
@@ -1598,7 +1612,7 @@ contains
 
         if (arrindex2 == 0) stop ('getInput says: The CO2 file does not contain last requested year')
         ntimes = arrindex2 - arrindex + 1
-
+        print*,ntimes
         ! Read in and keep only the required elements.
 
         allocate(CO2FromFile(ntimes))
@@ -1606,6 +1620,7 @@ contains
 
         allocate(CO2Time(ntimes))
         CO2Time = int(fileTime(arrindex:arrindex2))
+       
       else
         ! Find the requested year in the file.
         arrindex = fndloc(fileTime,real(fixedYearCO2,kind=r8),1)
@@ -1645,8 +1660,9 @@ contains
       ! Parse these into just years (expected format is "day as %Y%m%d.%f")
       tracerCO2Time = aint(fileTime)/10000
 
-      if (transientCO2) then
-        ! We read in the whole traer CO2 times series and store it.
+      if (transientCO2 .or.  tracertimeAdjust /= 0) then
+        ! If we are adjusting the tracer time to allow older tracer values read in,
+        ! or we are changing the tracer value through the run, we read in the whole tracer CO2 times series and store it.
         allocate(tracerCO2FromFile(lengthOfFile))
         tracerCO2FromFile = ncGet1DVar(tracerCO2id,trim(tracerco2VarName),start = [1], count = [lengthOfFile])
 
@@ -2083,7 +2099,7 @@ contains
 
       end if
 
-    case ('TIMHAR') ! timber harvest with dynamic tiling
+    case ('TimberHarvest') ! timber harvest with dynamic tiling
 
       lengthOfFile = ncGetDimLen(timid, 'time')
       allocate(fileTime(lengthOfFile))
@@ -2114,7 +2130,7 @@ contains
       allocate(TIMTime(ntimes))
       TIMTime = int(fileTime(arrindex:arrindex2))
 
-    case ('PRSFIRE') ! prescribed fire with dynamic tiling
+    case ('PrescribedFire') ! prescribed fire with dynamic tiling
 
       lengthOfFile = ncGetDimLen(fireid, 'time')
       allocate(fileTime(lengthOfFile))
@@ -2291,7 +2307,7 @@ contains
   !> Update the input field variable based on the present model timestep
   !> @author Joe Melton, Ed Chan
 
-  subroutine updateInput (inputRequested, yearNeeded, imonth, iday, dom)
+  subroutine updateInput (inputRequested, yearNeeded, imonth, iday, dom, timeAdjustment)
 
     use ctemStateVars, only : vrot, c_switch, vgat, tracer
     use classStateVars, only : class_rot
@@ -2306,7 +2322,9 @@ contains
     integer, intent(in), optional :: imonth
     integer, intent(in), optional :: iday
     integer, intent(in), optional :: dom            ! day of monthncmxrow
+    integer, intent(in), optional :: timeAdjustment ! adjustment to shift the year if needed (yrs) 
     integer :: arrindex, lengthTime, i, m
+    integer :: useyear                              ! Year that is searched for in the dataset.
     real(r8) :: LGHTTimeNow, OBSWTimeNow, BCdepTimeNow
     character(4) :: seqstring
 
@@ -2335,14 +2353,25 @@ contains
     wetfrac_presgat => vgat%wetfrac_pres                & !< real, dimension(:) : 
     )
 
+    !> Some datasets for some particular purposes might need to be
+    !! different years than the rest of the model inputs. If so, the 
+    !! optional argument 'timeAdjustment' can be used to shift a dataset.
+    !! If nothing is given for timeAdjustment, then the usual yearNeeded value is used.
+    !! Presently set up for tracerCO2.
+    if (present(timeAdjustment)) then
+      useyear = yearNeeded + timeAdjustment
+    else 
+      useyear = yearNeeded
+    end if 
+
     select case (trim(inputRequested))
 
     case ('CO2')
 
       ! Find the requested year in the file.
-      arrindex = fndloc(CO2Time,yearNeeded,1)
+      arrindex = fndloc(CO2Time,useyear,1)
       if (arrindex == 0) then
-        write (seqstring,'(I0)') yearNeeded
+        write (seqstring,'(I0)') useyear
         call abandonCell('updateInput says: The CO2 file does not contain requested year: '//seqstring)
       else
         i = 1 ! offline nlat is always 1 so just set
@@ -2350,18 +2379,18 @@ contains
       end if
 
     case ('tracerCO2')
-
+      
       ! Find the requested year in the file.
-      arrindex = fndloc(tracerCO2Time,yearNeeded,1)
-
+      arrindex = fndloc(tracerCO2Time,useyear,1)
+      
       if (arrindex == 0) then
-        write (seqstring,'(I0)') yearNeeded
+        write (seqstring,'(I0)') useyear
         call abandonCell('updateInput says: The tracerCO2 file does not contain requested year: '//seqstring)
       else
         i = 1 ! offline nlat is always 1 so just set
         tracerco2conc(i,:) = tracerCO2FromFile(arrindex)
       end if
-
+      
       ! Convert the units of the tracer depending on the tracer being simulated.
       tracerco2conc = convertTracerUnits(tracerco2conc)
       
@@ -2403,7 +2432,7 @@ contains
         nfcancmxrow(i,m,:) = LUCFromFile(:,arrindex)
       end if
 
-    case ('TIMHAR')
+    case ('TimberHarvest')
 
       ! Find the requested year in the file.
       arrindex = fndloc(TIMTime,yearNeeded,1)
@@ -2416,7 +2445,7 @@ contains
         timharvrow(i) = TIMFromFile(arrindex)
       end if
 
-    case ('PRSFIRE')
+    case ('PrescribedFire')
 
       ! Find the requested year in the file.
       arrindex = fndloc(FireTime,yearNeeded,1)

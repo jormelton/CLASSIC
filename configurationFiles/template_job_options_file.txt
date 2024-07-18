@@ -69,11 +69,16 @@
                             ! useTracer = '13C' [Not implemented yet] means the tracer is 13C and will then call a 13C fractionation scheme. 
         tracerCO2file = '/space/hall5/sitestore/eccc/crd/ccrp/users/rjm001/projects/permafrostC/newInputs/processedDelta14CO2inAir.nc'  ! Tracer CO2 file, this file needs to be correctly chosen for the useTracer option. It uses the transientCO2 
                             ! and fixedYearCO2 switches to determine how it is read in.
+        tracertimeAdjust = 0 ,! This adjusts the read in year for the tracer. E.g. if you start your run in year 1900 for readMetStartYear
+                            ! and tracertimeAdjust = -1000 then it will read in year 900 from the tracerCO2file. Default is 0.
 
     !CO2 switches:
         transientCO2 = .true. , ! Read in time varying CO2 concentration from CO2File or if set to false then use only the year of fixedYearCO2 value
         CO2File = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/CO2/TRENDY_v12_CO2_1700-2022_GCP2023.nc' ,
         fixedYearCO2 = 1850 ,   ! If transientCO2 = .true., this is ignored.
+        co2timeAdjust = 0 ,     ! This adjusts the read in year for the CO2. It only works if transientCO2 is true. Default is 0.
+                                ! E.g. if you start your run in year 1900 for readMetStartYear
+                                ! and co2timeAdjust = -500 then it will read in year 1400 from the CO2file.
 
     !CH4 switches:
     
