@@ -91,7 +91,7 @@ else
         else ifeq ($(mode), serial)
                 R8 = -fdefault-real-8
         else ifeq ($(mode), serial_gnu)
-		R8 = -fdefault-real-8
+				R8 = -fdefault-real-8
 	else
 		R8 = -r8
 	endif

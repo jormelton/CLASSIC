@@ -629,7 +629,7 @@ contains
     !ignoreLint(3) (it messes with the file path)
     write(filename, "(A,A,A,'_',A,A)") TRIM(adjustl(c_switch%output_directory)), '/checksums/', &
                                        TRIM(adjustl(lonchar)), TRIM(adjustl(latchar)), '.csv'
-    open(unit = 500, file = TRIM(adjustl(filename)))
+    open(unit = 500, file = TRIM(adjustl(filename)), status = "new", action = "write")
 
 
     checksum = 0

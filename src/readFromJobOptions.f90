@@ -456,6 +456,14 @@ contains
     ! Read the job options.
     read(input_unit,nml = joboptions)
 
+    ! Apply a quick sanity check to the snow albedo options.
+    if (isnoalb > 0) then
+      if (metFilefracFsf == '') then
+        print*,'isnoalb cannot be run without a metFilefracFsf file. Run aborting.'
+        stop
+      end if 
+    end if
+
     ! Set the default canesm_options.
     agcm_classic_on=.false.
 

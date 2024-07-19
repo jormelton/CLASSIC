@@ -22,4 +22,5 @@ make_classic.sh
 *.simg
 .vscode
 .ipynb_checkpoints
-
+classic_checksums
+classic_checksums/*

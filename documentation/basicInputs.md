@@ -15,10 +15,26 @@
 
 # Model parameters {#modelParams}
 
-Model parameters are read in from an external fortran namelist file. Two options are supplied in the configurationFiles folder (PFTs for each are listed in @ref PFTsCLASSIC)
+Model parameters are read in from an external fortran namelist file. The namelist file is created by running a Python script (currently named nml_test.py) which reads in data from a json file (currently named model_parameters.json) and creates the namelist. Currently, nml_test.py can produce namelists for 9PFT and 12PFT shrubs. It can also produce a full namelist for 9PFT CanESM although this file has not yet been tested. The user can currently select which model they want the namelist to be configured to by changing the values of boolean variables within nml_test.py. nml_test.py can either take paths to two files (the json file and the namelist) or it can use default paths for those files.
 
 - *template_run_parameters.txt* is the default model setup with 9 PFTs as published in Melton and Arora (2016) \cite Melton2016-zx 
 - *template_run_parameters_shrubs.txt* includes shrubs at both the CLASS and CTEM PFT levels as published in Meyer et al., 2021 \cite Meyer2021-xi. Note the model code now accounts for the peatland specific shrubs and sedge parameter values using the `ipeatland` flag (in intial conditions file) and parameter versions ending in `_peat` in the parameter files.
+
+model_parameters.json contains all the necessary model parameters for 9PFT, 12PFT shrubs, and 9PFT CanESM. The json file has been structured so that each parameter either contains a default value and/or model-specific value(s) so that nml_test.py can understand which values are to be included in the outputted namelist. For parameters which have multiple sub-parameters such as the CLASS level pft or the CLASS per pft parameters, the default and/or model-specific value(s) are contained in the sub-parameters.
+
+          "_": "reparea: typical area representing ctem's fire parameterization (km2), FireMIP value: 300.0",
+            "reparea" : {
+                "Canada" : 500.0,
+                "CanESM_9PFT" : 1600.0,
+                "Default" : 800.0
+            },
+
+        "_": "popdthrshld: threshold of population density (people/km2) (Kloster et al., biogeosci. 2010)",
+            "popdthrshld" : {
+                "Default" : 300.0
+            },
+
+nml_test.py creates a namelist with the relevant model values by reading through model_parameters.json and going through a step-by-step process of using the model keys in the json file to determine which values should be added to the namelist. First, the python script looks into whether a parameter or sub-parameter has model key which matches the model selected by the user and if it exists, then that value is added to the namelist. If there is no model-specific value, the script will then look at whether there is a default value and if it exists, then that value is added to the namelist. If there is no default value, the parameter or sub-parameter is not included in the namelist and the script moves on (ex: Sedge values are not included in 9PFT namelists).
 
 In all cases it is important to match up the PFTs in the parameter namelist file with those in the initialization file. E.g. if you want to simulate shrubs you need to ensure you have shrub parameters in your parameter namelist as well as some non-zero fractional cover for shrub PFTs in your initialization file (or LUC file). Additionally you need to specify the correct configuration as described in @ref dynTile
 

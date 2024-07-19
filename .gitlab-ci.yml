@@ -1,5 +1,6 @@
 before_script:
- - . /home/scrd101/generic/sc_cccma_setup_profile
+ - source /home/scrd530/.profile
+ - source $CCCMA_REF/env_setup_file
 
 stages:
  - setup
@@ -12,22 +13,55 @@ prepare_binary_folder:
   stage: setup
   script:
     - if [ -d "~/tmp/CLASSIC" ]; then
-    -   rm -rf ~/tmp/CLASSIC
+    -   rm -rf ~/tmp/CLASSIC/ctem_on
+    -   rm -rf ~/tmp/CLASSIC/ctem_compete
     - else
-    -   mkdir -p ~/tmp/CLASSIC
+    -   mkdir -p ~/tmp/CLASSIC/ctem_on
+    -   mkdir -p ~/tmp/CLASSIC/ctem_compete
     - fi
     - echo "setup complete"
   except:
     - branches@cccma/classic
     - tags@cccma/classic
 
-compile:
+compile:ctem_on:
   stage: build
   script:
-    - . ssmuse-sh -x /fs/ssm/hpco/exp/hdf5-netcdf4/parallel/openmpi-3.1.2/static/intel-19.0.3.199/01
-    - /usr/bin/make mode=ppp
-    - cp -r bin/* ~/tmp/CLASSIC
-    - echo "compilation complete"
+    - cdir=$( pwd )
+    - sed "/^executable/c\executable=$cdir/bin/CLASSIC_parallel_intel" tools/regression_testing/submission_scripts/classic_submit.sh > ~/tmp/CLASSIC/ctem_on/tmp_ctem_on_submit.sh
+    - cp ~/tmp/CLASSIC/ctem_on/tmp_ctem_on_submit.sh /space/hall5/sitestore/eccc/crd/ccrp/users/bip001/CLASSIC/tools/regression_testing/submission_scripts
+    - cp Makefile ~/tmp/CLASSIC/ctem_on
+    - cp -r src ~/tmp/CLASSIC/ctem_on
+    - cd ~/tmp/CLASSIC/ctem_on
+    - mkdir -p bin
+    - . ssmuse-sh -x /fs/ssm/main/opt/intelcomp/inteloneapi-2022.1.2/intelcomp+mpi+mkl
+    - . ssmuse-sh -x /fs/ssm/main/opt/hdf5-netcdf4/parallel/intelmpi-2022.1.2/static/inteloneapi-2022.1.2/01
+    - /home/rec001/public/classic/make_classic.sh mode=parallel_intel
+    - cp -r bin/CLASSIC_parallel_intel ~/tmp/CLASSIC/ctem_on
+    - echo "ctem_on compilation complete"
+  except:
+    - branches@cccma/classic
+    - tags@cccma/classic
+
+compile:ctem_compete:
+  stage: build
+  script:
+    - cdir=$( pwd )
+    - sed "/^executable/c\executable=$cdir/bin/CLASSIC_parallel_intel_compete" tools/regression_testing/submission_scripts/classic_submit.sh > ~/tmp/CLASSIC/ctem_compete/tmp_ctem_compete_submit.sh
+    - cp ~/tmp/CLASSIC/ctem_compete/tmp_ctem_compete_submit.sh /space/hall5/sitestore/eccc/crd/ccrp/users/bip001/CLASSIC/tools/regression_testing/submission_scripts
+    - cp Makefile ~/tmp/CLASSIC/ctem_compete
+    - cp -r src ~/tmp/CLASSIC/ctem_compete
+    - cd ~/tmp/CLASSIC/ctem_compete
+    - mkdir -p bin
+    - . ssmuse-sh -x /fs/ssm/main/opt/intelcomp/inteloneapi-2022.1.2/intelcomp+mpi+mkl
+    - . ssmuse-sh -x /fs/ssm/main/opt/hdf5-netcdf4/parallel/intelmpi-2022.1.2/static/inteloneapi-2022.1.2/01
+    - sed -i 's/ican = 5/ican = 4/g' src/classicParams.F90
+    - sed -i 's/icc = 12/icc = 9/g' src/classicParams.F90
+    - sed -i '/r8/a\        label=_compete' Makefile
+    - cp src/classicParams.F90 /space/hall5/sitestore/eccc/crd/ccrp/users/bip001/CI_testing
+    - /home/rec001/public/classic/make_classic.sh mode=parallel_intel
+    - cp -r bin/CLASSIC_parallel_intel_compete ~/tmp/CLASSIC/ctem_compete
+    - echo "ctem_compete compilation complete"
   except:
     - branches@cccma/classic
     - tags@cccma/classic
@@ -35,22 +69,11 @@ compile:
 submit:ctem_on:
   stage: submit
   script:
-    - tools/regression_testing/submission_scripts/job_submit.sh ctem_on
+    - tools/regression_testing/submission_scripts/tmp_ctem_on_submit.sh ctem_on
     - echo "job submitted"
-    - rm -f /space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_checksums/ctem_on/checksums.csv
-  artifacts:
-    paths:
-      - job_id.txt
-  except:
-    - branches@cccma/classic
-    - tags@cccma/classic
-
-submit:ctem_off:
-  stage: submit
-  script:
-    - tools/regression_testing/submission_scripts/job_submit.sh ctem_off
-    - echo "job submitted"
-    - rm -f /space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_checksums/ctem_off/checksums.csv
+    - rm -f /space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_checksums/ctem_on/checksums.csv
+  dependencies:
+    - compile:ctem_on
   artifacts:
     paths:
       - job_id.txt
@@ -61,9 +84,11 @@ submit:ctem_off:
 submit:ctem_compete:
   stage: submit
   script:
-    - tools/regression_testing/submission_scripts/job_submit.sh ctem_compete
+    - tools/regression_testing/submission_scripts/tmp_ctem_compete_submit.sh ctem_compete
     - echo "job submitted"
-    - rm -f /space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_checksums/ctem_compete/checksums.csv
+    - rm -f /space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_checksums/ctem_compete/checksums.csv
+  dependencies:
+    - compile:ctem_compete
   artifacts:
     paths:
       - job_id.txt
@@ -75,36 +100,23 @@ regression_test:ctem_on:
   stage: test
   script:
     - tools/regression_testing/sleepcheck.sh $( cat job_id.txt )
-    - tools/regression_testing/regtest.py /space/hall3/sitestore/eccc/crd/ccrp/scrd530 ctem_on
-    - chmod 777 -R /space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_checksums/* 2>/dev/null || true
+    - tools/regression_testing/regtest.py /space/hall5/sitestore/eccc/crd/ccrp/users/bip001 ctem_on
+    - chmod 777 -R /space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_checksums/* 2>/dev/null || true
     - tools/regression_testing/verification.sh ctem_on
-    - echo "regression test complete"
+    - echo "regression test complete "
   dependencies:
     - submit:ctem_on
   except:
     - branches@cccma/classic
     - tags@cccma/classic
 
-retression_test:ctem_off:
-  stage: test
-  script:
-    - tools/regression_testing/sleepcheck.sh $( cat job_id.txt )
-    - tools/regression_testing/regtest.py /space/hall3/sitestore/eccc/crd/ccrp/scrd530 ctem_off
-    - chmod 777 -R /space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_checksums/* 2>/dev/null || true
-    - tools/regression_testing/verification.sh ctem_off
-    - echo "regression test complete"
-  dependencies:
-    - submit:ctem_off
-  except:
-    - branches@cccma/classic
-    - tags@cccma/classic
 
-retression_test:ctem_compete:
+regression_test:ctem_compete:
   stage: test
   script:
     - tools/regression_testing/sleepcheck.sh $( cat job_id.txt )
-    - tools/regression_testing/regtest.py /space/hall3/sitestore/eccc/crd/ccrp/scrd530 ctem_compete
-    - chmod 777 -R /space/hall3/sitestore/eccc/crd/ccrp/scrd530/classic_checksums/* 2>/dev/null || true
+    - tools/regression_testing/regtest.py /space/hall5/sitestore/eccc/crd/ccrp/users/bip001 ctem_compete
+    - chmod 777 -R /space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_checksums/* 2>/dev/null || true
     - tools/regression_testing/verification.sh ctem_compete
     - echo "regression test complete"
   dependencies:
@@ -112,6 +124,7 @@ retression_test:ctem_compete:
   except:
     - branches@cccma/classic
     - tags@cccma/classic
+
 
 pages:
   stage: build

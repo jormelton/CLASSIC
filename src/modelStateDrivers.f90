@@ -916,14 +916,16 @@ contains
     ! PSGAROT = ncGet3DVar(initid, 'PSGA', start = [lonIndex,latIndex,1,1], count = [1,1,ican,nmos], format = [nlat,nmos,ican])
     ! PSGBROT = ncGet3DVar(initid, 'PSGB', start = [lonIndex,latIndex,1,1], count = [1,1,ican,nmos], format = [nlat,nmos,ican])
     ! Here we apply the values read in from the namelist file:
+    ! Note: the ifort compiler required these pedantic size checks. Not
+    ! sure why. JM Apr 2024
     do i = 1,nlat
       do m = 1,nmos
-        RSMNROT(i,m,:) = RSMN(:)
-        QA50ROT(i,m,:) = QA50(:)
-        VPDAROT(i,m,:) = VPDA(:)
-        VPDBROT(i,m,:) = VPDB(:)
-        PSGAROT(i,m,:) = PSGA(:)
-        PSGBROT(i,m,:) = PSGB(:)
+        RSMNROT(i,m,1:size(RSMN)) = RSMN(:)
+        QA50ROT(i,m,1:size(QA50)) = QA50(:)
+        VPDAROT(i,m,1:size(VPDA)) = VPDA(:)
+        VPDBROT(i,m,1:size(VPDB)) = VPDB(:)
+        PSGAROT(i,m,1:size(PSGA)) = PSGA(:)
+        PSGBROT(i,m,1:size(PSGB)) = PSGB(:)
       end do
     end do
 
