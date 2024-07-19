@@ -1497,7 +1497,7 @@ contains
 
       call ncPut3DVar(rsid, 'lfstatus', real(lfstatusrow),start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
       call ncPut3DVar(rsid, 'pandays', real(pandaysrow),start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos])
-      !call ncPut2DVar(rsid, 'Cmossmas', Cmossmas,start = [lonIndex,latIndex,1], count = [1,1,nmos])  ! FLAG temporary so I can get testing!! JM Jul 19
+      call ncPut2DVar(rsid, 'Cmossmas', Cmossmas,start = [lonIndex,latIndex,1], count = [1,1,nmos]) 
       !call ncPut3DVar(rsid, 'litrmsmoss', litrmsmoss,start = [lonIndex,latIndex,1,1], count = [1,1,ignd,nmos]) ! FLAG temporary so I can get testing!! JM Jul 19
       !call ncPut3DVar(rsid, 'upMossSoilC', upMossSoilC,start = [lonIndex,latIndex,1,1], count = [1,1,ignd,nmos]) ! FLAG temporary so I can get testing!! JM Jul 19
       
