@@ -121,7 +121,7 @@ for f in $inputs/*; do
 
     # Location of meteorological files is set based on whether or not the user is on HPC
     met_loc=$rootdir/inputFiles/$current
-    if [ -n "$on_HPC" ] ; then
+    if [ "$on_HPC" = true ] ; then
       met_loc="/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/benchmark_classic/CBC/sites/meteorology/${current}"
     fi
     
@@ -129,7 +129,7 @@ for f in $inputs/*; do
     sed -i "/metFileFss/s|'.*'|'$met_loc/metVar_sw.nc'| ; /metFileFdl/s|'.*'|'$met_loc/metVar_lw.nc'| ; /metFilePre/s|'.*'|'$met_loc/metVar_pr.nc'| ; /metFileTa/s|'.*'|'$met_loc/metVar_ta.nc'| ; /metFileQa/s|'.*'|'$met_loc/metVar_qa.nc'| ; /metFileUv/s|'.*'|'$met_loc/metVar_wi.nc'| ; /metFilePres/s|'.*'|'$met_loc/metVar_ap.nc'|" $jof
 
     # Use the proper CO2 file
-    if [ -n "$on_HPC" ] ; then
+    if [ "$on_HPC" = true ] ; then
       sed -i "/CO2File/s|'.*'|'/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/CO2/TRENDY_CO2_1700-2020_GCP2021.nc'|" $jof
     else
       sed -i "/CO2File/s|'.*'|'inputFiles/TRENDY_CO2_1700_2018.nc'|" $jof

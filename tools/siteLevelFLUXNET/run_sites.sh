@@ -50,7 +50,7 @@ for f in $runfolder/*; do
     echo "Running $current..."
     echo
     if [[ "$useContainer" == "true" ]]; then
-      singularity exec -B $container_root:$container_root $container $rootdir/bin/$exec $f/job_options_file.txt 0/0
+      apptainer exec -B $container_root:$container_root $container $rootdir/bin/$exec $f/job_options_file.txt 0/0
     else
       $rootdir/bin/$exec $f/job_options_file.txt 0/0
     fi
