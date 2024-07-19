@@ -1,16 +1,19 @@
 !> \file
 !! Calculates N mineralization and immobilization
-!> @author A. Asaadi
+!> @author A. Asaadi, S. Kou-Giesbrecht, J. Melton
 !!
 
 subroutine nmineralimm(il1, il2, spinfast, soilcmas_bulk, c2nveg_litr, c2nveg_humus, & ! In
-                       ltrestep, screstep, litrmass_bulk, co2conc, & ! In
+                       ltrestep, screstep, litrmass_bulk, co2conc, fcancmx, & ! In
+                       mossPresent, upMossSoilC_bulk, c2nMoss_litr, c2nMoss_humus, & ! In 
+                       ltrestepmoss_bulk, socres_moss_bulk, litrmsmoss_bulk, & ! In
                        nlitrmass, soilnmas, nh4_mass, no3_mass, & ! In/Out
+                       litrmsmossN, upMossSoilN, & ! In/Out
                        nmineralveg_litr, nmineralveg_humus, nimmobilveg_nh4, & ! Out
-                       nimmobilveg_no3) ! Out
+                       nimmobilveg_no3, nmineralmoss_litr, nmineralmoss_humus) ! Out
 
   use classicParams, only : ilg, ignd, icc, iccp1, iccp2, ctempfts, ntolerance, &
-                            const_c2n_humus, initial_c2n
+                            const_c2n_humus, initial_c2n, deltat
 
   implicit none
 
@@ -24,32 +27,49 @@ subroutine nmineralimm(il1, il2, spinfast, soilcmas_bulk, c2nveg_litr, c2nveg_hu
   real,intent(in),dimension(ilg,iccp2) :: soilcmas_bulk  !< soil carbon for each PFT + bare soil + LUC product, \f$kg C m^{-2}\f$
   real,intent(in),dimension(ilg,iccp2) :: litrmass_bulk  !< litter carbon for each PFT + bare soil + LUC product, \f$kg C m^{-2}\f$
   real,intent(in),dimension(ilg) :: co2conc              !< atmospheric CO2 concentration, ppm
+  character(8), intent(in) :: mossPresent(ilg)           !< Type of moss present (else 'None')
+  real,intent(in),dimension(ilg) :: upMossSoilC_bulk     !< Moss soil C mass (non-peat) converted to total soil value, \f$kg C/m^2\f$
+  real,intent(in),dimension(ilg) :: c2nMoss_litr         !< Moss simulated C:N ratio for detritus, \f$g C g N^{-1}\f$
+  real,intent(in),dimension(ilg) :: c2nMoss_humus        !< Moss simulated C:N ratio for SOM, \f$g C g N^{-1}\f$
+  real,intent(in),dimension(ilg) :: socres_moss_bulk     !< soil C respiration from moss converted to total soil value,  (\f$\mu mol CO_2 m^{-2} s^{-1}\f$) 
+  real,intent(in),dimension(ilg) :: ltrestepmoss_bulk    !< litter respiration from moss converted to total soil value, (kgC/m2/timestep) 
+  real,intent(in),dimension(ilg) :: litrmsmoss_bulk      !< Moss litter C pool converted to total soil value (kgC/m2)
+  real,intent(in), dimension(ilg,icc) :: fcancmx         !< max. fractional coverage of each PFT
 
   real,intent(out),dimension(ilg,iccp1) :: nmineralveg_litr  !< nitrogen mineralization from litter, \f$g N m^{-2} day^{-1}\f$
   real,intent(out),dimension(ilg,iccp1) :: nmineralveg_humus !< nitrogen mineralization from soil, \f$g N m^{-2} day^{-1}\f$
   real,intent(out),dimension(ilg,iccp1) :: nimmobilveg_nh4   !< nitrogen immobilization from NH4+ to soil, \f$g N m^{-2} day^{-1}\f$
   real,intent(out),dimension(ilg,iccp1) :: nimmobilveg_no3   !< nitrogen immobilization from NO3- to soil, \f$g N m^{-2} day^{-1}\f$
+  real,intent(out),dimension(ilg)       :: nmineralmoss_litr !< nitrogen mineralization from moss litter, \f$g N m^{-2} day^{-1}\f$
+  real,intent(out),dimension(ilg)       :: nmineralmoss_humus!< nitrogen mineralization from moss SOM, \f$g N m^{-2} day^{-1}\f$
 
   real,intent(inout),dimension(ilg,iccp2) :: nlitrmass       !< litter nitrogen for individual PFTs + bare soil, \f$g N m^{-2}\f$
   real,intent(inout),dimension(ilg,iccp2) :: soilnmas        !< soil nitrogen for individual PFTs + bare soil, \f$g N m^{-2}\f$
   real,intent(inout),dimension(ilg,iccp1) :: nh4_mass        !< NH4+ for individual PFTs + bare soil, \f$g N m^{-2}\f$
   real,intent(inout),dimension(ilg,iccp1) :: no3_mass        !< NO3- for individual PFTs + bare soil, \f$g N m^{-2}\f$
+  real,intent(inout), dimension(ilg) :: litrmsmossN          !< moss litter N pool, \f$g N/m^2\f$
+  real,intent(inout), dimension(ilg) :: upMossSoilN          !< Moss soil N mass (non-peat), \f$g N/m^2\f$
 
   ! local variables
   integer :: i, j
   character(8) :: pftkind
   real :: frac_of_nh4, frac_of_no3               !< fractions of NH4+ & NO3- in total inorganic nitrogen 
   real :: temp,scale_factor
+  real :: vg(ilg)                                !< fractional cover of vegetated ground
   real,dimension(ilg,iccp1)   :: nlitrmass_in    !< previous litter nitrogen for individual PFTs + bare soil, \f$g N m^{-2}\f$
   real,dimension(ilg,iccp1)   :: soilnmas_in     !< previous soil nitrogen for individual PFTs + bare soil, \f$g N m^{-2}\f$
   real,dimension(ilg,iccp1)   :: nh4_mass_in     !< previous NH4+ for individual PFTs + bare soil, \f$g N m^{-2}\f$
   real,dimension(ilg,iccp1)   :: no3_mass_in     !< previous NO3- for individual PFTs + bare soil, \f$g N m^{-2}\f$
+  real,dimension(ilg)         :: litrmsmossN_in  !< previous moss litter N pool, \f$g N/m^2\f$
+  real,dimension(ilg)         :: upMossSoilN_in  !< previous Moss soil N mass (non-peat), \f$g N/m^2\f$
 
   !
   temp = 0.0
   scale_factor = 0.0
   frac_of_nh4 = 0.0
   frac_of_no3 = 0.0
+
+  vg = sum(fcancmx,dim=2)
 
   do i = il1,il2
      do j = 1,iccp1
@@ -62,6 +82,8 @@ subroutine nmineralimm(il1, il2, spinfast, soilcmas_bulk, c2nveg_litr, c2nveg_hu
         nh4_mass_in(i,j) = 0.0
         no3_mass_in(i,j) = 0.0
     end do ! loop 110
+    nmineralmoss_litr(i) = 0.
+    nmineralmoss_humus(i) = 0.
   end do ! loop 100
 
   !> N mineralization from litter and soil N pools to the NH4 pool:
@@ -93,6 +115,36 @@ subroutine nmineralimm(il1, il2, spinfast, soilcmas_bulk, c2nveg_litr, c2nveg_hu
 
      end do ! loop 130
   end do ! loop 120
+
+  !> If moss are present, the mineralization of moss litter and soil N pools is 
+  !! added to the vascular NH4 pool in proportion to each PFTs fractional coverage.
+  !! The moss are assumed to cover a tile completely hence each PFT gets the N in
+  !! proportion to its coverage. The mineralization is calculated the same as the 
+  !! vascular PFTs.
+  do i = il1, il2
+   if (mossPresent(i) /= 'None') then
+      if (litrmsmoss_bulk(i) > 0. .and. litrmsmossN(i) > 0.) &
+         nmineralmoss_litr(i) = ltrestepmoss_bulk(i) / (litrmsmoss_bulk(i) / litrmsmossN(i))
+      nmineralmoss_litr(i) = min(nmineralmoss_litr(i), litrmsmossN(i))
+
+      ! moss soil C respiration is in \f$\mu mol CO_2 m^{-2} s^{-1}\f$ so convert units
+      if (upMossSoilC_bulk(i) > 0.0 .and. upMossSoilN(i) > 0.0) &
+         nmineralmoss_humus(i) = (deltat/963.62) * socres_moss_bulk(i) / &
+                                       (upMossSoilC_bulk(i) / upMossSoilN(i))      
+      nmineralmoss_humus(i) = min(nmineralmoss_humus(i), upMossSoilN(i)/real(spinfast))
+
+      if (nmineralmoss_litr(i) < 0.0)then
+         write(*,*)'nmineralmoss_litr negative at i=',i
+         write(*,*)'nmineralmoss_litr(i) = ',nmineralmoss_litr(i)
+         call errorHandler('nmineralization', -3)
+      end if
+      if (nmineralmoss_humus(i) < 0.0)then
+         write(*,*)'nmineralmoss_humus negative at i=',i
+         write(*,*)'nmineralmoss_humus(i) = ',nmineralmoss_humus(i)
+         call errorHandler('nmineralization', - 4)
+      end if
+   end if 
+  end do
 
   !> N immobilization from NH4 and NO3 pools to soil organic N pool:
   !! (see equation 17 in Asaadi and Arora (2021); https://doi.org/10.5194/bg-2020-147)
@@ -136,6 +188,58 @@ subroutine nmineralimm(il1, il2, spinfast, soilcmas_bulk, c2nveg_litr, c2nveg_hu
      end do ! loop 150
   end do ! loop 140
 
+  !> Update the moss litter and soil nitrogen pools and check for conservation
+  do i = il1, il2
+   if (mossPresent(i) /= 'None') then 
+      litrmsmossN_in(i) = litrmsmossN(i)
+      upMossSoilN_in(i) = upMossSoilN(i)
+
+      ! moss litter N
+      litrmsmossN(i) = litrmsmossN(i) - nmineralmoss_litr(i)
+
+      !! Adjusting to prevent negative litrmsmossN
+      if (litrmsmossN(i) < 0.0) then
+         write(*,*)'litrmsmossN negative in nMineralImm.f90 at i=',i
+         write(*,*)'adjusting to prevent negative litrmsmossN'
+         temp = nmineralmoss_litr(i)
+         nmineralmoss_litr(i) = nmineralmoss_litr(i) - nmineralmoss_litr(i) &
+                                 * abs(litrmsmossN(i) / temp)
+         litrmsmossN(i) = 0.0
+      end if
+
+      !! Checking conservation for litrmsmossN
+      if ((litrmsmossN_in(i) - litrmsmossN(i) - nmineralmoss_litr(i)) &
+                                 > ntolerance) then
+         write(*,*)'imbalance in litrmsmossN pool at (i)=',i
+         call errorHandler('nmineralization', -6)
+      end if
+
+      ! moss soil N
+      upMossSoilN(i) = upMossSoilN(i) - real(spinfast) * nmineralmoss_humus(i)
+
+      if (spinfast > 1 .and. upMossSoilN(i) < 0.0 .and. &
+         abs(upMossSoilN(i)) < 1.E-15) upMossSoilN(i) = 0.0
+
+      !! Adjusting to prevent negative upMossSoilN
+      if (upMossSoilN(i) < 0.0) then
+         write(*,*)'soilnmas negative in nMineralImm.f90 at i=',i
+         write(*,*)'adjusting to prevent negative upMossSoilN'
+         temp = real(spinfast) * nmineralmoss_humus(i)
+         nmineralmoss_humus(i) = nmineralmoss_humus(i) - nmineralmoss_humus(i) &
+                                  * abs(upMossSoilN(i) / temp)
+         upMossSoilN(i) = 0.0
+      end if
+
+      !! Checking conservation for upMossSoilN
+      if ((upMossSoilN_in(i) - upMossSoilN(i) - (nmineralmoss_humus(i))) &
+          > ntolerance .and. spinfast == 1) then
+         write(*,*)'imbalance in upMossSoilN pool at (i)=',i
+         call errorHandler('nmineralization', - 7)
+      end if
+
+   end if 
+  end do 
+
 
   !> Updating NH4+, NO3-, litter nitrogen, and soil nitrogen and checking conservation 
   do j = 1,iccp1
@@ -147,8 +251,21 @@ subroutine nmineralimm(il1, il2, spinfast, soilcmas_bulk, c2nveg_litr, c2nveg_hu
        soilnmas_in(i,j) = soilnmas(i,j)
 
        !! 1) nh4_mass
-       nh4_mass(i,j)= nh4_mass(i,j) + nmineralveg_litr(i,j) &
-                               + nmineralveg_humus(i,j) - nimmobilveg_nh4(i,j)
+       ! Note this gets the mineralization from the moss pools in proportion to 
+       ! the PFTs fractional coverage
+       if (j /= iccp1) then 
+         nh4_mass(i,j)= nh4_mass(i,j) + nmineralveg_litr(i,j) &
+                                    + nmineralveg_humus(i,j) &
+                                    + nmineralmoss_litr(i) * fcancmx(i,j) &
+                                    + nmineralmoss_humus(i) * fcancmx(i,j) &
+                                    - nimmobilveg_nh4(i,j)
+       else ! for the bare ground
+         nh4_mass(i,j)= nh4_mass(i,j) + nmineralveg_litr(i,j) &
+                                    + nmineralveg_humus(i,j) &
+                                    + nmineralmoss_litr(i) * (1. - vg(i)) &
+                                    + nmineralmoss_humus(i) * (1. - vg(i)) &
+                                    - nimmobilveg_nh4(i,j)
+       end if 
 
        !! Adjusting to prevent negative nh4_mass(i,j)
        if (nh4_mass(i,j) < 0.0) then

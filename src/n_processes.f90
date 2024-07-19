@@ -1,9 +1,7 @@
 !> \file
 !! Includes/calls all the processes/subroutines related to the Nitrogen cycle.
-!! @author A. Asaadi
+!! @author A. Asaadi, S. Kou-Giesbrecht, J. Melton
 !!
-
-
 subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isand, & ! In
                        iday, radj, lfstatus, THFC, THLW, fcancmx, & ! In
                        delzw, sort, peatlandType, ROFB, CFLUX_GA, USTARBS_GA, leapnow, & ! In
@@ -13,12 +11,15 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
                        litrmass, soilcmas, leafns2s, stemns2s, rootns2s, & ! In
                        tltrleaf, tltrstem, tltrroot, gl2bl_grass_cflux, bl2ltr_grass_cflux, & ! In
                        re_alloc_sr2l, ailcg, lfthrs, co2conc, & ! In
-                       humtrsvg, ltresveg, & ! In
-                       scresveg, psisat, bi, & ! In
+                       humtrsvg, ltresveg, scresveg, psisat, bi, & ! In 
+                       humstepmoss, ltrestepmoss, socres_moss, & ! In
+                       mossPresent, Cmossmas, litrmsmoss, & ! In
+                       upMossSoilC, litrfallmoss, nppmosstep, & ! In
                        ngleafmas, ngleafmas_ns, ngleafmas_s, nbleafmas, & ! In/Out
                        nstemmass, nstemmass_ns, nstemmass_s, & ! In/Out
                        nrootmass, nrootmass_ns, nrootmass_s, & ! In/Out
-                       nlitrmass, soilnmas, & ! In/Out
+                       nlitrmass, soilnmas, Nmossmas, & ! In/Out
+                       litrmsmossN, upMossSoilN, &! In/ Out
                        bnf_free, bnf_nat, bnf_ant, bnf_tot, nstress, & !Out 
                        nh4_mass, no3_mass, nvolveg, nleachveg, & ! Out
                        nitrifveg, no_nitveg, no_denitveg, & ! Out
@@ -39,11 +40,13 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
                        nhumtrsveg, nmineralveg_litr, & ! Out
                        nmineralveg_humus, netnmineralveg, nimmobilveg_nh4, & ! Out
                        nimmobilveg_no3, nvgbiomas_veg, & ! Out
-                       fNnetlandveg, redcoeff_vcmax) ! Out
+                       fNnetlandveg, redcoeff_vcmax, redcoeff_vcmaxMoss,bnf_moss) ! Out
 
   use classicParams, only : ilg, ignd, ican, icc, iccp1, ctempfts, pi, fertstd, deltat, iccp2, &
                             fertend, zero, c2n_lmax, c2n_smax, c2n_rmax, min_ns2t_l, min_ns2t_s, min_ns2t_r, &
-                            gleafmasmax, stemmassmax, rootmassmax, initial_c2n, ntolerance, k_redcoeff_vcmax
+                            gleafmasmax, stemmassmax, rootmassmax, initial_c2n, ntolerance, k_redcoeff_vcmax, &
+                            mossInitial_c2n, c2n_Mossmax
+
 
   implicit none
 
@@ -110,6 +113,14 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
   real,intent(in), dimension(ilg,iccp2,ignd) :: ltresveg     !< detritus carbon respiration rate + LUC product, \f$kg C m^{-2} day^{-1}\f$
   real,intent(in), dimension(ilg,iccp2,ignd) :: scresveg     !< SOM carbon respiration rate + LUC product, \f$kg C m^{-2} day^{-1}\f$
   real,intent(in), dimension(ilg) :: co2conc            !< atmospheric CO2 concentration, ppm
+  real, dimension(ilg), intent(in) :: Cmossmas          !< moss biomass C pool (kgC/m2)
+  real, dimension(ilg,ignd), intent(in) :: litrmsmoss   !< moss litter C pool (kgC/m2)
+  real, dimension(ilg,ignd), intent(in) :: upMossSoilC  !< Moss soil C mass (non-peat), \f$kg C/m^2\f$
+  real, dimension(ilg), intent(in) :: nppmosstep        !< moss NPP (kgC/m2/timestep)
+  real, dimension(ilg), intent(in) :: litrfallmoss      !< moss litter fall (kgC/m2/timestep)
+  real, dimension(ilg,ignd), intent(in) :: humstepmoss  !< moss humification (transfer from litter to SOM) (kgC/m2/timestep)
+  real, dimension(ilg,ignd), intent(in) :: ltrestepmoss !< litter respiration from moss (kgC/m2/timestep)
+  real, dimension(ilg,ignd), intent(in) :: socres_moss  !< heterotrophic respiration from moss-derived soil C (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
 
   real,intent(out), dimension(ilg,iccp1) :: bnf_tot        !< total biological nitrogen fixation for PFTs + bare soil, \f$g N m^{-2} day^{-1}\f$
   real,intent(out), dimension(ilg,iccp1) :: bnf_free       !< free-living biological nitrogen fixation for PFTs + bare soil, \f$g N m^{-2} day^{-1}\f$
@@ -165,6 +176,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
   real,intent(out), dimension(ilg,icc) :: nvgbiomas_veg    !< vegetation nitrogen for each PFT, \f$g N m^{-2}\f$
   real,intent(out), dimension(ilg,iccp1) :: fNnetlandveg   !< net terrestrial nitrogen flux, \f$g N m^{-2} day^{-1}\f$
   real,intent(out), dimension(ilg,icc) :: redcoeff_vcmax   !< reduction coefficient of V_c,max passed to the photosynthesis subroutine
+  real,intent(out), dimension(ilg)     :: redcoeff_vcmaxMoss   !< reduction coefficient of V_c,max passed to the photosynthesis subroutine for moss
 
   real,intent(inout), dimension(ilg,iccp1) :: nh4_mass     !< NH4+ for individual PFTs + bare soil, \f$g N m^{-2}\f$
   real,intent(inout), dimension(ilg,iccp1) :: no3_mass     !< NO3- for individual PFTs + bare soil, \f$g N m^{-2}\f$
@@ -180,12 +192,18 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
   real,intent(inout), dimension(ilg,icc) :: nrootmass_s    !< structural root nitrogen for each PFT, \f$g N m^{-2}\f$
   real,intent(inout), dimension(ilg,iccp2) :: nlitrmass    !< detritus nitrogen for individual PFTs + bare soil, \f$g N m^{-2}\f$
   real,intent(inout), dimension(ilg,iccp2) :: soilnmas     !< SOM nitrogen for individual PFTs + bare soil, \f$g N m^{-2}\f$
+  character(8), intent(in) :: mossPresent(ilg)             !< Type of moss present (else 'None')
+  real,intent(inout), dimension(ilg) :: Nmossmas           !< moss biomass N pool, \f$g N/m^2\f$
+  real,intent(inout), dimension(ilg) :: litrmsmossN        !< moss litter N pool, \f$g N/m^2\f$
+  real,intent(inout), dimension(ilg) :: upMossSoilN        !< Moss soil N mass (non-peat), \f$g N/m^2\f$
+  real,intent(inout), dimension(ilg) :: bnf_moss           !< moss-associated biological nitrogen fixation, \f$g N m^{-2} day^{-1}\f$
 
   ! local variables
 
   integer :: i, j
   character(8) :: pftkind
   real :: temp, temp1, temp2, temp3
+  real :: ldoy  !< Last day of the year
   real :: ns2t_nleaf_ratio  !< ratio of non-structural to total leaf nitrogen for each PFT
   real :: ns2t_nstem_ratio  !< ratio of non-structural to total stem nitrogen for each PFT
   real :: ns2t_nroot_ratio  !< ratio of non-structural to total root nitrogen for each PFT
@@ -210,6 +228,9 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
   real,dimension(ilg,icc) :: pnrootmass_s       !< previous structural root nitrogen, \f$g N m^{-2}\f$
   real,dimension(ilg,iccp1) :: pnlitrmass       !< previous detritus nitrogen, \f$g N m^{-2}\f$
   real,dimension(ilg,iccp1) :: psoilnmas        !< previous SOM nitrogen, \f$g N m^{-2}\f$
+  real,dimension(ilg) :: pNmossmas              !< previous moss nitrogen, \f$g N m^{-2}\f$
+  real,dimension(ilg) :: pupMossSoilN           !< previous moss detrital N, \f$g N m^{-2}\f$
+  real,dimension(ilg) :: plitrmsmossN           !< previous moss litter N, \f$g N m^{-2}\f$
   real,dimension(ilg) :: pnh4_mass_g            !< previous grid avg. NH4+, \f$g N m^{-2}\f$
   real,dimension(ilg) :: pno3_mass_g            !< previous grid avg. NO3-, \f$g N m^{-2}\f$
   real,dimension(ilg) :: pngleafmas_g           !< previous grid avg. green leaf nitrogen, \f$g N m^{-2}\f$
@@ -308,8 +329,32 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
   real,dimension(ilg) :: nlitrmass_g        !< grid avg. detritus nitrogen, \f$g N m^{-2}\f$
   real,dimension(ilg) :: soilnmas_g         !< grid avg. SOM nitrogen, \f$g N m^{-2}\f$
   real,dimension(ilg) :: appl_fert_g            !< grid avg. nitrogen fertilizer, \f$g N m^{-2} day^{-1}\f$
- 
+  real, dimension(ilg) :: litrmsmoss_bulk   !< Moss litter C pool converted to total soil value (kgC/m2)
+  real, dimension(ilg) :: upMossSoilC_bulk  !< Moss soil C mass (non-peat) converted to total soil value, \f$kg C/m^2\f$
+  real, dimension(ilg) :: humstepmoss_bulk  !< moss humification (transfer from litter to SOM) converted to total soil value, (kgC/m2/timestep)
+  real, dimension(ilg) :: ltrestepmoss_bulk !< litter respiration from moss converted to total soil value, (kgC/m2/timestep) 
+  real, dimension(ilg) :: socres_moss_bulk  !< soil C respiration from moss converted to total soil value,  (\f$\mu mol CO_2 m^{-2} s^{-1}\f$) 
+  real, dimension(ilg) :: nhumtrsmoss       !< nitrogen flux from litter to soil for moss, \f$g N m^{-2} day^{-1}\f$ 
+  real, dimension(ilg) :: c2nMoss_litr      !< Moss simulated C:N ratio for detritus, \f$g C g N^{-1}\f$
+  real, dimension(ilg) :: c2nMoss_humus     !< Moss simulated C:N ratio for SOM, \f$g C g N^{-1}\f$
+  real, dimension(ilg) :: c2nMoss_live      !< Moss simulated C:N ratio for live tissue, \f$g C g N^{-1}\f$
+  real, dimension(ilg) :: ndep_nh4_moss     !< daily nitrogen deposition into NH4+ for moss, \f$g N m^{-2} day^{-1}\f$
+  real, dimension(ilg) :: ndep_no3_moss     !< daily nitrogen deposition into NO3- for moss, \f$g N m^{-2} day^{-1}\f$
+  real :: Nmossmas_in                       !< moss biomass N pool initially, \f$g N/m^2\f$
+  real, dimension(ilg) :: nmineralmoss_litr !< nitrogen mineralization from moss litter, \f$g N m^{-2} day^{-1}\f$
+  real, dimension(ilg) :: nmineralmoss_humus!< nitrogen mineralization from moss SOM, \f$g N m^{-2} day^{-1}\f$
+  real,dimension(ilg)  :: nlitrveg_moss     !< moss nitrogen litter fall rate, \f$g N m^{-2} day^{-1}\f$
+  real,dimension(ilg)  :: exsc2n_moss       !< moss C:N ratio excess above maximum, \f$g C g N^{-1}\f$
+  real,dimension(ilg)  :: ndemandmoss_npp   !< plant nitrogen demand for moss based on NPP, \f$g N m^{-2} day^{-1}\f$
+  real,dimension(ilg)  :: depToMoss         !< Deposition to the moss, \f$g N m^{-2} day^{-1}\f$
+
 !***************************************************************************************************************
+
+  if (leapnow) then
+   ldoy = 366. 
+  else
+   ldoy = 365.
+  end if 
 
   ! Convert litrmass and soilcmas from layered to bulk for use in N cycling:
   soilcmas_bulk(:,:)=0.0
@@ -326,6 +371,20 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
 
   scresveg_bulk(:,:)=0.0 
   scresveg_bulk=sum(scresveg,dim=3)  ! sum over all soil layers
+
+  ! if moss present, do the same for its pools
+  litrmsmoss_bulk = 0.0
+  upMossSoilC_bulk = 0.0
+  humstepmoss_bulk = 0.0
+  ltrestepmoss_bulk = 0.0 
+  socres_moss_bulk = 0.0
+  if (any(mossPresent /= 'None')) then
+      litrmsmoss_bulk = sum(litrmsmoss, dim=2)
+      upMossSoilC_bulk = sum(upMossSoilC, dim=2)
+      humstepmoss_bulk = sum(humstepmoss, dim=2)
+      ltrestepmoss_bulk = sum(ltrestepmoss, dim=2)
+      socres_moss_bulk = sum(socres_moss, dim=2)
+  end if
 
   !> **A.** Initialize all variables 
   temp = 0.0
@@ -416,6 +475,11 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
      soilcmas_bulk_g(i) = 0.0
      bnf_free_g(i) = 0.0
      appl_fert_g(i) = 0.0
+     c2nMoss_litr(i) = mossInitial_c2n
+     c2nMoss_humus(i) = mossInitial_c2n
+     c2nMoss_live(i) = mossInitial_c2n
+     exsc2n_moss(i) = 0.
+     depToMoss(i) = 0.
      do j = 1,iccp1
         appl_fert(i,j) = 0.0
         ndep_nh4(i,j) = 0.0
@@ -432,6 +496,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
         screstep(i,j) = scresveg_bulk(i,j) * (deltat/963.62)
         bnf_free(i,j) = 0.0
         bnf_tot(i,j) = 0.0
+        redcoeff_vcmaxMoss(i) = 0.0
         if (j <= icc) then
           pftkind = ctempfts(j)
           bnf_nat(i,j) = 0.0
@@ -507,6 +572,20 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
      end do ! loop 90
   end do ! loop 80
 
+  do i = il1, il2
+   if (mossPresent(i) /= 'None') then ! Find the C:N for the moss pools
+      ! live moss
+      if (Nmossmas(i) > 1.E-3 .and. 1000. * Cmossmas(i) > 1.E-3) &
+         c2nMoss_live(i) = Cmossmas(i) * 1000. / Nmossmas(i)
+      ! detrital
+      if (litrmsmossN(i) > 1.E-3 .and. 1000. * litrmsmoss_bulk(i) > 1.E-3) &
+         c2nMoss_litr(i) = litrmsmoss_bulk(i) * 1000. / litrmsmossN(i)
+      ! SOM
+      if (upMossSoilN(i) > 1.E-3 .and. 1000. * upMossSoilC_bulk(i) > 1.E-3) &
+         c2nMoss_humus(i) = upMossSoilC_bulk(i) * 1000. / upMossSoilN(i)
+   end if 
+  end do 
+
   !> **B.** Save initial pool sizes to check conservation of N
   do j = 1,iccp1
      do i = il1,il2
@@ -540,6 +619,18 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
      end do ! loop 110
   end do ! loop 100
 
+  ! Do the same for the moss N pools
+  do i = il1,il2
+    if (mossPresent(i) /= 'None') then
+      if (abs(Nmossmas(i))  < zero) Nmossmas(i) = 0.0
+      if (abs(upMossSoilN(i))  < zero) upMossSoilN(i) = 0.0
+      if (abs(litrmsmossN(i))  < zero) litrmsmossN(i) = 0.0
+      pNmossmas(i) = Nmossmas(i)
+      pupMossSoilN(i) = upMossSoilN(i)
+      plitrmsmossN(i) = litrmsmossN(i)
+    end if 
+  end do 
+
   !> **C.** Calculate and save grid averaged initial pool sizes to check conservation of N
   do i = il1,il2
      do j = 1,icc
@@ -563,6 +654,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
      pno3_mass_g(i) = pno3_mass_g(i) + pno3_mass(i,iccp1) * barefrac(i)
      pnlitrmass_g(i) = pnlitrmass_g(i) + pnlitrmass(i,iccp1)* barefrac(i)
      psoilnmas_g(i) = psoilnmas_g(i) + psoilnmas(i,iccp1) * barefrac(i)
+     
   end do ! loop 120
 
   !> **D.** Call the biological nitrogen fixation subroutine
@@ -600,11 +692,9 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
 
            ! Tropical regions
            else if (abs(radj(i)) <= pi/6.) then
-              if (leapnow) then
-                 appl_fert(i,j) = nfertil(i) / 366.
-              else
-                 appl_fert(i,j) = nfertil(i) / 365.
-              end if
+
+              appl_fert(i,j) = nfertil(i) / ldoy
+
            end if
 
          case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',&
@@ -624,19 +714,22 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
       end if
 
       ! Calculate N deposition per PFT + bare soil:
-      if (leapnow) then
-         ndep_nh4(i,j) = 0.5 * ndeposit(i) / 366.
-         ndep_no3(i,j) = 0.5 * ndeposit(i) / 366.
-      else
-         ndep_nh4(i,j) = 0.5 * ndeposit(i) / 365.
-         ndep_no3(i,j) = 0.5 * ndeposit(i) / 365.
-      end if
+      ndep_nh4(i,j) = 0.5 * ndeposit(i) / ldoy
+      ndep_no3(i,j) = 0.5 * ndeposit(i) / ldoy
 
       !! Updating NH4+ for N fertilizer & N deposition
       nh4_mass_in(i,j) = nh4_mass(i,j)
 
-         nh4_mass(i,j) = nh4_mass(i,j) + (appl_fert(i,j) &
-                         + ndep_nh4(i,j))
+      nh4_mass(i,j) = nh4_mass(i,j) + appl_fert(i,j) 
+      
+      !! If the tile has moss, its coverage is 100% of the ground 
+      !! so any deposition is given to the moss (after this loop), 
+      !! otherwise add it to the NH4+ pool of the vascular PFT.
+      if (mossPresent(i) == 'None') then 
+         nh4_mass(i,j) = nh4_mass(i,j) + ndep_nh4(i,j)
+      else 
+         ndep_nh4(i,j) = 0. !set to zero for the accounting.
+      end if 
 
       if (nh4_mass(i,j) < 0.0) then
           write(*,*)'nh4_mass lt zero at i = ',i,' for pft=',j
@@ -646,17 +739,24 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
           call errorHandler('n_processes', - 3)
       end if
 
-         if ( (nh4_mass_in(i,j) - nh4_mass(i,j) + &
-                    (appl_fert(i,j) + ndep_nh4(i,j))) &
-                     > ntolerance) then
-             write(*,*)'imbalance in NH4+ at (i)=',i,'pft=',j
-             call errorHandler('n_processes', - 4)
-         end if
+      if ( (nh4_mass_in(i,j) - nh4_mass(i,j) + &
+                  (appl_fert(i,j) + ndep_nh4(i,j))) &
+                  > ntolerance) then
+            write(*,*)'imbalance in NH4+ at (i)=',i,'pft=',j
+            call errorHandler('n_processes', - 4)
+      end if
 
       !! Updating NO3- for N deposition
-      no3_mass_in(i,j) = no3_mass(i,j)
+      no3_mass_in(i,j) = no3_mass(i,j) 
 
-         no3_mass(i,j) = no3_mass(i,j) + ndep_no3(i,j) 
+      !! If the tile has moss, its coverage is 100% of the ground 
+      !! so any NO3- deposition is given to the moss (after this loop), 
+      !! otherwise add it to the NO3- pool of the vascular PFT.
+      if (mossPresent(i) == 'None') then 
+         no3_mass(i,j) = no3_mass(i,j) + ndep_no3(i,j)
+      else 
+         ndep_no3(i,j) = 0. !set to zero for the accounting.
+      end if 
 
       if (no3_mass(i,j) < 0.0) then
           write(*,*)'no3_mass lt zero at i = ',i,' for pft=',j
@@ -665,14 +765,42 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
           call errorHandler('n_processes', - 5)
       end if
 
-         if ((no3_mass_in(i,j) - no3_mass(i,j) + ndep_no3(i,j)) &
-                                         > ntolerance) then
-             write(*,*)'imbalance in NO3- at (i)=',i,'pft=',j
-             call errorHandler('n_processes', - 6)
-         end if
+      if ((no3_mass_in(i,j) - no3_mass(i,j) + ndep_no3(i,j)) &
+                                       > ntolerance) then
+            write(*,*)'imbalance in NO3- at (i)=',i,'pft=',j
+            call errorHandler('n_processes', - 6)
+      end if
 
      end do ! loop 150
   end do ! loop 140
+
+  !> Handle the deposition on the moss, if present.
+  do i = il1, il2
+      if (mossPresent(i) /= 'None') then 
+         ! Calculate N deposition per PFT + bare soil:
+         ndep_nh4_moss(i) = 0.5 * ndeposit(i) / ldoy
+         ndep_no3_moss(i) = 0.5 * ndeposit(i) / ldoy
+
+         Nmossmas_in = Nmossmas(i) 
+         depToMoss(i) = ndep_nh4_moss(i) + ndep_no3_moss(i)
+         Nmossmas(i) = Nmossmas(i) + depToMoss(i)
+
+         if (Nmossmas(i) < 0.0) then
+            write(*,*)'Nmossmas negative at i = ',i
+            write(*,*)'Nmossmas(i,j) = ',Nmossmas(i)
+            write(*,*)'ndep_nh4_moss = ',ndep_nh4_moss(i)
+            write(*,*)'ndep_no3_moss = ',ndep_no3_moss(i)
+            call errorHandler('n_processes', - 7)
+         end if
+
+         if ((Nmossmas_in - Nmossmas(i) + ndep_nh4_moss(i)  + ndep_no3_moss(i)) &
+                                          > ntolerance) then
+               write(*,*)'imbalance in moss deposition at (i)=',i
+               call errorHandler('n_processes', - 8)
+         end if
+         
+      end if 
+  end do
 
   !> **F.** Call the NH3 volatilization subroutine
   call volatilnh3(il1, il2, tbar, CFLUX_GA, USTARBS_GA, & ! In
@@ -702,48 +830,57 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
   call nuptake(il1, il2, sort, fcancmx, zbotw, delzw, & ! In
                thliq, rootdpth, QFC, ntchlveg, ntchsveg, ntchrveg, & ! In
                gleafmas, stemmass, rootmass, ngleafmas, nstemmass, & ! In
+               mossPresent, nppmosstep, & ! In
                lfstatus, iday, & ! In
                nrootmass, nh4_mass, no3_mass, & ! In/Out
                ndemandveg_l_npp, ndemandveg_s_npp, ndemandveg_r_npp, & !Out
                ndemandveg_wp_npp, nuptakeveg_p_nh4, & !Out
-               nuptakeveg_p_no3, nuptakeveg_a_actl_nh4, & !Out
-               nuptakeveg_a_actl_no3, nuptakeveg_nh4, nuptakeveg_no3) ! Out
+               nuptakeveg_p_no3, nuptakeveg_a_actl_nh4, nuptakeveg_a_actl_no3, & !Out
+               nuptakeveg_nh4, nuptakeveg_no3, ndemandmoss_npp) ! Out
 
   !> **K.** Call the plant N allocation subroutine
+  !! The N contribution to moss from their symbiotic cyanobacteria is calculated
+  !! here and added to the moss N pool.
   call nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, & ! In
-                 lfthrs, radj, iday, ntchlveg, & ! In
-                 ntchsveg, ntchrveg, tltrleaf, ndemandveg_l_npp, & ! In
+                 lfthrs, radj, iday, ntchlveg, ntchsveg, ntchrveg, & ! In
+                 tltrleaf, ndemandveg_l_npp, ndemandmoss_npp, & ! In
                  ndemandveg_s_npp, ndemandveg_r_npp, ndemandveg_wp_npp, & ! In
-                 nuptakeveg_nh4, & ! In
-                 nuptakeveg_no3, gleafmas, rootmass_ns, & ! In
+                 nuptakeveg_nh4, nuptakeveg_no3, depToMoss, & ! In
+                 gleafmas, rootmass_ns, mossPresent, Cmossmas, & ! In
                  re_alloc_sr2l, leafns2s, stemns2s, rootns2s, tbar, isand, & ! In
-                 ngleafmas, ngleafmas_ns, ngleafmas_s, & ! In/Out
+                 ngleafmas, ngleafmas_ns, ngleafmas_s, Nmossmas, & ! In/Out
                  nstemmass, nstemmass_ns, nstemmass_s, nrootmass, nrootmass_ns, & ! In/Out
                  nrootmass_s, nleafns2sveg, nstemns2sveg, nrootns2sveg, & ! In/Out
                  nntchveg_l, nntchveg_s, nntchveg_r, nallocveg_l, nallocveg_s, & ! Out
                  nallocveg_r, nresorpedveg_s, nresorpedveg_r, nre_allocveg_s2l, & ! Out
-                 nre_allocveg_r2l, bnf_nat, bnf_ant, nstress) ! Out
+                 nre_allocveg_r2l, bnf_nat, bnf_ant, bnf_moss, nstress) ! Out
 
   !> **L.** Call the N litter fall subroutine
-  call nlitter(il1, il2, sort, fcancmx, lfstatus, iday, tltrleaf, & ! In
-               tltrstem, tltrroot, gl2bl_grass_cflux, bl2ltr_grass_cflux, & ! In
-               gleafmas, bleafmas, stemmass, rootmass, & ! In
+  call nlitter(il1, il2, sort, fcancmx, lfstatus, iday, & ! In
+               tltrleaf,tltrstem, tltrroot, gl2bl_grass_cflux,  & ! In
+               bl2ltr_grass_cflux, gleafmas, bleafmas, stemmass, & ! In
+               rootmass, litrfallmoss, mossPresent, Cmossmas, & ! In
                ngleafmas, ngleafmas_ns, ngleafmas_s, nbleafmas, & ! In/Out
                nstemmass, nstemmass_ns, nstemmass_s, nrootmass, & ! In/Out
-               nrootmass_ns, nrootmass_s, nlitrmass, & ! In/Out
-               gl2bl_grass_nflux, nlitrveg_l, nlitrveg_s, nlitrveg_r) !Out
+               nrootmass_ns, nrootmass_s, nlitrmass, litrmsmossN, Nmossmas, & ! In/Out
+               gl2bl_grass_nflux, nlitrveg_l, & ! Out
+               nlitrveg_s, nlitrveg_r, nlitrveg_moss) !Out
 
   !> **M.** Call the N humification subroutine
-  call nhumific(il1, il2, sort, fcancmx, spinfast, humtrsvg_bulk, c2nveg_litr, & ! In
-                nlitrmass, soilnmas, & ! In/Out
-                nhumtrsveg) ! Out
+  call nhumific(il1, il2, sort, fcancmx, spinfast, humtrsvg_bulk, & ! In 
+                c2nveg_litr, mossPresent, humstepmoss_bulk, c2nMoss_litr, & ! In
+                nlitrmass, soilnmas, litrmsmossN, upMossSoilN, & ! In/Out
+                nhumtrsveg, nhumtrsmoss) ! Out
 
   !> **N.** Call the N mineralization & immobilization subroutine 
   call nmineralimm(il1, il2, spinfast, soilcmas_bulk, c2nveg_litr, c2nveg_humus, & ! In
-                   ltrestep, screstep, litrmass_bulk, co2conc, & ! In
+                   ltrestep, screstep, litrmass_bulk, co2conc, fcancmx, & ! In
+                   mossPresent, upMossSoilC_bulk, c2nMoss_litr, c2nMoss_humus, & ! In 
+                   ltrestepmoss_bulk, socres_moss_bulk, litrmsmoss_bulk, & ! In
                    nlitrmass, soilnmas, nh4_mass, no3_mass, & ! In/Out
-                   nmineralveg_litr, nmineralveg_humus, & ! Out
-                   nimmobilveg_nh4, nimmobilveg_no3) ! Out
+                   litrmsmossN, upMossSoilN, & ! In/Out
+                   nmineralveg_litr, nmineralveg_humus, nimmobilveg_nh4, & ! Out
+                   nimmobilveg_no3, nmineralmoss_litr, nmineralmoss_humus) ! Out
 
   !> **O.** Update vegetation N & calculate net terrestrial N flux
   do i = il1,il2
@@ -781,6 +918,9 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
         if (abs(nlitrmass(i,j)) < zero) nlitrmass(i,j) = 0.0
         if (abs(soilnmas(i,j)) < zero) soilnmas(i,j) = 0.0
     end do ! loop 170
+    if (abs(litrmsmossN(i)) < zero) litrmsmossN(i) = 0.
+    if (abs(upMossSoilN(i)) < zero) upMossSoilN(i) = 0.
+    if (abs(Nmossmas(i)) < zero) Nmossmas(i) = 0.
   end do ! loop 160
 
   !> **P.** Calculate grid-averaged pool sizes and fluxes
@@ -887,6 +1027,19 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
      litrmass_bulk_g(i) = litrmass_bulk_g(i) + litrmass_bulk(i,iccp1) * barefrac(i)
      soilcmas_bulk_g(i) = soilcmas_bulk_g(i) + soilcmas_bulk(i,iccp1) * barefrac(i)
      bnf_free_g(i) = bnf_free_g(i) +  bnf_free(i,iccp1) * barefrac(i)
+
+     ! If mosses present, add their contribution
+     if (mossPresent(i) /= 'None') then 
+        nlitrmass_g(i) = nlitrmass_g(i) + litrmsmossN(i)
+        soilnmas_g(i) = soilnmas_g(i) + upMossSoilN(i)
+        nhumtrs(i) = nhumtrs(i) + nhumtrsmoss(i)
+        nmineral_litr(i) = nmineral_litr(i) + nmineralmoss_litr(i)
+        nmineral_humus(i) = nmineral_humus(i) + nmineralmoss_humus(i)
+        fNnetland(i) = fNnetland(i) + bnf_moss(i) + ndep_nh4_moss(i) + ndep_no3_moss(i)
+        bnf_free_g(i) = bnf_free_g(i) + bnf_moss(i)
+        litrmass_bulk_g(i) = litrmass_bulk_g(i) + litrmsmoss_bulk(i)
+        soilcmas_bulk_g(i) = soilcmas_bulk_g(i) + upMossSoilC_bulk(i)
+     end if 
   end do ! loop 180
 
   !> **Q.** Calculate updated C:N ratios 
@@ -968,6 +1121,19 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
         c2nveg_humus(i,iccp1) = soilcmas_bulk(i,iccp1) * 1000. / soilnmas(i,iccp1)
      end if
 
+     ! moss
+     if (mossPresent(i) /= 'None') then 
+         ! live moss
+         if (Nmossmas(i) > 1.E-3 .and. 1000. * Cmossmas(i) > 1.E-3) &
+            c2nMoss_live(i) = Cmossmas(i) * 1000. / Nmossmas(i)
+         ! detrital
+         if (litrmsmossN(i) > 1.E-3 .and. 1000. * litrmsmoss_bulk(i) > 1.E-3) &
+            c2nMoss_litr(i) = litrmsmoss_bulk(i) * 1000. / litrmsmossN(i)
+         ! SOM
+         if (upMossSoilN(i) > 1.E-3 .and. 1000. * upMossSoilC_bulk(i) > 1.E-3) &
+            c2nMoss_humus(i) = upMossSoilC_bulk(i) * 1000. / upMossSoilN(i)
+     end if 
+
   end do ! loop 200
 
   !> **R.** Calculate reduction coefficient of V_c,max when C:N ratios for the leaves
@@ -1022,20 +1188,39 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
                             + (exsc2n_r(i,j) * nallocf_maxc2n_r(i,j))
 
         case default
-           print * ,'Unknown CTEM PFT in nallocate ',pftkind
+           print * ,'Unknown CTEM PFT in nprocesses ',pftkind
            call errorHandler('nprocesses', - 14)
         end select
 
-        redcoeff_vcmax(i,j) = max(0.,min(1.,exp(-k_redcoeff_vcmax * wexsc2n_wp(i,j))))
+        redcoeff_vcmax(i,j) = max(0.,min(1.,exp(-k_redcoeff_vcmax * wexsc2n_wp(i,j)))) 
         temp3 = 0.0
      end do ! loop 220
   end do ! loop 230
 
+  !> Calculate the moss reduction coefficient of V_c,max similar to the vascular PFTs
+  do i = il1, il2
+   if (mossPresent(i) /= 'None') then 
+      !! Excesses above maximum C:N ratios. 
+      if (mossPresent(i) == 'Sphagnum') then 
+         if (c2nMoss_live(i) < 2000. .and. c2nMoss_live(i) > c2n_Mossmax(1))&
+                           exsc2n_moss(i) = c2nMoss_live(i) - c2n_Mossmax(1)
+      else if (mossPresent(i) == 'Feather') then 
+         if (c2nMoss_live(i) < 2000. .and. c2nMoss_live(i) > c2n_Mossmax(2))&
+                           exsc2n_moss(i) = c2nMoss_live(i) - c2n_Mossmax(2)
+      else 
+         print*,'Unknown moss type in n_processes!', mossPresent(i)
+         call errorHandler('nprocesses', - 15)
+      end if 
+
+      redcoeff_vcmaxMoss(i) = max(0.,min(1.,exp(-k_redcoeff_vcmax * exsc2n_moss(i)))) !FLAG for now use the vascular k_redcoeff_vcmax parameter, ROSE
+   end if 
+  end do
+
   !> **S.** Check if all N pools and fluxes are in balance and we are conserving N to within some specified tolerance
-  !> The pools are leaf, stem, root, litter, soil, ammonium, and nitrate 
+  !> The pools are leaf, stem, root, litter, soil, ammonium, and nitrate (and moss if present)
   if (spinfast == 1) then
-     call balnit(il1, il2, iday, leapnow, radj, appl_fert, appl_fert_g, ndeposit,                         &
-         bnf_free, bnf_free_g,                                                                            &
+     call balnit(il1, il2, iday, leapnow, radj, appl_fert, appl_fert_g, fcancmx,                         &
+         ndeposit, bnf_free, bnf_free_g,                                                                  &
          nh4_mass, pnh4_mass, nh4_mass_g, pnh4_mass_g, no3_mass, pno3_mass, no3_mass_g, pno3_mass_g,      &
          ngleafmas, pngleafmas, ngleafmas_g, pngleafmas_g, ngleafmas_ns, pngleafmas_ns, ngleafmas_ns_g,   &
          pngleafmas_ns_g, ngleafmas_s, pngleafmas_s, ngleafmas_s_g, pngleafmas_s_g, nbleafmas,            &
@@ -1050,7 +1235,8 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
          nntchveg_l, nntch_l, nntchveg_s, nntch_s, nntchveg_r, nntch_r, lfstatus, nlitrveg_l, nlitr_l,    &
          nlitrveg_s, nlitr_s, nlitrveg_r, nlitr_r, gl2bl_grass_nflux, gl2bl_grass_nflux_gavg,             & 
          nhumtrsveg, nhumtrs, nmineralveg_litr, nmineral_litr, nmineralveg_humus, nmineral_humus,         &
-         nimmobilveg_nh4, nimmobil_nh4, nimmobilveg_no3, nimmobil_no3)
+         nimmobilveg_nh4, nimmobil_nh4, nimmobilveg_no3, nimmobil_no3, &
+         nmineralmoss_litr, nmineralmoss_humus)
   end if
 
   return

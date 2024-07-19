@@ -20,13 +20,15 @@ contains
   !! @{
   !> Moss photosynthesis subroutine (equations are in module-level description)
   !> @author Yuanqiao Wu, J. Melton
-  subroutine mossPht (il1, il2, iday, qswnv, thliq, co2conc, tsurfk, zsnow, &
-                      pres, Cmossmas, dmoss, anmoss, rmlmoss, cevapmoss, &
-                      ievapmoss, mossPresent, daylength, pdd)
+  subroutine mossPht (il1, il2, iday, qswnv, thliq, co2conc, tsurfk, zsnow, & ! In 
+                      pres, Cmossmas, dmoss, mossPresent, Nmossmas,  & ! In 
+                      daylength, daylength_max, redcoeff_vcmaxMoss, Ncycle_on, & ! In 
+                      pdd, & ! In/Out
+                      ievapmoss, anmoss, rmlmoss, cevapmoss) ! Out 
 
     use classicParams,  only : rmlmoss25, tau25m, ektau, gasc, kc25, ko25, ec, ej, eo, evc, sj, &
                                hj, alpha_moss, thpmoss, thmmoss, ilg, ignd, TFREZ, RHOW, mossMaxSnow, &
-                               mossMinTemp, pi
+                               mossMinTemp, pi, vcmax_moss, alpha_vcmax_moss, beta_vcmax_moss
 
     implicit none
 
@@ -41,23 +43,32 @@ contains
     real, dimension(ilg,ignd), intent(in) :: thliq  !<
     real, dimension(ilg), intent(in) :: zsnow       !< Snow depth (m)
     real, dimension(ilg), intent(in) :: co2conc     !<
-    real, dimension(ilg), intent(in) :: daylength   !<
+    real, dimension(ilg), intent(in) :: daylength   !< daylength for this location (hours)
+    real, dimension(ilg), intent(in) :: daylength_max !< maximum daylength for this location (hours)
     real, dimension(ilg), intent(in) :: tsurfk      !< grid average ground surface temprature in K
     real, dimension(ilg), intent(in) :: pres        !<
     real, dimension(ilg), intent(in) :: Cmossmas    !< unit kg moss C updated in ctem
+    real, dimension(ilg), intent(in)  :: Nmossmas   !< moss biomass N pool, \f$g N/m^2\f$
     real, dimension(ilg), intent(in) :: dmoss       !< unit m, depth of living moss. assume = 2 cm
                                                     !! can be related to mmoss as a variable
+    real, dimension(ilg), intent(in) :: redcoeff_vcmaxMoss !< Reduction coefficient of the VCMAX0 for moss
+    logical, intent(in) :: Ncycle_on                !< True if simulation includes Nitrogen Cycle processes
+
     real, dimension(ilg), intent(inout) :: pdd(ilg) !< peatland degree days above 0 deg C.
+    
     integer, dimension(ilg), intent(out) ::  ievapmoss   !< Value is 0 is no evaporation from moss, 1 otherwise
     real, dimension(ilg), intent(out) :: anmoss     !< net photosynthesis (umol CO2/m2/s)
     real, dimension(ilg), intent(out) :: rmlmoss    !< moss autotrophic respiration (umol CO2/m2/s)
     real, dimension(ilg), intent(out) :: cevapmoss  !< evaporation coefficent for moss surface
 
     ! temporary variables depending on moss type
-    real :: rmlmoss25Temp
-    real :: alpha_mossTemp
-    real :: thpmossTemp
-    real :: thmmossTemp
+    real :: rmlmoss25Temp        !> Temp var for rmlmoss25
+    real :: alpha_mossTemp       !> Temp var for alpha_moss
+    real :: thpmossTemp          !> Temp var for thpmoss 
+    real :: thmmossTemp          !> Temp var for thmmoss
+    real :: alpha_vcmax_mossTemp !> Temp var for alpha_vcmax_moss
+    real :: beta_vcmax_mossTemp  !> Temp var for beta_vcmax_moss
+    real :: vcmax_mossTemp       !> Temp var for vcmax_moss
 
     ! Local variables
 
@@ -136,11 +147,17 @@ contains
           alpha_mossTemp = alpha_moss(1)
           thpmossTemp = thpmoss(1)
           thmmossTemp = thmmoss(1)
+          vcmax_mossTemp = vcmax_moss(1)
+          alpha_vcmax_mossTemp = alpha_vcmax_moss(1)
+          beta_vcmax_mossTemp  = beta_vcmax_moss(1)
         else if (mossPresent(i) == 'Feather') then ! Feather
           rmlmoss25Temp = rmlmoss25(2)
           alpha_mossTemp = alpha_moss(2)
           thpmossTemp = thpmoss(2)
           thmmossTemp = thmmoss(2)
+          vcmax_mossTemp = vcmax_moss(2)
+          alpha_vcmax_mossTemp = alpha_vcmax_moss(2)
+          beta_vcmax_mossTemp  = beta_vcmax_moss(2)
         else
           print*,'Unknown moss type in mossPht', mossPresent(i)
           call errorHandler('mossMod', - 1)
@@ -260,23 +277,42 @@ contains
           ko(i) = ko25 * exp((tmossk(i) - tref) * eo/(tref * gasc * tmossk(i)))
           bc(i)  = kc(i) * (1.0 + (o2(i)/ ko(i)))
 
-          !    seasonal change of Vcmax, sphagnum (fig. 6, Williams and Flanagan, 1998)
-          !    from May 1st to september 1st Vmax is maximum
-          !         if (iday < 121)        then
-          !              vcmax25(i) = 6.0
-          !         else if (iday > 245)   then
-          !              vcmax25(i) = 7.0
-          !         else
-          !              vcmax25(i) = 13.5
-          !         end if
+          if (Ncycle_on) then 
 
-          !!     use a function that is also valid for the southern hemisphere
-          if (daylength(i) > 14.0 .and. pdd(i) > 200. .and. pdd(i) < 2000. ) then       ! vcmax25: different for feather mosses
-            vcmax25(i) = 14.0
-          else
-            vcmax25(i) = 6.5
-          end if
+            !> Allow the N status of the moss to influence the Vcmax.
+            if (Cmossmas(i) > 0. .and. Nmossmas(i) > 0.) then 
 
+              vcmax25(i) = alpha_vcmax_mossTemp * Nmossmas(i) + beta_vcmax_mossTemp
+              vcmax25(i) = max(vcmax25(i), 0.5 * vcmax_mossTemp)
+              vcmax25(i) = min(vcmax25(i), 1.5 * vcmax_mossTemp)
+
+              if (redcoeff_vcmaxMoss(i) > 0.) vcmax25(i) = vcmax25(i) * redcoeff_vcmaxMoss(i)
+
+            else ! Following the convention with the vascular PFTs, we just set to the max.
+              vcmax25(i) = vcmax_mossTemp
+            end if 
+
+          else ! Nitrogen cycle off so just set to prescribed Vcmax25 value.
+
+              vcmax25(i) = vcmax_mossTemp
+
+          end if 
+
+          !! Account for the seasonal change of Vcmax (e.g. fig. 6, Williams and Flanagan, 1998)
+          !! Here we use the same adjustments as done for the vascular PFTs. It appears to give 
+          !! a good approximation of the seasonal changes in the figure mentioned above.
+          select case (mossPresent(i))
+          case ('Sphagnum') 
+            vcmax25(i) = vcmax25(i) * (daylength(i) / daylength_max(i)) ** 2
+          case ('Feather')
+            ! Following Fig 6 in Williams and Flanagan, 1998, we assume no seasonal 
+            ! variation in Vcmax of feather. So do nothing.
+          case default 
+            print*,'Unknown moss type in mossPht', mossPresent(i)
+            call errorHandler('mossMod', - 1)
+          end select  
+
+          ! Adjust the Vcmax to the temperature conditions
           vcmax(i) = vcmax25(i) * exp((tmossk(i) - tref) * evc/(tref * gasc * tmossk(i)))
 
           !> Calculate ws (phototysnthesis rate limited by transport capacity)
@@ -330,12 +366,14 @@ contains
           !! gross photosynthesis GPP = min(Wc,Wj) = An + Rd
 
           if (psna(i) > 0.0) then                                                 ! Rose: feather mosses: diff val of psn param (above)
-            mI(i) = rmlmoss(i) - (psnb(i) * g_moss(i)/pres(i)/psne(i)) &
-                    - (co2a(i) * g_moss(i)/pres(i)) - (psna(i)/psne(i))
+            mI(i) = rmlmoss(i) - &
+                    (psnb(i) * g_moss(i)/pres(i)/psne(i)) - &
+                    (co2a(i) * g_moss(i)/pres(i)) - (psna(i)/psne(i))
 
             mII(i) = (psna(i) * co2a(i) * g_moss(i)/pres(i)/psne(i)) - &
-                     (rmlmoss(i) * co2a(i) * g_moss(i)/pres(i)) - (rmlmoss(i) * &
-                     psnb(i) * g_moss(i)/pres(i)/psne(i)) - (psna(i) * gamma(i) * &
+                    (rmlmoss(i) * co2a(i) * g_moss(i)/pres(i)) - &
+                     (rmlmoss(i) * psnb(i) * g_moss(i)/pres(i)/psne(i)) - &
+                      (psna(i) * gamma(i) * &
                      g_moss(i)/pres(i)/psne(i))
           else
             mI(i) = 0.0

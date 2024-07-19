@@ -18,8 +18,8 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
                                DCFLXM, CFLUXM, WZERO, TRTOP, A, B, &
                                LZZ0, LZZ0T, FM, FH, ITER, NITER, JEVAP, KF, &
                                mossPresent, co2conc, pressg, coszs, Cmossmas, &
-                               dmoss, anmoss, rmlmoss, iday, daylength, pdd, &
-                               RSOIL) 
+                               dmoss, anmoss, rmlmoss, iday, daylength, daylength_max, &
+                               pdd, redcoeff_vcmaxMoss, Ncycle_on, Nmossmas, RSOIL) 
   !
   !     * OCT 29/20 - G. MEYER. Include effects of dry surface layer (DSL)
   !                             parameterization on  latent heat flux.
@@ -224,6 +224,10 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   real, intent(in) :: Cmossmas(ilg)
   real, intent(in) :: dmoss(ilg)
   real, intent(in) :: daylength(ilg)
+  real, intent(in) :: daylength_max(ilg)      !< maximum daylength for this location (hours)
+  real, intent(in) :: redcoeff_vcmaxMoss(ilg) !< Reduction coefficient of the VCMAX0 for moss
+  logical, intent(in) :: Ncycle_on            !< True if simulation includes Nitrogen Cycle processes
+  real, intent(in)  :: Nmossmas(ilg)          !< moss biomass N pool, \f$g N/m^2\f$
   real, intent(inout) :: pdd(ilg)
   real, intent(in) :: RSOIL (ILG)
   !
@@ -389,9 +393,12 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
 
   !    Do moss photosynthesis:
   !!   Moss subroutine finds ground evaporation rate and photosynthesis
-  call mossPht(il1, il2, iday, qswnv, thliq, co2conc, tstart, zsnow, &
-               pressg, Cmossmas, dmoss, anmoss, rmlmoss, &
-               cevapmoss, ievapmoss, mossPresent, daylength, pdd)
+  call mossPht(il1, il2, iday, qswnv, thliq, co2conc, tstart, zsnow, & ! In
+               pressg, Cmossmas, dmoss, mossPresent, Nmossmas, & ! In 
+               daylength, daylength_max, redcoeff_vcmaxMoss, Ncycle_on, & ! In 
+               pdd, & ! In/Out 
+               ievapmoss, anmoss, rmlmoss, cevapmoss ) ! Out
+
   !>
   !! The 100 continuation line marks the beginning of the surface
   !! temperature iteration sequence. First the flags NIT (indicating

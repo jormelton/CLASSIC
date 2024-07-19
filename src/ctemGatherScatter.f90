@@ -416,12 +416,13 @@ contains
                      re_alloc_s2lrow, re_alloc_r2lrow, re_alloc_sr2lrow, &
                      anmossrow, rmlmossrow, gppmossrow, armossrow, &
                      nppmossrow, peatdeprow, litrmsmossrow, upMossSoilCrow, Cmossmasrow, &
+                     litrmsmossNrow, upMossSoilNrow, Nmossmasrow, &
                      dmossrow, peatSoilCrow, pddrow, wetfrac_presrow, & 
                      tracergLeafMassrot, tracerBLeafMassrot, tracerStemMassrot, &
                      tracerRootMassrot, tracerLitrMassrot, tracerSoilCMassrot, &
                      tracerMossCMassrot, tracerMossLitrMassrot, &
                      bnffreerow, bnfnatrow, bnfantrow, bnftotrow, nstressrow, &
-                     nh4_massrow, no3_massrow, &
+                     nh4_massrow, no3_massrow, bnf_mossrow, &
                      nitrifvegrow, soilpHrow, &
                      no_nitvegrow, &
                      no_denitvegrow, no_nitdenitvegrow, &
@@ -513,12 +514,13 @@ contains
                      re_alloc_s2lgat, re_alloc_r2lgat, re_alloc_sr2lgat, &
                      anmossgat, rmlmossgat, gppmossgat, armossgat, &
                      nppmossgat, peatdepgat, litrmsmossgat, upMossSoilCgat, Cmossmasgat, &
+                     litrmsmossNgat, upMossSoilNgat, Nmossmasgat, &
                      dmossgat, peatSoilCgat, pddgat, wetfrac_presgat, &
                      tracergLeafMassgat, tracerBLeafMassgat, tracerStemMassgat, &
                      tracerRootMassgat, tracerLitrMassgat, tracerSoilCMassgat, &
                      tracerMossCMassgat, tracerMossLitrMassgat, &
                      bnffreegat, bnfnatgat, bnfantgat, bnftotgat, nstressgat, &
-                     nh4_massgat, no3_massgat, &
+                     nh4_massgat, no3_massgat, bnf_mossgat, &
                      nitrifveggat, soilpHgat, &
                      no_nitveggat, &
                      no_denitveggat, no_nitdenitveggat, &
@@ -803,13 +805,16 @@ contains
                          gppmossrow(nlat,nmos), armossrow(nlat,nmos),  &
                          nppmossrow(nlat,nmos), peatdeprow(nlat,nmos),  &
                          litrmsmossrow(nlat,nmos,ignd), upMossSoilCrow(nlat,nmos,ignd), &
-                        Cmossmasrow(nlat,nmos),  &
+                         Cmossmasrow(nlat,nmos),  &
+                         litrmsmossNrow(nlat,nmos), upMossSoilNrow(nlat,nmos), &
+                         Nmossmasrow(nlat,nmos),  &
                          dmossrow(nlat,nmos), peatSoilCrow(nlat,nmos), pddrow(nlat,nmos)
                          
     real, intent(in) :: anmossgat(ilg), rmlmossgat(ilg), gppmossgat(ilg), &
                         armossgat(ilg), nppmossgat(ilg), peatdepgat(ilg), &
                         litrmsmossgat(ilg,ignd), upMossSoilCgat(ilg,ignd), Cmossmasgat(ilg), dmossgat(ilg), &
-                        peatSoilCgat(ilg), pddgat(ilg)
+                        litrmsmossNgat(ilg), upMossSoilNgat(ilg), &
+                        Nmossmasgat(ilg), peatSoilCgat(ilg), pddgat(ilg)
 
     ! allocated with nlat,nmos,...:
     real, intent(out) :: tracermossCMassrot(nlat,nmos)    
@@ -837,7 +842,7 @@ contains
 
     ! Nitrogen cycle related variables
     real, intent(in) :: bnftotgat(ilg,iccp1), bnffreegat(ilg,iccp1), bnfantgat(ilg,icc), bnfnatgat(ilg,icc), &
-                        nstressgat(ilg,icc), & 
+                        nstressgat(ilg,icc), bnf_mossgat(ilg), & 
                         nh4_massgat(ilg,iccp1), &
                         no3_massgat(ilg,iccp1), &
                         nitrifveggat(ilg,iccp1), &
@@ -893,7 +898,7 @@ contains
 
     real, intent(out) :: bnftotrow(nlat,nmos,iccp1), &
                          bnffreerow(nlat,nmos,iccp1), bnfantrow(nlat,nmos,icc), bnfnatrow(nlat,nmos,icc), &
-                         nstressrow(nlat,nmos,icc), &
+                         nstressrow(nlat,nmos,icc), bnf_mossrow(nlat,nmos), &
                          nh4_massrow(nlat,nmos,iccp1), &
                          no3_massrow(nlat,nmos,iccp1), &
                          nitrifvegrow(nlat,nmos,iccp1), soilpHrow(nlat,nmos), &
@@ -1048,6 +1053,7 @@ contains
       colddays_harvestrow(ilmos(k),jlmos(k)) = colddays_harvestgat(k)
       tileAgerow(ilmos(k),jlmos(k)) = tileAgegat(k)
       timharvarearow(ilmos(k),jlmos(k)) = timharvareagat(k)
+      bnf_mossrow(ilmos(k),jlmos(k)) = bnf_mossgat(k)
     end do ! loop 100
     !
     do l = 1,icc ! loop 101
@@ -1270,7 +1276,7 @@ contains
         clayrow(ilmos(k),jlmos(k),l)     = claygat(k,l)
         orgmrow(ilmos(k),jlmos(k),l)     = orgmgat(k,l)
         upMossSoilCrow(ilmos(k),jlmos(k),l) = upMossSoilCgat(k,l)
-        litrmsmossrow(ilmos(k),jlmos(k),l) = litrmsmossgat(k,l)
+        litrmsmossrow(ilmos(k),jlmos(k),l) = litrmsmossgat(k,l)       
       end do
     end do ! loop 250
     !
@@ -1307,6 +1313,9 @@ contains
       nppmossrow(ilmos(k),jlmos(k)) = nppmossgat(k)
       peatdeprow (ilmos(k),jlmos(k))  = peatdepgat(k)
       Cmossmasrow(ilmos(k),jlmos(k)) = Cmossmasgat(k)
+      Nmossmasrow(ilmos(k),jlmos(k)) = Nmossmasgat(k)
+      upMossSoilNrow(ilmos(k),jlmos(k)) = upMossSoilNgat(k)
+      litrmsmossNrow(ilmos(k),jlmos(k)) = litrmsmossNgat(k) 
       dmossrow(ilmos(k),jlmos(k)) = dmossgat(k)
       peatSoilCrow(ilmos(k),jlmos(k)) = peatSoilCgat(k)
       pddrow(ilmos(k),jlmos(k)) = pddgat(k)
@@ -1379,7 +1388,8 @@ contains
                      peatSoilCgat, pddgat, tracerCO2gat, &
                      bnffreegat, bnfnatgat, bnfantgat, bnftotgat, nstressgat, &
                      soilpHgat, nfertilgat, ndepositgat, nh4_massgat, &
-                     no3_massgat, nitrifveggat, &
+                     no3_massgat, nitrifveggat, bnf_mossgat, &
+                     litrmsmossNgat, Nmossmasgat, upMossSoilNgat, & ! Out
                      no_nitveggat, no_denitveggat, &
                      no_nitdenitveggat, &
                      n2o_nitveggat, n2o_denitveggat, &
@@ -1459,7 +1469,8 @@ contains
                      anmossrow, rmlmossrow, gppmossrow, armossrow, nppmossrow, &
                      peatdeprow, Cmossmasrow, dmossrow, &
                      peatSoilCrow, pddrow, tracerCO2rot, &
-                     bnffreerow, bnfnatrow, &
+                     bnffreerow, bnfnatrow, bnf_mossrow, &
+                     litrmsmossNrow, Nmossmasrow, upMossSoilNrow, & ! In
                      bnfantrow, bnftotrow, nstressrow, &
                      soilpHrow, nfertilrow, ndepositrow, &
                      nh4_massrow, no3_massrow, nitrifvegrow, &
@@ -1743,7 +1754,7 @@ contains
 
     ! Nitrogen-cycle related variables
     real, intent(out) :: bnftotgat(ilg,iccp1), bnffreegat(ilg,iccp1), bnfantgat(ilg,icc), bnfnatgat(ilg,icc), &
-                         nstressgat(ilg,icc), &
+                         nstressgat(ilg,icc), bnf_mossgat(ilg), &
                          soilpHgat(ilg), nfertilgat(ilg), &
                          ndepositgat(ilg), nh4_massgat(ilg,iccp1), &
                          no3_massgat(ilg,iccp1), &
@@ -1791,7 +1802,7 @@ contains
                          redcoeff_vcmaxgat(ilg,icc)
      real, intent(in) :: bnftotrow(nlat,nmos,iccp1), &
                          bnffreerow(nlat,nmos,iccp1), bnfantrow(nlat,nmos,icc), bnfnatrow(nlat,nmos,icc), &
-                         nstressrow(nlat,nmos,icc), &
+                         nstressrow(nlat,nmos,icc), bnf_mossrow(nlat,nmos), &
                          soilpHrow(nlat,nmos), nfertilrow(nlat,nmos), ndepositrow(nlat,nmos), &
                          nh4_massrow(nlat,nmos,iccp1), no3_massrow(nlat,nmos,iccp1), &
                          nitrifvegrow(nlat,nmos,iccp1), &
@@ -1843,7 +1854,14 @@ contains
                          nimmobilveg_nh4row(nlat,nmos,iccp1), &
                          nimmobilveg_no3row(nlat,nmos,iccp1), & 
                          fNnetlandvegrow(nlat,nmos,iccp1), redcoeff_vcmaxrow(nlat,nmos,icc)
-    
+
+    real, intent(out) :: litrmsmossNgat(ilg)
+    real, intent(out) :: upMossSoilNgat(ilg)   
+    real, intent(out) :: Nmossmasgat(ilg)                             
+    real, intent(in)  :: litrmsmossNrow(nlat,nmos)
+    real, intent(in)  :: upMossSoilNrow(nlat,nmos)
+    real, intent(in)  :: Nmossmasrow(nlat,nmos)
+
     real, intent(in) :: tileAgerow(nlat,nmos)
     real, intent(in) :: timharvarearow(nlat,nmos)
     real, intent(out) :: tileAgegat(ilg)
@@ -1942,6 +1960,10 @@ contains
       tileAgegat(k)  =  tileAgerow(ilmos(k),jlmos(k))
       timharvareagat(k)  = timharvarearow(ilmos(k),jlmos(k))
       prsfireareagat(k)  = prsfirearearow(ilmos(k),jlmos(k))
+      bnf_mossgat(k) = bnf_mossrow(ilmos(k),jlmos(k))
+      Nmossmasgat(k) = Nmossmasrow(ilmos(k),jlmos(k))
+      upMossSoilNgat(k) = upMossSoilNrow(ilmos(k),jlmos(k))
+      litrmsmossNgat(k) = litrmsmossNrow(ilmos(k),jlmos(k))  
     end do ! loop 100
 
     do l = 1,icc ! loop 101

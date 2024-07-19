@@ -113,10 +113,10 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
   do M = 1,IM ! loop 200
     do I = IL1,IL2
       do J = 1,IG ! loop 150
-        if (ISAND(I,M,1) == - 4) then
+        if (ISAND(I,M,1) == -4) then ! ice sheet
           DELZW(I,M,J) = DELZ(J)
-          ISAND(I,M,J) = - 4
-        else if (ISAND(I,M,J) == - 3) then
+          ISAND(I,M,J) = -4
+        else if (ISAND(I,M,J) == -3) then ! bedrock
           DELZW(I,M,J) = 0.0
         else if (SDEPTH(I,M) >= ZBOT(J)) then
           DELZW(I,M,J) = DELZ(J)
@@ -238,6 +238,7 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
         end if 
 
         ! Another couple checks, ISAND, moss, and peatland options should correspond.
+        ! ISAND for peat is -2
         if (ISAND(I,M,J) > -2 .and. peatlandType(i,m) /= 'None') then 
           print*,'Error: soilProperties - peatland type:',peatlandType(i,m),' but ISAND /= -2',ISAND(I,M,J)
           call errorHandler('soilProperties', -3)
@@ -372,7 +373,34 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
               PSIWLT(I,M,J) = PSISAT(I,M,J) * (THLMIN(I,M,J) / &
                           THPOR(I,M,J)) ** ( - BI(I,M,J))
           else if (j > 1) then 
-            print*, 'FLAG COMBAK - upland moss on organic soil'
+            ! While this is not a peatland, the feather moss is present on an organic soil.
+            ! These situations can occur where there is not the high water table 
+            ! expected in a peatland, but the soils are still considered organic. 
+            ! Here we set it up using the peat soil characteristics, but respiration etc.
+            ! does not function like it does when the model is explicitly dealing with
+            ! a peatland.
+            if (j == 2) then ! Next treated as fibric peat
+              thpor(i,m,j)  = thporg(1)
+              thlret(i,m,j) = throrg(1)
+              thlmin(i,m,j) = thmorg(1)
+              bi(i,m,j)     = borg(1)
+              psisat(i,m,j) = psisorg(1)
+              grksat(i,m,j) = grksorg(1)
+            else if (j >= 3 .and. j <= 5) then ! hemic peat
+              thlret(i,m,j) = throrg(2)
+              thlmin(i,m,j) = thmorg(2)
+              bi(i,m,j)     = borg(2)
+              psisat(i,m,j) = psisorg(2)
+              grksat(i,m,j) = grksorg(2)
+              thpor(i,m,j)  = thporg(2)
+            else ! Remainder are sapric peat
+              thlret(i,m,j) = throrg(3)
+              thlmin(i,m,j) = thmorg(3)
+              bi(i,m,j)     = borg(3)
+              psisat(i,m,j) = psisorg(3)
+              grksat(i,m,j) = grksorg(3)
+              thpor(i,m,j)  = thporg(3)
+            end if
           end if 
 
         ! Lastly, we have mineral soils:

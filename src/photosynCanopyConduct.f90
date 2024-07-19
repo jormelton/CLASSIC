@@ -13,7 +13,7 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
                                   RC, AN_VEG, RML_VEG) ! Out
 
   use classicParams, only : KN, TUP, TLOW, alpha_phtsyn, omega_phtsyn, &
-                            ISC4, MM, BB, VPD0, SN, SMSCALE, VMAX, VMAX_peat, &
+                            ISC4, MM, BB, VPD0, SN, SMSCALE, VMAX, VMAX_peat_redu, &
                             CO2IMAX, BETA1, BETA2, INICO2I, CHI, RMLCOEFF, &
                             GAMMA_W, GAMMA_M, TFREZ, ZERO, STD_PRESS, &
                             ALPHA_VCMAX, BETA_VCMAX, REQITER, ctempfts
@@ -48,8 +48,8 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
   real, intent(in) :: NGLEAFMAS(ILG,ICC)      !< GREEN LEAF NITROGEN MASS FOR INDIVIDUAL PFTS (\f$g N/m^2\f$)
   real, intent(in) :: GLEAFMAS(ILG,ICC)       !< GREEN LEAF CARBON MASS FOR INDIVIDUAL PFTS (\f$kg C/m^2\f$)
   integer, intent(in) :: ISAND(ILG,IG) !< SAND INDEX.
-  real, intent(in) :: DAYL_MAX(ILG)      !< MAXIMUM DAYLENGTH FOR THAT LOCATION
-  real, intent(in) :: DAYL(ILG)          !< DAYLENGTH FOR THAT LOCATION
+  real, intent(in) :: DAYL_MAX(ILG)      !< MAXIMUM DAYLENGTH FOR THAT LOCATION (hours)
+  real, intent(in) :: DAYL(ILG)          !< DAYLENGTH FOR THAT LOCATION (hours)
   real, intent(in) :: THLIQ(ILG,IG)    !< LIQUID MOIS. CONTENT OF 3 SOIL LAYERS
   real, intent(in) :: THFC(ILG,IG)     !< SOIL FIELD CAPACITY.
   real, intent(in) :: THLW(ILG,IG)     !< SOIL WILT CAPACITY.
@@ -468,35 +468,26 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
 
                VCMAX0(I,M) = ALPHA_VCMAX(SORT(M)) * NGLEAFMAS0(I,M) /AILCG(I,M) + & 
                              BETA_VCMAX(SORT(M))
-               ! Peatlands have different Vmax values than uplands so use the appropriate
-               ! values depending on upland vs. peatland. Note this is independent of moss cover.
-               if (peatlandType(i) == 'None') then ! Uplands
-                  VCMAX0(I,M) = MAX(VCMAX0(I,M),0.5 * VMAX(SORT(M)))
-                  VCMAX0(I,M) = MIN(VCMAX0(I,M),1.5 * VMAX(SORT(M)))
-               else !peatlands
-                  VCMAX0(I,M) = MAX(VCMAX0(I,M),0.5 * VMAX_peat(SORT(M)))
-                  VCMAX0(I,M) = MIN(VCMAX0(I,M),1.5 * VMAX_peat(SORT(M)))
-               end if 
-               if (REDCOEFF_VCMAX(I,M) /= 0.0) VCMAX0(I,M) = VCMAX0(I,M) * REDCOEFF_VCMAX(I,M)
+               VCMAX0(I,M) = MAX(VCMAX0(I,M),0.5 * VMAX(SORT(M)))
+               VCMAX0(I,M) = MIN(VCMAX0(I,M),1.5 * VMAX(SORT(M)))
+
+               if (REDCOEFF_VCMAX(I,M) > 0.0) VCMAX0(I,M) = VCMAX0(I,M) * REDCOEFF_VCMAX(I,M)
 
             else
-               if (peatlandType(i) == 'None') then ! Uplands
                   VCMAX0(I,M) = VMAX(SORT(M))
-               else !peatlands
-                  VCMAX0(I,M) = VMAX_peat(SORT(M))
-               end if 
             end if
  
           else
  
-             if (peatlandType(i) == 'None') then ! Uplands
-                  VCMAX0(I,M) = VMAX(SORT(M))
-             else  !peatlands
-                  VCMAX0(I,M) = VMAX_peat(SORT(M))
-             end if
-
+            VCMAX0(I,M) = VMAX(SORT(M))
+ 
           end if ! N cycle
  
+          ! Peatlands have the Vmax value scaled for some PFTs. Note this is independent of moss cover.
+          if (peatlandType(i) /= 'None') then ! Peatland
+            VCMAX0(I,M) = VCMAX0(I,M) * vmax_peat_redu(sort(m))
+          end if 
+
           !! Based on \cite Bauerle2012-c29  and \cite Alton2017-pd
           !! there is good evidence for the Vcmax varying throughout the season for deciduous tree
           !! species. We are adopting a parameterization based upon their paper with some differences.
@@ -507,19 +498,22 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
           !!
           !!Also included seasonally varying Vmax for shrubs for tundra (G. Meyer, June 2019)
           !!Edited to ensure compatibility with new PFTs (S. Curasi, November 2021) 
+          select case (ctempfts(m))
 
-          if ((ctempfts(m) == 'NdlDcdTr') .or. (ctempfts(m) == 'BdlDCoTr')) then !deciduous trees
+          case ('NdlDcdTr', 'BdlDCoTr', 'BdlEvgSh', 'BdlDCoSh') !deciduous trees or shrubs
+
 	          vcmax0(i,m) = vcmax0(i,m) * (dayl(i) / dayl_max(i)) ** 2
-          else if ((ctempfts(m) == 'BdlEvgSh') .or. (ctempfts(m) == 'BdlDCoSh')) then ! shrubs
-	          vcmax0(i,m) = vcmax0(i,m) * (dayl(i) / dayl_max(i)) ** 2
-          else if ((ctempfts(m) == 'CNEvgTr') .or. (ctempfts(m) == 'INEvgTr') .or. (ctempfts(m) == 'NdlEvgTr') .or. (ctempfts(m) == 'BdlEvgTr') .or. (ctempfts(m) == 'BdlDDrTr') .or. &
-          (ctempfts(m) == 'CropC3') .or. (ctempfts(m) == 'CropC4') .or. (ctempfts(m) == 'GrassC3') .or. (ctempfts(m) == 'GrassC4') .or. &
-          (ctempfts(m) == 'Sedge')) then !evergreens,crops,and grasses
+
+          case ('NdlEvgTr', 'CNEvgTr', 'INEvgTr', 'BdlEvgTr', 'BdlDDrTr', 'CropC3', & !evergreens,crops,and grasses
+                 'CropC4', 'GrassC3', 'GrassC4', 'Sedge')
+
 	          vcmax0(i,m) = vcmax0(i,m)
-          else
+          
+          case default 
 	          print * ,'Unknown CTEM PFT in photosynCanopyConduct ',ctempfts(m)
 	          call errorHandler('PHTSYN', - 4)
-          end if
+
+          end select  
 
           vmaxc(i,m) = vcmax0(i,m) * fpar(i,m)
 

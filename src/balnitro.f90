@@ -5,8 +5,8 @@
 !!unless otherwise mentioned all pools are in g.N/m2
 !!unless otherwise mentioned all fluxes are in units of g.N/m2.day
 !!
-subroutine  balnit (il1, il2, iday, leapnow, radj, appl_fert, appl_fert_g, ndeposit, &
-                    bnf_free, bnf_free_g, nh4_mass, pnh4_mass,    &
+subroutine  balnit (il1, il2, iday, leapnow, radj, appl_fert, appl_fert_g, fcancmx, &
+                    ndeposit, bnf_free, bnf_free_g, nh4_mass, pnh4_mass,    &
                     nh4_mass_g, pnh4_mass_g, no3_mass, pno3_mass, no3_mass_g, pno3_mass_g, ngleafmas, pngleafmas,         &
                     ngleafmas_g, pngleafmas_g, ngleafmas_ns, pngleafmas_ns, ngleafmas_ns_g, pngleafmas_ns_g, ngleafmas_s, &
                     pngleafmas_s, ngleafmas_s_g, pngleafmas_s_g, nbleafmas, pnbleafmas, nbleafmas_g, pnbleafmas_g,        &
@@ -20,7 +20,8 @@ subroutine  balnit (il1, il2, iday, leapnow, radj, appl_fert, appl_fert_g, ndepo
                     nntch_l, nntchveg_s, nntch_s, nntchveg_r, nntch_r,lfstatus, nlitrveg_l, nlitr_l, nlitrveg_s, nlitr_s, &
                     nlitrveg_r, nlitr_r, gl2bl_grass_nflux, gl2bl_grass_nflux_gavg,                                       & 
                     nhumtrsveg, nhumtrs, nmineralveg_litr, nmineral_litr, nmineralveg_humus, nmineral_humus,              &
-                    nimmobilveg_nh4, nimmobil_nh4, nimmobilveg_no3, nimmobil_no3)
+                    nimmobilveg_nh4, nimmobil_nh4, nimmobilveg_no3, nimmobil_no3, &
+                    nmineralmoss_litr, nmineralmoss_humus)
 !--------------------------------------------------------------------------
 !
 use classicParams, only : ilg, ntolerance, icc, iccp1, iccp2, ctempfts
@@ -33,6 +34,7 @@ integer,intent(in) :: il1  !<il1=1
 integer,intent(in) :: il2  !<il2=ilg
 integer,intent(in) :: iday !<day of year
 logical,intent(in) :: leapnow   !< true if this year is a leap year. Only used if the switch 'leap' is true.
+real,dimension(ilg,icc),intent(in) :: fcancmx        !< max. fractional coverage of each PFT
 real,dimension(ilg,iccp1),intent(in)    :: nh4_mass         !<pools (after being updated) : ammonium mass for individual PFTs + bare (\f$g N/m^2\f$)
 real,dimension(ilg),intent(in)          :: nh4_mass_g       !<pools (after being updated) : grid avg. NH4+ mass (\f$g N/m^2\f$)
 real,dimension(ilg,iccp1),intent(in)    :: no3_mass         !<pools (after being updated) : nitrate mass for individual PFTs + bare (\f$g N/m^2\f$)
@@ -141,12 +143,16 @@ real,dimension(ilg,iccp1),intent(in)    :: appl_fert        !<applied nitrogen f
 real,dimension(ilg),intent(in)          :: appl_fert_g      !<grid avg. applied nitrogen fertilizer \f$(g N /m^2 day\f$
 integer,dimension(ilg,icc),intent(in)              :: lfstatus       !<integer indicating leaf status or mode
 
+real,intent(in),dimension(ilg)       :: nmineralmoss_litr !< nitrogen mineralization from moss litter, \f$g N m^{-2} day^{-1}\f$
+real,intent(in),dimension(ilg)       :: nmineralmoss_humus!< nitrogen mineralization from moss SOM, \f$g N m^{-2} day^{-1}\f$
+
 
 ! Local
 character(8) :: pftkind
 integer i, j, k
 real :: diff1, diff2, diff3
 real :: doy
+real :: vg(ilg)                           !< fractional cover of vegetated ground
 real,dimension(ilg,icc) :: temp_ns        !<temporary variable to store N netchange associated with non-structural pools
 real,dimension(ilg,icc) :: temp_s         !<temporary variable to store N netchange associated with structural pools
 real,dimension(ilg,icc) :: temp_litr_ns   !<temporary variable to store N litter associated with non-structural pools
@@ -164,6 +170,9 @@ else
   doy = 365.
 end if 
 
+! Find fraction of vegetated ground
+vg = sum(fcancmx,dim=2)
+
 ! To check N budget go through each N pool for each PFT:
 
 !!----------NH4+ (i.e., ammonium) pool
@@ -180,6 +189,13 @@ do 100 j = 1, iccp1
                                       + nmineralveg_litr(i,j)  &
                                       + nmineralveg_humus(i,j) &
                                       - nimmobilveg_nh4(i,j)))
+        ! Account for moss
+        if (j /= iccp1) then 
+           diff1 = abs(diff1 + (nmineralmoss_litr(i) + nmineralmoss_humus(i)) * fcancmx(i,j))
+        else 
+           diff1 = abs(diff1 + (nmineralmoss_litr(i) + nmineralmoss_humus(i)) * (1. - vg(i)))
+        end if 
+                                                                         
         if (j.le.icc) then
            diff1 = abs(diff1 - nuptakeveg_nh4(i,j))
         endif
@@ -196,6 +212,8 @@ do 100 j = 1, iccp1
           write(*,*)'n2o_nitveg(',i,',',j,')       = ',n2o_nitveg(i,j)
           write(*,*)'nmineralveg_litr(',i,',',j,') = ',nmineralveg_litr(i,j)
           write(*,*)'nmineralveg_humus(',i,',',j,')= ',nmineralveg_humus(i,j)
+          write(*,*)'nmineralmoss_litr(',i,') (unscaled by fcancmx)', nmineralmoss_litr(i)
+          write(*,*)'nmineralmoss_humus(',i,') (unscaled by fcancmx)', nmineralmoss_humus(i)
           write(*,*)'nimmobilveg_nh4(',i,',',j,')  = ',nimmobilveg_nh4(i,j)
           if (j.le.icc) then
              write(*,*)'nuptakeveg_nh4(',i,',',j,')= ',nuptakeveg_nh4(i,j)
@@ -411,6 +429,10 @@ do 240 j = 1, iccp1
 
 250 continue
 240 continue
+
+! Moss pools check for conservation
+
+! FLAG ROSE - to do.
 
 !###############################################################################
 !---------- grid averaged pools

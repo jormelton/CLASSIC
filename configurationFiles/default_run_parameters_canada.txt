@@ -739,6 +739,11 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     c2n_rmin(13:16) = 30.0, 35.0, 30.00, 0.00, !FLAG - sedge values are not set!
     c2n_rmin(17:20) = 35.0, 35.0, 0.00, 0.00, !FLAG - shrub values are not set!
 
+  !> moss max and min C:N ratios
+    c2n_Mossmax(1:2) = 250.0, 250.0, !FLAG made up values - ROSE 
+
+    c2n_Mossmin(1:2) = 25.0, 25.0, !FLAG made up values - ROSE 
+
   !> coefficient to relate Vcmax to leaf nitrogen content
 
     alpha_vcmax(1:4)      = 9.7E-6,  9.7E-6, 9.7E-6, 9.7E-6,
@@ -784,9 +789,11 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     fertstd  = 80,             !< start day of applying fertilizer (or end day if Southern Hemisphere)
     fertend  = 265,            !< end day of applying fertilizer (or end day if Southern Hemisphere)
     bnfdpth     = 0.5,         !< maximum depth (m) of occurance for the BNF following Vitousek et al. (2013)
+    r_bnf_moss(1:2) = 0.02, 0.02, !< Base rate for cyanobacteria-derived BNF for moss; \f$g N m^{-2} day{-1}\f$   !FLAG ROSE put in realvalues
     k_redcoeff_vcmax = 0.01,   !< parameter describing reduction of V_cmax
     r_bnf_f = 0.0001,          !< rate parameter for free-living BNF; \f$g N kg C^{-1} day^{-1}\f$
     C_cost_bnf_s = 6.5,        !< unit C per unit N; \f$ g C g N^{-1}\f$
+    C_cost_mossBNF = 6.5,      !< Carbon cost of moss bnf in unit C per unit N; \f$ g C g N^{-1}\f$
     nvol_coeff  = 1.8,         !< coeff. for nitrogen volatilization
     nh3atm      = 3.E-7,       !< concentration of NH3 in the free atmosphere (\f$gN/m^3\f$), 0.3 micro.gN/m3 following Riddick et al. (2016)
     mu_nit      = 6.5E-4,      !< coeff. for nitrification (\f$day^{-1}\f$), following Lin et al. (2000)
@@ -809,6 +816,7 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
     kphalf      = 10.0,        !< half-saturation constant for nitrogen uptake, following Wania et al. (2012)
     const_c2n_humus = 13.0,    !< constant C:N ratio for the humus pool used in nMineralImm.f90
     initial_c2n = 1.E10,       !< arbitrary value for the initial C:N ratios
+    mossInitial_c2n = 1.E10,   !< moss arbitrary value for the initial C:N ratios
     ccost_coeff = 0.5,         !< coeff. for carbon cost associated with nitrogen active uptake (\f$ kg C/kg N\f$)
 
 ! disturbance parameters: ------------
@@ -1213,7 +1221,16 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
         !< Efficiency of conversion of incident photons into electrons(mol electron/mol photon)
         alpha_moss=0.21,    !! not sensitive, alpha = 0.21 Flanagan's value for sphagnum and pleurozium alpha = 0.3 (Seel et al.,1992) for
                             !! T. ruraliformis and d. palustris
+        
+        !< Maximum carboxylation rate for moss at 25 deg C (\f$(mol CO_2 m^{-2} s^{-1}\f$)
+        vcmax_moss(1:2) = 14.0, 7.0,
 
+        !> Moss coefficient to relate Vcmax to plant nitrogen content
+        alpha_vcmax_moss(1:2)      = 28.2E-6, 14.1E-6,  ! FLAG temp values.
+    
+        !> Moss coefficient to relate Vcmax to plant nitrogen content
+        beta_vcmax_moss(1:2)     = 23.7E-6, 11.9E-6, ! FLAG temp values.
+        
     ! decp subroutine parameters:
 
         !< minimum temperature of soil respiration,K (peatland soils)
@@ -1599,14 +1616,13 @@ kn(17:20) = 0.50, 0.50, 0.00, 0.00,
       vmax(9:12)   = 55.0e-06, 40.0e-06, 0.00e-06, 0.00e-06,
       vmax(13:16) = 55.0e-06, 15.0e-06, 40.0E-06, 0.00e-06,
       vmax(17:20) = 60.0E-06, 60.0E-06, 0.00e-06, 0.00e-06,
-      !vmax(17:20) = 60.0E-06, 50.0E-06, 0.00e-06, 0.00e-06,
 
-      ! max. photosynthetic rate when ipeatland indicates fen/bog
-      vmax_peat(1:4)   = 42.0e-06, 47.0e-06, 24.5e-06, 42.0e-06,
-      vmax_peat(5:8)   = 35.0e-06, 57.0e-06, 40.0e-06, 57.0e-06,
-      vmax_peat(9:12)   = 55.0e-06, 40.0e-06, 0.00e-06, 0.00e-06,
-      vmax_peat(13:16) = 55.0e-06, 15.0e-06, 40.0E-06, 0.00e-06,
-      vmax_peat(17:20) = 60.0E-06, 50.0E-06, 0.00e-06, 0.00e-06,
+      ! max. photosynthetic rate reduction when in a peatland (fraction)
+      Vmax_peat_redu(1:4)   = 1.0, 1.0, 1.0, 1.0,
+      Vmax_peat_redu(5:8)   = 1.0, 1.0, 1.0, 1.0,
+      Vmax_peat_redu(9:12)   = 1.0, 1.0, 0.0, 0.0,
+      Vmax_peat_redu(13:16) = 1.0, 1.0, 1.0, 0.0,
+      Vmax_peat_redu(17:20) = 1.0, 0.833, 0.0, 0.0,
 
     ! no. of iterations for calculating intercellular co2 concentration
       reqiter = 10,

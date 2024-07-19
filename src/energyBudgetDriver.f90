@@ -43,7 +43,9 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                                NBS, ISNOALB, DAYL, DAYL_MAX, &
                                peatlandType, mossPresent, ancsmoss, angsmoss, ancmoss, angmoss, &
                                rmlcsmoss, rmlgsmoss, rmlcmoss, rmlgmoss, Cmossmas, dmoss, &
-                               iday, pdd, REDCOEFF_VCMAX, GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_GA, &
+                               iday, pdd, REDCOEFF_VCMAX, &
+                               redcoeff_vcmaxMoss, Nmossmas, &
+                               GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_GA, &
                                PSISAT, BI, DSL, DSLC, RB)  
 
   !
@@ -553,7 +555,9 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
   real, intent(in) :: GLEAFMAS(ILG,ICTEM)       !< Green leaf nitrogen mass for individual PFTS (\f$kg C/m^2\f$)
   real, intent(inout) :: VCMAX0_GA(ILG,ICTEM)   !< Grid averaged max. photosynthetic rate at the top of canopy (\f$(mol CO_2 m^{-2} s^{-1}\f$)
   real, intent(in) :: REDCOEFF_VCMAX(ILG,ICTEM) !< Reduction coefficient of the VCMAX0
+  real, intent(in) :: redcoeff_vcmaxMoss(ILG)   !< Reduction coefficient of the VCMAX0 for moss
   logical, intent(in) :: Ncycle_on              !< True if simulation includes Nitrogen Cycle processes
+  real,intent(in) :: Nmossmas(ilg)              !< moss biomass N pool, \f$g N/m^2\f$
   !
   !     * TEMPORARY VARIABLES.
   !
@@ -984,7 +988,8 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                           ctem_on, SLAI, FCANCMX, L2MAX, &
                           NOL2PFTS, CFLUXCS, ANCSVEG, RMLCSVEG, &
                           DAYL, DAYL_MAX, peatlandType, mossPresent, Cmossmas, dmoss, &
-                          ancsmoss, rmlcsmoss, iday, pdd, REDCOEFF_VCMAX, &
+                          ancsmoss, rmlcsmoss, iday, pdd, &
+                          REDCOEFF_VCMAX, redcoeff_vcmaxMoss, Nmossmas, &
                           GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_CS, &
                           CEVAPC, RSOILC)	
 
@@ -1160,8 +1165,9 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                             TSTEP, TVIRTS, EVBETA, Q0SAT, RESID, &
                             DCFLXM, CFLUXM, WZERO, TRTOPG, AC, BC, &
                             LZZ0, LZZ0T, FM, FH, ITER, NITER, JEVAP, KF, &
-                            mossPresent, co2conc, pressg, Cmossmas, dmoss, &
-                            angsmoss, rmlgsmoss, iday, DAYL, pdd, RSOIL)
+                            mossPresent, co2conc, pressg, coszs, Cmossmas, dmoss, &
+                            angsmoss, rmlgsmoss, iday, DAYL, DAYL_MAX, &
+                            pdd, redcoeff_vcmaxMoss, Ncycle_on, Nmossmas, RSOIL)
     !
     call snowTempUpdate(GSNOWG, TSNOGS, WSNOGS, RHOSGS, QMELTG, & ! Formerly TSPOST
                         GZROGS, TSNBOT, HTCS, HMFN, &
@@ -1344,7 +1350,8 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                           ctem_on, SLAI, FCANCMX, L2MAX, &
                           NOL2PFTS, CFLUXCG, ANCGVEG, RMLCGVEG, &
                           DAYL, DAYL_MAX, peatlandType, mossPresent, Cmossmas, dmoss, &
-                          ancmoss, rmlcmoss, iday, pdd, REDCOEFF_VCMAX, &
+                          ancmoss, rmlcmoss, iday, pdd, &
+                          REDCOEFF_VCMAX, redcoeff_vcmaxMoss, Nmossmas, &
                           GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_CG, &
                           CEVAPC, RSOILC)
 
@@ -1519,8 +1526,9 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                             TSTEP, TVIRTS, EVBETA, Q0SAT, RESID, &
                             DCFLXM, CFLUXM, WZERO, TRTOPG, AC, BC, &
                             LZZ0, LZZ0T, FM, FH, ITER, NITER, JEVAP, KF, &
-                            mossPresent, co2conc, pressg, Cmossmas, dmoss, &
-                            angmoss, rmlgmoss, iday, DAYL, pdd, RSOIL)
+                            mossPresent, co2conc, pressg, coszs, Cmossmas, dmoss, &
+                            angsmoss, rmlgsmoss, iday, DAYL, DAYL_MAX, &
+                            pdd, redcoeff_vcmaxMoss, Ncycle_on, Nmossmas, RSOIL)
     !
     call soilHeatFluxCleanup(TBARG, G12G, G23G, TPONDG, GZEROG, QFREZG, GCONST, & ! Formerly TNPOST
                              GCOEFF, TBAR, TCTOPG, TCBOTG, HCPG, ZPOND, TSURX, &

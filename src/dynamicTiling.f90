@@ -885,8 +885,8 @@ contains
             sortedHeights(i,:) = sortedHeights(i,size(sortedHeights):1:-1)
             subsetHeights(i,:) = sortedHeights(i,1:nTilepres)
 
-            logical_diff(i,:,subsetHeights(i,:)) = .FALSE.
-            logical_diff(i,subsetHeights(i,:),:) = .FALSE.
+            logical_diff(i,:,int(subsetHeights(i,:))) = .FALSE.
+            logical_diff(i,int(subsetHeights(i,:)),:) = .FALSE.
 
         end if
     end do
@@ -1041,8 +1041,8 @@ contains
                 sortedHeights(i,:) = indexSort(sortedHeights(i,:),nmos)
                 sortedHeights(i,:) = sortedHeights(i,size(sortedHeights):1:-1)
                 subsetHeights(i,:) = sortedHeights(i,1:nTilepres)
-                logical_diff(i,:,subsetHeights(i,:)) = .FALSE.
-                logical_diff(i,subsetHeights(i,:),:) = .FALSE.
+                logical_diff(i,:,int(subsetHeights(i,:))) = .FALSE.
+                logical_diff(i,int(subsetHeights(i,:)),:) = .FALSE.
             end if
         end do
 

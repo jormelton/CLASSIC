@@ -1,28 +1,30 @@
 !> \file
 !! Performs allocation of nitrogen taken up by the plant into its different tissues.
-!> @author A. Asaadi
+!> @author A. Asaadi, S. Kou-Giesbrecht, J. Melton
 !!
 
 
-subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & ! In
-                     iday, ntchlveg, ntchsveg, ntchrveg, tltrleaf, & ! In
-                     ndemandveg_l_npp, ndemandveg_s_npp, ndemandveg_r_npp, & ! In
-                     ndemandveg_wp_npp, nuptakeveg_nh4, & ! In
-                     nuptakeveg_no3, gleafmas, rootmass_ns, & ! In
+subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg,  & ! In
+                     lfthrs, radj, iday, ntchlveg, ntchsveg, ntchrveg,  & ! In
+                     tltrleaf, ndemandveg_l_npp, ndemandmoss_npp, & ! In 
+                     ndemandveg_s_npp, ndemandveg_r_npp, ndemandveg_wp_npp, & ! In
+                     nuptakeveg_nh4, nuptakeveg_no3, depToMoss, & ! In
+                     gleafmas, rootmass_ns, mossPresent, Cmossmas, & ! In
                      re_alloc_sr2l, leafns2s, & ! In
                      stemns2s, rootns2s, tbar, isand, & ! In
-                     ngleafmas, ngleafmas_ns, ngleafmas_s, nstemmass, nstemmass_ns, & ! In/Out
-                     nstemmass_s, nrootmass, nrootmass_ns, nrootmass_s, nleafns2sveg, & ! In/Out
-                     nstemns2sveg, nrootns2sveg, & ! In/Out
+                     ngleafmas, ngleafmas_ns, ngleafmas_s, Nmossmas, & ! In/Out
+                     nstemmass, nstemmass_ns, nstemmass_s, nrootmass, nrootmass_ns, & ! In/Out
+                     nrootmass_s, nleafns2sveg, nstemns2sveg, nrootns2sveg, & ! In/Out
                      nntchveg_l, nntchveg_s, nntchveg_r, nallocveg_l, nallocveg_s, & ! Out
                      nallocveg_r, nresorpedveg_s, nresorpedveg_r, nre_allocveg_s2l, & ! Out
-                     nre_allocveg_r2l, bnf_nat, bnf_ant, nstress) ! Out
+                     nre_allocveg_r2l, bnf_nat, bnf_ant, bnf_moss, nstress) ! Out
 
 
   use classicParams, only : ilg, ignd, icc, iccp1, ntolerance, ctempfts, &
                             deltat, nresorp_coeff, min_ns2t_l, min_ns2t_s, &
                             min_ns2t_r, zero, c2n_lmin, c2n_smin, c2n_rmin, &
-                            Fmax_leaf_N, Fmax_stem_N, Fmax_root_N, r_bnf_s, b_bnf, max_frac_bnf, C_cost_bnf_s
+                            Fmax_leaf_N, Fmax_stem_N, Fmax_root_N, r_bnf_s, &
+                            b_bnf, max_frac_bnf, C_cost_bnf_s, r_bnf_moss, C_cost_mossBNF
 
   implicit none
 
@@ -37,6 +39,7 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & !
   real,intent(in),dimension(ilg,icc) :: ndemandveg_s_npp     !< stem nitrogen demand for each PFT based on NPP, \f$g N m^{-2} day^{-1}\f$
   real,intent(in),dimension(ilg,icc) :: ndemandveg_r_npp     !< root nitrogen demand for each PFT based on NPP, \f$g N m^{-2} day^{-1}\f$
   real,intent(in),dimension(ilg,icc) :: ndemandveg_wp_npp    !< whole plant nitrogen demand for each PFT  based on NPP, \f$g N m^{-2} day^{-1}\f$
+  real,intent(in),dimension(ilg)     :: ndemandmoss_npp      !< plant nitrogen demand for moss based on NPP, \f$g N m^{-2} day^{-1}\f$
   real,intent(in),dimension(ilg,icc) :: nuptakeveg_nh4       !< total nh4+ uptake for each PFT, \f$g N m^{-2} day^{-1}\f$
   real,intent(in),dimension(ilg,icc) :: nuptakeveg_no3       !< total no3- uptake for each PFT, \f$g N m^{-2} day^{-1}\f$
   real,intent(in),dimension(ilg,icc) :: gleafmas             !< green leaf carbon for each PFT, \f$kg C m^{-2}\f$
@@ -53,6 +56,9 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & !
   real,intent(in),dimension(ilg,icc) :: ntchrveg             !< C allocation to root, \f$umol CO2 m^{-2} sec^{-1}\f$
   real,intent(in), dimension(ilg,ignd) :: tbar               !< soil temperature, K
   integer,intent(in), dimension(ilg,ignd) :: isand           !< flag for bedrock or ice in a soil layer
+  character(8),intent(in),dimension(ilg) :: mossPresent      !< Type of moss present (else 'None')
+  real,intent(in),dimension(ilg)     :: depToMoss            !< Deposition to the moss, \f$g N m^{-2} day^{-1}\f$
+  real, dimension(ilg), intent(in) :: Cmossmas               !< moss biomass C pool (kgC/m2)
 
   real,intent(inout),dimension(ilg,icc) :: ngleafmas         !< green leaf nitrogen for each PFT, \f$g N m^{-2}\f$ 
   real,intent(inout),dimension(ilg,icc) :: ngleafmas_ns      !< non-structural green leaf nitrogen for each PFT, \f$g N m^{-2}\f$
@@ -66,6 +72,7 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & !
   real,intent(inout),dimension(ilg,icc) :: nleafns2sveg      !< nitrogen flux from non-structural to structural leaf nitrogen, \f$g N m^{-2} day^{-1}\f$
   real,intent(inout),dimension(ilg,icc) :: nstemns2sveg      !< nitrogen flux from non-structural to structural stem nitrogen, \f$g N m^{-2} day^{-1}\f$
   real,intent(inout),dimension(ilg,icc) :: nrootns2sveg      !< nitrogen flux from non-structural to structural root nitrogen, \f$g N m^{-2} day^{-1}\f$
+  real,intent(inout), dimension(ilg) :: Nmossmas           !< moss biomass N pool, \f$g N/m^2\f$
 
   real,intent(out),dimension(ilg,icc) :: nallocveg_l         !< nitrogen allocation to leaf for each PFT, \f$g N m^{-2} day^{-1}\f$
   real,intent(out),dimension(ilg,icc) :: nallocveg_s         !< nitrogen allocation to stem for each PFT, \f$g N m^{-2} day^{-1}\f$
@@ -80,6 +87,7 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & !
   real,intent(out),dimension(ilg,icc) :: bnf_nat             !< natural symbiotic biological nitrogen fixation for each PFT, \f$g N m^{-2} day^{-1}\f$
   real,intent(out),dimension(ilg,icc) :: bnf_ant             !< anthropogenic symbiotic biological nitrogen fixation for each PFT, \f$g N m^{-2} day^{-1}\f$
   real,intent(out),dimension(ilg,icc) :: nstress             !< plant nitrogen stress
+  real,intent(out), dimension(ilg)    :: bnf_moss            !< moss-associated biological nitrogen fixation, \f$g N m^{-2} day^{-1}\f$
 
   ! local variables
   integer :: i, j
@@ -110,6 +118,8 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & !
   real,dimension(ilg,icc) :: nrootmass_s_in    !< previous structural root nitrogen for each PFT, \f$g N m^{-2}\f$
   real,dimension(ilg,icc) :: temp_ns           !< temporary nitrogen flux to non-structural nitrogen 
   real,dimension(ilg,icc) :: temp_s            !< temporary nitrogen flux to structural nitrogen
+  real,dimension(ilg) :: nstressMoss           !< Moss nitrogen stress ()
+
   temp_cn = 0.0
   temp_ndemand = 0.0
   temp_reallocation_onset = 0.0
@@ -120,6 +130,8 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & !
   ns2t_nleaf_ratio = 0.0
   ns2t_nstem_ratio = 0.0
   ns2t_nroot_ratio = 0.0
+  nstressMoss = 0.0
+  bnf_moss = 0.0
   do i = il1,il2
      do j = 1,icc
         pftkind = ctempfts(j)
@@ -169,12 +181,16 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & !
          ! Calculate symbiotic BNF:
          select case (pftkind)
 
-         case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr','GrassC3 ','GrassC4 ','Sedge   ','BdlEvgSh','BdlDCoSh')  
+         case ('NdlEvgTr','CNEvgTr','INEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr',&
+               'BdlDDrTr','GrassC3 ','GrassC4 ','Sedge   ','BdlEvgSh','BdlDCoSh')  
            if (ntchrveg(i,j) > 0.0 .and. isand(i,1) /= -4 .and. isand(i,1) /= -3) then
              if ((tbar(i,1)-273.16)<44.83 .and. (tbar(i,1)-273.16)>1.41) then
                bnf_nat(i,j) = max(0.,(r_bnf_s(sort(j)) * (nstress(i,j) + b_bnf(sort(j))))&
-                                     * max(0.,(44.83-(tbar(i,1)-273.16))/(44.83-32.71)*(((tbar(i,1)-273.16)-1.41)/(32.71-1.41))**((32.71-1.41)/(44.83-32.71))))
-               if(C_cost_bnf_s > 0.) bnf_nat(i,j) = min(bnf_nat(i,j),max_frac_bnf(sort(j))*1000*rootmass_ns(i,j)/C_cost_bnf_s)
+                                     * max(0.,(44.83-(tbar(i,1)-273.16))/(44.83-32.71)*&
+                                     (((tbar(i,1)-273.16)-1.41)/(32.71-1.41))** &
+                                     ((32.71-1.41)/(44.83-32.71))))
+               if(C_cost_bnf_s > 0.) bnf_nat(i,j) = min(bnf_nat(i,j),max_frac_bnf(sort(j))*&
+                                                       1000*rootmass_ns(i,j)/C_cost_bnf_s)
              else
                bnf_nat(i,j) = 0.
              end if
@@ -185,8 +201,9 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & !
            if (ntchrveg(i,j) > 0.0 .and. isand(i,1) /= -4 .and. isand(i,1) /= -3) then
              bnf_nat(i,j) = 0.
              if ((tbar(i,1)-273.16)<44.83 .and. (tbar(i,1)-273.16)>1.41) then
-               bnf_ant(i,j) = max(0.,(r_bnf_s(sort(j)) * nstress(i,j) + b_bnf(sort(j)))) !&
-               if(C_cost_bnf_s > 0.) bnf_ant(i,j) = min(bnf_ant(i,j),max_frac_bnf(sort(j))*1000*rootmass_ns(i,j)/C_cost_bnf_s)
+               bnf_ant(i,j) = max(0.,(r_bnf_s(sort(j)) * nstress(i,j) + b_bnf(sort(j)))) 
+               if(C_cost_bnf_s > 0.) bnf_ant(i,j) = min(bnf_ant(i,j),max_frac_bnf(sort(j))*&
+                                                       1000*rootmass_ns(i,j)/C_cost_bnf_s)
              else
                bnf_ant(i,j) = 0.
              end if
@@ -200,6 +217,42 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg, lfthrs, radj, & !
       end do
     end do
 
+   !> If moss are present, calclate their N stress and then their BNF from their
+   !! symbiotic cyanobacteria
+   do i = il1, il2
+      if (mossPresent(i) /= 'None') then 
+         if (ndemandmoss_npp(i) > 0.) then 
+            nstressMoss(i) = max(0.,min((ndemandmoss_npp(i) - (depToMoss(i)))/ &
+                                     ndemandmoss_npp(i),1.))
+         end if 
+         ! FLAG! ROSE: This is just the vascular relationship thrown in to 
+         ! have something that compiles. Replace with a moss-specific one!
+         if (mossPresent(i) == 'Sphagnum') then
+            if ((tbar(i,1)-273.16)<44.83 .and. (tbar(i,1)-273.16)>1.41) then
+               bnf_moss(i) = max(0.,(r_bnf_moss(1) * (nstressMoss(i)))&
+                                     * max(0.,(44.83-(tbar(i,1)-273.16))/(44.83-32.71)*&
+                                     (((tbar(i,1)-273.16)-1.41)/(32.71-1.41))** &
+                                     ((32.71-1.41)/(44.83-32.71))))
+            end if 
+         else if (mossPresent(i) == 'Feather') then 
+            if ((tbar(i,1)-273.16)<44.83 .and. (tbar(i,1)-273.16)>1.41) then
+               bnf_moss(i) =  max(0.,(r_bnf_moss(2) * nstressMoss(i))&
+                                     * max(0.,(44.83-(tbar(i,1)-273.16))/(44.83-32.71)*&
+                                     (((tbar(i,1)-273.16)-1.41)/(32.71-1.41))** &
+                                     ((32.71-1.41)/(44.83-32.71))))
+            end if 
+         else 
+            print*,'Unknown moss type in nallocate!', mossPresent(i)
+            call errorHandler('nallocate', -3)      
+         end if 
+         ! Same here, this is just something to make sure it compiles!
+         if(C_cost_mossBNF > 0.) bnf_moss(i) = max(0., min(bnf_moss(i),0.1*1000.*Cmossmas(i)/C_cost_mossBNF))
+
+         ! Now we add the bnf_moss to the moss N pool
+         Nmossmas(i) = Nmossmas(i) + bnf_moss(i)
+
+      end if 
+   end do 
 
   ! Nitrogen allocation to tissues:
   do j = 1,icc ! loop 120

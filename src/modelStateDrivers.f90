@@ -725,6 +725,10 @@ contains
     upMossSoilC       => vrot%upMossSoilC,              & !< real, dimension(:,:,:) : Moss soil C mass (non-peat), \f$kg C/m^2\f$
     dmoss             => vrot%dmoss,                    & !< real, dimension(:,:) : depth of living moss (m) 
     peatSoilC         => vrot%peatSoilC,                & !< real, dimension(:,:) : peat soil C mass, \f$kg C/m^2\f$ 
+    Nmossmas          => vrot%Nmossmas,                 & !< real, dimension(:,:) : Nitrogen in moss biomass, \f$g N/m^2\f$ 
+    litrmsmossN       => vrot%litrmsmossN,              & !< real, dimension(:,:) : moss litter N mass, \f$g N/m^2\f$ 
+    upMossSoilN       => vrot%upMossSoilN,              & !< real, dimension(:,:) : Moss soil N mass (non-peat), \f$g N/m^2\f$
+    bnf_moss          => vrot%bnf_moss,                 & !< real, dimension(:,:) : Moss-related biological nitrogen fixation(\f$g N/m^2day\f$)
     nh4_massrow       => vrot%nh4_mass,                 & !< real, dimension(:,:,:) :ammonium mass (\f$g N/m^2\f$) 
     no3_massrow       => vrot%no3_mass,                 & !< real, dimension(:,:,:) :nitrate mass (\f$g N/m^2\f$) 
     nlitrmassrow      => vrot%nlitrmass,                & !< real, dimension(:,:,:) :litter nitrogen mass (\f$g N/m^2\f$) 
@@ -1129,6 +1133,10 @@ contains
           nlitrmassrow   = ncGet3DVar(initid, 'nlitrmass', start = [lonIndex, latIndex, 1, 1, 1], count = [1, 1, iccp2, nmos], format = [nlat, nmos, iccp2])
           soilnmasrow    = ncGet3DVar(initid, 'soilnmas', start = [lonIndex, latIndex, 1, 1,1], count = [1, 1, iccp2, nmos], format = [nlat, nmos,iccp2])
           soilpHrow      = ncGet2DVar(initid, 'soilpH', start = [lonIndex, latIndex, 1], count = [1, 1, nmos], format = [nlat, nmos])
+          Nmossmas = ncGet2DVar(initid, 'Nmossmas', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
+          litrmsmossN = ncGet2DVar(initid, 'litrmsmossN', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
+          upMossSoilN = ncGet2DVar(initid, 'upMossSoilN', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
+          bnf_moss = ncGet2DVar(initid, 'bnf_moss', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
 
         ! Since the green leaf mass, stem mass, and root mass are no longer read in, make
         ! the values here 
@@ -1360,6 +1368,10 @@ contains
     litrmsmoss        => vrot%litrmsmoss,               & !< real, dimension(:,:,:) : moss litter mass, \f$kg C/m^2\f$ 
     upMossSoilC       => vrot%upMossSoilC,              & !< real, dimension(:,:,:) : Moss soil C mass (non-peat), \f$kg C/m^2\f$
     dmoss             => vrot%dmoss,                    & !< real, dimension(:,:) : depth of living moss (m) 
+    Nmossmas          => vrot%Nmossmas,                 & !< real, dimension(:) : C in moss biomass, \f$kg C/m^2\f$ 
+    litrmsmossN       => vrot%litrmsmossN,              & !< real, dimension(:,:) : moss litter mass, \f$kg C/m^2\f$ 
+    upMossSoilN       => vrot%upMossSoilN,              & !< real, dimension(:,:) : Moss soil C mass (non-peat), \f$kg C/m^2\f$
+    bnf_moss          => vrot%bnf_moss,                 & !< real, dimension(:,:) : Moss-related biological nitrogen fixation(\f$g N/m^2day\f$)
     peatSoilC         => vrot%peatSoilC,                & !< real, dimension(:,:) : peat soil C mass, \f$kg C/m^2\f$ 
     tracerGLeafMass   => tracer%gLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the green leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
     tracerBLeafMass   => tracer%bLeafMassrot,           & !< real, dimension(:,:,:) : Tracer mass in the brown leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$ 
@@ -1526,6 +1538,10 @@ contains
         call ncPut3DVar(rsid, 'bnf_ant', bnf_antrow, start = [lonIndex, latIndex, 1, 1], count = [1, 1, icc, nmos])
         call ncPut3DVar(rsid, 'nlitrmass', nlitrmassrow, start = [lonIndex, latIndex, 1, 1], count = [1, 1, iccp2, nmos])
         call ncPut3DVar(rsid, 'soilnmas', soilnmasrow, start = [lonIndex, latIndex, 1, 1], count = [1, 1, iccp2, nmos])
+        call ncPut2DVar(rsid, 'Nmossmas', Nmossmas,start = [lonIndex,latIndex,1], count = [1,1,nmos])
+        call ncPut2DVar(rsid, 'litrmsmossN', litrmsmossN,start = [lonIndex,latIndex,1], count = [1,1,nmos])
+        call ncPut2DVar(rsid, 'upMossSoilN', upMossSoilN,start = [lonIndex,latIndex,1], count = [1,1,nmos])
+        call ncPut2DVar(rsid, 'bnf_moss', bnf_moss,start = [lonIndex,latIndex,1], count = [1,1,nmos])
       end if
 
       !> write out FWI regardless of if fire is active
@@ -2087,7 +2103,7 @@ contains
         latloc = projLatInd
       end if
 
-      if (fertilizeron .and. transientFER) then
+      if (fertilizeron .and. transientFER) then ! Get each years value
 
         ! Find the requested years in the file.
         arrindex = fndloc(fileTime,real(readMetStartYear,kind=r8),1)
@@ -2112,7 +2128,7 @@ contains
         allocate(FERTime(ntimes))
         FERTime = int(fileTime(arrindex:arrindex2))
 
-      else
+      else if (fertilizeron .and. .not. transientFER) then ! Get one year's value
 
         ! Find the requested year in the file.
         arrindex = fndloc(fileTime,real(fixedYearFER,kind=r8),1)
@@ -2121,6 +2137,11 @@ contains
         i = 1 ! offline nlat is always 1 so just set
         nfertilrow(:,i) = ncGet1DVar(ferid, trim(ferVarName), start = [lonloc,latloc,arrindex], count = [1,1,1])
         
+      else if (.not. fertilizeron) then ! No fertilizer applied.
+        
+        i = 1 ! offline nlat is always 1 so just set
+        nfertilrow(:,i) = 0.
+
       end if
 
     case ('DEP') ! Nitrogen Deposition
@@ -2142,7 +2163,7 @@ contains
         latloc = projLatInd
       end if
 
-      if (depositionon .and. transientDEP) then
+      if (depositionon .and. transientDEP) then ! reads in differing values each year
 
         ! Find the requested years in the file.
         arrindex = fndloc(fileTime,real(readMetStartYear,kind=r8),1)
@@ -2167,7 +2188,7 @@ contains
         allocate(DEPTime(ntimes))
         DEPTime = int(fileTime(arrindex:arrindex2))
 
-      else
+      else if (depositionon .and. .not. transientDEP) then ! reads in set year
 
         ! Find the requested year in the file.
         arrindex = fndloc(fileTime,real(fixedYearDEP,kind=r8),1)
@@ -2175,6 +2196,11 @@ contains
         ! We read in only the suggested year
         i = 1 ! offline nlat is always 1 so just set
         ndepositrow(:,i) = ncGet1DVar(depid, trim(depVarName), start = [lonloc,latloc,arrindex], count = [1,1,1])
+      
+      else if (.not. depositionon) then ! deposition is off.
+
+        i = 1 ! offline nlat is always 1 so just set
+        ndepositrow(:,i) = 0
 
       end if
 

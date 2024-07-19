@@ -27,7 +27,7 @@ contains
                    wetfrac, slopefrac, bi, & ! In
                    thpor, currlat, ch4conc, & ! In
                    THFC, THLW, thliq, thice, & ! In
-                   peatlandType, mossPresent, anmoss, rmlmoss, gppmoss, & ! In
+                   peatlandType, mossPresent, anmoss, gppmoss, & ! In
                    wtable, maxAnnualActLyr, & ! In
                    PFTCompetition, dofire, lnduseon, inibioclim, & ! In
                    leapnow, useTracer, tracerCO2, useStaticPeatDep, & ! In
@@ -50,6 +50,7 @@ contains
                    colddays_harvest, rothrlos, tracerRothrlos, & ! In/ Out
                    fcanmx, alvisc, alnirc, gavglai, & ! In/ Out
                    Cmossmas, litrmsmoss, upMossSoilC, peatdep, peatSoilC, fcancmx, &! In/ Out
+                   Nmossmas, litrmsmossN, upMossSoilN, rmlmoss, &! In/ Out
                    geremort, intrmort, pstemmass, pgleafmass, &! In/ Out
                    tcurm, srpcuryr, dftcuryr, &! In/ Out
                    tmonth, anpcpcur, anpecur, gdd5cur, &! In/ Out
@@ -61,7 +62,7 @@ contains
                    tracerSoilCMass, tracerLitrMass, tracerMossCMass, tracerMossLitrMass, & ! In/Out
                    leafns2s, stemns2s, rootns2s, &! In/Out
                    re_alloc_s2l, re_alloc_r2l, re_alloc_sr2l, &! In/Out
-                   bnf_nat, bnf_ant, nstress, & ! In/Out
+                   bnf_nat, bnf_ant, nstress, bnf_moss, & ! In/Out
                    trackTileAge, dynamicTilingOn, tileAgegat, timberharvest, timharvareagat, timharvarearow, & ! In/Out
                    npp, nep, hetrores, autores, & ! Out (Primary)
                    soilresp, rm, rg, nbp, & ! Out (Primary)
@@ -111,7 +112,7 @@ contains
                    nhumtrsveg, nmineralveg_litr, & ! Out
                    nmineralveg_humus, netnmineralveg, nimmobilveg_nh4, & ! Out
                    nimmobilveg_no3, nvgbiomas_veg, & ! Out
-                   fNnetlandveg, redcoeff_vcmax, faregat, nepCMIP, drgtstrs, betadrgt, & ! Out
+                   fNnetlandveg, redcoeff_vcmax, redcoeff_vcmaxMoss, faregat, nepCMIP, drgtstrs, betadrgt, & ! Out
                    QACGAT, PRESGAT, isi, bui, fwi, ffmc, dmc, dc, IMONTH, NoonTempc, &
                    NoonPrecip, NoonWindtot, NoonRhum, snwct) ! For FWI test 
 
@@ -195,7 +196,6 @@ contains
     real, dimension(ilg), intent(in) :: wetfrac             !< Prescribed fraction of wetlands in a grid cell
     real, dimension(ilg,8), intent(in) :: slopefrac         !<
     real, dimension(ilg), intent(in) :: anmoss              !< moss net photoysnthesis -daily averaged C fluxes rates (umol/m2/s)
-    real, dimension(ilg), intent(in) :: rmlmoss             !< moss maintainance respiration -daily averaged C fluxes rates (umol/m2/s)
     real, dimension(ilg), intent(in) :: gppmoss             !< moss GPP -daily averaged C fluxes rates (umol/m2/s)
     real, dimension(ilg), intent(in) :: wtable              !< water table (m)
     real, dimension(ilg,icc), intent(in) :: ancgveg         !< net photosynthetic rate for CTEM's pfts
@@ -314,10 +314,15 @@ contains
     real, dimension(ilg,icc), intent(inout) ::  burnvegf    !< per PFT fraction burned of that PFT's area
     real, dimension(ilg), intent(inout) :: popdin           !< population density \f$(people / km^2)\f$
     real, dimension(ilg), intent(inout) :: Cmossmas         !< moss biomass C pool (kgC/m2)
-    real, dimension(ilg,ignd), intent(inout) :: litrmsmoss       !< moss litter C pool (kgC/m2)
+    real, dimension(ilg,ignd), intent(inout) :: litrmsmoss   !< moss litter C pool (kgC/m2)
     real, dimension(ilg,ignd), intent(inout) :: upMossSoilC  !< Moss soil C mass (non-peat), \f$kg C/m^2\f$
-    real, dimension(ilg), intent(inout) :: peatdep          !< peat depth (m)
-    real, intent(inout) :: peatSoilC(ilg)              !< Peat soil C pool (kgC/m2)
+    real, dimension(ilg), intent(inout) :: rmlmoss           !< moss maintainance respiration -daily averaged C fluxes rates (umol/m2/s)
+    real, dimension(ilg), intent(inout) :: peatdep           !< peat depth (m)
+    real, intent(inout) :: peatSoilC(ilg)                    !< Peat soil C pool (kgC/m2)
+    real, dimension(ilg), intent(inout) :: Nmossmas          !< moss biomass N pool, \f$g N/m^2\f$
+    real, dimension(ilg), intent(inout) :: litrmsmossN       !< moss litter N pool, \f$g N/m^2\f$
+    real, dimension(ilg), intent(inout) :: upMossSoilN       !< Moss soil N mass (non-peat), \f$g N/m^2\f$
+    real, dimension(ilg),intent(inout) :: bnf_moss           !< moss-associated biological nitrogen fixation, \f$g N m^{-2} day^{-1}\f$
 
     real, intent(inout) :: tracerGLeafMass(:,:)      !< Tracer mass in the green leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
     real, intent(inout) :: tracerBLeafMass(:,:)      !< Tracer mass in the brown leaf pool for each of the CTEM pfts, 14C: \f$ng ^{14}C/m^2\f$
@@ -512,6 +517,8 @@ contains
     real,intent(out), dimension(ilg,iccp1) :: nimmobilveg_no3   !< nitrogen immobilization from NO3- to soil, \f$g N m^{-2} day^{-1}\f$
     real,intent(out), dimension(ilg,iccp1) :: fNnetlandveg   !< net terrestrial nitrogen flux, \f$g N m^{-2} day^{-1}\f$
     real,intent(out), dimension(ilg,icc) :: redcoeff_vcmax   !< reduction coefficient of V_c,max passed to the photosynthesis subroutine
+    real,intent(out), dimension(ilg)     :: redcoeff_vcmaxMoss   !< reduction coefficient of V_c,max passed to the photosynthesis subroutine for moss
+
     real, intent(out) :: nepCMIP(ilg)
     real, intent(out) :: drgtstrs(ilg,icc) !< soil dryness factor for pfts
     real, intent(out) :: betadrgt(ilg,ignd)!< dryness term for soil layers
@@ -589,7 +596,7 @@ contains
     real :: resanoxic(ilg)     !< anoxic respiration from peat soil (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real :: litrfallmoss(ilg)  !< moss litter fall (kgC/m2/timestep)
     real :: ltrestepmoss(ilg,ignd)  !< litter respiration from moss (kgC/m2/timestep)
-    real :: humstepmoss(ilg,ignd)   !< moss humification (kgC/m2/timestep)
+    real :: humstepmoss(ilg,ignd)   !< moss humification (transfer from litter to SOM) (kgC/m2/timestep)
     real :: pCmossmas(ilg)     !< moss biomass C at the previous time step (kgC/m2)
     real :: plitrmsmoss(ilg)   !< moss litter C at the previous time step (kgC/m2)
     real :: nppmosstep(ilg)    !< moss npp (kgC/m2/timestep)
@@ -863,7 +870,7 @@ contains
                  anmoss, fcancmx, rmlmoss, gppmoss, useTracer, & ! In
                  gleafmas, tracerGLeafMass, tracerValue, & ! In
                  rmsTracer, rmrTracer, & ! In/Out
-                 bnf_nat, bnf_ant, rootmass_ns, Ncycle_on, & ! In
+                 bnf_nat, bnf_ant, rootmass_ns, Ncycle_on, bnf_moss, & ! In
                  pheanveg, rmlveg, rml, rms, rmr, rm, rg, npp, gpp, & ! Out
                  autores, autoresveg, rgveg, nppmoss, armoss, & ! Out
                  gppveg, nppmosstep, nppveg, tracerNPP, tracerRML, tracerGPP) ! Out
@@ -1246,12 +1253,15 @@ contains
                        litrmass, soilcmas, leafns2s, stemns2s, rootns2s, & ! In
                        tltrleaf, tltrstem, tltrroot, gl2bl_grass_cflux, bl2ltr_grass_cflux, & ! In
                        re_alloc_sr2l, ailcg, lfthrs, co2conc, & ! In
-                       humtrsvg, ltresveg, & ! In
-                       scresveg, psisat, bi, & ! In
+                       humtrsvg, ltresveg, scresveg, psisat, bi, & ! In
+                       humstepmoss, ltrestepmoss, socres_moss, & ! In
+                       mossPresent, Cmossmas, litrmsmoss, & ! In
+                       upMossSoilC, litrfallmoss, nppmosstep, & ! In
                        ngleafmas, ngleafmas_ns, ngleafmas_s, nbleafmas, & ! In/Out
                        nstemmass, nstemmass_ns, nstemmass_s, & ! In/Out
                        nrootmass, nrootmass_ns, nrootmass_s, & ! In/Out
-                       nlitrmass, soilnmas, & ! In/Out
+                       nlitrmass, soilnmas, Nmossmas, & ! In/Out
+                       litrmsmossN, upMossSoilN, &! In/ Out
                        bnf_free, bnf_nat, bnf_ant, bnf_tot, nstress, & !Out
                        nh4_mass, no3_mass, nvolveg, nleachveg, & ! Out
                        nitrifveg, no_nitveg, no_denitveg, & ! Out
@@ -1271,7 +1281,7 @@ contains
                        nhumtrsveg, nmineralveg_litr, & ! Out
                        nmineralveg_humus, netnmineralveg, nimmobilveg_nh4, & ! Out
                        nimmobilveg_no3, nvgbiomas_veg, & ! Out
-                       fNnetlandveg, redcoeff_vcmax) ! Out
+                       fNnetlandveg, redcoeff_vcmax, redcoeff_vcmaxMoss, bnf_moss) ! Out
     end if ! N cycle
 
     return
@@ -1292,13 +1302,13 @@ contains
                       anmoss, fcancmx, rmlmoss, gppmoss, useTracer, & ! In
                       gleafmas, tracerGLeafMass, tracerValue, & ! In
                       rmsTracer, rmrTracer, & ! In/Out
-                      bnf_nat, bnf_ant, rootmass_ns, Ncycle_on, & ! In
+                      bnf_nat, bnf_ant, rootmass_ns, Ncycle_on, bnf_moss, & ! In
                       pheanveg, rmlveg, rml, rms, rmr, rm, rg, npp, gpp, & ! Out
                       autores, autoresveg, rgveg, nppmoss, armoss, & ! Out
                       gppveg, nppmosstep, nppveg, tracerNPP, tracerRML, tracerGPP) ! Out
 
     use classicParams, only : icc, iccp1, kn, zero, grescoefmoss, deltat, &
-                              grescoef, C_cost_bnf_s
+                              grescoef, C_cost_bnf_s, C_cost_mossBNF
     use autotrophicRespiration, only : growthRespiration
 
     implicit none
@@ -1326,7 +1336,7 @@ contains
     real, intent(in) :: anmoss(:)         !< moss net photoysnthesis -daily averaged C fluxes rates (umol/m2/s)
     real, intent(in) :: fcancmx(:,:)      !< max. fractional coverage of CTEM's pfts, but this can be
                                           !! modified by land-use change,and competition between pfts
-    real, intent(in) :: rmlmoss(:)        !< moss maintainance respiration -daily averaged C fluxes rates (umol/m2/s)
+    real, intent(inout) :: rmlmoss(:)        !< moss maintainance respiration -daily averaged C fluxes rates (umol/m2/s)
     real, intent(in) :: gppmoss(:)        !< moss GPP -daily averaged C fluxes rates (umol/m2/s)
     real, intent(in) :: gleafmas(:,:)     !< green leaf mass for each of the ctem pfts, \f$(kg C/m^2)\f$
     real, intent(in) :: tracerGLeafMass(:,:) !< Tracer mass in the green leaf pool, 14C: \f$ng ^{14}C/m^2\f$
@@ -1334,6 +1344,7 @@ contains
     real, intent(in) :: bnf_nat(ilg,icc) !< natural symbiotic biological nitrogen fixation for PFTs + bare soil, \f$g N m^{-2} day^{-1}\f$
     real, intent(in) :: bnf_ant(ilg,icc) !< anthropogenic symbiotic biological nitrogen fixation for PFTs + bare soil, \f$g N m^{-2} day^{-1}\f$
     real, intent(in) :: rootmass_ns(ilg,icc)  !< non-structural root mass for each of the ctem pfts, \f$(kg C/m^2)\f$
+    real, intent(in) :: bnf_moss(ilg)    !< moss-associated biological nitrogen fixation, \f$g N m^{-2} day^{-1}\f$
 
     real, intent(inout) :: rmsTracer(:,:)   !< Tracer maintenance respiration for stem for the CTEM pfts (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
     real, intent(inout) :: rmrTracer(:,:)   !< Tracer maintenance respiration for root for the CTEM pfts both (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
@@ -1522,6 +1533,11 @@ contains
         else 
           print*,'Unknown moss type: ',mossPresent(i)
           call errorHandler('calcNPP', -1)
+        end if 
+
+        ! When N cycling is on, add the C cost of BNF to the growth respiration for moss.
+        if (Ncycle_on) then 
+          rgmoss(i) = rgmoss(i) + bnf_moss(i) * (C_cost_mossBNF/1000*963.62)
         end if 
 
         rml(i) = rml(i) + rmlmoss(i)

@@ -1,23 +1,26 @@
 !> \file
 !! Calculates plant nitrogen demand and uptake.
-!> @author Ali Asaadi
+!> @author Ali Asaadi, S. Kou-Giesbrecht, J. Melton
 !!
 
 
 subroutine nuptake(il1, il2, sort, fcancmx, zbotw, delzw, & ! In
                    thliq, rootdpth, QFC, ntchlveg, ntchsveg, ntchrveg, gleafmas, & ! In
-                   stemmass, rootmass, ngleafmas, nstemmass, lfstatus, iday, & ! In
+                   stemmass, rootmass, ngleafmas, nstemmass, & !In
+                   mossPresent, nppmosstep, & ! In 
+                   lfstatus, iday, & ! In
                    nrootmass, nh4_mass, no3_mass, & ! In/Out
                    ndemandveg_l_npp, ndemandveg_s_npp, ndemandveg_r_npp, & !Out
                    ndemandveg_wp_npp, nuptakeveg_p_nh4, & !Out
                    nuptakeveg_p_no3, nuptakeveg_a_actl_nh4, nuptakeveg_a_actl_no3, & !Out
-                   nuptakeveg_nh4, nuptakeveg_no3) !Out
+                   nuptakeveg_nh4, nuptakeveg_no3, ndemandmoss_npp) !Out
 
 
   use classicParams, only : ilg, ignd, icc, iccp1, ican, ctempfts, ntolerance, &
                             coeff_a, b_nh4, b_no3, kphalf, &
                             c2n_lmin, c2n_smin, c2n_rmin, coeff_p_nh4, &
-                            coeff_p_no3, zero, classpfts, reindexPFTs, deltat
+                            coeff_p_no3, zero, classpfts, reindexPFTs, deltat, &
+                            c2n_Mossmin
 
   implicit none
 
@@ -41,7 +44,9 @@ subroutine nuptake(il1, il2, sort, fcancmx, zbotw, delzw, & ! In
   real,intent(in),dimension(ilg,icc) :: ngleafmas       !< green leaf nitrogen for each PFT, \f$g N m^{-2}\f$
   real,intent(in),dimension(ilg,icc) :: nstemmass       !< stem nitrogen for each PFT, \f$g N m^{-2}\f$
   real,intent(in),dimension(ilg,icc) :: nrootmass       !< root nitrogen for each PFT, \f$g N m^{-2}\f$
-  
+  real,intent(in),dimension(ilg)     :: nppmosstep      !< moss NPP (kgC/m2/day)
+  character(8),intent(in),dimension(ilg) :: mossPresent !< Type of moss present (else 'None')
+
   real,intent(inout),dimension(ilg,iccp1) :: nh4_mass   !< NH4+ for individual PFTs + bare soil, \f$g N m^{-2}\f$
   real,intent(inout),dimension(ilg,iccp1) :: no3_mass   !< NO3- for individual PFTs + bare soil, \f$g N m^{-2}\f$
 
@@ -49,6 +54,7 @@ subroutine nuptake(il1, il2, sort, fcancmx, zbotw, delzw, & ! In
   real,intent(out),dimension(ilg,icc) :: ndemandveg_s_npp       !< stem nitrogen demand for each PFT based on NPP, \f$g N m^{-2} day^{-1}\f$
   real,intent(out),dimension(ilg,icc) :: ndemandveg_r_npp       !< root nitrogen demand for each PFT based on NPP, \f$g N m^{-2} day^{-1}\f$
   real,intent(out),dimension(ilg,icc) :: ndemandveg_wp_npp      !< whole plant nitrogen demand for each PFT  based on NPP, \f$g N m^{-2} day^{-1}\f$
+  real,intent(out),dimension(ilg)     :: ndemandmoss_npp        !< plant nitrogen demand for moss based on NPP, \f$g N m^{-2} day^{-1}\f$
   real,intent(out),dimension(ilg,icc) :: nuptakeveg_nh4         !< total nh4+ uptake for each PFT, \f$g N m^{-2} day^{-1}\f$
   real,intent(out),dimension(ilg,icc) :: nuptakeveg_no3         !< total no3- uptake for each PFT, \f$g N m^{-2} day^{-1}\f$
   real,intent(out),dimension(ilg,icc) :: nuptakeveg_p_nh4       !< passive nh4+ uptake for each PFT, \f$g N m^{-2} day^{-1}\f$
@@ -87,6 +93,7 @@ subroutine nuptake(il1, il2, sort, fcancmx, zbotw, delzw, & ! In
   do i = il1,il2
     nuptake_a_ptnl_nh4(i) = 0.0
     nuptake_a_ptnl_no3(i) = 0.0
+    ndemandmoss_npp(i) = 0.0
     do j = 1,icc
        ndemandveg_l(i,j) = 0.0
        ndemandveg_s(i,j) = 0.0
@@ -152,6 +159,21 @@ subroutine nuptake(il1, il2, sort, fcancmx, zbotw, delzw, & ! In
       end if ! fcancmx
      end do ! loop 140
   end do ! loop 130
+
+  !> If moss present then calculate their N demand based upon their NPP
+  do i = il1, il2
+   if (mossPresent(i) /= 'None') then 
+      if (mossPresent(i) == 'Sphagnum') then 
+         ndemandmoss_npp(i) = nppmosstep(i) * 1000. / c2n_Mossmin(1)
+      else if (mossPresent(i) == 'Feather') then
+         ndemandmoss_npp(i) = nppmosstep(i) * 1000. / c2n_Mossmin(2)
+      else 
+         print*,'Unknown moss type in nuptake!', mossPresent(i)
+         call errorHandler('nuptake', -2)
+      end if 
+   end if 
+  end do
+
 
   !> Calculate nitrogen demand for each PFT based on plant carbon pools:
   !! This is currently not used - ndemandveg_wp_npp (above) is used.
