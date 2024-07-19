@@ -447,23 +447,6 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   end if
 
    do I = IL1,IL2
-  !   if (SNO(I) > 0.0 ) then !.and. RHOSNO(I) >0.0) then
-  !      ZSNOW(I) = SNO(I) / RHOSNO(I) / FSNOW(I)
-  !      if (ZSNOW(I) < (SNOLIM(I) - 0.00001)) then
-  !        FSNOW(I) = MAX(0.,MIN(1.,SNO(I) / RHOSNO(I) / SNOLIM(I)))
-  !        ZSNOW(I) = SNOLIM(I)
-  !      end if 
-  !    WSNOW(I) = WSNOW(I) / MAX(FSNOW(I),1.E-6)
-
-  ! Print *,'RD N=',N,' FSNOW=',FSNOW(I),' SNO=',SNO(I) !' Fsum=',FCS(I)+FGS(I)
-  ! Print *,'N=',N,' SNOMAX=',SNOMAX(I),' ZSN=',ZSNOW(I)
-  ! print *,'N=',N,' RHOS=',RHOSNO(I),' WSNO=',WSNOW(I)   
-
-   ! else
-   !   ZSNOW(I) = 0.0
-   !   FSNOW(I) = 0.0
-   ! end if
-    !
     ALVSCN(I) = 0.0
     ALIRCN(I) = 0.0
     ALVSCS(I) = 0.0
@@ -485,8 +468,6 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
     TRSNOWG(I,1:NBS) = 0.0
     ALTG(I,1:NBS)    = 0.0
     ALSNO(I,1:NBS)   = 0.0
-!  print *, 'radiationD - FSDB= ', FSDB(I,1:NBS)
-!  print *, 'radiationD - FSFB= ', FSFB(I,1:NBS)
   end do ! loop 100
   !
   ! ===================== CTEM =====================================\
