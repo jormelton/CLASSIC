@@ -914,7 +914,8 @@ the value will not be included for all models unless a value is defined for each
 
             "_": "ZSNMIN, ZSNMAX1, and ZSNMAX2: FLAG - JM adding in Jason Cole's Albedo.",
                 "ZSNMIN" : {
-                    "Default" : 5E-2
+                    "Default" : 1E-2,
+                    "_" : "Libo: some improvements for modelled snow cover on Tibetan Plateau. Old value 5.E-2"
                 },             
                 "ZSNMAX1" : {
                     "Default" : 10E-2
@@ -4072,6 +4073,26 @@ the value will not be included for all models unless a value is defined for each
                 }
             },
 
+        "_": "Moss max C:N ratios",
+            "c2n_Mossmax" : {
+                "Sphagnum" : {
+                    "Default" : 250.0
+                },
+                "Feather" : {
+                    "Default" : 250.0
+                },
+            },
+
+        "_": "Moss min C:N ratios",
+            "c2n_Mossmin" : {
+                "Sphagnum" : {
+                    "Default" : 250.0
+                },
+                "Feather" : {
+                    "Default" : 250.0
+                },
+            },
+
         "_": "alpha_vcmax: coefficient to relate Vcmax to leaf nitrogen content",
             "alpha_vcmax" : {
                 "NdlEvgTr" : {
@@ -4402,6 +4423,16 @@ the value will not be included for all models unless a value is defined for each
                 "Default" : 0.5
             }, 
 
+        "_": "r_bnf_moss: Base rate for cyanobacteria-derived BNF for moss; \f$g N m^{-2} day{-1}\f$",        
+            "r_bnf_moss" : {
+                "Sphagnum" : {
+                    "Default" : 0.02
+                },
+                "Feather" : {
+                    "Default" : 0.02
+                },                
+            }, 
+
         "_": "k_redcoeff_vcmax: parameter describing reduction of V_cmax",        
             "k_redcoeff_vcmax" : {
                 "Default" : 0.01
@@ -4417,6 +4448,11 @@ the value will not be included for all models unless a value is defined for each
                 "Default" : 6.5
             },  
 
+        "_": "C_cost_mossBNF: Carbon cost of moss bnf in unit C per unit N; \f$ g C g N^{-1}\f$",        
+            "C_cost_mossBNF" : {
+                "Default" : 6.5
+            },  
+            
         "_": "nvol_coeff: coeff. for nitrogen volatilization",     
             "nvol_coeff" : {
                 "Default" : 1.8
@@ -4523,6 +4559,11 @@ the value will not be included for all models unless a value is defined for each
                 "Default" : 1E10
             },
 
+        "_": "mossInitial_c2n: moss arbitrary value for the initial C:N ratios",
+            "mossInitial_c2n" : {
+                "Default" : 1E10
+            },            
+
         "_": "ccost_coeff: coeff. for carbon cost associated with nitrogen active uptake (\f$ kg C/kg N\f$)",
             "ccost_coeff" : {
                 "Default" : 0.5
@@ -4559,7 +4600,7 @@ the value will not be included for all models unless a value is defined for each
 
         "_": "hgrlthrs: higher cloud-to-ground lightning threshold for fire likelihood flashes/km^2.year, FireMIP value: 1.0",
             "hgrlthrs" : {
-                "Canada" : 10.0,
+                "Canada" : 12.0,
                 "Default" : 12.0
             },
 
@@ -4578,7 +4619,7 @@ the value will not be included for all models unless a value is defined for each
 
         "_": "reparea: typical area representing ctem's fire parameterization (km2), FireMIP value: 300.0",
             "reparea" : {
-                "Canada" : 500.0,
+                "Canada" : 800.0,
                 "CanESM_9PFT" : 1600.0,
                 "Default" : 800.0
             },
@@ -4642,6 +4683,55 @@ the value will not be included for all models unless a value is defined for each
                 "BdlDCoSh" : {
                     "12PFT" : 0.43,
                     "Canada" : 0.38
+                }
+            },      
+
+        "_": "maxsprd_fwi: max. fire spread rate for the FWI fire module, km/hr",
+            "maxsprd_fwi" : {
+                "NdlEvgTr" : {
+                    "Canada" : 2.3
+                },
+                "NdlDcdTr" : {
+                    "Canada" : 2.3
+                },
+                "CNEvgTr" : {
+                    "Canada" : 3.8
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 2.3
+                },
+                "BdlEvgTr" : {
+                    "Canada" : 0.92
+                },
+                "BdlDCoTr" : {
+                    "Canada" : 0.92
+                },
+                "BdlDDrTr" : {
+                    "Canada" : 0.92
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.92
+                },
+                "CropC3"   : {
+                    "Canada" : 0.00
+                },
+                "CropC4"   : {
+                    "Canada" : 0.00
+                },
+                "GrassC3"  : {
+                    "Canada" : 4.97
+                },
+                "GrassC4"  : {
+                    "Canada" : 4.97
+                }, 
+                "Sedge" : {
+                    "Canada" : 4.97
+                },
+                "BdlEvgSh" : {
+                    "Canada" : 0.92
+                },
+                "BdlDCoSh" : {
+                    "Canada" : 0.92
                 }
             },      
 
@@ -6219,18 +6309,33 @@ the value will not be included for all models unless a value is defined for each
 
             "_": "mossMaxSnow: Maximum snow depth under which moss photosynthesis is allowed to occur (m)",
                 "mossMaxSnow" : {
-                    "Default" : 0.05
+                    "Sphagnum" : {
+                        "Default" : 0.05
+                    },
+                    "Feather" : {
+                        "Default" : 0.05
+                    },                    
                 },
 
             "_": "mossMinTemp: Minimum ground surface temperature under which moss photosynthesis is allowed to occur (deg C)",
                 "mossMinTemp" : {
-                    "Default" : 0.5
+                    "Sphagnum" : {
+                        "Default" : 0.5
+                    },
+                    "Feather" : {
+                        "Default" : 0.5
+                    },   
                 },
 
             "_": "rmlmoss25: Base dark respiration rate of moss umol CO2/m2/s",
             "_": "best estimate is from fig. 6b in Williams and Flanagan (1998) seasonal variation not considered",
                 "rmlmoss25" : {
-                    "Default" : 1.1
+                    "Sphagnum" : {
+                        "Default" : 1.1
+                    },
+                    "Feather" : {
+                        "Default" : 0.5
+                    },   
                 }, 
 
             "_": "tau25m: tau coefficient (rate at 25 Celcius)",
@@ -6304,8 +6409,43 @@ the value will not be included for all models unless a value is defined for each
             "_": "not sensitive, alpha = 0.21 Flanagan's value for sphagnum and pleurozium alpha = 0.3 (Seel et al.,1992) for",
             "_": "T. ruraliformis and d. palustris",
                 "alpha_moss" : {
-                    "Default" : 0.21
+                    "Sphagnum" : {
+                        "Default" : 0.21
+                    },
+                    "Feather" : {
+                        "Default" : 0.30
+                    },   
                 },
+
+            "_": "vcmax_moss: Maximum carboxylation rate for moss at 25 deg C (\f$(mol CO_2 m^{-2} s^{-1}\f$)",
+                "vcmax_moss" : {
+                    "Sphagnum" : {
+                        "Default" : 14.0
+                    },
+                    "Feather" : {
+                        "Default" : 7.0
+                    },                    
+                },      
+
+            "_": "alpha_vcmax_moss: Moss coefficient to relate Vcmax to plant nitrogen content",
+                "alpha_vcmax_moss" : {
+                    "Sphagnum" : {
+                        "Default" : 28.2E-6
+                    },
+                    "Feather" : {
+                        "Default" : 14.1E-6
+                    },                    
+                },  
+
+            "_": "beta_vcmax_moss: Moss coefficient to relate Vcmax to plant nitrogen content",
+                "beta_vcmax_moss" : {
+                    "Sphagnum" : {
+                        "Default" : 23.7E-6
+                    },
+                    "Feather" : {
+                        "Default" : 11.9E-6
+                    },                    
+                }, 
 
         "_": "decp subroutine parameters:-------------------------------------------------------------------",
 
@@ -6319,83 +6459,151 @@ the value will not be included for all models unless a value is defined for each
                     "Default" : 283.0
                 },
 
-            "_": "bsrateltms: heterotrophic respiration base rate for peatlands (yr-1)",
-            "_": "Based upon 0.05 (T.Moore unpubished data) for shrubs 0.2 from Moore and around 0,5 for ctem. TM's values is natural",
-            "_": "condition, CTEM is opt at 15degrees, So TM's values can be scaled up more rates in Aerts 1997, Moore 2007",
-                "bsrateltms" : {
-                    "Default" : 0.20
-                },
-
         "_": "peatland parameters used in other subroutines:-----------------------------------------------------------",
 
             "_": "zolnmoss: natural logarithm of roughness length of moss surface.",
             "_": "Based upon: roughness length as 0.0014 for momentum (Oke 1997, Raddatz et al, 2009)",
                 "zolnmoss" : {
-                    "Default" : -6.57
+                    "Sphagnum" : {
+                        "Default" : -6.57
+                    },
+                    "Feather" : {
+                        "Default" : -6.57
+                    },   
                 },    
 
             "_": "thpmoss: pore volume of moss ($m^3/m^3$)",
             "_": "Based upon: 0.89 Price and Whittington 2010, 98.2 (Sphagnum) and 98.9 (feather) in",
             "_": "O'Donnell et al. 2009; 0.90 in Berlinger et al.2001",
                 "thpmoss" : {
-                    "Default" : 0.98
+                    "Sphagnum" : {
+                        "Default" : 0.98
+                    },
+                    "Feather" : {
+                        "Default" : 0.99
+                    },   
                 },
 
             "_": "thrmoss: Liquid water retention capacity of moss ($m^3/m^3$)",
             "_": "Based upon: Price and Whittington 2010 for upper 5cm moss 0.275/0.6 comparing to 0.39/0.62 in",
             "_": "fibric for the feather moss.For spahgnum moss(O'Donnell et al.2009)",
                 "thrmoss" : {
-                    "Default" : 0.20
+                    "Sphagnum" : {
+                        "Default" : 0.20
+                    },
+                    "Feather" : {
+                        "Default" : 0.30
+                    },   
                 },           
 
             "_": "thmmoss: residual liquid water content after freezing or evaporation of moss ($m^3/m^3$)",
             "_": "Based upon: Price and Whittington 2010",
                 "thmmoss" : {
-                    "Default" : 0.01
+                    "Sphagnum" : {
+                        "Default" : 0.01
+                    },
+                    "Feather" : {
+                        "Default" : 0.01
+                    },   
                 },
 
             "_": "bmoss: Clapp and Hornberger empirical \\\"b\\\" parameter of moss",
             "_": "Based upon: Berlinger et al.2001(they set 4.0 for peat)",
                 "bmoss" : {
-                    "Default" : 2.3
+                    "Sphagnum" : {
+                        "Default" : 2.3
+                    },
+                    "Feather" : {
+                        "Default" : 1.0
+                    },   
                 },               
 
             "_": "psismoss: Soil moisure suction at saturation of moss (m)",
             "_": "Based upon: moss and peat using same values in Berlinger et al. 2001",
                 "psismoss" : {
-                    "Default" : 0.0103
+                    "Sphagnum" : {
+                        "Default" : 0.0103
+                    },
+                    "Feather" : {
+                        "Default" : 0.0103
+                    },   
                 },
             "_": "grksmoss: Saturated hydrualic conductivity of moss (m)",
             "_": "The saturated hydrualic conductivity is much higher in living moss than lower",
             "_": "layer (Price et al. 2008). 1.83E-3 for 5cm moss, their value of 10cm moss is",
             "_": "2.45E-4, similar to fibric here",
                 "grksmoss" : {
-                    "Default" : 1.83E-3
+                    "Sphagnum" : {
+                        "Default" : 1.83E-3
+                    },
+                    "Feather" : {
+                        "Default" : 1.83E-3
+                    },   
                 }, 
 
             "_": "hcpmoss: Volumetric heat capacity of moss ($J m^{-3} K^{-1}$)",
             "_": "same as hcp of peat in Beringer et al. 2001  2016",
                 "hcpmoss" : {
-                    "Default" : 2.50E6
+                    "Sphagnum" : {
+                        "Default" : 2.5E6
+                    },
+                    "Feather" : {
+                        "Default" : 2.5E6
+                    },   
                 },   
 
             "_": "grescoefmoss: Moss growth respiration coefficient",
                 "grescoefmoss" : {
-                    "Default" : 0.15
+                    "Sphagnum" : {
+                        "Default" : 0.15
+                    },
+                    "Feather" : {
+                        "Default" : 0.15
+                    },   
                 },
 
             "_": "rmortmoss: Moss mortality rate constant (year-1)",
             "_": "assumed based on literature (eg. 54g litter/75g biomass in Moore et al,2002)",
                 "rmortmoss" : {
-                    "Default" : 0.7
+                    "Sphagnum" : {
+                        "Default" : 0.7
+                    },
+                    "Feather" : {
+                        "Default" : 0.7
+                    },   
                 },            
 
             "_": "humicfacmoss: Humification ratio of moss litter",
             "_": "higher in mosses than vascular pfts because the decomposibility of moss litter is",
             "_": "lower.It's calibrated over the training sites.",
                 "humicfacmoss" : {
-                    "Default" : 2.0
+                    "Sphagnum" : {
+                        "Default" : 2.0
+                    },
+                    "Feather" : {
+                        "Default" : 1.2
+                    },   
                 },      
+
+            "_": "bsratesc_moss:  Moss-derived soil c respiration rates at 15 C in kg c/kg c.year",
+                "bsratesc_moss" : {
+                    "Sphagnum" : {
+                        "Default" : 0.0
+                    },
+                    "Feather" : {
+                        "Default" : 0.02258
+                    },   
+                },                    
+
+            "_": "bsratelt_moss:  Moss litter respiration rate at 15 c in kg c/kg c.year",
+                "bsratelt_moss" : {
+                    "Sphagnum" : {
+                        "Default" : 0.20
+                    },
+                    "Feather" : {
+                        "Default" : 0.5605
+                    },   
+                },    
 
         "_": "phenology.f parameters: ------------------------------------------------------------------------------------------------------------------",
 
@@ -7956,46 +8164,46 @@ the value will not be included for all models unless a value is defined for each
                 }
             },
 
-        "_": "vmax_peat: max. photosynthetic rate when peatland indicates fen/bog",
-            "vmax_peat" : {
+        "_": "vmax_peat_redu: max. photosynthetic rate reduction when in a peatland (fraction)",
+            "vmax_peat_redu" : {
                 "NdlEvgTr" : {
-                    "12PFT" : 42.0e-06
+                    "12PFT" : 1.0
                 },
                 "NdlDcdTr" : {
-                    "12PFT" : 47.0e-06
+                    "12PFT" : 1.0
                 },
                 "BdlEvgTr" : {
-                    "12PFT" : 35.0e-06
+                    "12PFT" : 1.0
                 },
                 "BdlDCoTr" : {
-                    "12PFT" : 57.0e-06
+                    "12PFT" : 1.0
                 },
                 "BdlDDrTr" : {
-                    "12PFT" : 40.0e-06
+                    "12PFT" : 1.0
                 },
                 "CropC3"   : {
-                    "12PFT" : 55.0e-06
+                    "12PFT" : 1.0
                 },
                 "CropC4"   : {
-                    "12PFT" : 40.0e-06
+                    "12PFT" : 1.0
                 },
                 "GrassC3"  : {
-                    "12PFT" : 55.0e-06
+                    "12PFT" : 1.0
                 },
                 "GrassC4"  : {
-                    "12PFT" : 15.0e-06
+                    "12PFT" : 1.0
                 },
                 "Sedge" : {
-                    "12PFT" : 40.0E-06,
-                    "Canada" : 40.0E-06
+                    "12PFT" : 1.0,
+                    "Canada" : 1.0
                 },
                 "BdlEvgSh" : {
-                    "12PFT" : 60.0E-06,
-                    "Canada" : 60.0E-06
+                    "12PFT" : 1.0,
+                    "Canada" : 1.0
                 },
                 "BdlDCoSh" : {
-                    "12PFT" : 50.0E-06,
-                    "Canada" : 50.0E-06
+                    "12PFT" : 0.833,
+                    "Canada" : 0.833
                 }
             },
 
@@ -8161,14 +8369,14 @@ the value will not be included for all models unless a value is defined for each
             "nTilepres" : {
                 "9PFT" : 0,
                 "12PFT" : 0,
-                "Canada" : 0
+                "Canada" : 4
             },
     
         "_": "percentthreshold: the height cutoff for tiling as a percentage",
             "percentthreshold" : {
                 "9PFT" : 0.0,
                 "12PFT" : 0.0,
-                "Canada" : 0.0
+                "Canada" : 0.16
             }
 
     }
