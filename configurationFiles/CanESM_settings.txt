@@ -1,0 +1,138 @@
+! This file contains settings for CLASSIC in two sections, and is a concatenation of the 
+! standalone CLASSIC "job options" and "run parameters" files.
+!
+! Section 1 (Job Options)
+! =======================
+! Contains settings that define the options and switches used for CanESM/CLASSIC.
+! 
+! *** NB: Since CanESM reads a separate set of input files, all settings related to netCDF I/O have been removed 
+!         with the following exceptions:
+!
+! - The fire related settings "transientPOPD" and "fixedyearPOPD" are used in conjunction with the population density input file.
+! - The nitrogen cycle related settings are used in conjunction with the deposition/fertilizer input files.
+!
+! Note also:
+!
+! - Land use is turned on by default for CanESM and settings to use a transient or fixed year land cover are set elsewhere (i.e. in the canam_settings file).
+! - The settings ZRFH, ZRFM, ZBLD and IPCP are commented out as these are set elsewhere (i.e. CanAM routines surface.F90/sfcproc_land.F90)
+! - The 4-band snow albedo scheme is turned on by default for CanESM, along with black carbon deposition, so related settings have been removed.
+! - By default, the CanESM uses an exponential distribution scalar for saturated hydraulic conductivity (GRKSAT) with the parameters set in Section 2 below. 
+!
+! Section 2 (Parameters)
+! ======================
+! Set parameters that are used by CLASSIC.
+!
+! The classicPFTbasic namelist is not used for CanESM but is retained for information purposes with the settings commented out. 
+
+!===============================================================================================
+! Section 1 (Job Options)
+
+&joboptions
+
+! CTEM (biogeochemistry) switches:
+ ctem_on = .true. ,     ! set this to true for using ctem simulated dynamic lai and canopy mass, else class simulated specified
+                        ! lai and canopy mass are used. with this switch on, all the main ctem subroutines are run.
+    spinfast = 1 ,      ! Set this to a higher number up to 10 to spin up soil carbon pool faster. Set to 1 for final
+                        ! round of spin up and transient runs. Setting to 1 also causes the calling of the balcar subroutine.
+                        ! Balcar checks for conservation of carbon.
+    
+    ! Model tracer 
+        useTracer = 0 ,     ! **NOT OPERATIONAL -> keep useTracer = 0.
+                            ! useTracer = 0, the tracer code is not used. 
+                            ! useTracer = 1 turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the 
+                            !               tracer values in the init_file and the tracerCO2file are set to meaningful values for the experiment being run.                         
+                            ! useTracer = 2 [Not implemented yet] means the tracer is 14C and will then call a 14C decay scheme. 
+                            ! useTracer = 3 [Not implemented yet] means the tracer is 13C and will then call a 13C fractionation scheme. 
+
+    !CH4 switches:
+    
+        doMethane = .true., 
+
+    !Fire switches
+        dofire = .true. ,               ! If true the fire disturbance parameterization is turned on.
+
+            transientPOPD = .false. ,   ! Read in time varying population density or if set to false then use only the year of fixedYearPOPD.
+            fixedYearPOPD = 1850 ,      ! If transientPOPD = .true., this is ignored.
+
+    ! Competition switches:
+        PFTCompetition = .false. ,      ! If true, competition between PFTs for space on a grid cell is implimented
+            inibioclim = .false. ,      ! set this to true if competition between pfts is to be implimented and you have the mean climate values
+                                        ! in the init netcdf file.
+            start_bare = .false.,       ! Set this to true if competition is true, and if you wish to start from bare ground. if this is set to false, the
+                                        ! init netcdf file info will be used to set up the run. NOTE: This still keeps the crop fractions
+                                        ! (while setting all pools to zero)
+
+    ! Nitrogen cycle switches:
+        Ncycle_on = .false. ,  !< set this to true to run all the subroutines associated with nitrogen cycle.
+  
+       ! Fertilizer:
+          fertilizeron = .true. ,
+          transientFER = .false. ,  ! Read in time varying N fertilizer or if set to false then use only the year of fixedYearFER.
+          fixedYearFER = 1850 ,
+       
+       ! Deposition:
+          depositionon = .true. ,
+          transientDEP = .false. ,  ! Read in time varying N deposition or if set to false then use only the year of fixedYearDEP.
+          fixedYearDEP = 1850 ,
+
+! Physics switches:
+
+    IDISP = 0 ,   !  This switch controls the calculation of the vegetation displacement height. In most
+                  !atmospheric models a “terrain-following” coordinate system is used, in which the vegetation
+                  !displacement height is considered to be part of the “terrain”, and is therefore neglected. 
+                  ! For such applications IDISP is set to 0. For studies making use of field data, it should be set to 1.
+    IZREF = 2 ,   !This switch indicates where the bottom of the atmosphere is conceptually located. In
+                  !most atmospheric models the bottom is assumed to lie at the local surface roughness length, 
+                  ! i.e. where the horizontal wind speed is zero; for such simulations IZREF is set to 2. For 
+                  ! all other cases, including sites using field data, it should be set to 1.
+   !ZRFH = 40.0,  ! The reference heights at which the energy variables (air temperature and specific humidity) are provided. When 
+                  ! using field data this is the measurement height. 
+   !ZRFM = 40.0,  ! The reference heights at which the momentum variables (wind speed) are provided. When using field data this is the measurement height. 
+   !ZBLD = 50.0,  ! The atmospheric blending height.  Technically this variable depends on the length scale of the
+                  ! patches of roughness elements on the land surface, but this is difficult to ascertain.  Usually it is assigned a value of 50 m.
+    ISLFD = 0 ,   ! This switch indicates which surface layer flux stability
+                  ! correction and screen-level diagnostic subroutines are to be
+                  ! used. If ISLFD=0, the CCCma stability correction subroutine
+                  ! DRCOEF is used with simple similarity-based screen-level
+                  ! diagnostic calculations. If ISLFD=1, DRCOEF is used for the
+                  ! stability corrections and the RPN subroutine SLDIAG is used
+                  ! for the screen level diagnostic calculations. If ISLFD=2, the
+                  ! RPN stability correction subroutine FLXSURFZ is used with the
+                  ! companion RPN subroutine DIASURFZ for the screen level
+                  ! diagnostics. (When running CLASS coupled to an atmospheric 
+                  ! model with staggered vertical thermodynamic and momentum
+                  ! levels, ISLFD must be set to 2, since FLXSURFZ allows inputs
+                  ! on staggered levels and DRCOEF does not.)
+   !IPCP = 4 ,    ! if ipcp=1, the rainfall-snowfall cutoff is taken to lie at 0 C. if ipcp=2, a linear partitioning of precipitation between
+                  ! rainfall and snowfall is done between 0 C and 2 C. if ipcp=3, rainfall and snowfall are partitioned according to
+                  ! a polynomial curve between 0 C and 6 C.
+    IWF = 0 ,     ! if iwf=0, only overland flow and baseflow are modelled, and the ground surface slope is not modelled. if iwf=n (0<n<4),
+                  ! the watflood calculations of overland flow and interflow are performed; interflow is drawn from the top n soil layers.
+    isnoalb = 1 , ! if isnoalb is set to 0, the original two-band snow albedo algorithms are used. 
+                  ! if it is set to 1, the new four-band routines are used. 
+                  ! At present, the four band algorithm is NOT recommended to be used offline.
+
+ ! Iteration scheme
+    ! ITC, ITCG and ITG are switches to choose the iteration scheme to be used in calculating the canopy or ground surface temperature
+    ! respectively.  if the switch is set to 1, a bisection method is used; if to 2, the newton-raphson method is used. (Note: Recently
+    ! problems have been discovered with the Newton-Raphson scheme, involving instabilities and occasional failure to converge, so 
+    ! currently users are advised not to select this option.)
+
+    ITC = 1 ,   ! Canopy
+    ITCG = 1 ,  ! Ground under canopy
+    ITG = 1 ,   ! Ground
+
+ ! User-supplied values:
+    ! if ipai, ihgt, ialc, ials and ialg are zero, the values of plant area index, vegetation height, canopy albedo, snow albedo
+    ! and soil albedo respectively calculated by class are used. if any of these switches is set to 1, the value of the
+    ! corresponding parameter calculated by class is overridden by a user-supplied input value.
+    IPAI = 0 ,  ! Plant area index
+    IHGT = 0 ,  ! Vegetation height
+    IALC = 0 ,  ! Canopy albedo
+    IALS = 0 ,  ! Snow albedo
+    IALG = 0 ,  ! Soil albedo
+
+ /
+
+! End Section 1
+!===============================================================================================

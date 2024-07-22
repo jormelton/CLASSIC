@@ -9,7 +9,7 @@ A namelist for 9PFT CanESM can also be created although this file has not yet be
 This file currently doesn't work for Canada as several of the parameters within this json do no
 yet have the Canada-specific sub-parameters and values.
 
-The values for the Class per PFT parameters are now organized by their respective CTEM PFT names 
+The values for the CLASS per PFT parameters are now organized by their respective CTEM PFT names 
 (NdlEvgTr, BdlEvgTr, etc) while the CLASS-level PFT parameters are organized by their respective terms
 (NdlTr-CLASS, BdlTr-CLASS). Other multi-value parameters such as those with min and max values now have those values set to 
 param1, param2, etc. All values either have model-specific and/or a default value
@@ -36,6 +36,8 @@ The CLASS-level PFT parameters for each model are as follows:
 CanESM_9PFT: NdlTr, BdlTr, Crops, Grass
 12PFT: NdlTr, BdlTr, Crops, Grass, BdlSh
 Canada: NdlTr, BdlTr, Crops, Grass, BdlSh
+
+CLASSIC can take in two different kinds of moss (Sphagnum, Feather)
 
 The PFT basic parameters are contained in their own section (classicPFTbasic) 
 of the json file whilst the rest of the parameters
@@ -4080,7 +4082,7 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "Feather" : {
                     "Default" : 250.0
-                },
+                }
             },
 
         "_": "Moss min C:N ratios",
@@ -4090,7 +4092,7 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "Feather" : {
                     "Default" : 250.0
-                },
+                }
             },
 
         "_": "alpha_vcmax: coefficient to relate Vcmax to leaf nitrogen content",
@@ -4430,7 +4432,7 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "Feather" : {
                     "Default" : 0.02
-                },                
+                }                
             }, 
 
         "_": "k_redcoeff_vcmax: parameter describing reduction of V_cmax",        
@@ -6314,7 +6316,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 0.05
-                    },                    
+                    }                    
                 },
 
             "_": "mossMinTemp: Minimum ground surface temperature under which moss photosynthesis is allowed to occur (deg C)",
@@ -6324,7 +6326,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 0.5
-                    },   
+                    }  
                 },
 
             "_": "rmlmoss25: Base dark respiration rate of moss umol CO2/m2/s",
@@ -6335,7 +6337,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 0.5
-                    },   
+                    }   
                 }, 
 
             "_": "tau25m: tau coefficient (rate at 25 Celcius)",
@@ -6414,7 +6416,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 0.30
-                    },   
+                    }  
                 },
 
             "_": "vcmax_moss: Maximum carboxylation rate for moss at 25 deg C (\f$(mol CO_2 m^{-2} s^{-1}\f$)",
@@ -6424,7 +6426,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 7.0
-                    },                    
+                    }                    
                 },      
 
             "_": "alpha_vcmax_moss: Moss coefficient to relate Vcmax to plant nitrogen content",
@@ -6434,7 +6436,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 14.1E-6
-                    },                    
+                    }                    
                 },  
 
             "_": "beta_vcmax_moss: Moss coefficient to relate Vcmax to plant nitrogen content",
@@ -6444,7 +6446,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 11.9E-6
-                    },                    
+                    }                    
                 }, 
 
         "_": "decp subroutine parameters:-------------------------------------------------------------------",
@@ -6469,7 +6471,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : -6.57
-                    },   
+                    }   
                 },    
 
             "_": "thpmoss: pore volume of moss ($m^3/m^3$)",
@@ -6481,7 +6483,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 0.99
-                    },   
+                    }   
                 },
 
             "_": "thrmoss: Liquid water retention capacity of moss ($m^3/m^3$)",
@@ -6493,7 +6495,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 0.30
-                    },   
+                    }   
                 },           
 
             "_": "thmmoss: residual liquid water content after freezing or evaporation of moss ($m^3/m^3$)",
@@ -6504,7 +6506,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 0.01
-                    },   
+                    }   
                 },
 
             "_": "bmoss: Clapp and Hornberger empirical \\\"b\\\" parameter of moss",
@@ -6515,7 +6517,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 1.0
-                    },   
+                    }   
                 },               
 
             "_": "psismoss: Soil moisure suction at saturation of moss (m)",
@@ -6526,7 +6528,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 0.0103
-                    },   
+                    }   
                 },
             "_": "grksmoss: Saturated hydrualic conductivity of moss (m)",
             "_": "The saturated hydrualic conductivity is much higher in living moss than lower",
@@ -6538,7 +6540,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 1.83E-3
-                    },   
+                    }   
                 }, 
 
             "_": "hcpmoss: Volumetric heat capacity of moss ($J m^{-3} K^{-1}$)",
@@ -6549,7 +6551,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 2.5E6
-                    },   
+                    }   
                 },   
 
             "_": "grescoefmoss: Moss growth respiration coefficient",
@@ -6559,7 +6561,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 0.15
-                    },   
+                    }   
                 },
 
             "_": "rmortmoss: Moss mortality rate constant (year-1)",
@@ -6570,7 +6572,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 0.7
-                    },   
+                    }   
                 },            
 
             "_": "humicfacmoss: Humification ratio of moss litter",
@@ -6582,7 +6584,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 1.2
-                    },   
+                    }   
                 },      
 
             "_": "bsratesc_moss:  Moss-derived soil c respiration rates at 15 C in kg c/kg c.year",
@@ -6592,7 +6594,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 0.02258
-                    },   
+                    }   
                 },                    
 
             "_": "bsratelt_moss:  Moss litter respiration rate at 15 c in kg c/kg c.year",
@@ -6602,7 +6604,7 @@ the value will not be included for all models unless a value is defined for each
                     },
                     "Feather" : {
                         "Default" : 0.5605
-                    },   
+                    }   
                 },    
 
         "_": "phenology.f parameters: ------------------------------------------------------------------------------------------------------------------",

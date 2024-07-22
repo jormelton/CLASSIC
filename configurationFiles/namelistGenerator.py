@@ -8,10 +8,11 @@ import argparse
 # The four positional arguments (three for non-CanESM models) are the ones that are added 
 # as arguments when this script is called so that the desired namelist is outputted
 parser = argparse.ArgumentParser()
-parser.add_argument("json_path", nargs='?', help="The path to the json file from which the relevant data and parameters will be copied into the outputted namelist. If no path is given, a default is used")
-parser.add_argument("namelist_path", nargs='?', help="The path where the outputted namelist will be located. If no path is given, a default is used")
+parser.add_argument("json_path", nargs='?', help="The path to the json file from which the relevant data and parameters will \n"
+                    "be copied into the outputted namelist. If no path is given, a default is used")
+parser.add_argument("namelist_path", nargs='?', help="The path where the outputted namelist will be located. If no path is given, it will be placed in the present directory")
 parser.add_argument("model", nargs='?',help="The model that the user would like the namelist to be confirgured to. Current options are 9PFT, 12PFT, Canada, CanESM_9PFT. Not inputting one of the aformentioned options will result in the namelist being configured to the default model (9PFT)")
-parser.add_argument("section_1_settings", nargs='?', help="Section 1 settings file path that is only used in CanESM namelists. If no argument is provided for a CanESM namelist, a default is used. For non-CanESM models, this argument can be left blank since the file is never used even when provided as an argument")
+parser.add_argument("section_1_settings", nargs='?', help="Section 1 settings file path that is only used in CanESM namelists. If no argument is provided for a CanESM namelist, it tries the directory of this script. For non-CanESM models, this argument can be left blank since the file is never used even when provided as an argument")
 
 args = parser.parse_args()
 
@@ -36,6 +37,7 @@ CanESM_run = False
 class_pft_index = 'NdlTr-CLASS'
 ctem_pft_index = 'NdlEvgTr'
 param_index = 'Param1'
+moss_index = 'Sphagnum'
 
 # Detecting any file paths have been given as arguments in the call to this script. If so, the first
 # path must be to the json file (input) and the second must be to the namelist file (output) and the third
@@ -73,7 +75,7 @@ try:
                 try:
                     CanESM_section1_settings = sys.argv[4]
                 except IndexError:
-                    CanESM_section1_settings = '/space/hall5/sitestore/eccc/crd/ccrp/users/bip001/NML_testing/CanESM_settings.txt'
+                    CanESM_section1_settings = 'CanESM_settings.txt'
             else:
                 use_9PFT = True
                 model = '9PFT'
@@ -81,12 +83,12 @@ try:
             use_9PFT = True
     except IndexError:
         # The default paths for namelist paths used if the user only provides the path to the json
-        namelist_path = '/space/hall5/sitestore/eccc/crd/ccrp/users/bip001/NML_testing/test.nml' 
+        namelist_path = 'run_parameters.nml' 
         use_9PFT = True  
 except IndexError:
     # The default paths for the json and namelist paths used if the user does not provide any arguments
-    json_path = '/space/hall5/sitestore/eccc/crd/ccrp/users/bip001/NML_testing/model_parameters.json'
-    namelist_path = '/space/hall5/sitestore/eccc/crd/ccrp/users/bip001/NML_testing/test.nml'
+    json_path = 'model_parameters.json'
+    namelist_path = 'run_parameters.nml'
     use_9PFT = True
 
 #Setting the key for default values in the json
@@ -192,6 +194,9 @@ if not CanESM_run:
 # sub_parameter is not invoked for the sections of code involving the four parameters located within
 # the section level nor for parameters which have no sub-parameters
 
+# ========================
+# SPECIAL CASES: 
+#
 # first level = starting_level
 # second level = section
 # third level = parameter
@@ -246,7 +251,9 @@ for section in starting_level:
     except TypeError:
         pass
         
-    
+# ========================
+# CLASS PFTs
+#     
 # first level = starting_level
 # second level = section
 # third level = parameter
@@ -312,6 +319,76 @@ for section in starting_level:
     except TypeError:
         pass
 
+# ========================
+# MOSSES:
+# first level = starting_level
+# second level = section
+# third level = parameter
+# fourth level = sub_parameter
+for section in starting_level:
+    try:
+        # The array to which the values of a parameter will be stored in. Once all relevant
+        # values have been added, the array is added to the namelist
+        new_data_array = []
+        for parameter in starting_level[section]:
+            try:
+                # Checking to see if section has the CLASS level pfts as sub-parameters
+                starting_level[section][moss_index]
+                # The code attempts to find a value specifically for the model selected by the user. If one exists,
+                # then that value is added to the namelist. If there is none, then the code looks to see if 
+                # there is a default value. If one exists, then that value is added to the namelist. 
+                # If there is no default value, the code moves on to the next parameter.
+                try:
+                    new_data_array.append(starting_level[section][parameter][model])
+                except KeyError:
+                    try:
+                        new_data_array.append(starting_level[section][parameter][default_model]) 
+                    except KeyError:
+                        continue
+            except KeyError:
+                try:
+                    # Checking to see if parameter has the CLASS level pfts as sub-parameters
+                    starting_level[section][parameter][moss_index]
+                    for sub_parameter in starting_level[section][parameter]:
+                        # The code attempts to find a value specifically for the model selected by the user. If one exists,
+                        # then that value is added to the namelist. If there is none, then the code looks to see if 
+                        # there is a default value. If one exists, then that value is added to the namelist. 
+                        # If there is no default value, the code moves on to the next sub_parameter.
+                        try:
+                            new_data_array.append(starting_level[section][parameter][sub_parameter][model])
+                        except KeyError:
+                            try:
+                                new_data_array.append(starting_level[section][parameter][sub_parameter][default_model]) 
+                            except KeyError:
+                                continue
+                        # This except block is to handle comment variables which are excluded from the namelist
+                        except TypeError:
+                            continue
+                    # Add new_data_array to the namelist if it is not empty, this condition is to ensure
+                    # there is at least one value that is relevant to the user-selected model
+                    # Parameter is named as the key since it is the relevent variable in the namelist
+                    # and it also ensure no other unecessary sections are leaked into the namelist
+                    if len(new_data_array) > 0:
+                        new_starting_level[parameter] = new_data_array
+                        # new_data_array is emptied after it is added to the namelist
+                        # to prevent the data from being added to another parameter 
+                        new_data_array = []    
+                except (TypeError, KeyError) as e:
+                    pass
+            except TypeError:
+                pass
+        # Add new_data_array to the namelist if it is not empty, this condition is to ensure
+        # there is at least one value that is relevant to the user-selected model
+        # Section is named as the key since it is the relevent variable in the namelist
+        # and it also ensure no other unecessary sections are leaked into the namelist
+        if len(new_data_array) > 0:
+            new_starting_level[section] = new_data_array  
+    except TypeError:
+        pass
+
+# ========================
+# CTEM PFTs
+#
 # first level = starting_level
 # second level = section
 # third level = parameter
@@ -426,6 +503,9 @@ for section in starting_level:
     except TypeError as e:
         pass
 
+# ========================
+# GENERIC/SIMPLE PARAMS:
+#
 # first level = starting_level
 # second level = section
 # third level = parameter
