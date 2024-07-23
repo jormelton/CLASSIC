@@ -4,6 +4,13 @@
 
 FLUXNET sites present an excellent source of observation-based data to evaluate CLASSIC. Ideally evaluation occurs at numerous sites to moderate the impact of site-level characteristics that can make it difficult for the model to reproduce observations. To facilitate this CLASSIC has a benchmarking suite that drives the model with the meteorological observations from the site and then evaluates the model outputs with the tower estimates. Over time the number of site is expected to increase and also to be refined. This suite has the advantage of each site being explicitly setup to try and best emulate conditions at each site and the model is driven with tower-observed meteorology.
 
+# Collections
+
+There are three main folders here:
+1. FLUXNETsites_12PFT - this contains sites that are undisturbed and globally distributed. It is set up to use the 12 PFT model version (includes shrubs and sedges)
+2. FLUXNETsites_CanadaPFT - contains Canadian sites set up to use the Canada PFTs. Some sites are harvested/disturbed so care should be taken to treat these sites appropriately.
+3. FLUXNETsites_in_progress - sites not fully set up. Either avoid use or get properly setup along with observations.
+
 ## Suggested workflow
 
 We use git to keep track of the model initialization files for each site to ensure we are able to match model input files to the code version. It is also important to keep track of changes in the model initialization files that may impact model results so these changes are not attributed, incorrectly, to changes in the model code. 
