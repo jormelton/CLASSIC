@@ -462,7 +462,10 @@ contains
         snwct(i) = 0
       end if
 
+      !< This counter tracks snow free days. As in Turner and Lawson 1978 Weather in the Canadian forest fire danger rating system.
+      !< A user guide to national standards and practices FWI is updated after three snow free days.
       if (snwct(i) > 3) then
+        !< FWI is calculated using et values from the hottest point in the day as in Turner and Lawson 1978
         call fwicalculation(NoonTempc(i),NoonWindtot(i),NoonPrecip(i),NoonRhum(i), & !in
                     isi(i), bui(i), fwi(i), & !out
                     ffmc(i), dmc(i), dc(i), IMONTH) !inout
@@ -1546,7 +1549,15 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
 
   end subroutine burntobare
 
-  !< test suproutines for FWI calculatison S.R.C.
+  !< Subroutines for FWI calculations based upon Wang, Y.; Anderson, K.R.; Suddaby, R.M. 2015. "Updated source 
+  !< code for calculating fire danger indices in the Canadian Forest Fire Weather Index System"
+  !< and verified against table 7 therein. More backgound is provided in Van Wagner 1987 
+  !< "Development and structure of the Canadian Forest Fire Weather Index System".
+  !< As well as the original source code and equations in Van Wagner and Pickett 1985
+  !< "Equations and Fortran Program for the Canadian Forest Fire Weather Index System"
+  !< FWI required the previous ISI, BUI, FWI, FFMC, DMC, and DC as well as
+  !< max daily temperature (C), relative humidity (%), wind speed (km/h),
+  !< rainfall over the last 24 hours (mm), and information about what month it is.
   subroutine fwicalculation(NoonTempc,NoonWindtot,NoonPrecip,NoonRhum, & !in
                             isi, bui, fwi, & !out
                             ffmc, dmc, dc, IMONTH) !inout
@@ -1571,7 +1582,7 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
     if (dc <= 0.0 ) dc = 0.01
     call ISIcalc(ffmc,NoonWindtot,isi) !!! calcualte ISI
     if (isi <= 0.0 ) isi = 0.01
-    call BUIcalc(dmc,dc,bui) !!! calculate BLL
+    call BUIcalc(dmc,dc,bui) !!! calculate BUI
     if (BUI <= 0.0 ) BUI = 0.01
     call FWIcalc(isi,bui,fwi) !!! calculate FWI
     if (fwi <= 0.0 ) fwi = 0.01
@@ -1579,47 +1590,48 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
     return
   end subroutine
 
-  ! Subroutine FFMC calculation
+  ! Calculate the fine fuel moisture code FFMC Van Wagner and Pickett 1985 pg 5
   subroutine FFMCcalc(T,H,W,Ro,Fo,ffmc)
   implicit none
     real, intent(in) :: T,H,W,Ro,Fo
     real, intent(out) :: ffmc
     real :: Mo,Rf,Ed,Ew,M,Kl,Kw,K,Pr,Ra,Re,B,Mr,V,Rd,Dr,Qo,ko,Kd
 
-    Mo = (147.2*(101.0 - Fo))/(59.5 + Fo)
+    Mo = (147.2*(101.0 - Fo))/(59.5 + Fo) !Van Wagner and Pickett 1985 eqn 1
     if (Ro > 0.5) then
-      rf = Ro - 0.5
+      rf = Ro - 0.5 !Van Wagner and Pickett 1985 eqn 2
       if(Mo <= 150.0) then
-        Mr = Mo+42.5*Rf*exp(-100.0/(251.0-Mo))*(1.0 - exp(-6.93/Rf))
+        Mr = Mo+42.5*Rf*exp(-100.0/(251.0-Mo))*(1.0 - exp(-6.93/Rf)) !Van Wagner and Pickett 1985 eqn 3a
       else
-        Mr = (Mo+42.5*Rf*exp(-100.0/(251.0-Mo))*(1.0 - exp(-6.93/Rf))) + (.0015*(Mo - 150.0)**2)*sqrt(Rf)
+        Mr = (Mo+42.5*Rf*exp(-100.0/(251.0-Mo))*(1.0 - exp(-6.93/Rf))) + (.0015*(Mo - 150.0)**2)*sqrt(Rf) !Van Wagner and Pickett 1985 eqn 3b
       endif
       if (Mr > 250.0) Mr = 250.0
       Mo = Mr
     endif
-    Ed =.942*(H**.679) + (11.0*exp((H-100.0)/10.0))+0.18*(21.1-T) * (1.0 - 1.0/exp(.1150 * H)) !!!!!!!!!!!!!!!!!!!!!here
+    Ed =.942*(H**.679) + (11.0*exp((H-100.0)/10.0))+0.18*(21.1-T) * (1.0 - 1.0/exp(.1150 * H)) !Van Wagner and Pickett 1985 eqn 4
     
     if(Mo > Ed) then
-      Ko = .424*(1.0-(H/100.0)**1.7)+(.0694*sqrt(W))*(1.0- (H/100.0)**8)
-      Kd = Ko * (.581*exp(.0365*T))
-      M = Ed + (mo-ed)/10.0 ** Kd
+      Ko = .424*(1.0-(H/100.0)**1.7)+(.0694*sqrt(W))*(1.0- (H/100.0)**8) !Van Wagner and Pickett 1985 eqn 6a
+      Kd = Ko * (.581*exp(.0365*T)) !Van Wagner and Pickett 1985 eqn 6b
+      M = Ed + (mo-ed)/10.0 ** Kd !Van Wagner and Pickett 1985 eqn 8
     else
-      Ew = .618*(H**.753) + (10.0*exp((H-100.0)/10.0)) + .18*(21.1-T) * (1.0 - 1.0/exp(.115 * H)) !!!!!!!!!!!!!!!!!!!!!!!!here
+      Ew = .618*(H**.753) + (10.0*exp((H-100.0)/10.0)) + .18*(21.1-T) * (1.0 - 1.0/exp(.115 * H)) !Van Wagner and Pickett 1985 eqn 5
       if(Mo < Ew) then
-        Kl = .424*(1.0-((100.0 - H)/100.0)**1.7) + (.0694*sqrt(W)) * (1.0 - ((100.0 - H)/100.0)**8)
-        Kw = Kl * (.581 * exp(.0365 * T))
-        M = Ew - (Ew - Mo)/10.0**Kw
+        Kl = .424*(1.0-((100.0 - H)/100.0)**1.7) + (.0694*sqrt(W)) * (1.0 - ((100.0 - H)/100.0)**8) !Van Wagner and Pickett 1985 eqn 7a
+        Kw = Kl * (.581 * exp(.0365 * T)) !Van Wagner and Pickett 1985 eqn 7b
+        M = Ew - (Ew - Mo)/10.0**Kw !Van Wagner and Pickett 1985 eqn 9
       else
         M = Mo
       endif
     endif
-    ffmc = (59.5 * (250.0 - m)) / (147.2 + m)
+    ffmc = (59.5 * (250.0 - m)) / (147.2 + m) !Van Wagner and Pickett 1985 eqn 10
     if (ffmc > 101.0) ffmc = 101.0
     if (ffmc <= 0.0) ffmc = 0.0
 
     return
   end subroutine
 
+  ! Calculate the duff moisture code DMC  Van Wagner and Pickett 1985 pg 6
   subroutine DMCcalc(T, H, Ro, Po, I, dmc)
   implicit none
     integer, intent(in) :: I
@@ -1631,30 +1643,30 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
     if(Ro <= 1.5) then
       Pr = Po
     else
-      Re = 0.92*Ro - 1.27
-      Mo = 20.0 + 280.0/exp(0.023*Po)
+      Re = 0.92*Ro - 1.27 !Van Wagner and Pickett 1985 eqn 11
+      Mo = 20.0 + 280.0/exp(0.023*Po) !Van Wagner and Pickett 1985 eqn 12
       if(Po <= 33.0) then
-        B = 100.0 /(0.5 + 0.3*Po)
+        B = 100.0 /(0.5 + 0.3*Po) !Van Wagner and Pickett 1985 eqn 13a
       else
-        B = 6.2 * log(Po) - 17.2
-        if(Po-65.0 <= 0.0) B = 14.0 - 1.3*log(Po)
+        B = 6.2 * log(Po) - 17.2 !Van Wagner and Pickett 1985 eqn 13c
+        if(Po-65.0 <= 0.0) B = 14.0 - 1.3*log(Po) !Van Wagner and Pickett 1985 eqn 13b
       endif
-      Mr = Mo + (1000.0*Re) / (48.77+B*Re)
-      Pr = 43.43 * (5.6348 - log(Mr-20.0))
+      Mr = Mo + (1000.0*Re) / (48.77+B*Re) !Van Wagner and Pickett 1985 eqn 14
+      Pr = 43.43 * (5.6348 - log(Mr-20.0)) !Van Wagner and Pickett 1985 eqn 15
     endif
     if(T >= -1.1) then
-      K = 1.894*(T+1.1) * (100.0-H) * (El(I+1)*0.0001)
+      K = 1.894*(T+1.1) * (100.0-H) * (El(I+1)*0.0001) !Van Wagner and Pickett 1985 eqn 16/17
     else
       K = 0.0
     endif
     if(Pr < 0.0) Pr = 0.0
-    dmc = Pr + K
+    dmc = Pr + K !Van Wagner and Pickett 1985 eqn 17
     if(dmc <= 0.0) dmc = 0.0
 
   return
   end subroutine
 
-  ! Subroutine DC calculation
+  ! Calculate the drought code DC  Van Wagner and Pickett 1985 pg 6/7
   subroutine DCcalc (T, Ro, D0, I, dc)
     implicit none
     real, intent(in) :: T, Ro
@@ -1665,10 +1677,10 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
     real :: Fl(12) = (/-1.6,-1.6,-1.6,0.9,3.8,5.8,6.4,5.0,2.4,0.4,-1.6,-1.6/)
     
     if (Ro > 2.8) then
-      Rd = 0.83*Ro - 1.27
-      Qo = 800.0 * exp(-D0/400.0)
-      Qr = Qo + 3.937*Rd
-      Dr = 400.0*log(800.0/Qr)
+      Rd = 0.83*Ro - 1.27 !Van Wagner and Pickett 1985 eqn 18
+      Qo = 800.0 * exp(-D0/400.0) !Van Wagner and Pickett 1985 eqn 19
+      Qr = Qo + 3.937*Rd !Van Wagner and Pickett 1985 eqn 20
+      Dr = 400.0*log(800.0/Qr) !Van Wagner and Pickett 1985 eqn 21
       if(Dr > 0.0) then
         D0 = Dr
       else
@@ -1678,39 +1690,39 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
     if(T < -2.8) then
       V = Fl(I+1)
     else
-      V = (0.36*(T+2.8) + Fl(I+1))
+      V = (0.36*(T+2.8) + Fl(I+1)) !Van Wagner and Pickett 1985 eqn 22
     endif
     if (V <= 0.0) V = 0.0
-    dc = D0 + 0.5*V
+    dc = D0 + 0.5*V !Van Wagner and Pickett 1985 eqn 23
 
     return
   end subroutine
 
-  ! Subroutine for ISI
+  ! Calculate the initial spread index ISI Van Wagner and Pickett 1985 pg 7/8
   subroutine ISICalc(F,W, isi)
     implicit none
     real,intent(in) :: F, W
     real,intent(out):: isi
     real :: Mo,Rf,Ed,Ew,M,Kl,Kw,K,Pr,Ra,Re,B,Mr,V,Rd,Dr,Qo,Fw,Ff
 
-    Mo = (147.2*(101.0-F)) / (59.5+F)
-    Fw = exp(0.05039*W)
-    Ff = 91.9*exp(-0.1386*Mo) * (1.0+(Mo**5.31)/4.93e7)
-    isi = 0.208 * Fw * Ff
+    Mo = (147.2*(101.0-F)) / (59.5+F) !Van Wagner and Pickett 1985 eqn 1
+    Fw = exp(0.05039*W) !Van Wagner and Pickett 1985 eqn 24
+    Ff = 91.9*exp(-0.1386*Mo) * (1.0+(Mo**5.31)/4.93e7) !Van Wagner and Pickett 1985 eqn 25
+    isi = 0.208 * Fw * Ff !Van Wagner and Pickett 1985 eqn 26
 
     return
   end subroutine
 
-  ! Subroutine for BUI
+  ! Calculate the buildup index BUI Van Wagner and Pickett 1985 pg 7/8
   subroutine BUICalc(P,D,bui)
     implicit none
     real, intent(in) :: P,D
     real, intent(out):: bui
 
     if (P <= 0.4*D) then
-      bui = (0.8*P*D) / (P+0.4*D)
+      bui = (0.8*P*D) / (P+0.4*D) !Van Wagner and Pickett 1985 eqn 27a
     else
-      bui = P-(1.0-0.8*D/(P+0.4*D))*(0.92+(0.0114*P)**1.7)
+      bui = P-(1.0-0.8*D/(P+0.4*D))*(0.92+(0.0114*P)**1.7) !Van Wagner and Pickett 1985 eqn 27b
     endif
 
     if (bui<0.0) bui = 0.0
@@ -1718,7 +1730,7 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
     return
   end subroutine
 
-  ! Subroutine for FWI
+  ! Calculate the fire weather index FWI Van Wagner and Pickett 1985 pg 7/8
   subroutine FWICalc(R,U,fwi)
     implicit none
     real, intent(in) :: R,U
@@ -1726,15 +1738,15 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
     real :: Mo,Rf,Ed,Ew,M,Kl,Kw,K,Pr,Ra,Re,B,Mr,V,Rd,Dr,Qo,Fd
 
     if (U <= 80.0) then
-      Fd = 0.626*U**0.809 + 2.0
+      Fd = 0.626*U**0.809 + 2.0 !Van Wagner and Pickett 1985 eqn 28a
     else
-      Fd = 1000.0/(25.0+108.64*exp(-0.023*U))
+      Fd = 1000.0/(25.0+108.64*exp(-0.023*U)) !Van Wagner and Pickett 1985 eqn 28b
     endif
-    B = 0.1*R*Fd
+    B = 0.1*R*Fd !Van Wagner and Pickett 1985 eqn 29
     if(B > 1.0) then
-      fwi = exp(2.72*(0.434*log(B))**0.647)
+      fwi = exp(2.72*(0.434*log(B))**0.647) !Van Wagner and Pickett 1985 eqn 30
     else
-      fwi = B
+      fwi = B !Van Wagner and Pickett 1985 eqn 30b
     endif
 
     return
