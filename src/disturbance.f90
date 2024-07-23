@@ -20,7 +20,7 @@ contains
                  vwind, lightng, fcancmx, isand, & ! In
                  rmatctem, ilg, il1, il2, sort, & ! In
                  grclarea, thice, popdin, lucemcom, lucemcomn, & ! In
-                 dofire, currlat, iday, fsnow, prsfireareagat, prescribedFire, & ! In
+                 dofire, fireSubmodule, currlat, iday, fsnow, prsfireareagat, prescribedFire, & ! In
                  stemmass, stemmass_ns, stemmass_s, & ! In/Out
                  rootmass, rootmass_ns, rootmass_s, & ! In/Out
                  gleafmas, gleafmas_ns, gleafmas_s, & ! In/Out
@@ -89,7 +89,7 @@ contains
     use classicParams, only : ignd, icc, ican, zero, kk, pi, c2dom, crop, &
                               iccp2, standreplace, tolrance, bmasthrs_fire, &
                               lwrlthrs, hgrlthrs, parmlght, parblght, reparea, popdthrshld, &
-                              f0, maxsprd, fwiFire, frco2glf, frco2blf, &
+                              f0, maxsprd, frco2glf, frco2blf, &
                               frltrglf, frltrblf, frco2stm, frltrstm, frco2rt, frltrrt, &
                               frltrbrn, emif_co2, emif_co, emif_ch4, emif_nmhc, emif_h2, &
                               emif_nox, emif_n2o, emif_nh3, emif_pm25, emif_tpm, emif_tc, emif_oc, emif_bc, &
@@ -106,6 +106,10 @@ contains
     integer, intent(in) :: sort(icc) !< index for correspondence between 9 pfts and size 12 of parameters vectors
     integer, intent(in) :: iday
     logical, intent(in) :: dofire !< boolean, if true allow fire, if false no fire
+    character(10), intent(in) :: fireSubmodule !< This selects the fire submodule. The options here are:
+                                      !! 'Default' - this is the present global fire model (e.g. Arora and Melton 2018 Nat. Commm.)
+                                      !! 'FWI' - Canada-specific fire weather index based fire model. Presently NOT set up for global
+                                      !! runs.
     character(6), intent(in) :: useTracer !< character: Switch for use of a model tracer. If useTracer is 'None' then the
                                       !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
                                       !! pools and fluxes. The simple tracer then requires that the tracer values in
@@ -454,7 +458,7 @@ contains
   end do ! loop 82
 
   !> do FWI calculations if fwiFire is being used
-  if(fwiFire) then
+  if(fireSubmodule == 'FWI') then
     do i = il1,il2
       if (fsnow(i) == 0.) then
         snwct(i) = snwct(i) + 1
@@ -593,7 +597,7 @@ contains
       duffterm_veg = 1.0 - tanh((1.75 * betadrgt(i,1)/extnmois_duff) ** 2)
 
       if (fcancmx(i,j) > zero) then
-        if(fwiFire) then
+        if(fireSubmodule == 'FWI') then
           !> FWI mterm per PFT
           select case (ctempfts(j))
           case ('NdlEvgTr','NdlDcdTr','INEvgTr', 'CNEvgTr','BdlEvgTr','BdlDCoTr','BdlDDrTr','GrassC3','GrassC4 ','Sedge','BdlEvgSh','BdlDCoSh') !All Trees
@@ -732,7 +736,7 @@ contains
 
         !> fire spread rate per PFT
         n = sort(j)
-        if(fwiFire) then
+        if(fireSubmodule == 'FWI') then
           !> FWI based spread rates are calculated per PFT
           select case (ctempfts(j))
           case ('NdlEvgTr','NdlDcdTr','INEvgTr', 'CNEvgTr') ! Needleaf Trees
@@ -783,7 +787,7 @@ contains
         arbn1day_veg(i,j) = (pi * 24.0 * 24.0 * sprdrate_veg(i,j) ** 2.0)/(4.0 * lbratio(i)) * (1.0 + 1.0 / hbratio(i)) ** 2.0
 
         !> fire extinguishing probability as a function of grid-cell averaged population density
-        if(fwiFire) then
+        if(fireSubmodule == 'FWI') then
           !> canada specific supression function
           v_in = (log(-(log(1-exp(-pi))/pi)))/(log(0.001/0.1))
           extnprob(i) = max(0.0,1.0 - exp(-pi * (popdin(i) / 0.1) ** v_in))

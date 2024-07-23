@@ -141,6 +141,7 @@ contains
     integer, pointer :: fixedYearPOPD
     logical, pointer :: dofire
     logical, pointer :: iniFWI
+    character(:), pointer :: fireSubmodule
     integer, pointer :: fixedYearLGHT
     logical, pointer :: transientLGHT
     character(:), pointer :: LGHTFile
@@ -280,6 +281,7 @@ contains
         inibioclim, &
         start_bare, &
         dofire, &
+        fireSubmodule, &
         iniFWI, &
         transientLGHT, &
         fixedYearLGHT, &
@@ -376,6 +378,7 @@ contains
     transientCO2    => c_switch%transientCO2
     CO2File         => c_switch%CO2File
     iniFWI          => c_switch%iniFWI
+    fireSubmodule   => c_switch%fireSubmodule
     co2timeAdjust   => c_switch%co2timeAdjust
     fixedYearCO2    => c_switch%fixedYearCO2
     doPeatoutputs   => c_switch%doPeatoutputs

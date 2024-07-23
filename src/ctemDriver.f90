@@ -29,7 +29,7 @@ contains
                    THFC, THLW, thliq, thice, & ! In
                    peatlandType, mossPresent, anmoss, gppmoss, & ! In
                    wtable, maxAnnualActLyr, & ! In
-                   PFTCompetition, dofire, lnduseon, inibioclim, & ! In
+                   PFTCompetition, dofire, fireSubmodule, lnduseon, inibioclim, & ! In
                    leapnow, useTracer, tracerCO2, useStaticPeatDep, & ! In
                    pfcancmx, nfcancmx, & ! In/Out
                    Ncycle_on, CFLUX_GA, soilpH, & ! In
@@ -156,6 +156,10 @@ contains
     logical, intent(in) :: Ncycle_on                        !< logical switch to run the nitrogen cycle subroutines or not.
     logical, intent(in) :: PFTCompetition                   !< logical boolean telling if competition between pfts is on or not
     logical, intent(in) :: dofire                           !< boolean, if true allow fire, if false no fire.
+    character(10), intent(in) :: fireSubmodule !< This selects the fire submodule. The options here are:
+                                                            !! 'Default' - this is the present global fire model (e.g. Arora and Melton 2018 Nat. Commm.)
+                                                            !! 'FWI' - Canada-specific fire weather index based fire model. Presently NOT set up for global
+                                                            !! runs.
     logical, intent(in) :: leapnow                          !< true if this year is a leap year. Only used if the switch 'leap' is true.
     logical, intent(in) :: doMethane                        !< true if you wish to do the methane calculations.
     integer, intent(in) :: iday                             !< day of year
@@ -1078,7 +1082,7 @@ contains
                       vwind, lightng, fcancmx, isand, & ! In
                       rmatctem, ilg, il1, il2, sort, & ! In
                       grclarea, thice, popdin, lucemcom, lucemcomn, & ! In
-                      dofire, currlat, iday, fsnow, prsfireareagat, prescribedFire, & ! In
+                      dofire, fireSubmodule, currlat, iday, fsnow, prsfireareagat, prescribedFire, & ! In
                       stemmass, stemmass_ns, stemmass_s, & ! In/Out
                       rootmass, rootmass_ns, rootmass_s, & ! In/Out
                       gleafmas, gleafmas_ns, gleafmas_s, & ! In/Out

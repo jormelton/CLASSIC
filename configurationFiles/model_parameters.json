@@ -22,7 +22,8 @@ For 12PFT specific values, the key name is '12PFT'.
 For Canada specific values, the key name is 'Canada'
 For 9PFT CanESM specific values, the key names is 'CanESM_9PFT'
 
-The Class per PFT parameters for each model are as follows:
+The Class per PFT parameters for each model are as follows (**DO NOT CHANGE THE ORDER IN THE JSON - 
+THIS IS SET TO REPLICATE THE ORDER EXPECTED BY CLASSIC!**):
 9PFT: NdlEvgTr, NdlDcdTr, BdlEvgTr, BdlDCoTr, BdlDDrTr, CropC3, CropC4, GrassC3, GrassC4
 CanESM_9PFT: NdlEvgTr, NdlDcdTr, BdlEvgTr, BdlDCoTr, BdlDDrTr, CropC3, CropC4, GrassC3, GrassC4
 12PFT: NdlEvgTr, NdlDcdTr, BdlEvgTr, BdlDCoTr, BdlDDrTr, CropC3, CropC4, GrassC3, GrassC4, Sedge, BdlEvgSh, BdlDCoSh

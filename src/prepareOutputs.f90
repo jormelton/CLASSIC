@@ -3200,7 +3200,7 @@ contains
     use classStateVars, only : class_rot
     use ctemStateVars,  only : ctem_tile_mo, vrot, ctem_grd_mo, c_switch, &
                                resetMonthEnd, ctem_mo, tracer
-    use classicParams,  only : icc, iccp1, nmon, mmday, monthend, monthdays, iccp2, ignd, convertkgN, convertg2kg, convertkgC, fwiFire
+    use classicParams,  only : icc, iccp1, nmon, mmday, monthend, monthdays, iccp2, ignd, convertkgN, convertg2kg, convertkgC
     use outputManager,  only : writeOutput1D, consecDays
     use tracerModule, only : convertTracerOutput, convertTracerOutput_Scalar
 
@@ -3244,7 +3244,8 @@ contains
 
     associate( &
     dofire                => c_switch%dofire,                      & !< logical:
-    prescribedFire        => c_switch%prescribedFire,         & !< logical:
+    fireSubmodule         => c_switch%fireSubmodule,               & !< character(10)
+    prescribedFire        => c_switch%prescribedFire,              & !< logical:
     lnduseon              => c_switch%lnduseon,                    & !< logical:
     Ncycle_on             => c_switch%Ncycle_on,                   & !< logical:
     PFTCompetition        => c_switch%PFTCompetition,              & !< logical:
@@ -4753,7 +4754,7 @@ contains
           !call writeOutput1D(lonLocalIndex,latLocalIndex,'betadrgt_mo_g' ,timeStamp,'betadrgt',[betadrgt_mo_g(i)/sum(DLZWROT(i,:,:))])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'betadrgt_mo_l',timeStamp,'betadrgt', [betadrgt_mo_l(i,:)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'SRHrow_mo_g' ,timeStamp,'SRHrow',[SRHrow_mo_g(i)])
-          if (fwiFire) then
+          if (fireSubmodule == 'FWI') then
             call writeOutput1D(lonLocalIndex,latLocalIndex,'isirow_mo_g' ,timeStamp,'isirow',[isirow_mo_g(i)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'buirow_mo_g' ,timeStamp,'buirow',[buirow_mo_g(i)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'fwirow_mo_g' ,timeStamp,'fwirow',[fwirow_mo_g(i)])

@@ -773,6 +773,7 @@ contains
     ctem_on           => c_switch%ctem_on,              & !< logical: 
     Ncycle_on         => c_switch%Ncycle_on,            & !< logical:
     dofire            => c_switch%dofire,               & !< logical: 
+    fireSubmodule     => c_switch%fireSubmodule,        & !< character(10):
     PFTCompetition    => c_switch%PFTCompetition,       & !< logical: 
     lnduseon          => c_switch%lnduseon,             & !< logical: 
     doMethane         => c_switch%doMethane,            & !< logical: 
@@ -2072,7 +2073,7 @@ contains
                   THFCGAT, THLWGAT, thliqacc_t, thiceacc_t, &! In
                   peatlandTypegat,mossPresentgat, anmossac_t, gppmossac_t, &! In
                   wtablegat, maxAnnualActLyrGAT, & ! In
-                  PFTCompetition, dofire, lnduseon, inibioclim, & ! In
+                  PFTCompetition, dofire, fireSubmodule, lnduseon, inibioclim, & ! In
                   leapnow, useTracer, tracerCO2gat, useStaticPeatDep, &! In
                   pfcancmxgat, nfcancmxgat, & ! In
                   Ncycle_on, CFLUX_GAacc_t, soilpHgat, & ! In
