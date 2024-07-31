@@ -126,6 +126,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !
   use classicParams, only : DELT, TFREZ, HCPW, HCPSND, SPHW, SPHICE, RHOW, PI
   use snowProcesses, only : snowAging
+  use ctemStateVars, only : c_switch
 
   use, intrinsic :: iso_fortran_env, only: r8=>real64
 
@@ -440,6 +441,8 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !
   real :: TOPOIND
   !
+  associate(EcTResistancePartSwitch => c_switch%EcTResistancePartSwitch)
+  !
   !-----------------------------------------------------------------------
 
   FDT = 0.
@@ -523,7 +526,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
                            HTCC, HTCS, HTC, FCS, CMASCS, TSNOCS, HCPSCS, RHOSCS, &
                            FROOTS, THPOR, THLMIN, DELZW, EVLOST, RLOST, IROOT, &
                            IG, ILG, IL1, IL2, JL, N, &
-                           RB, RCS, FRAICS, FSNOCS, LAISPAISRatio)
+                           RB, RCS, FRAICS, FSNOCS, LAISPAISRatio, EcTResistancePartSwitch)
     call canopyInterception(2, RPCCS, TRPCCS, SPCCS, TSPCCS, RAICNS, SNOCNS, & ! Formerly CANADD
                             TCANS, CHCAPS, HTCC, ROFC, ROVG, PCPN, PCPG, &
                             FCS, FSVFS, CWLCPS, CWFCPS, CMASCS, RHOSNI, &
@@ -664,7 +667,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
                            HTCC, HTCS, HTC, FC, CMASSC, TSNOWC, HCPSC, RHOSC, &
                            FROOT, THPOR, THLMIN, DELZW, EVLOST, RLOST, IROOT, &
                            IG, ILG, IL1, IL2, JL, N, &
-                           RB, RC, FRAINC, FSNOWC, LAIPAIRatio)
+                           RB, RC, FRAINC, FSNOWC, LAIPAIRatio, EcTResistancePartSwitch)
     call canopyInterception(1, RPCC, TRPCC, SPCC, TSPCC, RAICAN, SNOCAN, & ! Formerly CANADD
                             TCANO, CHCAP, HTCC, ROFC, ROVG, PCPN, PCPG, &
                             FC, FSVF, CWLCAP, CWFCAP, CMASSC, RHOSNI, &
@@ -1186,4 +1189,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   call classGrowthIndex(GROWTH, TBAR, TA, FC, FCS, ILG, IG, IL1, IL2, JL) ! Formerly CGROW
   !
   return
+
+  end associate
+  
 end subroutine waterBudgetDriver

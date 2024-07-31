@@ -259,6 +259,9 @@ module ctemStateVars
     logical :: blackCtransientDep   ! If true, allow time-varying black carbon deposition flux in snow processes (4-band scheme)
     integer :: fixedYearBCDep       ! set the year to use for black carbon deposition flux if blackCtransientDep is false.
     logical :: KsatScalaron         ! If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT)
+    logical :: EcTResistancePartSwitch   !< Switch determining whether to use the leaf boundary layer and stomatal resistances to determine the
+                                         !! partitioning into canopy evaporation and transpiration or the previous standard approach, where  transpiration 
+                                         !! only occurs, when there is no intercepted water on the canopy; set to false for original calculation 
 
   end type ctem_switches
 
@@ -3484,6 +3487,7 @@ contains
     print *, 'isnoalb ', c_switch%isnoalb
     print *, 'alb4BandParamsFile ', c_switch%alb4BandParamsFile
     print *, 'KsatScalaron ', c_switch%KsatScalaron
+    print *, 'EcTResistancePartSwitch ', c_switch%EcTResistancePartSwitch
 
     print *, 'pftexist ', vrot%pftexist
     print *, 'lfstatus ', vrot%lfstatus

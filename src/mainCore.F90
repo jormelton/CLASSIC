@@ -758,6 +758,9 @@ contains
                                                           !!          if it is set to 1, the new four-band routines are used.
     blackCdepon       => c_switch%blackCdepon,          & !< logical: If true, include consideration of black carbon deposition in snow processes (4-band scheme)  
     KsatScalaron      => c_switch%KsatScalaron,         & !< logical: If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT)
+    EcTResistancePartSwitch => c_switch%EcTResistancePartSwitch,  & !< Switch determining whether to use the leaf boundary layer and stomatal resistances to determine the
+                                                          !! partitioning into canopy evaporation and transpiration or the previous standard approach, where  transpiration 
+                                                          !! only occurs, when there is no intercepted water on the canopy; set to false for original calculation 
     todfrac           => vgat%todfrac,                  & !< real, dimension(:,:)  :!(ilg,icc) 
     netrad_gat        => vgat%netrad_gat,               & !< real, dimension(:)    :!(ilg) 
     preacc_gat        => vgat%preacc_gat,               & !< real, dimension(:)    :!(ilg) 
