@@ -228,7 +228,7 @@
         KsatScalaron = .false. ,  ! If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT) in soilProperties.f90
 
     ! Switch for partitioning into canopy evaporation (Ec) and transpiration (T)
-        EcTResistancePartSwitch = .true. ,  ! Switch determining whether to use the leaf boundary layer and stomatal resistances to determine the partitioning 
+        EcTResistancePart = .true. ,  ! Switch determining whether to use the leaf boundary layer and stomatal resistances to determine the partitioning 
                                              ! into canopy evaporation and transpiration or the previous standard approach, where transpiration only occurs, when
                                              ! there is no intercepted water on the canopy; set to false for original calculation in canopyWaterUpdate.f90
 

@@ -441,7 +441,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !
   real :: TOPOIND
   !
-  associate(EcTResistancePartSwitch => c_switch%EcTResistancePartSwitch)
+  associate(EcTResistancePart => c_switch%EcTResistancePart)
   !
   !-----------------------------------------------------------------------
 
@@ -526,7 +526,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
                            HTCC, HTCS, HTC, FCS, CMASCS, TSNOCS, HCPSCS, RHOSCS, &
                            FROOTS, THPOR, THLMIN, DELZW, EVLOST, RLOST, IROOT, &
                            IG, ILG, IL1, IL2, JL, N, &
-                           RB, RCS, FRAICS, FSNOCS, LAISPAISRatio, EcTResistancePartSwitch)
+                           RB, RCS, FRAICS, FSNOCS, LAISPAISRatio, EcTResistancePart)
     call canopyInterception(2, RPCCS, TRPCCS, SPCCS, TSPCCS, RAICNS, SNOCNS, & ! Formerly CANADD
                             TCANS, CHCAPS, HTCC, ROFC, ROVG, PCPN, PCPG, &
                             FCS, FSVFS, CWLCPS, CWFCPS, CMASCS, RHOSNI, &
@@ -667,7 +667,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
                            HTCC, HTCS, HTC, FC, CMASSC, TSNOWC, HCPSC, RHOSC, &
                            FROOT, THPOR, THLMIN, DELZW, EVLOST, RLOST, IROOT, &
                            IG, ILG, IL1, IL2, JL, N, &
-                           RB, RC, FRAINC, FSNOWC, LAIPAIRatio, EcTResistancePartSwitch)
+                           RB, RC, FRAINC, FSNOWC, LAIPAIRatio, EcTResistancePart)
     call canopyInterception(1, RPCC, TRPCC, SPCC, TSPCC, RAICAN, SNOCAN, & ! Formerly CANADD
                             TCANO, CHCAP, HTCC, ROFC, ROVG, PCPN, PCPG, &
                             FC, FSVF, CWLCAP, CWFCAP, CMASSC, RHOSNI, &

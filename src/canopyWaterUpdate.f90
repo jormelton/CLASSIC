@@ -9,11 +9,11 @@ subroutine canopyWaterUpdate (EVAP, SUBL, RAICAN, SNOCAN, TCAN, THLIQ, TBAR, ZSN
                               FI, CMASS, TSNOW, HCPSNO, RHOSNO, FROOT, THPOR, &
                               THLMIN, DELZW, EVLOST, RLOST, IROOT, &
                               IG, ILG, IL1, IL2, JL, N, &
-                              RB, RC, FRAINC, FSNOWC, LAIPAIRatio, EcTResistancePartSwitch) 
+                              RB, RC, FRAINC, FSNOWC, LAIPAIRatio, EcTResistancePart) 
 
   !     * APR 08/22 - G.MEYER.    Make canopy evaporation - transpiration partitioning
   !     *                         dependent on wet and dry canopy fractions and the 
-  !     *                         ratio of rb to rc (EcTResistancePartSwitch; loop 300). 
+  !     *                         ratio of rb to rc (EcTResistancePart switch; loop 300). 
   !     * SEP 15/05 - D.VERSEGHY. REMOVE HARD CODING OF IG=3.
   !     * SEP 13/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
   !     * JUN 20/02 - D.VERSEGHY. TIDY UP SUBROUTINE CALL; SHORTENED
@@ -104,7 +104,7 @@ subroutine canopyWaterUpdate (EVAP, SUBL, RAICAN, SNOCAN, TCAN, THLIQ, TBAR, ZSN
   real, intent(in) :: FSNOWC(ILG) !< Fractional coverage of canopy by frozen water over snow-free subarea [ ]
   real, intent(in) :: LAIPAIRatio(ILG)  !< LAI to PAI ratio for canopy over bare ground or snow [] 
   !
-  logical, intent(in) :: EcTResistancePartSwitch   !< Switch determining whether to use the leaf boundary layer and stomatal resistances to determine the
+  logical, intent(in) :: EcTResistancePart   !< Switch determining whether to use the leaf boundary layer and stomatal resistances to determine the
                                                 !! partitioning into canopy evaporation and transpiration or the previous standard approach, where  transpiration 
                                                 !! only occurs, when there is no intercepted water on the canopy; set to false for original calculation 
   !
@@ -246,7 +246,7 @@ subroutine canopyWaterUpdate (EVAP, SUBL, RAICAN, SNOCAN, TCAN, THLIQ, TBAR, ZSN
   !! occur and the excess evaporation is stored in the temporary
   !! variable EVLOST.
   !!
-  !! Modifications to canopy evaporation and transpiration (in loop 300 when EcTResistancePartSwitch is set to True): \n
+  !! Modifications to canopy evaporation and transpiration (in loop 300 when the switch EcTResistancePart is set to True): \n
   !! In CLASSIC, for snow-covered canopies the evaporative flux from the canopy (ET\f$_{c}\f$) is first assigned to sublimation, as liquid water, if present, 
   !! is assumed to be within or underneath the snow and no $T$ is expected to occur. When there is only liquid water present on the canopy, we modified the original 
   !! formulation so that \f$T\f$ is allowed to occur from a partially-wet canopy instead of from a completely dry canopy only. To separate the calculated amount of 
@@ -304,7 +304,7 @@ subroutine canopyWaterUpdate (EVAP, SUBL, RAICAN, SNOCAN, TCAN, THLIQ, TBAR, ZSN
   !     * EVAPORATION.  IF WATER ON CANOPY IS INSUFFICIENT TO SUPPLY
   !     * DEMAND, ASSIGN RESIDUAL TO TRANSPIRATION.
   !
-  if (EcTResistancePartSwitch) then
+  if (EcTResistancePart) then
     do I = IL1,IL2 ! loop 300 (version using Ec and T partitioning dependent on resistances; G. Meyer, July2021)  
       RBRCperc(I) = RB(I) / (RB(I) + RC(I)) 
       if (RBRCperc(I) < 0.01 .or. IROOT(I) == 0) RBRCperc(I) = 0. 
