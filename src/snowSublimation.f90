@@ -74,7 +74,6 @@ subroutine snowSublimation (RHOSNO, ZSNOW, HCPSNO, TSNOW, EVAP, QFN, QFG, HTCS, 
   !
   !-----------------------------------------------------------------------
   do I = IL1,IL2 ! loop 100
- ! print *,'SNSUB:ZSN=',ZSNOW(I)
     if (FI(I) > 0. .and. (S(I) < 1.0E-11 .or. R(I) < 1.0E-11) &
         .and. ZSNOW(I) > 0.) then
       HTCS(I) = HTCS(I) - FI(I) * HCPSNO(I) * (TSNOW(I) + TFREZ) * &
@@ -118,7 +117,6 @@ subroutine snowSublimation (RHOSNO, ZSNOW, HCPSNO, TSNOW, EVAP, QFN, QFG, HTCS, 
       HTCS(I) = HTCS(I) + FI(I) * HCPSNO(I) * (TSNOW(I) + TFREZ) * &
                 ZSNOW(I) / DELT
     end if
-!  print *,'2SNSUB:ZSN=',ZSNOW(I)
   end do ! loop 100
   return
 end subroutine snowSublimation

@@ -271,7 +271,6 @@ subroutine waterUpdates (TBAR, THLIQ, THICE, HCP, TPOND, ZPOND, TSNOW, ZSNOW, & 
   !! describing transfers of water into or out of the snow and soil respectively.
   !!
   do I = IL1,IL2 ! loop 400
-!  print *, 'WUD:ZSN=',ZSNOW(I)
     if (FI(I) > 0. .and. ISAND(I,1) > - 4 .and. ZPOND(I) > 0. &
         .and. TPOND(I) < 0.) &
         then

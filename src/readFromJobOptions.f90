@@ -198,7 +198,7 @@ contains
     integer, pointer :: IALC
     integer, pointer :: IALS
     integer, pointer :: IALG
-    integer, pointer :: ifsnow
+    character(:), pointer :: ifsnow
     integer, pointer :: isnoalb
     character(:), pointer :: alb4BandParamsFile
     character(:), pointer :: blackCarbonFile

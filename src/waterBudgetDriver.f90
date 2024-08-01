@@ -502,8 +502,6 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !
   !     * CALCULATIONS FOR CANOPY OVER SNOW.
   !
-!       write(6,5000) 'N=',N,'NLANDCS=',NLANDCS,'NLANDGS=',NLANDGS,'NLANDC=',NLANDC,'NLANDG=',NLANDG
-!5000   format(A2,I8,2x,2(A8,I8,2x),2(A7,I8,2x))
 
   if (NLANDCS > 0) then
     call canopyWaterUpdate(EVAPCS, SUBLCS, RAICNS, SNOCNS, TCANS, THLQCS, & ! Formerly CANVAP
@@ -934,9 +932,6 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !! calls to abort are performed if they are greater than zero.
   !!
   do I = IL1,IL2
-!     print *
-!      write(6,5010) 'N=',N,'ZSNOCS=',ZSNOCS(I),'ZSNOGS=',ZSNOGS(I),'ZSNOWC=',ZSNOWC(I),'ZSNOWG=',ZSNOWG(I)
-!5010  format(A2,I8,2x,4(A7,F9.3,2x))
     if (ZSNOCS(I) > 0. .or. ZSNOGS(I) > 0. .or. &
         ZSNOWC(I) > 0. .or. ZSNOWG(I) > 0.) then
       if (ZSNOCS(I) > 0. .or. ZSNOGS(I) > 0.) then
@@ -972,8 +967,6 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
                  FC (I) * ZSNOWC(I) + FG (I) * ZSNOWG(I)
       WSNOW(I) = FCS(I) * WSNOCS(I) + FGS(I) * WSNOGS(I)
       SNO(I) = ZSNOW(I) * RHOSNO(I)
-!      write(6,5440) 'wd-N=',N,'TSNOW=',TSNOW(I),'SNO=',SNO(I),'WSNOW=',WSNOW(I),'RHOSNO=',RHOSNO(I),'ZSN=',ZSNOW(I)
-!5440  format(A5,I8,2x,A6,F9.3,2x,A4,F10.3,2x,A6,F17.8,2x,A7,F7.3,2x,A3,F8.5)
 
       if (SNO(I) < 0.0) SNO(I) = 0.0
       !
@@ -1000,7 +993,6 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
         WSNOW(I) = WSNOW(I) - WSNROF
         ZSNOW(I) = 10.0
       end if
-!      write(6,5440) 'wd-N=',N,'TSNOW=',TSNOW(I),'SNO=',SNO(I),'WSNOW=',WSNOW(I),'RHOSNO=',RHOSNO(I),'ZSN=',ZSNOW(I)
       if (SNO(I) < 1.0E-2 .and. SNO(I) > 0.0) then
         TOVRFL(I) = (TOVRFL(I) * OVRFLW(I) + TSNOW(I) * (SNO(I) + &
                     WSNOW(I)) / DELT) / (OVRFLW(I) + (SNO(I) + WSNOW(I)) / &
@@ -1014,7 +1006,6 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
         PCPG(I) = PCPG(I) + (SNO(I) + WSNOW(I)) / DELT
         HTCS(I) = HTCS(I) - TSNOW(I) * (SPHICE * SNO(I) + SPHW * &
                   WSNOW(I)) / DELT
-!      write(6,5440) 'wd-N=',N,'TSNOW=',TSNOW(I),'SNO=',SNO(I),'WSNOW=',WSNOW(I),'RHOSNO=',RHOSNO(I),'ZSN=',ZSNOW(I)
         TSNOW(I) = 0.0
         RHOSNO(I) = 0.0
         SNO(I) = 0.0
@@ -1032,7 +1023,6 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
     if (TSNOW(I) < 0.0) KPTBAD = I
     if ((TSNOW(I) - TFREZ) > 1.0E-3) LPTBAD = I
 
-  !print *,'L650:',' SNO=',SNO(I),' ZSN=',ZSNOW(I)
   end do ! loop 650
   !
   if (JPTBAD /= 0) then
@@ -1124,7 +1114,6 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   end do ! loop 700
   !
   if (IPTBAD /= 0) then
-    write(6,*) IPTBAD,JL,TBAR(IPTBAD,1)
     write(6,6600) IPTBAD,JL,TBAR(IPTBAD,1)
 6600 format('0AT (I,J) = (',I3,',',I3,'),TBAR(1) = ',F10.5)
     call errorHandler('waterBudgetDriver2', - 1)

@@ -2323,7 +2323,7 @@ contains
     DEPBROW         => class_rot%DEPBROW,               & !< real, dimension(:) : Black carbon deposition flux \f$[kg m^{-2} s^{-1} ]\f$
     wetfrac_presgat => vgat%wetfrac_pres                & !< real, dimension(:) : 
     )
-   
+!Sal suggested add this:    
 !     if (projectedGrid .and. ((.NOT. PRESENT(projLonInd)) .or. (.NOT. PRESENT(projLatInd)))) then
 !	print * ,'your getInput statement for ',trim(inputRequested),' may not be setup to handle a projected grid (see: main.f90)'
 !	call errorHandler('getInput', - 2)
@@ -2822,9 +2822,6 @@ contains
 
     UVROW(i)    = metUv(metTimeIndex)
     PRESROW(i)  = metPres(metTimeIndex)
-    
-!    print *, 'yr,day,hr,imin = ',iyear, iday, ihour, imin
-!    print *, 'fss=',FSSROW(I),' fdl=',FDLROW(I)
 
     ! Sanity check the values read in. This is in C so > 100 or < -100 is unreasonable.
     if (TAROW(i) > 100. .or. TAROW(i) < -100.) then
@@ -2878,14 +2875,6 @@ contains
     FSDBROL(I,:,2) = FSDBROL(I,:,1)*0.75
     FSDBROL(I,:,3) = FSDBROL(I,:,1)*0.23
     FSDBROL(I,:,4) = FSDBROL(I,:,1)-FSDBROL(I,:,2)-FSDBROL(I,:,3)
-
-  !  print *    
-  !  print *, 'yr,day,hr,imin = ',iyear, iday, ihour, imin
-  !  print *, 'fss= ',FSSROW(I),'  fd=',fracFSFROW(I)
-  !  write(6,1100) FSDBROL(I,:,1:4)
-!1100 format('fsdb = ',4F8.3)
-!    write(6,1200) FSFBROL(I,:,1:4)
-!1200 format('fsfb = ',4F8.3)
 
     !if (allocated(metfracFsf)) then
       ! If we have the diffuse radiation read in from an external file, we could assign it to the 

@@ -254,11 +254,6 @@ subroutine energyWaterBalanceCheck (ISTEP, CTVSTP, CTSSTP, CT1STP, CT2STP, CT3ST
                     DELZW(I,J)
       end do ! loop 50
       WTGSTP(I) = WTGSTP(I) - ZPOND(I) * RHOW
-
-!      print *
-!      write(6,5440) 'ISTEP=0','N=',N,'WTSSTP=',WTSSTP(I),'TSNOW=',TSNOW(I),'SNO=',SNO(I),'WSNOW=',WSNOW(I)
-!5440  format(A7,2x,A2,I8,2x,A7,F12.6,2x,A6,F9.3,2x,A4,F18.9,2x,A6,F18.9)
-
     end do ! loop 100
     !
   end if
@@ -295,8 +290,6 @@ subroutine energyWaterBalanceCheck (ISTEP, CTVSTP, CTSSTP, CT1STP, CT2STP, CT3ST
                     DELZW(I,J)
       end do ! loop 150
       WTGSTP(I) = WTGSTP(I) + ZPOND(I) * RHOW
-    
-   !  write(6,5440) 'ISTEP=1','N=',N,'WTSSTP=',WTSSTP(I),'TSNOW=',TSNOW(I),'SNO=',SNO(I),'WSNOW=',WSNOW(I)
     end do ! loop 200
     !
     do I = IL1,IL2
@@ -401,8 +394,6 @@ subroutine energyWaterBalanceCheck (ISTEP, CTVSTP, CTSSTP, CT1STP, CT2STP, CT3ST
              ROFN(I) * DELT,WTRS(I) * DELT
         write(6,6450) SNO(I),WSNOW(I),TSNOW(I) - TFREZ
         write(6,6451) FCS(I),FGS(I),FC(I),FG(I)
-!      write(6,5447) 'N=',N,'WSUMS=',WSUMS,'P=',PCPN(I),'Q=',QFN(I),'R=',ROFN(I),'W=',WTRS(I)
-!5447  format(2X,A2,I8,2x,A6,F17.6,2x,4(A2,F17.6,2x))
       
        ! CALL EXIT
         call errorHandler('energyWaterBalanceCheck', - 7)

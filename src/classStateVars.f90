@@ -1091,7 +1091,6 @@ contains
       class_gat%SFCVGAT(K) = 0.0
       class_gat%SFCQGAT(K) = 0.0
       class_gat%SFRHGAT(K) = 0.0
-!      class_gat%FSNOGAT(K) = 0.0 !Where should this be initialized to zero if it is now in classGather?
       class_gat%FSGVGAT(K) = 0.0
       class_gat%FSGSGAT(K) = 0.0
       class_gat%FSGGGAT(K) = 0.0

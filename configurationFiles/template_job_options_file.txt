@@ -192,7 +192,11 @@
                   ! a polynomial curve between 0 C and 6 C. 
     IWF = 0 ,     ! if iwf=0, only overland flow and baseflow are modelled, and the ground surface slope is not modelled. if iwf=n (0<n<4),
                   ! the watflood calculations of overland flow and interflow are performed; interflow is drawn from the top n soil layers.
-    
+   
+    !ifsnow switches:
+     ifsnow = 'Default', ! ifsnow = 'Default' means using the original default scheme, SCF=SD/0.1.
+                         ! ifsnow = 'SL12" means using the SL12 scheme (Swenson and Lawrence, 2012). 
+ 
     ! Albedo scheme switches:
     isnoalb = 0 , ! if isnoalb is set to 0, the original two-band snow albedo algorithms are used. 
                   ! if it is set to 1, the four-band routines are used. It also then requires the 

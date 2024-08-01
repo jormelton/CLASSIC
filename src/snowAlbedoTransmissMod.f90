@@ -180,8 +180,6 @@ contains
     real    :: WDIRCT, WDIFF
     integer :: SUM_C_FLAG
     !------------------------------------------------------------------
-!      print *, 'snowAlbdo1: FSDB: ', FSDB(1,1:4)
-!      print *, 'snowAlbdo1: FSFB: ', FSFB(1,1:4)
 
     IPTBAD = 0
     do I = IL1,IL2 ! loop 100
@@ -230,8 +228,6 @@ contains
             SALBG(I,IB) = ALIRG(I)
             ALSNO(I,IB) = ALIRSN(I)
           end if
-
-!    print *,'I=',I, ' IB=',IB, ' SALBG=',SALBG(I,IB),' ALSNO=',ALSNO(I,IB)
         end do ! I
       end do ! IB
       SUM_C_FLAG = 0
@@ -285,9 +281,6 @@ contains
 
           do IB = 1,NBS
             do I = IL1,IL2
-!     if (FSDB(I,IB) > 0.0) then 
-!      print *, 'snowAlbdoTr: FSDB: ', ' IB=',IB,FSDB(I,IB)
-!     print *, 'snowAlbdoTr: FSFB: ', ' IB=',IB,FSFB(I,IB)
               if (C_FLAG(I) == 1) then
                 WDIRCT = FSDB(I,IB) &
                         / (FSDB(I,IB) + FSFB(I,IB) + 1.E-10)
@@ -297,12 +290,6 @@ contains
                 TRSNOWG(I,IB) = TRDIF (I,IB) * WDIFF &
                                 + TRDIR(I,IB) * WDIRCT
               end if ! C_FLAG
-!      print *, 'snowAlbedoTr: WDIRCT/WDIFF: ', WDIRCT, WDIFF
-!      write(6,1100) ALSNO(I,IB)
-!1100 format('ALSNO = ',F8.3)
-!      write(6,999) CSZ(I),BCSNO(I),REFSNO(I),SNO(I),RHOSNO(I),ZSNOW(I)
-!999  format('CSZ/BCSNO/REFSNO/SNO/RHOSNO/ZSNOW = ',F10.4,2x,2(F12.6,2x),F12.2,2(F10.3,2x))
-!      endif
             end do ! I
           end do ! IB
         else ! SUM_C_FLAG == 0

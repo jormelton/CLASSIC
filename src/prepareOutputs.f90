@@ -356,7 +356,6 @@ contains
 
       ALTOT = 0.0
       if (FSSROW(I) > 0.0) ALTOT = (FSSROW(I) - (FSGVROW(I) + FSGSROW(I) + FSGGROW(I)))/FSSROW(I)
-      !print *, 'ALTOThh=',ALTOT,'  FSSROW=',FSSROW(I)
 
       FSSTAR = FSSROW(I) * (1.0 - ALTOT)
 
@@ -393,12 +392,7 @@ contains
       TPN = 0.0
       if (TPNDROW(I) > 0.01) TPN = TPNDROW(I) - TFREZ
        BCSNO=0.0
-       if (RHOSROW(I) > 0.0) BCSNO = BCSNROW(I)/RHOSROW(I)    !Libo
-     ! print *
-     ! print '(A6,2x,A7,I4,2x,2(A6,2x,I3),2x,A5,I3,2x,A5,E9.2)', 'preOut','realyr=',realyr,'ncout=',ncount, ' IDAY=',iday, &
-     ! 'nday=',nday!,'DEPB=',DEPBROW(I)
-     ! print '(2(2x,A6,2x,E9.2),2x,(A5,2x,F7.2))','bcsn=',BCSNROW(I),'bcsno=',BCSNO,'snd=',ZSN
-     ! print *
+       if (RHOSROW(I) > 0.0) BCSNO = BCSNROW(I)/RHOSROW(I)    
 
       call writeOutput1D(lonLocalIndex,latLocalIndex,'tpond_hh'   ,timeStamp,'tpond', [TPN])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'zpond_hh'   ,timeStamp,'zpond', [ZPNDROW(I)])
@@ -406,7 +400,6 @@ contains
       call writeOutput1D(lonLocalIndex,latLocalIndex,'sno_hh' ,timeStamp,'snw', [SNOROW(I)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'bcsn_hh' ,timeStamp,'bcsn', [BCSNROW(I)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'bcsno_hh' ,timeStamp,'bcsno', [BCSNO])
-    !  call writeOutput1D(lonLocalIndex,latLocalIndex,'depb_hh' ,timeStamp,'depb', [DEPBROW(I)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'ref_hh' ,timeStamp,'ref', [REFROW(I)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'wsno_hh',timeStamp,'wsnw', [WSNOROW(I)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'snodens_hh',timeStamp,'snwdens', [RHOSROW(I)])
@@ -1401,7 +1394,6 @@ contains
 	if (FSINACC_MO(1) > 0.) then
       ALTOTACC_MO(1) = FSUPACC_MO(1) / FSINACC_MO(1) 
     end if
-  !print *, 'ALTOTACC_MO=',ALTOTACC_MO(1),' FSUPACC_MO=',FSUPACC_MO(1),' FSINACC_MO=',FSINACC_MO(1) !Libo
 
     ! Check if the active layer has become more shallow or deepened.
     ACTLYR_MAX_MO(I) = max(ACTLYR_MAX_MO(I),ACTLYR_tmp)

@@ -145,7 +145,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
                          IPAI, IHGT, IALC, IALS, IALG, N, NBS
   integer :: I, J
 
-  integer, intent(in) :: IFSNOW  !< Switch to model snow cover fraction using the default or SL12 scheme
+  character(7), intent(in) :: ifsnow  !< Switch to model snow cover fraction using the default or SL12 scheme
   integer, intent(in) :: ISNOALB !< Switch to model snow albedo in two or more wavelength bands
   !
   !     * OUTPUT ARRAYS.
@@ -440,7 +440,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   !     * FSNOW; INITIALIZATION OF COMPUTATIONAL ARRAYS.
   !
   
-  if (ifsnow == 1) then  
+  if (ifsnow == 'SL12') then  
     call fsnowSL12(SNO, FSNOW, ZSNOW, WSNOW, RHOSNO, SNOLIM, SNOMAX, SNOPRE, FSNOPRE, stddevTopography, ILG, IL1, IL2, N)
   else
     call fsnowDefault(SNO, FSNOW, ZSNOW, WSNOW, RHOSNO, SNOLIM, ILG, IL1, IL2)
@@ -553,20 +553,9 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
       ALTG(I,2) = ALIR(I)
       ALTG(I,3) = ALIR(I)
       ALTG(I,4) = ALIR(I)
-! write(6,1050) ALTG(I,1:4)
-!1050 format('radiationD - ALTG2b = ',4F8.3)
     end do ! I
   else if (ISNOALB == 1) then
     do I = IL1,IL2
-!    write(6,999) FC(I),FG(I),FCS(I),FGS(I)
-!999 format('radiationD - FC/FG/FCS/FGS = ',4F8.4)
-!    write(6,1000) ALSNO(I,1:4)
-!1000 format('radiationD - ALSNO = ',4F8.3)
-!    write(6,1100) ALVSCN(I),ALVSG(I),ALVSCS(I)
-!1100 format('radiationD - ALVSCN/ALVSG/ALVSCS/ = ',3F8.3)
-!    write(6,1200) ALIRCN(I),ALIRG(I),ALIRCS(I)
-!1200 format('radiationD - ALIRCN/ALIRG/ALIRCS/ = ',3F8.3)
-
       ALTG(I,1) = FC(I) * ALVSCN(I) + FG(I) * ALVSG(I) + FCS(I) * ALVSCS(I) + &
                   FGS(I) * ALSNO(I,1)
       ALTG(I,2) = FC(I) * ALIRCN(I) + FG(I) * ALIRG(I) + FCS(I) * ALIRCS(I) + &
@@ -575,8 +564,6 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
                   FGS(I) * ALSNO(I,3)
       ALTG(I,4) = FC(I) * ALIRCN(I) + FG(I) * ALIRG(I) + FCS(I) * ALIRCS(I) + &
                   FGS(I) * ALSNO(I,4)
-!    write(6,1400) ALTG(I,1:4)
-!1400 format('radiationD - ALTG4b = ',4F8.3)
     end do ! I
 
   end if ! ISNOALB

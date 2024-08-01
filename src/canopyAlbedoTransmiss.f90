@@ -516,7 +516,6 @@ subroutine canopyAlbedoTransmiss (ALVSCN, ALIRCN, ALVSCS, ALIRCS, TRVSCN, TRIRCN
   !----------------------------------------------------------------------
   !     * ALBEDO AND TRANSMISSIVITY CALCULATIONS FOR CANOPY OVER SNOW.
   do J = 1,IC
-  !print *,'classpft=',classpfts(J)  !Libo
     select case (classpfts(J))
     case ('NdlTr') !-------------------------------------------------------
       do I = IL1,IL2 ! loop 500
@@ -555,8 +554,6 @@ subroutine canopyAlbedoTransmiss (ALVSCN, ALIRCN, ALVSCS, ALIRCS, TRVSCN, TRIRCN
           ALIRCS(I) = ALIRCS(I) + FCANS(I,J) * ALIRS
         end if
         !  550 CONTINUE
-        !print *,'1TRVS=',TRVS(I),' TRIR=',TRIR(I),' FCLOUD=',FCLOUD(I)
-        !print *,'1FCAN=',FCANS(I,J),' SVF=',SVF,' PAIS=',PAIS(I,J),ALVSCS(I),ALIRCS(I)
       end do ! loop 500
       !
     case ('BdlTr','BdlSh') !-------------------------------------------------------
@@ -594,9 +591,6 @@ subroutine canopyAlbedoTransmiss (ALVSCN, ALIRCN, ALVSCS, ALIRCS, TRVSCN, TRIRCN
           ALIRCS(I) = ALIRCS(I) + FCANS(I,J) * ALIRS
         end if
         !  650 CONTINUE
-        
-        !print *,'2TRVS=',TRVS(I),' TRIR=',TRIR(I),' FCLOUD=',FCLOUD(I)
-        !print *,'2FCAN=',FCANS(I,J),' SVF=',SVF,' PAIS=',PAIS(I,J),ALVSCS(I),ALIRCS(I)
       end do ! loop 600
       !
     case ('Crops', 'Grass')  ! CROPS AND GRASS.
@@ -636,10 +630,6 @@ subroutine canopyAlbedoTransmiss (ALVSCN, ALIRCN, ALVSCS, ALIRCS, TRVSCN, TRIRCN
           ALIRCS(I) = ALIRCS(I) + FCANS(I,J) * ALIRS
         end if
         !  750 CONTINUE
-        
-       ! print *,'3TRVS=',TRVS(I),' TRIR=',TRIR(I),' FCLOUD=',FCLOUD(I)
-       ! print *,'3FCAN=',FCANS(I,J),' SVF=',SVF,' PAIS=',PAIS(I,J),ALVSCS(I),ALIRCS(I)
-
       end do ! loop 700
     case default
       print * ,'Unknown CLASS PFT in canopyAlbedoTransmiss ',classpfts(J)
@@ -672,7 +662,6 @@ subroutine canopyAlbedoTransmiss (ALVSCN, ALIRCN, ALVSCS, ALIRCS, TRVSCN, TRIRCN
       TRVSCS(I) = MIN( TRVSCS(I),0.90 * (1.0 - ALVSCS(I)) )
       TRIRCS(I) = MIN( TRIRCS(I),0.90 * (1.0 - ALIRCS(I)) )
     end if
-    !print *,'FCS=',FCS(I),ALVSCS(I),ALIRCS(I)
 
     if (TRVSCS(I) > 1. .or. TRVSCS(I) < 0.) IPTBAD = I
     if (TRIRCS(I) > 1. .or. TRIRCS(I) < 0.) IPTBAD = I
@@ -695,15 +684,13 @@ subroutine canopyAlbedoTransmiss (ALVSCN, ALIRCN, ALVSCS, ALIRCS, TRVSCN, TRIRCN
   end do ! loop 800
   !
   if (IPTBAD /= 0) then
-    write(6,*) IPTBAD,JL,TRVSCS(IPTBAD),TRIRCS(IPTBAD)
-!    write(6,6400) IPTBAD,JL,TRVSCS(IPTBAD),TRIRCS(IPTBAD)
+    write(6,6400) IPTBAD,JL,TRVSCS(IPTBAD),TRIRCS(IPTBAD)
 6400 format('0AT (I,J) = (',I3,',',I3,'),TRVSCS,TRIRCS = ',2F10.5)
     call errorHandler('canopyAlbedoTransmiss', - 5)
   end if
   !
   if (IPTBAD /= 0) then
-    write(6,*) IPTBAD,JL,ALVSCS(IPTBAD),ALIRCS(IPTBAD)
-    !write(6,6200) IPTBAD,JL,ALVSCS(IPTBAD),ALIRCS(IPTBAD)
+    write(6,6200) IPTBAD,JL,ALVSCS(IPTBAD),ALIRCS(IPTBAD)
 6200 format('0AT (I,J) = (',I3,',',I3,'),ALVSCS,ALIRCS = ',2F10.5)
     call errorHandler('canopyAlbedoTransmiss', - 6)
   end if
