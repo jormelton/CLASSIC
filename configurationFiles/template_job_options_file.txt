@@ -227,6 +227,11 @@
     ! Saturated soil hydraulic conductivity (Ksat) scalar for reduction with depth
         KsatScalaron = .false. ,  ! If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT) in soilProperties.f90
 
+    ! Switch for partitioning into canopy evaporation (Ec) and transpiration (T)
+        EcTResistancePart = .true. ,  ! Switch determining whether to use the leaf boundary layer and stomatal resistances to determine the partitioning 
+                                             ! into canopy evaporation and transpiration or the previous standard approach, where transpiration only occurs, when
+                                             ! there is no intercepted water on the canopy; set to false for original calculation in canopyWaterUpdate.f90
+
  ! Iteration scheme
     ! ITC, ITCG and ITG are switches to choose the iteration scheme to be used in calculating the canopy or ground surface temperature
     ! respectively.  if the switch is set to 1, a bisection method is used; if to 2, the newton-raphson method is used. (Note: Recently
