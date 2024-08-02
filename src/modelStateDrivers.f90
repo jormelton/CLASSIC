@@ -1676,6 +1676,13 @@ contains
       useyear = readMetStartYear
     end if 
 
+    ! Add in small check to make sure a projectedGrid input will function correctly.
+
+    if (projectedGrid .and. ((.not. present(projLonInd)) .or. (.not. present(projLatInd)))) then
+	    print * ,'your getInput statement for ',trim(inputRequested),' may not be setup to handle a projected grid (see: main.f90)'
+	    call errorHandler('getInput', - 2)
+    end if
+
     select case (trim(inputRequested))
 
       !> For each of the time varying inputs in this subroutine, we take in the whole dataset
@@ -2461,11 +2468,6 @@ contains
     DEPBROW         => class_rot%DEPBROW,               & !< real, dimension(:) : Black carbon deposition flux \f$[kg m^{-2} s^{-1} ]\f$
     wetfrac_presgat => vgat%wetfrac_pres                & !< real, dimension(:) : 
     )
-!Sal suggested add this:    FLAG lbw what about we turn this on? Looks useful.
-!     if (projectedGrid .and. ((.not. present(projLonInd)) .or. (.not. present(projLatInd)))) then
-!	print * ,'your getInput statement for ',trim(inputRequested),' may not be setup to handle a projected grid (see: main.f90)'
-!	call errorHandler('getInput', - 2)
-!     end if
 
     !> Some datasets for some particular purposes might need to be
     !! different years than the rest of the model inputs. If so, the 
