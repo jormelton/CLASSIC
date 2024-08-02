@@ -411,13 +411,9 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
           BI    (I,M,J) = 0.159 * CLAY(I,M,J) + 2.91
           PSISAT(I,M,J) = 0.01 * EXP( - 0.0302 * SAND(I,M,J) + 4.33)
           if (KsatScalaron) then
-            !This is a newer exp. dist. with a scalar of 0.01 below about 1m
-
-            ! Exp dist Ksat
-            ! x =  max(0.01,exp(3.5(y+0.2)))
-
-            SCALAR = MAX(0.01, EXP((((ZBOTW(I,M,J) - (DELZW(I,M,J) * 0.5)) * (-1.0)) + 0.2) * 3.5))
-            ! SCALAR = MAX(0.05, EXP((((ZBOTW(I,M,J) - (DELZW(I,M,J) * 0.5)) * (-1.0)) + 0.2) * 1.5)) ! test a modified scalar (G.M.)
+            ! Exponential distribution Ksat with a scalar of 0.02 below about 1m
+            ! x =  max(0.02, exp(3.0 (y + 0.231)))
+            SCALAR = MAX(0.02, EXP((((ZBOTW(I,M,J) - (DELZW(I,M,J) * 0.5)) * (-1.0)) + 0.231) * 3.0))
             GRKSAT(I,M,J) = 7.0556E-6 * (EXP(0.0352 * SAND(I,M,J) - 2.035)) * SCALAR
           else
             GRKSAT(I,M,J) = 7.0556E-6 * (EXP(0.0352 * SAND(I,M,J) - 2.035))

@@ -211,6 +211,7 @@ contains
     logical, pointer :: blackCtransientDep
     integer, pointer :: fixedYearBCDep
     logical, pointer :: KsatScalaron
+    logical, pointer :: EcTResistancePart
 
     ! -------------
     ! Output switches
@@ -327,6 +328,7 @@ contains
         blackCarbonFile, &
         fixedYearBCDep, &
         KsatScalaron, &
+        EcTResistancePart, &
         output_directory, &
         xmlFile, &
         doperpftoutput, &
@@ -440,6 +442,7 @@ contains
     blackCtransientDep => c_switch%blackCtransientDep
     fixedYearBCDep => c_switch%fixedYearBCDep
     KsatScalaron    => c_switch%KsatScalaron
+    EcTResistancePart => c_switch%EcTResistancePart
     leap            => c_switch%leap
     jhhstd          => c_switch%jhhstd
     jhhendd         => c_switch%jhhendd

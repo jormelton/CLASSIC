@@ -466,10 +466,9 @@ contains
         snwct(i) = 0
       end if
 
-      !< This counter tracks snow free days. As in Turner and Lawson 1978 Weather in the Canadian forest fire danger rating system.
-      !< A user guide to national standards and practices FWI is updated after three snow free days.
+      !< This counter tracks snow free days. As in Turner and Lawson 1978 \cite Turner1978-pk FWI is updated after three snow free days.
       if (snwct(i) > 3) then
-        !< FWI is calculated using et values from the hottest point in the day as in Turner and Lawson 1978
+        !< FWI is calculated using et values from the hottest point in the day as in Turner and Lawson 1978 \cite Turner1978-pk.
         call fwicalculation(NoonTempc(i),NoonWindtot(i),NoonPrecip(i),NoonRhum(i), & !in
                     isi(i), bui(i), fwi(i), & !out
                     ffmc(i), dmc(i), dc(i), IMONTH) !inout
@@ -605,7 +604,7 @@ contains
           select case (ctempfts(j))
           case ('NdlEvgTr','NdlDcdTr','INEvgTr', 'CNEvgTr','BdlEvgTr','BdlDCoTr','BdlDDrTr','GrassC3','GrassC4 ','Sedge','BdlEvgSh','BdlDCoSh') !All Trees
           !are assumed to have the same ignition probabilities similar to the standard model
-            !For Blackmarr 1972 & De Groot 1987
+            !For Blackmarr 1972 \cite Blackmarr1972-fq
             if (snwct(i) > 3) then
               !mterm_veg(i,j) = min(1.0,max(0.0,(ffmc(i)-66.7)/(78.5-66.7))) !threshold version
               mterm_veg(i,j) = exp(-25.2+0.34*ffmc(i))/(1+exp(-25.2+0.34*ffmc(i))) !logistic version
@@ -744,7 +743,7 @@ contains
           select case (ctempfts(j))
           case ('NdlEvgTr','NdlDcdTr','INEvgTr', 'CNEvgTr') ! Needleaf Trees
             if (snwct(i) > 3) then
-              !From forestry canada fire danger group 1992 eqns. 26, 54
+              !From forestry canada fire danger group 1992 \cite Canada_Fire_Danger_Group1992-bt eqns. 26, 54
               sprdrate_veg(i,j) = maxsprd(n) * min(1.0,(((110.0*(1-exp(-0.0282*isi(i)))**1.5)/110.0)*((exp(50.0*log(0.7)*(((1.0/BUI(i))-(1.0/64.0)))))/1.32135)))
             else
               sprdrate_veg(i,j) = 0.0
@@ -1553,11 +1552,9 @@ end if !end if doFire (supresses these calculations if prescribed fire is on)
 
   end subroutine burntobare
 
-  !< Subroutines for FWI calculations based upon Wang, Y.; Anderson, K.R.; Suddaby, R.M. 2015. "Updated source 
-  !< code for calculating fire danger indices in the Canadian Forest Fire Weather Index System"
-  !< and verified against table 7 therein. More backgound is provided in Van Wagner 1987 
-  !< "Development and structure of the Canadian Forest Fire Weather Index System".
-  !< As well as the original source code and equations in Van Wagner and Pickett 1985
+  !< Subroutines for FWI calculations based upon Wang et al., 2015 \cite Wang2015-bf.
+  !< and verified against table 7 therein. More backgound is provided in Van Wagner 1987 \cite Van_Wagner1987-nx.
+  !< As well as the original source code and equations in Van Wagner and Pickett 1985 \cite Van_Wagner1985-xi
   !< "Equations and Fortran Program for the Canadian Forest Fire Weather Index System"
   !< FWI required the previous ISI, BUI, FWI, FFMC, DMC, and DC as well as
   !< max daily temperature (C), relative humidity (%), wind speed (km/h),
