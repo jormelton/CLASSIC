@@ -127,7 +127,7 @@ contains
     TSNOGAT=> class_gat%TSNOGAT,                        & !< real, dimension(:) : Snowpack temperature [K] 
     WSNOGAT=> class_gat%WSNOGAT,                        & !< real, dimension(:) : Liquid water content of snow pack \f$[kg m^{-2} ]\f$ 
     ZPNDGAT=> class_gat%ZPNDGAT,                        & !< real, dimension(:) : Depth of ponded water on surface [m] 
-    REFGAT=> class_gat%REFGAT,                          & !< real, dimension(:) : Snow grain size (for ISNOALB=1 option)  [m] 
+    REFGAT=> class_gat%REFGAT,                          & !< real, dimension(:) : Snow grain size (for snoAlbedoParam='4-band' option)  [m] 
     BCSNGAT => class_gat%BCSNGAT,                       & !< real, dimension(:) : Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$  
     AGIDGAT => class_gat%AGIDGAT,                       & !< real, dimension(:) : Optional user-specified value of ground near-infrared albedo to override CLASS-calculated value [ ] 
     AGVDGAT => class_gat%AGVDGAT,                       & !< real, dimension(:) : Optional user-specified value of ground visible albedo to override CLASS-calculated value [ ] 
@@ -521,7 +521,7 @@ contains
     TSNOROT => class_rot%TSNOROT,                       & !< real, dimension(:,:) : 
     WSNOROT => class_rot%WSNOROT,                       & !< real, dimension(:,:) : 
     ZPNDROT => class_rot%ZPNDROT,                       & !< real, dimension(:,:) : 
-    REFROT => class_rot%REFROT,                         & !< real, dimension(:,:) : Snow grain size (for ISNOALB=1 option)  [m] 
+    REFROT => class_rot%REFROT,                         & !< real, dimension(:,:) : Snow grain size (for snoAlbedoParam=`4-band' option)  [m] 
     AGIDROT => class_rot%AGIDROT,                       & !< real, dimension(:,:) : 
     AGVDROT => class_rot%AGVDROT,                       & !< real, dimension(:,:) : 
     ALGDROT => class_rot%ALGDROT,                       & !< real, dimension(:,:) : 
@@ -758,8 +758,8 @@ contains
                                                           !!          a user-supplied input value. 
     fracSnowParam     => c_switch%fracSnowParam,        & !< character: if fracSnowParam = 'Default', the original default snow cover scheme is used. 
                                                           !!            if fracSnowParam= 'SL12', the SL12 snow cover scheme is used.
-    isnoalb           => c_switch%isnoalb,              & !< integer: if isnoalb is set to 0, the original two-band snow albedo algorithms are used.
-                                                          !!          if it is set to 1, the new four-band routines are used.
+    snoAlbedoParam    => c_switch%snoAlbedoParam,       & !< character: chooses the snow albedo parameterization: '2-band' = the original CLASS two-band snow albedo algorithms are used.
+                                                          !< '4-band' is the four-band routines from Can-ESM.
     blackCdepon       => c_switch%blackCdepon,          & !< logical: If true, include consideration of black carbon deposition in snow processes (4-band scheme)  
     KsatScalaron      => c_switch%KsatScalaron,         & !< logical: If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT)
     EcTResistancePart => c_switch%EcTResistancePart,    & !< Switch determining whether to use the leaf boundary layer and stomatal resistances to determine the
@@ -1696,7 +1696,7 @@ contains
                      SDTPROT)
 
     ! Calculate snow fall flux in kg/m2/s. This is used by the CanESM snow processes subroutines.
-    if (isnoalb == 1) then
+    if (snoAlbedoParam == '4-band') then
       do K = 1,NML
         PCSNGAT(K) = SPCPGAT(K) * RHSIGAT(K)  ! snowfall rate * density of fresh snow
       end do
@@ -1945,7 +1945,7 @@ contains
                          IDAY, ILG, 1, NML, NBS, &
                          JLAT, N, ICAN, ICAN + 1, IGND, IDISP, IZREF, &
                          IWF, IPAI, IHGT, IALC, IALS, IALG, &
-                         fracSnowParam, ISNOALB, alvsctmgat, alirctmgat, mossPresentgat, &
+                         fracSnowParam, snoAlbedoParam, alvsctmgat, alirctmgat, mossPresentgat, &
                          DSL, LAIPAIRatio, LAISPAISRatio)
 
     !-----------------------------------------------------------------------
@@ -1991,7 +1991,7 @@ contains
                             ANCSVEGGAT, ANCGVEGGAT, RMLCSVEGGAT, RMLCGVEGGAT, &
                             TCSNOW, GSNOW, ITC, ITCG, ITG, ILG, 1, NML, JLAT, N, ICAN, &
                             IGND, IZREF, ISLFD, NLANDCS, NLANDGS, NLANDC, NLANDG, NLANDI, &
-                            NBS, ISNOALB, daylgat, dayl_maxgat, &
+                            NBS, snoAlbedoParam, daylgat, dayl_maxgat, &
                             peatlandTypegat, mossPresentgat, ancsmoss, angsmoss, ancmoss, angmoss, &
                             rmlcsmoss, rmlgsmoss, rmlcmoss, rmlgmoss, &
                             Cmossmasgat, dmossgat, iday, pddgat, redcoeff_vcmaxgat, &
@@ -2198,7 +2198,7 @@ contains
       end if  ! if (ncount==nday)
     end if  ! if (ctem_on)
 
-    if (isnoalb == 1) then
+    if (snoAlbedoParam == '4-band') then
       ! Calls the snow aging scheme from CanESM (from within the snowProcessesDriver)
       call snowProcessesDriver(NML, SNOGAT, TSNOGAT, DEPBGAT, ROFNGAT, & ! in
                               ZSNOW, TCSNOW, GSNOW, PCSNGAT, WSNOGAT, blackCdepon, & ! in

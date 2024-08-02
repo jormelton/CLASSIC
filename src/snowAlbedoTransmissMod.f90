@@ -22,7 +22,7 @@ contains
   !! total snow albedo over the current time step is calculated using
   !! an empirical exponential decay function, which has different
   !! coefficients depending on whether the snow is dry or melting. In
-  !! this subroutine, if the ISNOALB switch is set to 0, the visible and
+  !! this subroutine, if the snoAlbedoParam switch is set to '2-band', the visible and
   !! near-IR components of the snow albedo are diagnosed from the total albedo.
   !! According to the literature (Aguado, 1985 \cite Aguado1985-fv ; Robinson and Kukla, 1984; Dirmhirn and
   !! Eaton, 1975 \cite Dirmhirn1975-vx), the following represent typical snow albedos for
@@ -78,11 +78,11 @@ contains
   !!
   !! \f$\tau_{s, c} = exp[-25.0 z_s]\f$
   !!
-  !! If the ISNOALB switch is set to zero, the value of ALSNO in the first
+  !! If the snoAlbedoParam switch is set to '2-band', the value of ALSNO in the first
   !! wavelength band is set to the previously calculated value of \f$\alpha_{s, VIS}\f$
   !! and the values for the remaining bands are set to the previously calculated value
   !! of \f$\alpha_{s, NIR}\f$; the value of \f$\tau_{s, g}\f$  is set to \f$\tau_{s, c}\f$.
-  !! If the ISNOALB switch is set to 1, a new parameterization for the snow albedo and
+  !! If the snoAlbedoParam switch is set to '4-band', a new parameterization for the snow albedo and
   !! transmissivity in four shortwave radiation bands (one visible and three near-IR)
   !! is used, according to Cole et al. (2017).  This parameterization incorporates
   !! the effects of snow grain size and black carbon content, and makes use of lookup
@@ -91,14 +91,14 @@ contains
                                   TRSNOWC, ALSNO, TRSNOWG, FSDB, FSFB, RHOSNO, &
                                   REFSN, BCSN, SNO, CSZ, ZSNOW, FSNOW, ASVDAT, ASIDAT, &
                                   ALVSG, ALIRG, &
-                                  ILG, IG, IL1, IL2, JL, IALS, NBS, ISNOALB)
+                                  ILG, IG, IL1, IL2, JL, IALS, NBS, snoAlbedoParam)
     !
     !     * JAN 27/16 - D.VERSEGHY. REFINE CALCULATIONS OF ALVSSN AND ALIRSN.
     !     * NOV 16/13 - J.COLE.     Final version for gcm17:
     !     *                         - Fixes to get the proper BC mixing ratio in
     !     *                           snow, which required passing in and using
     !     *                           the snow density RHON.
-    !     * JUN 22/13 - J.COLE.     ADD CODE FOR "ISNOALB" OPTION,
+    !     * JUN 22/13 - J.COLE.     ADD CODE FOR "snoAlbedoParam" OPTION,
     !     *                         WHICH IS BASED ON 4-BAND SOLAR.
     !     * FEB 05/07 - D.VERSEGHY. STREAMLINE CALCULATIONS OF
     !     *                         ALVSSN AND ALIRSN.
@@ -132,7 +132,7 @@ contains
     !
     integer, intent(in) :: ILG, IG, IL1, IL2, JL, IALS
     integer, intent(in) :: NBS       !< Number of modelled shortwave radiation wavelength bands
-    integer, intent(in) :: ISNOALB   !< Switch to model snow albedo in two or more wavelength bands
+    character(7), intent(in) :: snoAlbedoParam   !< Switch to model snow albedo in two or more wavelength bands
     integer             :: IPTBAD, I, IB
     !
     !     * OUTPUT ARRAYS.
@@ -209,7 +209,7 @@ contains
       call errorHandler('snowAlbedoTransmiss', - 1)
     end if
     !
-    if (ISNOALB == 0) then
+    if (snoAlbedoParam == '2-band') then
       do I = IL1,IL2
         ALSNO(I,1) = ALVSSN(I)
         ALSNO(I,2) = ALIRSN(I)
@@ -218,7 +218,7 @@ contains
 
         TRSNOWG(I,1:NBS) = TRSNOWC(I)
       end do ! I
-    else if (ISNOALB == 1) then
+    else if (snoAlbedoParam == '4-band') then
       do IB = 1,NBS
         do I = IL1,IL2
           if (IB == 1) then
@@ -309,7 +309,10 @@ contains
           TRSNOWG(I,1:NBS) = TRSNOWC(I)
         end do ! I
       end if ! IALS
-    end if ! ISNOALB
+    else
+      print*,'unknown snoAlbedoParam!',snoAlbedoParam
+      call errorHandler('snowAlbedoTransmiss', 0) 
+    end if ! snoAlbedoParam
     return
   end subroutine snowAlbedoTransmiss
   !! @}

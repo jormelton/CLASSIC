@@ -35,7 +35,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
                             IDAY, ILG, IL1, IL2, NBS, &
                             JL, N, IC, ICP1, IG, IDISP, IZREF, &
                             IWF, IPAI, IHGT, IALC, IALS, IALG, &
-                            fracSnowParam, ISNOALB, ALVSCTM, ALIRCTM, mossPresent, &
+                            fracSnowParam, snoAlbedoParam, ALVSCTM, ALIRCTM, mossPresent, &
                             DSL, LAIPAIRatio, LAISPAISRatio) 
 
   !     * Nov  7/23 - J.Melton    Remove ipeatland and replace with mossPresent
@@ -58,7 +58,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   !     *                         - PASS "RHOSNO"IN TO snowAlbedoTransmiss TO
   !     *                           CALCULATE THE PROPER BC MIXING RATIO
   !     *                           IN SNOW.
-  !     *                         - NEW "ISNOALBA" OPTION, BASED ON
+  !     *                         - NEW "snoAlbedoParamA" OPTION, BASED ON
   !     *                           4-BAND SOLAR.
   !     * NOV 14/11 - M.LAZARE.   IMPLEMENT CTEM SUPPORT, PRIMARILY
   !     *                         INVOLVING ADDITIONAL FIELDS TO PASS
@@ -146,7 +146,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   integer :: I, J
 
   character(7), intent(in) :: fracSnowParam  !< Switch to model snow cover fraction using the default or SL12 scheme
-  integer, intent(in) :: ISNOALB !< Switch to model snow albedo in two or more wavelength bands
+  character(7), intent(in) :: snoAlbedoParam !< Switch to model snow albedo in two or more wavelength bands
   !
   !     * OUTPUT ARRAYS.
   !
@@ -346,8 +346,8 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   real, intent(in) :: ZPLMS0(ILG)  !< Maximum water ponding depth for snow-covered
   !! subareas (user-specified when running MESH code) [m]
   real, intent(in) :: RADJ  (ILG)  !< Latitude of grid cell (positive north of equator) [rad]
-  real, intent(in) :: REFSNO(ILG)  !< Snow grain size (for ISNOALB=1 option)  [m]
-  real, intent(in) :: BCSNO(ILG)   !< Black carbon mixing ratio (for ISNOALB=1 option)  \f$[kg m^{-3}]\f$
+  real, intent(in) :: REFSNO(ILG)  !< Snow grain size (for snoAlbedoParam='4-band' option)  [m]
+  real, intent(in) :: BCSNO(ILG)   !< Black carbon mixing ratio (for snoAlbedoParam='4-band' option)  \f$[kg m^{-3}]\f$
   real, intent(in) :: FSDB(ILG,NBS) !< Direct solar radiation in each modelled wavelength band  \f$[W m^{-2}]\f$
   real, intent(in) :: FSFB(ILG,NBS) !< Diffuse solar radiation in each modelled wavelength band \f$[W m^{-2}]\f$
   !
@@ -525,7 +525,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
                            TRSNOWC, ALSNO, TRSNOWG, FSDB, FSFB, RHOSNO, &
                            REFSNO, BCSNO, SNO, COSZS, ZSNOW, FSNOW, ASVDAT, ASIDAT, &
                            ALVSG, ALIRG, &
-                           ILG, IG, IL1, IL2, JL, IALS, NBS, ISNOALB)
+                           ILG, IG, IL1, IL2, JL, IALS, NBS, snoAlbedoParam)
 
   !     * CANOPY ALBEDOS AND TRANSMISSIVITIES, AND VEGETATION
   !     * STOMATAL RESISTANCE.
@@ -548,14 +548,14 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
               FGS(I) * ALIRSN(I)
   end do ! loop 500
   !
-  if (ISNOALB == 0) then
+  if (snoAlbedoParam == '2-band') then
     do I = IL1,IL2
       ALTG(I,1) = ALVS(I)
       ALTG(I,2) = ALIR(I)
       ALTG(I,3) = ALIR(I)
       ALTG(I,4) = ALIR(I)
     end do ! I
-  else if (ISNOALB == 1) then
+  else if (snoAlbedoParam == '4-band') then
     do I = IL1,IL2
       ALTG(I,1) = FC(I) * ALVSCN(I) + FG(I) * ALVSG(I) + FCS(I) * ALVSCS(I) + &
                   FGS(I) * ALSNO(I,1)
@@ -566,6 +566,9 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
       ALTG(I,4) = FC(I) * ALIRCN(I) + FG(I) * ALIRG(I) + FCS(I) * ALIRCS(I) + &
                   FGS(I) * ALSNO(I,4)
     end do ! I
-  end if ! ISNOALB
+  else
+    print*,'unknown snoAlbedoParam!',snoAlbedoParam
+    call errorHandler('radiationDriver', 3) 
+  end if ! snoAlbedoParam
   return
 end subroutine radiationDriver
