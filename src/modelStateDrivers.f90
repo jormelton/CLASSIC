@@ -2462,6 +2462,11 @@ contains
     DEPBROW         => class_rot%DEPBROW,               & !< real, dimension(:) : Black carbon deposition flux \f$[kg m^{-2} s^{-1} ]\f$
     wetfrac_presgat => vgat%wetfrac_pres                & !< real, dimension(:) : 
     )
+!Sal suggested add this:    FLAG lbw what about we turn this on? Looks useful.
+!     if (projectedGrid .and. ((.not. present(projLonInd)) .or. (.not. present(projLatInd)))) then
+!	print * ,'your getInput statement for ',trim(inputRequested),' may not be setup to handle a projected grid (see: main.f90)'
+!	call errorHandler('getInput', - 2)
+!     end if
 
     !> Some datasets for some particular purposes might need to be
     !! different years than the rest of the model inputs. If so, the 
@@ -2939,17 +2944,17 @@ contains
     i = 1 ! always 1 offline
     FSSROW(I)   = metFss(metTimeIndex)
     if (allocated(metfracFsf)) then 
-      fracFSFROW(I)  = metfracFsf(metTimeIndex) 
+      fracFSFROW(I)  = max(0., metfracFsf(metTimeIndex))  ! FLAG lbw - what about we check for neg and then kill run if so?
     else
       fracFSFROW(I) = -9999. ! Flag used to denote no real value. 
     end if 
     FDLROW(i)   = metFdl(metTimeIndex)
 
-    if (.not. allocated(metSnow)) then ! No snow given so just operate on the total P.
-      PREROW(i)   = metPre(metTimeIndex)
+     if (.not. allocated(metSnow)) then ! No snow given so just operate on the total P.
+      PREROW(i)   = max(0., metPre(metTimeIndex))  ! FLAG lbw - what about we check for neg and then kill run if so?
     else ! We have the snow so find the rain from the total.
-      PREROW(i)   = metPre(metTimeIndex)
-      SPREROW(i) = metSnow(metTimeIndex)
+      PREROW(i)   = max(0., metPre(metTimeIndex))  ! FLAG lbw - what about we check for neg and then kill run if so?
+      SPREROW(i) = max(0., metSnow(metTimeIndex))  ! FLAG lbw - what about we check for neg and then kill run if so?
       RPREROW(i) = max(0., min(metPre(metTimeIndex), metPre(metTimeIndex) - SPREROW(i)))
     end if 
 

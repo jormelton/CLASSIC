@@ -255,6 +255,8 @@ contains
     wtableGAT => class_gat%wtableGAT,                   & !< real, dimension(:) : Depth of water table in soil [m]
     maxAnnualActLyrGAT => class_gat%maxAnnualActLyrGAT, & !< real, dimension(:) : Active layer depth maximum over the e-folding period specified by parameter eftime (m).
     SNMXGAT => class_gat%SNMXGAT,                       & !< real, dimension(:) : Effective maximum SWE used to reconcile snow accumulation and recession curves [kg m^{-2} ]\f$
+    SNOPRE => class_gat%SNOPRE,                         & !< real, dimension(:) : Effective maximum SWE used to reconcile snow accumulation and recession curves [kg m^{-2} ]\f$
+    FSNOPRE => class_gat%FSNOPRE,                       & !< real, dimension(:) : Effective maximum SWE used to reconcile snow accumulation and recession curves [kg m^{-2} ]\f$
     SDTPGAT => class_gat%SDTPGAT,                       & !< real, dimension(:) : Standard deviation of elevation [m]
     QLWOGAT => class_gat%QLWOGAT,                       & !< real, dimension(:) :
     SFRHGAT => class_gat%SFRHGAT,                       & !< real, dimension(:) :
@@ -754,6 +756,8 @@ contains
                                                           !!          if any of these switches is set to 1, the value of the
                                                           !!          corresponding parameter calculated by class is overridden by
                                                           !!          a user-supplied input value. 
+    fracSnowParam     => c_switch%fracSnowParam,        & !< character: if fracSnowParam = 'Default', the original default snow cover scheme is used. 
+                                                          !!            if fracSnowParam= 'SL12', the SL12 snow cover scheme is used.
     isnoalb           => c_switch%isnoalb,              & !< integer: if isnoalb is set to 0, the original two-band snow albedo algorithms are used.
                                                           !!          if it is set to 1, the new four-band routines are used.
     blackCdepon       => c_switch%blackCdepon,          & !< logical: If true, include consideration of black carbon deposition in snow processes (4-band scheme)  
@@ -1917,8 +1921,8 @@ contains
                          CWLCPS, CWFCPS, RC, RCS, RBCOEF, FROOT, &
                          FROOTS, ZPLIMC, ZPLIMG, ZPLMCS, ZPLMGS, ZSNOW, &
                          WSNOGAT, ALVSGAT, ALIRGAT, HTCCGAT, HTCSGAT, HTCGAT, &
-                         ALTG, ALSNO, TRSNOWC, TRSNOWG, &
-                         WTRCGAT, WTRSGAT, WTRGGAT, CMAIGAT, FSNOGAT, &
+                         ALTG, ALSNO, TRSNOWC, TRSNOWG, WTRCGAT, WTRSGAT, WTRGGAT, &
+                         CMAIGAT, FSNOGAT, SNMXGAT, SNOPRE, FSNOPRE, SDTPGAT, &
                          FCANGAT, LNZ0GAT, ALVCGAT, ALICGAT, PAMXGAT, PAMNGAT, &
                          CMASGAT, ROOTGAT, RSMNGAT, QA50GAT, VPDAGAT, VPDBGAT, &
                          PSGAGAT, PSGBGAT, PAIDGAT, HGTDGAT, ACVDGAT, ACIDGAT, &
@@ -1938,7 +1942,7 @@ contains
                          IDAY, ILG, 1, NML, NBS, &
                          JLAT, N, ICAN, ICAN + 1, IGND, IDISP, IZREF, &
                          IWF, IPAI, IHGT, IALC, IALS, IALG, &
-                         ISNOALB, alvsctmgat, alirctmgat, mossPresentgat, &
+                         fracSnowParam, ISNOALB, alvsctmgat, alirctmgat, mossPresentgat, &
                          DSL, LAIPAIRatio, LAISPAISRatio)
 
     !-----------------------------------------------------------------------
@@ -2022,7 +2026,7 @@ contains
                            THPGAT, THRGAT, THMGAT, BIGAT, PSISGAT, GRKSGAT, &
                            THRAGAT, THFCGAT, DRNGAT, HCPSGAT, DELZ, &
                            DLZWGAT, ZBTWGAT, XSLPGAT, GRKFGAT, WFSFGAT, WFCIGAT, &
-                           ISNDGAT, IGDRGAT, SNMXGAT, FSNOGAT, SDTPGAT, &
+                           ISNDGAT, IGDRGAT, &
                            IWF, ILG, 1, NML, N, &
                            JLAT, ICAN, IGND, IGND + 1, IGND + 2, &
                            NLANDCS, NLANDGS, NLANDC, NLANDG, NLANDI, &

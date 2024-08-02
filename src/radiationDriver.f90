@@ -14,8 +14,8 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
                             CWLCPS, CWFCPS, RC, RCS, RBCOEF, FROOT, &
                             FROOTS, ZPLIMC, ZPLIMG, ZPLMCS, ZPLMGS, ZSNOW, &
                             WSNOW, ALVS, ALIR, HTCC, HTCS, HTC, &
-                            ALTG, ALSNO, TRSNOWC, TRSNOWG, &
-                            WTRC, WTRS, WTRG, CMAI, FSNOW, &
+                            ALTG, ALSNO, TRSNOWC, TRSNOWG, WTRC, WTRS, WTRG, &
+                            CMAI, FSNOW, SNOMAX, SNOPRE, FSNOPRE, stddevTopography,&
                             FCANMX, ZOLN, ALVSC, ALIRC, PAIMAX, PAIMIN, &
                             CWGTMX, ZRTMAX, RSMIN, QA50, VPDA, VPDB, &
                             PSIGA, PSIGB, PAIDAT, HGTDAT, ACVDAT, ACIDAT, &
@@ -35,7 +35,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
                             IDAY, ILG, IL1, IL2, NBS, &
                             JL, N, IC, ICP1, IG, IDISP, IZREF, &
                             IWF, IPAI, IHGT, IALC, IALS, IALG, &
-                            ISNOALB, ALVSCTM, ALIRCTM, mossPresent, &
+                            fracSnowParam, ISNOALB, ALVSCTM, ALIRCTM, mossPresent, &
                             DSL, LAIPAIRatio, LAISPAISRatio) 
 
   !     * Nov  7/23 - J.Melton    Remove ipeatland and replace with mossPresent
@@ -134,8 +134,8 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
 
   use, intrinsic :: iso_fortran_env, only: r8=>real64
   use snowAlbedoTransmissMod, only : snowAlbedoTransmiss
- 
-  use classicParams,     only : DELT
+  use snowProcesses, only : fsnowSL12, fsnowDefault
+  use classicParams,     only : DELT, PI
 
   implicit none
   !
@@ -145,6 +145,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
                          IPAI, IHGT, IALC, IALS, IALG, N, NBS
   integer :: I, J
 
+  character(7), intent(in) :: fracSnowParam  !< Switch to model snow cover fraction using the default or SL12 scheme
   integer, intent(in) :: ISNOALB !< Switch to model snow albedo in two or more wavelength bands
   !
   !     * OUTPUT ARRAYS.
@@ -239,6 +240,10 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   !! out of the soil \f$[kg m^{-2} s^{-1}]\f$
   real, intent(out) :: CMAI  (ILG)  !< Aggregated mass of vegetation canopy \f$[kg m^{-2}]\f$
   real, intent(inout) :: FSNOW(ILG) !< Simulated fractional snow coverage [ ]
+  real, intent(inout) :: SNOMAX(ILG)  !< Effective maximum snow mass used in recession curve \f$[kg m^{-2}]\f$
+  real, intent(inout) :: SNOPRE  (ILG)  !< Mass of snow pack in previous time step \f$[kg m^{-2}]\f$
+  real, intent(inout) :: FSNOPRE  (ILG)  !< Previous time step Fraction of entire grid-cell covered by snow [ ]
+  real, intent(in) :: stddevTopography(ILG)  !< Standard deviation of elevation in grid-cell [m]
   !
   real, intent(out) :: FROOT (ILG,IG)   !< Fraction of total transpiration contributed by soil layer over snow-free subarea  [  ]
   real, intent(out) :: FROOTS(ILG,IG)   !< Fraction of total transpiration contributed
@@ -433,28 +438,15 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   !!
   !     * CALCULATION OF SNOW DEPTH ZSNOW AND FRACTIONAL SNOW COVER
   !     * FSNOW; INITIALIZATION OF COMPUTATIONAL ARRAYS.
-  !     * MODIFIED VERSION OF SWENSON & LAWRENCE (2012) FROM CLM.
-  !     * MOST CALCULATIONS ARE AT THE END OF waterBudgetDriver.
-  !     * HERE FSNOW IS INITIALIZED FOR THE FIRST TIME STEP AND
-  !     * IS ADJUSTED TO KEEP ZSNOW IN THE SNOW COVERED FRACTION
-  !     * GREATER THAN OR EQUAL TO 0.1 m.  
   !
-  do I = IL1,IL2
-    if (SNO(I) > 0.0) then
-	    if (N == 1) then
-        FSNOW(I) = MAX(0.,MIN(1.,TANH(0.1 * SNO(I) / DELT)))  
-      end if
-      ZSNOW(I) = SNO(I) / RHOSNO(I) / FSNOW(I)
-      if (ZSNOW(I) < (SNOLIM(I) - 0.00001)) then
-        FSNOW(I) = MAX(0.,MIN(1.,SNO(I) / RHOSNO(I) / SNOLIM(I)))
-        ZSNOW(I) = SNOLIM(I)
-      end if
-      WSNOW(I) = WSNOW(I) / FSNOW(I)
-    else
-      ZSNOW(I) = 0.0
-      FSNOW(I) = 0.0
-    end if
-    !
+  if (fracSnowParam == 'SL12') then  
+    call fsnowSL12(SNO, FSNOW, ZSNOW, WSNOW, RHOSNO, SNOLIM, SNOMAX, SNOPRE, FSNOPRE, stddevTopography, ILG, IL1, IL2, N)
+  else
+    call fsnowDefault(SNO, FSNOW, ZSNOW, WSNOW, RHOSNO, SNOLIM, ILG, IL1, IL2)
+  end if
+
+   do I = IL1,IL2
+
     ALVSCN(I) = 0.0
     ALIRCN(I) = 0.0
     ALVSCS(I) = 0.0

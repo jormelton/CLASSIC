@@ -48,7 +48,7 @@ contains
     real :: EVAPSUM         !< Total evapotranspiration \f$[kg m^{-2} s^{-1} ]\f$ (temporary variable)
     real :: FLSTAR
     real :: FSSTAR
-    real :: TCN, TPN, TSN, TSURF, ZSN
+    real :: TCN, TPN, TSN, TSURF, ZSN, BCSNO
     ! real :: DSLav
     real :: an_grd, rml_grd, totvegarea
     real, dimension(nltest,nmtest,ignd) :: PSI
@@ -147,6 +147,7 @@ contains
     SCANROT => class_rot%SCANROT,                       & !< real, dimension(:,:) : Intercepted frozen water stored on canopy \f$[kg m^{-2} ]\f$ 
     RCANROT => class_rot%RCANROT,                       & !< real, dimension(:,:) : Intercepted liquid water stored on canopy \f$[kg m^{-2} ]\f$ 
     SNOROT => class_rot%SNOROT,                         & !< real, dimension(:,:) : Mass of snow pack \f$[kg m^{-2}]\f$ 
+    REFROT => class_rot%REFROT,                         & !< real, dimension(:,:) : !< Snow grain size \f$[m]\f$ 
     WSNOROT => class_rot%WSNOROT,                       & !< real, dimension(:,:) : Liquid water content of snow pack \f$[kg m^{-2} ]\f$ 
     TCANROT=> class_rot%TCANROT,                        & !< real, dimension(:,:) : Vegetation canopy temperature [K] 
     TSNOROT=> class_rot%TSNOROT,                        & !< real, dimension(:,:) : Snowpack temperature [K] 
@@ -166,6 +167,7 @@ contains
     RHOSROW => class_rot%RHOSROW,                       & !< real, dimension(:) : Density of snow \f$[kg m^{-3}]\f$
     SNOROW => class_rot%SNOROW,                         & !< real, dimension(:) : Mass of snow pack \f$[kg m^{-2}]\f$
     BCSNROW => class_rot%BCSNROW,                       & !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$
+    REFROW => class_rot%REFROW,                         & !< Snow grain size \f$[m]\f$
     CDHROW => class_rot%CDHROW,                         & !< real, dimension(:) : Surface drag coefficient for heat [ ]
     CDMROW => class_rot%CDMROW,                         & !< real, dimension(:) : Surface drag coefficient for momentum [ ]
     HFSROW => class_rot%HFSROW,                         & !< real, dimension(:) : Diagnosed total surface sensible heat flux over modelled area \f$[W m^{-2} ]\f$
@@ -273,6 +275,7 @@ contains
         SFCQROW(I) = SFCQROW(I) + SFCQROT(I,M) * FAREROT(I,M)
         SFRHROW(I) = SFRHROW(I) + SFRHROT(I,M) * FAREROT(I,M)
         FSNOROW(I) = FSNOROW(I) + FSNOROT(I,M) * FAREROT(I,M)
+        REFROW(I) = REFROW(I) + REFROT(I,M) * FAREROT(I,M)
         FSGVROW(I) = FSGVROW(I) + FSGVROT(I,M) * FAREROT(I,M)
         FSGSROW(I) = FSGSROW(I) + FSGSROT(I,M) * FAREROT(I,M)
         FSGGROW(I) = FSGGROW(I) + FSGGROT(I,M) * FAREROT(I,M)
@@ -388,13 +391,19 @@ contains
 
       TPN = 0.0
       if (TPNDROW(I) > 0.01) TPN = TPNDROW(I) - TFREZ
+       BCSNO=0.0
+       if (RHOSROW(I) > 0.0) BCSNO = BCSNROW(I)/RHOSROW(I)    
+
       call writeOutput1D(lonLocalIndex,latLocalIndex,'tpond_hh'   ,timeStamp,'tpond', [TPN])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'zpond_hh'   ,timeStamp,'zpond', [ZPNDROW(I)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'gt_hh'   ,timeStamp,'tsblack', [GTROW(I) - TFREZ])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'sno_hh' ,timeStamp,'snw', [SNOROW(I)])
+      call writeOutput1D(lonLocalIndex,latLocalIndex,'bcsn_hh' ,timeStamp,'bcsn', [BCSNROW(I)])
+      call writeOutput1D(lonLocalIndex,latLocalIndex,'bcsno_hh' ,timeStamp,'bcsno', [BCSNO])
+      call writeOutput1D(lonLocalIndex,latLocalIndex,'ref_hh' ,timeStamp,'ref', [REFROW(I)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'wsno_hh',timeStamp,'wsnw', [WSNOROW(I)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'snodens_hh',timeStamp,'snwdens', [RHOSROW(I)])
-
+      call writeOutput1D(lonLocalIndex,latLocalIndex,'bcsno_hh' ,timeStamp,'bcsno', [BCSNO])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'rof_hh',timeStamp,'mrro', [ROFROW(I)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'rofo_hh',timeStamp,'mrros', [ROFOROW(I)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'rofs_hh',timeStamp,'mrroi', [ROFSROW(I)])
@@ -632,7 +641,10 @@ contains
     real, dimension(nltest) :: SCANACC !< Intercepted frozen water stored on canopy \f$[kg m^{-2} ]\f$
     real, dimension(nltest) :: ZSNACC  !< Depth of snow pack \f$[ m ]\f$
     real, dimension(nltest) :: SNOACC  !< Mass of snow pack \f$[kg m^{-2} ]\f$
-    real, dimension(nltest) :: BCSNACC !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$
+    real, dimension(nltest) :: BCSNACC !< Black carbon mixing ratio \f$[kg m^{-3}]\f$
+    real, dimension(nltest) :: BCSNOACC !< Black carbon mixing ratio \f$[kg m^{-3}]\f$
+    real, dimension(nltest) :: DEPBACC !< The total BC deposition flux \f$[kg m^{-2} s^{-1}]\f$
+    real, dimension(nltest) :: REFACC  !< Snow grain size \f$[m]\f$
     real, dimension(nltest) :: FSNOACC !< Fractional cover of snow pack \f$[fraction]\f$
     real, dimension(nltest) :: TAACC   !< Air temperature at reference height [K]
     real, dimension(nltest) :: TCANACC !< Vegetation canopy temperature [K] (accumulated)
@@ -677,8 +689,9 @@ contains
     THICROT=> class_rot%THICROT,                        & !< real, dimension(:,:,:) : Volumetric frozen water content of soil layers \f$[m^3 m^{-3} ]\f$ 
     THLQROT=> class_rot%THLQROT,                        & !< real, dimension(:,:,:) : Volumetric liquid water content of soil layers \f$[m^3 m^{-3} ]\f$ 
     SNOROT => class_rot%SNOROT,                         & !< real, dimension(:,:) : Mass of snow pack \f$[kg m^{-2}]\f$ 
-    BCSNROW => class_rot%BCSNROW,                       & !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$  
-    FSNOROT => class_rot%FSNOROT,                         & !< real, dimension(:,:) : Mass of snow pack \f$[kg m^{-2}]\f$ 
+    BCSNROW => class_rot%BCSNROW,                       & !< Black carbon mixing ratio \f$[kg m^{-3}]\f$ 
+    REFROT => class_rot%REFROT,                         & !< Snow grian size \f$[m]\f$ 
+    FSNOROT => class_rot%FSNOROT,                       & !< real, dimension(:,:) : Mass of snow pack \f$[kg m^{-2}]\f$ 
     HFSROT => class_rot%HFSROT,                         & !< real, dimension(:,:) : Diagnosed total surface sensible heat flux over modelled area \f$[W m^{-2} ]\f$ 
     QEVPROT => class_rot%QEVPROT,                       & !< real, dimension(:,:) : Diagnosed total surface latent heat flux over modelled area \f$[W m^{-2} ]\f$ 
     QFSROT => class_rot%QFSROT,                         & !< real, dimension(:,:) : Diagnosed total surface water vapour flux over modelled area \f$[kg m^{-2} s^{-1} ]\f$ 
@@ -727,7 +740,9 @@ contains
     ROFNACC_M => class_rot%ROFNACC_M,                   & !< real, dimension(:,:) : Liquid water runoff from snowpack \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
     ZSNACC_M  => class_rot%ZSNACC_M,                    & !< real, dimension(:,:) : Depth of snow pack \f$[ m ]\f$
     SNOACC_M  => class_rot%SNOACC_M,                    & !< real, dimension(:,:) : Mass of snow pack \f$[kg m^{-2}]\f$ (accumulated)
-    BCSNACC_M  => class_rot%BCSNACC_M,                  & !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$
+    BCSNACC_M  => class_rot%BCSNACC_M,                  & !< Black carbon mixing ratio \f$[kg m^{-3}]\f$ (accumulated)
+    BCSNOACC_M  => class_rot%BCSNOACC_M,                & !< Black carbon mixing ratio \f$[kg m^{-3}]\f$ (accumulated)
+    REFACC_M  => class_rot%REFACC_M,                    & !< Snow grain size \f$[m]\f$ (accumulated)
     FSNOACC_M => class_rot%FSNOACC_M,                   & !< real, dimension(:,:) : Fractional snow coverage [ ] (accumulated)
     OVRACC_M  => class_rot%OVRACC_M,                    & !< real, dimension(:,:) : Overland flow from top of soil column \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
     wtableACC_M => class_rot%wtableACC_M,               & !< real, dimension(:,:) : Depth of water table in soil [m]
@@ -782,6 +797,7 @@ contains
         SPCPACC_M(I,M) = SPCPACC_M(I,M) + SPCPROW(I) * RHSIROW(I)  ! snowfall rate * density of fresh snow
         RPCPACC_M(I,M) = RPCPACC_M(I,M) + RPCPROW(I) * RHOW
         BCSNACC_M(I,M) = BCSNACC_M(I,M) + BCSNROW(I)
+        REFACC_M(I,M) = REFACC_M(I,M) + REFROT(I,M)
         GTACC_M(I,M) = GTACC_M(I,M) + GTROT(I,M)
         QEVPACC_M(I,M) = QEVPACC_M(I,M) + QEVPROT(I,M)
         EVAPACC_M(I,M) = EVAPACC_M(I,M) + QFSROT(I,M)
@@ -814,7 +830,10 @@ contains
         if (TCANROT(I,M) > 0.5) then
           TCANACC_M(I,M) = TCANACC_M(I,M) + TCANROT(I,M)
         end if
-        if (RHOSROT(I,M) > 0.0) ZSNACC_M(I,M) = ZSNACC_M(I,M) + SNOROT(I,M)/RHOSROT(I,M)
+        if (RHOSROT(I,M) > 0.0) then
+                ZSNACC_M(I,M) = ZSNACC_M(I,M) + SNOROT(I,M)/RHOSROT(I,M)
+                BCSNOACC_M(I,M) = BCSNOACC_M(I,M) + BCSNROW(I)/RHOSROT(I,M)
+        endif        
         SNOACC_M(I,M) = SNOACC_M(I,M) + SNOROT(I,M)
         GROUNDEVAP_M(I,M) = GROUNDEVAP_M(I,M) + QFGROT(I,M) + QFNROT(I,M)
         CANOPYEVAP_M(I,M) = CANOPYEVAP_M(I,M) + QFCLROT(I,M) + QFCFROT(I,M)
@@ -856,6 +875,7 @@ contains
       wtableACC(:) = 0.0 ; ALTOTACC(:) = 0.0 ; THLQACC(:,:) = 0.0 ; THICACC(:,:) = 0.0
       TBARACC(:,:) = 0.0 ; ZPNDACC(:) = 0.0 ;   ALSNOACC(:) = 0.0 ; ZSNACC(:) = 0.0
       ACTLYRACC(:) = 0.0 ; TSURFACC(:) = 0.0 ; SPCPACC(:) = 0.0 ; RPCPACC(:) = 0.0 ; MRSOLACC(:,:) = 0.0
+      REFACC(:) = 0.0 ; BCSNOACC(:) = 0.0
 
       do I = 1,NLTEST
         do M = 1,NMTEST
@@ -891,6 +911,8 @@ contains
           TSNOACC(I) = TSNOACC(I) + TSNOACC_M(I,M) * FAREROT(I,M)
           WSNOACC(I) = WSNOACC(I) + WSNOACC_M(I,M) * FAREROT(I,M)
           BCSNACC(I) = BCSNACC(I) + BCSNACC_M(I,M) * FAREROT(I,M)
+          BCSNOACC(I) = BCSNOACC(I) + BCSNOACC_M(I,M) * FAREROT(I,M)
+          REFACC(I) = REFACC(I) + REFACC_M(I,M) * FAREROT(I,M)
           TCANACC(I) = TCANACC(I) + TCANACC_M(I,M) * FAREROT(I,M)
           ZSNACC(I) = ZSNACC(I) + ZSNACC_M(I,M) * FAREROT(I,M)
           SNOACC(I) = SNOACC(I) + SNOACC_M(I,M) * FAREROT(I,M)
@@ -942,6 +964,9 @@ contains
         call writeOutput1D(lonLocalIndex,latLocalIndex,'alsnoacc',timeStamp,'albsn',[ALSNOACC(I)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'alvsacc',timeStamp,'albsvis',[ALVSACC(I)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'aliracc',timeStamp,'albsir',[ALIRACC(I)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'bcsnoacc_d',timeStamp,'bcsno', [BCSNOACC(I)/REAL(NDAY)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'refacc_d',timeStamp,'ref', [REFACC(I)/REAL(NDAY)])
+
         FLSTAR = (FLINACC(I) - FLUTACC(I))/real(NDAY)
         call writeOutput1D(lonLocalIndex,latLocalIndex,'flstar_d' ,timeStamp,'rls', [FLSTAR])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'qh_d'     ,timeStamp,'hfss', [HFSACC(I)/real(NDAY)])
