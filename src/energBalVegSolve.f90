@@ -1,4 +1,4 @@
-!> \file                                                                                ! Rose: changes to be implemented
+!> \file
 !> Solves surface energy balance for vegetated subareas.
 !! @author D. Verseghy, M. Lazare, A. Wu, P. Bartlett, Y. Delage, V. Arora, E. Chan, J. Melton, Y. Wu
 !

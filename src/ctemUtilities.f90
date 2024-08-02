@@ -1,4 +1,4 @@
-!> \file                                                              ! Rose: changes to be implemented
+!> \file
 !> Central module for CTEM (biogeochemical)-related utilities
 module ctemUtilities
 

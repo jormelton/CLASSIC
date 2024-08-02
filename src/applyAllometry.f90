@@ -1,4 +1,4 @@
-!> \file                                                                        ! Rose: changes to be made (?)
+!> \file                                                                      
 !> Applies allometric relationships to converts biomass to
 !! structural attributes
 !!

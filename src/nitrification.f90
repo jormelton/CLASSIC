@@ -1,4 +1,4 @@
-!> \file                                                 ! Rose: flag for modifications to be made
+!> \file
 !! Calculates nitrification.
 !> @author A. Asaadi
 !!

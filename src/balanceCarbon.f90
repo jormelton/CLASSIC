@@ -1,4 +1,4 @@
-!> \file                                                              ! Rose: changes to be made
+!> \file
 !> Checks carbon pools for conservation
 module balanceCarbon
 

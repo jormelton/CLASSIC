@@ -87,7 +87,7 @@ contains
     !NOTE peatSoilC is, itself, based on peat depth (see peatStorage below), so this is just 
     ! used to update the peat depth as the peat soil C pool changes
 
-    peatDepth = ( -72067.0 + sqrt((72067.0 **2) - (4.0 * 4056.6 &       ! Rose: quad equation param, diff for feather mosses?
+    peatDepth = ( -72067.0 + sqrt((72067.0 **2) - (4.0 * 4056.6 &
                 * ( -peatSoilC * 1000 / 0.487)))) / (2. * 4056.6)
   end function peatDepth
   !! @}
@@ -110,9 +110,9 @@ contains
 
     real, intent(in) :: depth  !< Peat compartment depth (m). Either total column or oxic/anoxic.
 
-    peatStorage = (4056.6 * depth**2 + 72067.0 * depth) * 0.487 / 1000.0      ! Rose: conversion/carbon in peat: valid for feather mosses?
+    peatStorage = (4056.6 * depth**2 + 72067.0 * depth) * 0.487 / 1000.0
 
-  end function peatStorage                                                    ! Rose (verify what the eq param refer to)
+  end function peatStorage
   !! @}
   ! ---------------------------------------------------------------------------------------------------
 
