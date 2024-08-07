@@ -144,7 +144,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   integer, intent(in) :: NLANDC    !< Number of modelled areas that contain subareas of canopy over bare ground
   integer, intent(in) :: NLANDG    !< Number of modelled areas that contain subareas of bare ground
   integer, intent(in) :: NLANDI    !< Number of modelled areas that are ice sheets [ ]
-  integer :: IPTBAD, JPTBAD, KPTBAD, LPTBAD, I, J
+  integer :: I, J
   !
   !     * MAIN OUTPUT FIELDS.
   !
@@ -153,8 +153,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
 
   real(r8), intent(inout) :: TBAR(ILG,IG) !< Temperature of soil layers [K]
 
-  real, intent(out) :: GFLUX (ILG,IG)     !< Heat flux at interfaces between soil layers \f$[W m^{-2}]\f$
-   
+  real, intent(out) :: GFLUX (ILG,IG)     !< Heat flux at interfaces between soil layers \f$[W m^{-2}]\f$   
   real, intent(inout) :: TCAN  (ILG)  !< Vegetation canopy temperature [K]
   real, intent(inout) :: RCAN  (ILG)  !< Intercepted liquid water stored on canopy \f$[kg m^{-2}]\f$
   real, intent(inout) :: SNCAN (ILG)  !< Intercepted frozen water stored on canopy \f$[kg m^{-2}]\f$
@@ -172,42 +171,28 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !
   !     * DIAGNOSTIC ARRAYS.
   !
-  real, intent(in) :: PCFC  (ILG)  !< Frozen precipitation intercepted by vegetation
-  !< \f$[kg m^{-2} s^{-1}]\f$
-  real, intent(in) :: PCLC  (ILG)  !< Liquid precipitation intercepted by vegetation
-  !< \f$[kg m^{-2} s^{-1}]\f$
-  real, intent(in) :: PCPN  (ILG)  !< Precipitation incident on snow pack
-  !< \f$[kg m^{-2} s^{-1}]\f$
+  real, intent(in) :: PCFC  (ILG)  !< Frozen precipitation intercepted by vegetation \f$[kg m^{-2} s^{-1}]\f$
+  real, intent(in) :: PCLC  (ILG)  !< Liquid precipitation intercepted by vegetation \f$[kg m^{-2} s^{-1}]\f$
+  real, intent(in) :: PCPN  (ILG)  !< Precipitation incident on snow pack \f$[kg m^{-2} s^{-1}]\f$
   real, intent(inout) :: PCPG  (ILG)  !< Precipitation incident on ground \f$[kg m^{-2} s^{-1}]\f$
-  real, intent(in) :: QFCF  (ILG)  !< Sublimation from frozen water on vegetation
-  !< \f$[kg m^{-2} s^{-1}]\f$
-  real, intent(in) :: QFCL  (ILG)  !< Evaporation from liquid water on vegetation
-  !< \f$[kg m^{-2} s^{-1}]\f$
+  real, intent(in) :: QFCF  (ILG)  !< Sublimation from frozen water on vegetation \f$[kg m^{-2} s^{-1}]\f$
+  real, intent(in) :: QFCL  (ILG)  !< Evaporation from liquid water on vegetation \f$[kg m^{-2} s^{-1}]\f$
   real, intent(in) :: QFN   (ILG)  !< Sublimation from snow pack \f$[kg m^{-2} s^{-1}]\f$
   real, intent(in) :: QFG   (ILG)  !< Evaporation from ground \f$[kg m^{-2} s^{-1}]\f$
-  real, intent(in) :: HMFC  (ILG)  !< Diagnosed energy associated with phase change
-  !< of water on vegetation \f$[W m^{-2}]\f$
-  real, intent(in) :: HMFN  (ILG)  !< Diagnosed energy associated with phase change
-  !< of water in snow pack \f$[W m^{-2}]\f$
-  real, intent(inout) :: HTCC  (ILG)  !< Diagnosed internal energy change of vegetation
-  !< canopy due to conduction and/or change in mass \f$[W m^{-2}]\f$
-  real, intent(inout) :: HTCS  (ILG)  !< Diagnosed internal energy change of snow pack
-  !< due to conduction and/or change in mass \f$[W m^{-2}]\f$
-  real, intent(inout) :: ROFC  (ILG)  !< Liquid/frozen water runoff from vegetation
-  !< \f$[kg m^{-2} s^{-1}]\f$
+  real, intent(in) :: HMFC  (ILG)  !< Diagnosed energy associated with phase change of water on vegetation \f$[W m^{-2}]\f$
+  real, intent(in) :: HMFN  (ILG)  !< Diagnosed energy associated with phase change of water in snow pack \f$[W m^{-2}]\f$
+  real, intent(inout) :: HTCC  (ILG)  !< Diagnosed internal energy change of vegetation canopy due to 
+                                      !! conduction and/or change in mass \f$[W m^{-2}]\f$
+  real, intent(inout) :: HTCS  (ILG)  !< Diagnosed internal energy change of snow pack due to conduction 
+                                      !! and/or change in mass \f$[W m^{-2}]\f$
+  real, intent(inout) :: ROFC  (ILG)  !< Liquid/frozen water runoff from vegetation \f$[kg m^{-2} s^{-1}]\f$
   real, intent(inout) :: ROFN  (ILG)  !< Liquid water runoff from snow pack \f$[kg m^{-2} s^{-1}]\f$
-  real, intent(inout) :: ROVG  (ILG)  !< Liquid/frozen water runoff from vegetation to
-  !< ground surface \f$[kg m^{-2} s^{-1}]\f$
-  real, intent(in) :: WTRS  (ILG)  !< Diagnosed residual water transferred into or
-  !< out of the snow pack \f$[kg m^{-2} s^{-1}]\f$
-  real, intent(in) :: WTRG  (ILG)  !< Diagnosed residual water transferred into or
-  !< out of the soil \f$[kg m^{-2} s^{-1}]\f$
-  real, intent(inout) :: OVRFLW(ILG)  !< Overland flow from top of soil column
-  !\f$[m or kg m^{-2} s^{-1}]\f$
-  real, intent(inout) :: SUBFLW(ILG)  !< Interflow from sides of soil column
-  !< \f$[kg m^{-2} s^{-1}]\f$
-  real, intent(inout) :: BASFLW(ILG)  !< Base flow from bottom of soil column
-  !< \f$[m or kg m^{-2} s^{-1}]\f$
+  real, intent(inout) :: ROVG  (ILG)  !< Liquid/frozen water runoff from vegetation to ground surface \f$[kg m^{-2} s^{-1}]\f$
+  real, intent(in) :: WTRS  (ILG)  !< Diagnosed residual water transferred into or out of the snow pack \f$[kg m^{-2} s^{-1}]\f$
+  real, intent(in) :: WTRG  (ILG)  !< Diagnosed residual water transferred into or out of the soil \f$[kg m^{-2} s^{-1}]\f$
+  real, intent(inout) :: OVRFLW(ILG)  !< Overland flow from top of soil column \f$[m or kg m^{-2} s^{-1}]\f$
+  real, intent(inout) :: SUBFLW(ILG)  !< Interflow from sides of soil column \f$[kg m^{-2} s^{-1}]\f$
+  real, intent(inout) :: BASFLW(ILG)  !< Base flow from bottom of soil column \f$[m or kg m^{-2} s^{-1}]\f$
   real, intent(inout) :: TOVRFL(ILG)  !< Temperature of overland flow from top of soil column [K]
   real, intent(in) :: TSUBFL(ILG)  !< Temperature of interflow from sides of soil column [K]
   real, intent(in) :: TBASFL(ILG)  !< Temperature of base flow from bottom of soil column [K]
@@ -391,35 +376,55 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !     * INTERNAL WORK FIELDS FOR waterFlowInfiltrate/waterFlowNonInfiltrate (AND THEIR CALLED
   !     * ROUTINES (I.E. waterInfiltrateUnsat, waterInfiltrateSat, waterBaseflow) AND iceSheetBalance.
   !
-  real :: ZMAT(ILG,IGP2,IGP1)
+  real :: ZMAT(ILG,IGP2,IGP1)   !< depth of each soil layer J (including the dummy soil layer below the lowest layer) that is
+                                !! filled by water from level K in the water movement matrix WMOVE [m]
+  real :: WMOVE(ILG,IGP2)       !< Water movement matrix \f$[m^3 m^{-2}]\f$
+  real :: TMOVE (ILG,IGP2)      !< Temperature of water in WMOVE [C]
   !
-  real :: WMOVE(ILG,IGP2),  TMOVE (ILG,IGP2)
-  !
-  real :: THLIQX(ILG,IGP1), THICEX(ILG,IGP1), TBARWX(ILG,IGP1), &
-          DELZX (ILG,IGP1), ZBOTX (ILG,IGP1), FDT   (ILG,IGP1), &
-          TFDT  (ILG,IGP1), PSIF  (ILG,IGP1), THLINF(ILG,IGP1), &
-          GRKINF(ILG,IGP1), FDUMMY(ILG,IGP1), TDUMMY(ILG,IGP1), &
-          ZRMDR (ILG,IGP1)
+  real :: THLIQX(ILG,IGP1)     !< Volumetric liquid water content of soil layer \f$[m^3 m^{-3}]\f$
+  real :: THICEX(ILG,IGP1)     !< Volumetric ice content of soil layer \f$[m^3 m^{-3}]\f$
+  real :: TBARWX(ILG,IGP1)     !< Temperature of water in soil layer [C]
+  real :: DELZX (ILG,IGP1)     !< Permeable depth of soil layer \f$[m] (\Delta z_{g,w})\f$
+  real :: ZBOTX (ILG,IGP1)     !< Depth of bottom of soil layer [m]     
+  real :: FDT   (ILG,IGP1)     !< Water flow at soil layer interfaces during current time step [m]
+  real :: TFDT  (ILG,IGP1)     !< Temperature of water flowing between soil layers [C]
+  real :: PSIF  (ILG,IGP1)     !< Soil water suction across the wetting front [m]
+  real :: GRKINF(ILG,IGP1)     !< Hydraulic conductivity of soil behind the wetting front \f$[m s^{-1}]\f$
+  real :: THLINF(ILG,IGP1)     !< Volumetric liquid water content behind the wetting front \f$[m^3 m^{-3}]\f$  
+  real :: ZRMDR (ILG,IGP1)      !< depth that has not been affected by infiltration for each soil layer [m]
+  real :: FDUMMY(ILG,IGP1), TDUMMY(ILG,IGP1)
   !
   real :: THLMAX(ILG,IG), THTEST(ILG,IG), THLDUM(ILG,IG), &
           THIDUM(ILG,IG), TDUMW (ILG,IG)
   !
-  real :: TRMDR (ILG), ZF    (ILG), FMAX  (ILG), TUSED (ILG), &
-          RDUMMY(ILG), WEXCES(ILG), FDTBND(ILG), WADD  (ILG), &
-          TADD  (ILG), WADJ  (ILG), TIMPND(ILG), DZF   (ILG), &
+  real :: ZF     (ILG)      !< Depth of the wetting front [m]
+  real :: TRMDR  (ILG)      !< Remainder of time step after unsaturated infiltration ceases [s]
+  real :: FMAX  (ILG), TUSED (ILG), &
+          RDUMMY(ILG), WEXCES(ILG), FDTBND(ILG)
+  real :: WADD  (ILG)        !< Water movement accounting variable \f$[m^3 m^{-2}]\f$
+  real :: TADD  (ILG), WADJ  (ILG)
+  real :: TIMPND(ILG)       !< Time to pond [s]
+  real :: DZF   (ILG), &
           DTFLOW(ILG), THLNLZ(ILG), THLQLZ(ILG), DZDISP(ILG), &
           WDISP (ILG), WABS  (ILG), ZMOVE (ILG), TBOT  (ILG)
   !
-  integer :: IGRN  (ILG), IGRD  (ILG), IZERO (ILG), &
-             IFILL (ILG), LZF   (ILG), NINF  (ILG), &
-             IFIND (ILG), ITER  (ILG), NEND  (ILG), &
-             ISIMP (ILG), ICONT (ILG)
+  integer :: IGRN (ILG)    !< Flag to indicate whether calculations in this subroutine are to be done
+  integer :: IGRD (ILG)    !< Flag to indicate whether calculations in subroutine waterFlowNonInfiltrate are to be done 
+  integer :: IFILL (ILG)   !< Flag indicating whether unsaturated infiltration is occurring
+  integer :: NINF(ILG)     !< Number of levels involved in water movement 
+  integer :: LZF(ILG)      !< index of the soil layer in which the wetting front occurs        
+  integer :: IZERO (ILG)
+  integer :: IFIND (ILG)  !< Flag indicating the depth of the wetting front has been found 
+  integer :: ITER  (ILG)  !< Flag to indicate if the saturated infiltration calculations are occurring for that tile. 0 if not.
+  integer :: NEND  (ILG)  !< Maximum number of iterations in waterInfiltrateSat
+  integer :: ISIMP (ILG)  !< Flag for whether water movement occurred (values < 0), used by waterInfiltrateSat
+  integer :: ICONT (ILG)
   !
   !     * INTERNAL WORK ARRAYS FOR canopyWaterUpdate AND snowAging.
   !
   real :: EVLOST(ILG), RLOST (ILG), RHOMAX(ILG)
   !
-  integer              :: IROOT (ILG)
+  integer :: IROOT (ILG)
   !
   !     * INTERNAL WORK ARRAYS FOR WATROF.
   !
@@ -820,9 +825,6 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !     * AVERAGE RUNOFF AND PROGNOSTIC VARIABLES OVER FOUR GRID CELL
   !     * SUBAREAS.
   !
-  JPTBAD = 0
-  KPTBAD = 0
-  LPTBAD = 0
   do I = IL1,IL2
     TBASE (I) = FCS(I) * (TBASCS(I) + TFREZ) + &
                 FGS(I) * (TBASGS(I) + TFREZ) + &
@@ -846,7 +848,12 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
       TCAN(I) = (FCS(I) * TCANS(I) * CHCAPS(I) + FC(I) * TCANO(I) * &
                 CHCAP(I)) / (FCS(I) * CHCAPS(I) + FC(I) * CHCAP(I))
       RCAN(I) = FCS(I) * RAICNS(I) + FC (I) * RAICAN(I)
-      if (TCAN(I) < 173.16 .or. TCAN(I) > 373.16) JPTBAD = I
+      ! Check for wild canopy values
+      if (TCAN(I) < 173.16 .or. TCAN(I) > 373.16) then
+        write(6,6625) I,JL,TCAN(I)
+        6625 format('0AT (I,J) = (',I3,',',I3,'),TCAN = ',F10.5)
+        call errorHandler('waterBudgetDriver2', - 2)
+      end if
       if (RCAN(I) < 0.0) RCAN(I) = 0.0
       if (RCAN(I) < 1.0E-5 .and. RCAN(I) > 0.0) then
         TOVRFL(I) = (TOVRFL(I) * OVRFLW(I) + TCAN(I) * RCAN(I) / &
@@ -1029,26 +1036,17 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
       ZSNOW(I) = 0.0
     end if
     !
-    if (TSNOW(I) < 0.0) KPTBAD = I
-    if ((TSNOW(I) - TFREZ) > 1.0E-3) LPTBAD = I
+    ! Check for impossible snow temperatures
+    if (TSNOW(I) < 0.0) then 
+      write(6,6626) I,JL,TSNOW(I)
+      6626 format('0AT (I,J) = (',I3,',',I3,'),TSNOW = ',F10.5)
+      call errorHandler('waterBudgetDriver2', - 3)
+    end if 
+    if ((TSNOW(I) - TFREZ) > 1.0E-3) then
+      write(6,6626) I,JL,TSNOW(I)
+      call errorHandler('waterBudgetDriver2', - 4)      
+    end if 
   end do ! loop 650
-  !
-  if (JPTBAD /= 0) then
-    write(6,6625) JPTBAD,JL,TCAN(JPTBAD)
-6625 format('0AT (I,J) = (',I3,',',I3,'),TCAN = ',F10.5)
-    call errorHandler('waterBudgetDriver2', - 2)
-  end if
-  !
-  if (KPTBAD /= 0) then
-    write(6,6626) KPTBAD,JL,TSNOW(KPTBAD)
-6626 format('0AT (I,J) = (',I3,',',I3,'),TSNOW = ',F10.5)
-    call errorHandler('waterBudgetDriver2', - 3)
-  end if
-  !
-  if (LPTBAD /= 0) then
-    write(6,6626) LPTBAD,JL,TSNOW(LPTBAD)
-    call errorHandler('waterBudgetDriver2', - 4)
-  end if
   !
   !>
   !! In the 700 loop, the temperature of each soil layer is calculated
@@ -1070,7 +1068,6 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !! greater than 100 C, and after the end of the loop, a call to
   !! abort is performed if the flag is greater than zero.
   !!
-  IPTBAD = 0
   do J = 1,IG ! loop 700
     do I = IL1,IL2
       if (IG == 3 .and. J == IG .and. ISAND(I,1) > - 4) then
@@ -1117,15 +1114,13 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
       !     1            HCPW*DELZW(I,J)/DELT
       !              THLIQ(I,J)=THFC(I,J)
       !          END IF
-      if (TBAR(I,1) < 173.16 .or. TBAR(I,1) > 373.16) IPTBAD = I
+      if (TBAR(I,1) < 173.16 .or. TBAR(I,1) > 373.16) then
+        write(6,6600) I,JL,TBAR(I,1)
+        6600 format('0AT (I,J) = (',I3,',',I3,'),TBAR(1) = ',F10.5)
+        call errorHandler('waterBudgetDriver2', - 1)
+      end if
     end do
   end do ! loop 700
-  !
-  if (IPTBAD /= 0) then
-    write(6,6600) IPTBAD,JL,TBAR(IPTBAD,1)
-6600 format('0AT (I,J) = (',I3,',',I3,'),TBAR(1) = ',F10.5)
-    call errorHandler('waterBudgetDriver2', - 1)
-  end if
   !
   !> Finally, subroutine classGrowthIndex is called to update the vegetation
   !! growth index.

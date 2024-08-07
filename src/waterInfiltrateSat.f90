@@ -71,7 +71,9 @@ subroutine waterInfiltrateSat (WMOVE, TMOVE, LZF, NINF, TRMDR, TPOND, ZPOND, & !
   !
   real, intent(inout)    :: DZF(ILG), DTFLOW(ILG), THLNLZ(ILG), THLQLZ(ILG), &
                             DZDISP(ILG), WDISP(ILG), WABS(ILG)
-  integer, intent(inout) :: ITER(ILG), NEND(ILG), ISIMP(ILG)
+  integer, intent(inout) :: ITER(ILG) !< Flag to indicate if the saturated infiltration calculations are occurring for that tile. 0 if not.
+  integer, intent(inout) :: NEND(ILG) !< Maximum number of iterations
+  integer, intent(inout) :: ISIMP(ILG) !< Flag for whether water movement occurred (values < 0), used by waterInfiltrateSat
   !
   !     * TEMPORARY VARIABLES.
   !

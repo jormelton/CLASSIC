@@ -64,15 +64,17 @@ subroutine waterBaseflow (THLIQX, THICEX, TBARWX, ZPOND, TPOND, & ! Formerly WEN
   !
   !     * INTEGER CONSTANTS.
   !
-  integer, intent(in) :: IVEG, IG, IGP1, IGP2, ILG, IL1, IL2, JL, N
+  integer, intent(in) :: IVEG  !< Subarea type flag
+  integer, intent(in) :: IG        !< Number of soil layers, set in the code
+  integer, intent(in) :: IGP1      !< Number of soil layers plus one more
+  integer, intent(in) :: IGP2      !< Number of soil layers plus two more  
+  integer, intent(in) :: ILG, IL1, IL2, JL, N
   integer :: I, J, K
   !
   !     * OUTPUT FIELDS.
   !
-  real, intent(inout) :: THLIQX(ILG,IGP1) !< Volumetric liquid water content of soil
-  !< layer \f$[m^3 m^{-3}]\f$
-  real, intent(in)    :: THICEX(ILG,IGP1) !< Volumetric frozen water content of soil
-  !< layer \f$[m^3 m^{-3}]\f$
+  real, intent(inout) :: THLIQX(ILG,IGP1) !< Volumetric liquid water content of soil layer \f$[m^3 m^{-3}]\f$
+  real, intent(in)    :: THICEX(ILG,IGP1) !< Volumetric frozen water content of soil layer \f$[m^3 m^{-3}]\f$
   real, intent(inout) :: TBARWX(ILG,IGP1) !< Temperature of water in soil layer [C]
   real, intent(inout) :: ZPOND (ILG)      !< Depth of ponded water [m]
   real, intent(inout) :: TPOND (ILG)      !< Temperature of ponded water [C]
@@ -86,23 +88,28 @@ subroutine waterBaseflow (THLIQX, THICEX, TBARWX, ZPOND, TPOND, & ! Formerly WEN
   real, intent(inout) :: WMOVE (ILG,IGP2) !< Water movement matrix \f$[m^3 m^{-2}]\f$
   real, intent(in)    :: TMOVE (ILG,IGP2) !< Temperature matrix associated with ground water movement [C]
   real, intent(in)    :: THLINF(ILG,IGP1) !< Volumetric liquid water content behind the
-  !< wetting front \f$[m^3 m^{-3}]\f$
+                                          !< wetting front \f$[m^3 m^{-3}]\f$
   real, intent(in)    :: FI    (ILG)      !< Fractional coverage of subarea in question on modelled area [ ]
   real, intent(in)    :: TRMDR (ILG)      !< Time remaining in current time step [s]
   real, intent(in)    :: DELZX (ILG,IGP1) !< Permeable depth of soil layer [m]
   !
-  integer, intent(in) :: LZF(ILG), IGRN(ILG)
-  integer, intent(inout) :: NINF(ILG)
+  integer, intent(in) :: LZF(ILG)         !< index of the soil layer in which the wetting front occurs
+  integer, intent(in) :: IGRN(ILG)        !< IGRN is set to 1 for all tiles where the calculations in this subroutine are to be performed.
+  integer, intent(inout) :: NINF(ILG)     !< Number of levels involved in water movement
   !
   !     * INTERNAL WORK ARRAYS.
   !
-  real, intent(inout) :: ZMAT(ILG,IGP2,IGP1), ZRMDR(ILG,IGP1), &
-                         FDTBND(ILG), WADD(ILG), TADD(ILG)
+  real, intent(inout) :: ZMAT(ILG,IGP2,IGP1)   !< depth of each soil layer J (including the dummy soil layer below the lowest layer) that is
+                                               !! filled by water from level K in the water movement matrix WMOVE [m]
+  real, intent(inout) :: ZRMDR(ILG,IGP1)       !< depth that has not been affected by infiltration for each soil layer [m]
+  real, intent(inout) :: FDTBND(ILG)
+  real, intent(inout) :: WADD(ILG)             !< Water movement accounting variable \f$[m^3 m^{-2}]\f$
+  real, intent(inout) :: TADD(ILG)
   !
   !     * INTERNAL ARRAYS USED IN CALLING waterFlowNonInfiltrate.
   !
-  real, intent(in)    :: TFDT(ILG,IGP1)
-  real, intent(inout) :: FDT (ILG,IGP1)
+  real, intent(in) :: TFDT(ILG,IGP1)          !< Temperature of water flowing between soil layers [C]
+  real, intent(inout) :: FDT (ILG,IGP1)       !< Water flow at soil layer interfaces during current time step [m]
   !
   real, intent(in)    :: THLMAX(ILG,IG), THTEST(ILG,IG)
   real, intent(inout) :: THLDUM(ILG,IG), THIDUM(ILG,IG), TDUMW(ILG,IG)

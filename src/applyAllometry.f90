@@ -1,4 +1,4 @@
-!> \file                                                                      
+!> \file
 !> Applies allometric relationships to converts biomass to
 !! structural attributes
 !!

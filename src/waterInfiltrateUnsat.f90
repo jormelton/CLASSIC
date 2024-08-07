@@ -39,7 +39,7 @@ subroutine waterInfiltrateUnsat (WMOVE, TMOVE, LZF, NINF, ZF, TRMDR, R, TR, & ! 
   !     * OUTPUT FIELDS.
   !
   real, intent(inout) :: WMOVE  (ILG,IGP2) !< Water movement matrix \f$[m^3 m^{-2}]\f$
-  real, intent(out)   :: TMOVE  (ILG,IGP2) !< Temperature matrix associated with ground water movement [C}
+  real, intent(out)   :: TMOVE  (ILG,IGP2) !< Temperature matrix associated with ground water movement [C]
   real, intent(inout) :: ZF     (ILG)      !< Depth of the wetting front [m]
   real, intent(inout) :: TRMDR  (ILG)      !< Remainder of time step after unsaturated infiltration ceases [s]
   integer, intent(inout) :: LZF (ILG)      !< Index of soil layer in which wetting front is located
@@ -61,8 +61,11 @@ subroutine waterInfiltrateUnsat (WMOVE, TMOVE, LZF, NINF, ZF, TRMDR, R, TR, & ! 
   !
   !     * INTERNAL WORK FIELDS.
   !
-  real, intent(inout)    :: DZF  (ILG), TIMPND(ILG), WADJ(ILG), WADD(ILG)
-  integer, intent(inout) :: IFIND(ILG)
+  real, intent(inout)    :: DZF  (ILG)
+  real, intent(inout)    :: TIMPND(ILG)  !> Time to ponding [s]
+  real, intent(inout)    :: WADJ(ILG)
+  real, intent(inout)    :: WADD(ILG)   !< Water movement accounting variable \f$[m^3 m^{-2}]\f$
+  integer, intent(inout) :: IFIND(ILG)  !< Flag indicating the depth of the wetting front has been found
   !
   !     * TEMPORARY VARIABLE.
   !
