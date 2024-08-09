@@ -208,13 +208,17 @@
                   ! a polynomial curve between 0 C and 6 C. 
     IWF = 0 ,     ! if iwf=0, only overland flow and baseflow are modelled, and the ground surface slope is not modelled. if iwf=n (0<n<4),
                   ! the watflood calculations of overland flow and interflow are performed; interflow is drawn from the top n soil layers.
-    
+   
+    ! Fractional snow cover switches:
+    fracSnowParam = 'Default', ! Two options: 'Default' uses the original default CLASS scheme, SCF=SD/0.1.
+                                ! while 'SL12" uses the SL12 scheme (Swenson and Lawrence, 2012). 
+ 
     ! Albedo scheme switches:
-    isnoalb = 0 , ! if isnoalb is set to 0, the original two-band snow albedo algorithms are used. 
-                  ! if it is set to 1, the four-band routines are used. It also then requires the 
-                  ! alb4BandParamsFile to be specified. Optionally, one can run with black carbon deposition 
-                  ! considered by setting blackCdepon to true.
-                  ! At present, the four band algorithm is NOT recommended to be used offline.
+    snoAlbedoParam = '2-band' , ! Options: '2-band' - the original CLASS two-band snow albedo algorithms OR 
+                                ! '4-band' - CanESM's four-band routines. '4-band' also then requires the 
+                                ! alb4BandParamsFile to be specified and optionally, one can run with black carbon deposition 
+                                ! considered by setting blackCdepon to true.
+                                ! At present, the four band algorithm is NOT recommended to be used offline.
         
         alb4BandParamsFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/albedo_lookup/classic4BandAlbedoLookUpFile.nc',  ! Look up table file for the 4-band albedo parameterization (if isnoalb = 0 set empty like '')
     

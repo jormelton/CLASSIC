@@ -104,9 +104,9 @@ module modelStateDrivers
   character(80) :: fireVarName                    !> Name of variable in file
   integer :: obswetid                             !> netcdf file id for the observed wetland distribution input file
   character(80) :: obswetVarName                  !> Name of variable in file
-  integer :: albid                                !> netcdf file id for the 4 band albedo parameter look up table (only if isnoalb = 1)
+  integer :: albid                                !> netcdf file id for the 4 band albedo parameter look up table (only if snoAlbedoParam = '4-band')
   character(80) :: bcDepVarName                    !> Name of variable in file
-  integer :: bcid                                 !> netcdf file id for the black carbon deposition flux file (only used if isnoabl = 1 & blackCdepon = true)
+  integer :: bcid                                 !> netcdf file id for the black carbon deposition flux file (only used if snoAlbedoParam = '4-band' & blackCdepon = true)
 
   real :: metInputTimeStep                        !> The timestep of the read in meteorology (hours)
   integer :: totlon,totlat                        !> Number of lons/lats in the init file.
@@ -184,7 +184,7 @@ contains
     fixedYearFER            => c_switch%fixedYearFER,         & !< integer: 
     fixedYearDEP            => c_switch%fixedYearDEP,         & !< integer: 
     fixedYearOBSWETF        => c_switch%fixedYearOBSWETF,     & !< integer: 
-    isnoalb                 => c_switch%isnoalb,              & !< integer: 
+    snoAlbedoParam          => c_switch%snoAlbedoParam,       & !< character: 
     alb4BandParamsFile      => c_switch%alb4BandParamsFile,   & !< character(350):
     blackCarbonFile         => c_switch%blackCarbonFile,      & !< character(350):
     blackCdepon             => c_switch%blackCdepon          & !< integer
@@ -484,7 +484,7 @@ contains
     
     !> If using the four band albedo parameterization, open the file containing the look up table for the 
     !! parameters and possibly the black carbon deposition file.
-    if (isnoalb == 1) then 
+    if (snoAlbedoParam == '4-band') then 
       albid = ncOpen(alb4BandParamsFile,nf90_nowrite)
       if (blackCdepon) then
         bcid = ncOpen(blackCarbonFile,nf90_nowrite)
@@ -676,11 +676,10 @@ contains
                                                           !! the init_file and the tracerCO2file are set to meaningful values for the experiment being run.
                                                           !! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme.
                                                           !! useTracer = '13C' means the tracer is 13C and will then call a 13C fractionation scheme.
-    isnoalb           => c_switch%isnoalb,              & !< integer: 
-    dynamicTilingOn     => c_switch%dynamicTilingOn,        & !< logical:
-    prescribedFire      => c_switch%prescribedFire,        & !< logical:
-    timberHarvest       => c_switch%timberHarvest,        & !< logical:
-
+    snoAlbedoParam    => c_switch%snoAlbedoParam,       & !< character: 
+    dynamicTilingOn   => c_switch%dynamicTilingOn,      & !< logical:
+    prescribedFire    => c_switch%prescribedFire,       & !< logical:
+    timberHarvest     => c_switch%timberHarvest,        & !< logical:
     tileAgeReset      => c_switch%tileAgeReset,         & !< logical
     trackTileAge      => c_switch%trackTileAge,         & !< logical:
     fcancmxrow        => vrot%fcancmx,                  & !< real, dimension(:,:,:) :! 
@@ -1676,6 +1675,13 @@ contains
     else 
       useyear = readMetStartYear
     end if 
+
+    ! Add in small check to make sure a projectedGrid input will function correctly.
+
+    if (projectedGrid .and. ((.not. present(projLonInd)) .or. (.not. present(projLatInd)))) then
+	    print * ,'your getInput statement for ',trim(inputRequested),' may not be setup to handle a projected grid (see: main.f90)'
+	    call errorHandler('getInput', - 2)
+    end if
 
     select case (trim(inputRequested))
 
@@ -2939,17 +2945,17 @@ contains
     i = 1 ! always 1 offline
     FSSROW(I)   = metFss(metTimeIndex)
     if (allocated(metfracFsf)) then 
-      fracFSFROW(I)  = metfracFsf(metTimeIndex) 
+      fracFSFROW(I)  = max(0., metfracFsf(metTimeIndex))  ! FLAG lbw - what about we check for neg and then kill run if so?
     else
       fracFSFROW(I) = -9999. ! Flag used to denote no real value. 
     end if 
     FDLROW(i)   = metFdl(metTimeIndex)
 
-    if (.not. allocated(metSnow)) then ! No snow given so just operate on the total P.
-      PREROW(i)   = metPre(metTimeIndex)
+     if (.not. allocated(metSnow)) then ! No snow given so just operate on the total P.
+      PREROW(i)   = max(0., metPre(metTimeIndex))  ! FLAG lbw - what about we check for neg and then kill run if so?
     else ! We have the snow so find the rain from the total.
-      PREROW(i)   = metPre(metTimeIndex)
-      SPREROW(i) = metSnow(metTimeIndex)
+      PREROW(i)   = max(0., metPre(metTimeIndex))  ! FLAG lbw - what about we check for neg and then kill run if so?
+      SPREROW(i) = max(0., metSnow(metTimeIndex))  ! FLAG lbw - what about we check for neg and then kill run if so?
       RPREROW(i) = max(0., min(metPre(metTimeIndex), metPre(metTimeIndex) - SPREROW(i)))
     end if 
 
@@ -2985,8 +2991,8 @@ contains
     !> Generally only the total incoming shortwave radiation FSDOWN
     !! is available; so it is partitioned 50:50 between the incoming visible (FSVHROW)
     !! and near-infrared (FSIHROW) radiation.  The first two elements of the
-    !! generalized incoming radiation array, FSSBROL (used for both the ISNOALB=0
-    !! and ISNOALB=1 options) are set to FSVHROW and FSIHROW respectively.
+    !! generalized incoming radiation array, FSSBROL (used for both the snoAlbedoParam='2-band'
+    !! and snoAlbedoParam='4-band' options) are set to FSVHROW and FSIHROW respectively.
     !! The air temperature TAROW is converted from degrees C to K.  The zonal
     !! (ULROW) and meridional (VLROW) components of the wind speed are generally not
     !! used; only the overall wind speed UVROW is
@@ -3006,7 +3012,7 @@ contains
     FSSBROL(I,:,1) = FSVHROW(I,:)
     FSSBROL(I,:,2) = FSIHROW(I,:)
 
-   ! if ISNOALB=1, 4-band albedo requires direct and diffuse components for each band. Both are partitioned 50:50 between the
+   ! if snoAlbedoParam='4-band', 4-band albedo requires direct and diffuse components for each band. Both are partitioned 50:50 between the
    ! incoming visible and near-infrared, and the near-infrared is splitted into the 3-band using 0.75, 0.23, and 0.02 provided by
    ! Jason (based on radiative transfer simulations). Use residual for the last band to avoid possible small surplus due to
    ! numerical rounding.

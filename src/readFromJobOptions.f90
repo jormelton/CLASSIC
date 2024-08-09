@@ -203,7 +203,8 @@ contains
     integer, pointer :: IALC
     integer, pointer :: IALS
     integer, pointer :: IALG
-    integer, pointer :: isnoalb
+    character(:), pointer :: fracSnowParam
+    character(:), pointer :: snoAlbedoParam
     character(:), pointer :: alb4BandParamsFile
     character(:), pointer :: blackCarbonFile
     logical, pointer :: blackCdepon
@@ -319,7 +320,8 @@ contains
         IALC, &
         IALS, &
         IALG, &
-        isnoalb, &
+        fracSnowParam, &
+        snoAlbedoParam, &
         alb4BandParamsFile, &
         blackCdepon, &
         blackCtransientDep, &
@@ -432,7 +434,8 @@ contains
     IALC            => c_switch%IALC
     IALS            => c_switch%IALS
     IALG            => c_switch%IALG
-    isnoalb         => c_switch%isnoalb
+    fracSnowParam   => c_switch%fracSnowParam
+    snoAlbedoParam  => c_switch%snoAlbedoParam
     alb4BandParamsFile => c_switch%alb4BandParamsFile
     blackCarbonFile => c_switch% blackCarbonFile
     blackCdepon     => c_switch%blackCdepon
@@ -463,9 +466,9 @@ contains
     read(input_unit,nml = joboptions)
 
     ! Apply a quick sanity check to the snow albedo options.
-    if (isnoalb > 0) then
+    if (snoAlbedoParam == '4-band') then
       if (metFilefracFsf == '') then
-        print*,'isnoalb cannot be run without a metFilefracFsf file. Run aborting.'
+        print*,'4-band albedo cannot be run without a metFilefracFsf file. Run aborting.'
         stop
       end if 
     end if

@@ -96,33 +96,31 @@ subroutine waterFlowNonInfiltrate (IVEG, THLIQ, THICE, TBARW, FDT, TFDT, BASFLW,
   !     * INTEGER CONSTANTS.
   !
   integer, intent(in) :: IVEG  !< Subarea type flag
-  integer, intent(in) :: IG, IGP1, IGP2, ILG, IL1, IL2, JL, N
-  integer :: I, J, K, IPTBAD
+  integer, intent(in) :: IG        !< Number of soil layers, set in the code
+  integer, intent(in) :: IGP1      !< Number of soil layers plus one more
+  integer, intent(in) :: IGP2      !< Number of soil layers plus two more
+  integer, intent(in) :: ILG, IL1, IL2, JL, N
+
+  integer :: I, J, K
   !
   !     * INPUT/OUTPUT FIELDS.
   !
-  real, intent(inout) :: THLIQ (ILG,IG)   !< Volumetric liquid water content of soil
-  !< layer \f$[m^3 m^{-3}] (\theta_l)\f$
-  real, intent(inout) :: THICE (ILG,IG)   !< Volumetric frozen water content of soil
-  !< layer \f$[m^3 m^{-3}] (\theta_i)\f$
+  real, intent(inout) :: THLIQ (ILG,IG)   !< Volumetric liquid water content of soil layer \f$[m^3 m^{-3}] (\theta_l)\f$
+  real, intent(inout) :: THICE (ILG,IG)   !< Volumetric frozen water content of soil layer \f$[m^3 m^{-3}] (\theta_i)\f$
   real, intent(inout) :: TBARW (ILG,IG)   !< Temperature of water in soil layer [C]
-  real, intent(inout) :: FDT  (ILG,IGP1)  !< Water flow at soil layer interfaces during
-  !< current time step [m]
+  real, intent(inout) :: FDT  (ILG,IGP1)  !< Water flow at soil layer interfaces during current time step [m]
   real, intent(inout) :: TFDT  (ILG,IGP1) !< Temperature of water flowing between soil layers [C]
   !
   real, intent(inout) :: BASFLW(ILG)  !< Base flow from bottom of soil column [m]
   real, intent(inout) :: TBASFL (ILG) !< Temperature of base flow from bottom of soil column [K]
   real, intent(inout) :: RUNOFF(ILG)  !< Total runoff from soil column [m]
   real, intent(inout) :: TRUNOF (ILG) !< Temperature of total runoff from soil column [K]
-  real, intent(inout) :: QFG    (ILG) !< Evaporation from soil surface (diagnostic)
-  !< \f$[kg m^{-2} s^{-1}]\f$
-  real, intent(inout) :: WLOST (ILG)  !< Residual amount of water that cannot be
-  !< supplied by surface stores \f$[kg m^{-2}]\f$
+  real, intent(inout) :: QFG    (ILG) !< Evaporation from soil surface (diagnostic) \f$[kg m^{-2} s^{-1}]\f$
+  real, intent(inout) :: WLOST (ILG)  !< Residual amount of water that cannot be supplied by surface stores \f$[kg m^{-2}]\f$
   !
   !     * INPUT FIELDS.
   !
-  real, intent(in) :: FI    (ILG)  !< Fractional coverage of subarea in question on
-  !< modelled area [ ] \f$(X_i)\f$
+  real, intent(in) :: FI    (ILG)  !< Fractional coverage of subarea in question on modelled area [ ] \f$(X_i)\f$
   real, intent(in) :: EVAP  (ILG)  !< Evaporation rate from ground surface \f$[m s^{-1}]\f$
   real, intent(in) :: R     (ILG)  !< Rainfall rate at ground surface \f$[m s^{-1}]\f$
   real, intent(in) :: ZPOND (ILG)  !< Depth of ponded water on soil surface [m]
@@ -293,8 +291,6 @@ subroutine waterFlowNonInfiltrate (IVEG, THLIQ, THICE, TBARW, FDT, TFDT, BASFLW,
       else
         FDT(I,IGDR(I) + 1) = 0.0
       end if
-    else 
-      FDT = 0. ! FLAG temp fix for FDT values of NAN being encountered later. JM Mar 2024.
     end if
   end do ! loop 150
   !
@@ -381,8 +377,6 @@ subroutine waterFlowNonInfiltrate (IVEG, THLIQ, THICE, TBARW, FDT, TFDT, BASFLW,
           if (LZF(I) > 0 .and. J < LZF(I)) FDT(I,J + 1) = 0.0
           if (LZF(I) > 0 .and. J == LZF(I) .and. FDT(I,J + 1) &
               < 0.0) FDT(I,J + 1) = 0.0
-        else 
-          FDT(I,J+1) = 0. ! FLAG temp fix JM Mar 2024
         end if
       end if
     end do
@@ -423,7 +417,6 @@ subroutine waterFlowNonInfiltrate (IVEG, THLIQ, THICE, TBARW, FDT, TFDT, BASFLW,
   !! than the layer retention capacity THLRET and the flux at the
   !! bottom of the layer is downward, it is set to zero.
   !!
-  IPTBAD = 0
   do J = 1,IG ! loop 250
     do I = IL1,IL2
       if (IGRD(I) > 0 .and. J == 1 .and. FDT(I,J) < 0. .and. &
@@ -450,7 +443,11 @@ subroutine waterFlowNonInfiltrate (IVEG, THLIQ, THICE, TBARW, FDT, TFDT, BASFLW,
             WLOST(I) = WLOST(I) + THSUBL * RHOICE * DELZW(I,J)
           end if
         end if
-        if (THICE(I,J) < 0.) IPTBAD = I
+        if (THICE(I,J) < 0.) then 
+          write(6,6500) I,JL,IVEG,THICE(I,1)
+          6500 format('0AT (I,J) = (',I3,',',I3,'),IVEG = ',I2,' THICE(1) = ',E13.5)
+          call errorHandler('waterFlowNonInfiltrate', - 1)
+        end if   
       end if
       !
       !     * ENSURE THAT CALCULATED WATER FLOWS BETWEEN SOIL LAYERS DO NOT
@@ -476,13 +473,6 @@ subroutine waterFlowNonInfiltrate (IVEG, THLIQ, THICE, TBARW, FDT, TFDT, BASFLW,
       end if
     end do
   end do ! loop 250
-  !
-  if (IPTBAD /= 0) then
-    write(6,6500) IPTBAD,JL,IVEG,THICE(IPTBAD,1)
-6500 format('0AT (I,J) = (',I3,',',I3,'),IVEG = ',I2,' THICE(1) = ', &
-             E13.5)
-    call errorHandler('waterFlowNonInfiltrate', - 1)
-  end if
   !
   !>
   !! In the 300 loop, checks are carried out for soil layers with
@@ -645,7 +635,6 @@ subroutine waterFlowNonInfiltrate (IVEG, THLIQ, THICE, TBARW, FDT, TFDT, BASFLW,
   !! temperature, and RUNOFF and TRUNOF, the total runoff from the
   !! grid cell in question and its temperature.
   !!
-  IPTBAD = 0
   do I = IL1,IL2
     if (IGRD(I) > 0) then
       if (FDT(I,IGDR(I) + 1) < 0.) then
@@ -667,7 +656,10 @@ subroutine waterFlowNonInfiltrate (IVEG, THLIQ, THICE, TBARW, FDT, TFDT, BASFLW,
                    DELT
           WLOST(I) = WLOST(I) + THSUBL * RHOICE * DELZW(I,1)
         end if
-        if (THICE(I,1) < 0.0) IPTBAD = I
+        if (THICE(I,1) < 0.0) then 
+          write(6,6500) I,JL,IVEG,THICE(I,1)
+          call errorHandler('waterFlowNonInfiltrate', - 3)
+        end if 
       end if
       !
       !     * CALCULATE DRAINAGE FROM BOTTOM OF SOIL COLUMN AND RE-EVALUATE
@@ -690,11 +682,6 @@ subroutine waterFlowNonInfiltrate (IVEG, THLIQ, THICE, TBARW, FDT, TFDT, BASFLW,
       end if
     end if
   end do ! loop 600
-  !
-  if (IPTBAD /= 0) then
-    write(6,6500) IPTBAD,JL,IVEG,THICE(IPTBAD,1)
-    call errorHandler('waterFlowNonInfiltrate', - 3)
-  end if
   !
   !>
   !! In the 700 loop, for each successive soil layer the temperature

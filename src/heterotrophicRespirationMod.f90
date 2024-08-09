@@ -1,4 +1,4 @@
-!> \file                                                                  ! Rose: modifications to be made
+!> \file
 !> Central module for all heterotrophic respiration-related operations
 module heterotrophicRespirationMod
 

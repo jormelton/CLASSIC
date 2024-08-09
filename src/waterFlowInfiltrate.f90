@@ -76,25 +76,24 @@ subroutine waterFlowInfiltrate (IVEG, THLIQ, THICE, TBARW, BASFLW, TBASFL, & ! F
   !     * INTEGER CONSTANTS.
   !
   integer, intent(in) :: IVEG  !< Subarea type flag
-  integer, intent(in) :: IG, IGP1, IGP2, ILG, IL1, IL2, JL, N
+  integer, intent(in) :: IG        !< Number of soil layers, set in the code
+  integer, intent(in) :: IGP1      !< Number of soil layers plus one more
+  integer, intent(in) :: IGP2      !< Number of soil layers plus two more
+  integer, intent(in) :: ILG, IL1, IL2, JL, N
   integer :: I, J
   !
   !     * INPUT/OUTPUT FIELDS.
   !
-  real, intent(inout) :: THLIQ (ILG,IG)   !< Volumetric liquid water content of soil
-  !< layer \f$[m^3 m^{-3}] (\theta_l)\f$
-  real, intent(inout) :: THICE (ILG,IG)   !< Volumetric frozen water content of soil
-  !< layer \f$[m^3 m^{-3}] (\theta_i)\f$
+  real, intent(inout) :: THLIQ (ILG,IG)   !< Volumetric liquid water content of soil layer \f$[m^3 m^{-3}] (\theta_l)\f$
+  real, intent(inout) :: THICE (ILG,IG)   !< Volumetric frozen water content of soil layer \f$[m^3 m^{-3}] (\theta_i)\f$
   real, intent(inout) :: TBARW (ILG,IG)   !< Temperature of water in soil layer [C]
-  !
   real, intent(in) :: BASFLW(ILG)  !< Base flow from bottom of soil column [m]
-  real, intent(in) :: TBASFL(ILG)  !< Temperature of base flow from bottom of
-  !< soil column [K]
+  real, intent(in) :: TBASFL(ILG)  !< Temperature of base flow from bottom of soil column [K]
   real, intent(in) :: RUNOFF(ILG)  !< Total runoff from soil column [m]
   real, intent(in) :: TRUNOF(ILG)  !< Temperature of total runoff from soil column [K]
   real, intent(in) :: QFG   (ILG)  !< Evaporation from soil surface (diagnostic) \f$[kg m^{-2} s^{-1}]\f$
   real, intent(in) :: WLOST (ILG)  !< Residual amount of water that cannot be
-  !< supplied by surface stores \f$[kg m^{-2}]\f$
+                                    !< supplied by surface stores \f$[kg m^{-2}]\f$
   real, intent(out) :: ZFAV  (ILG)  !< Average depth of wetting front over current time step [m]
   real, intent(out) :: THLINV(ILG)  !< Liquid water content behind the wetting front \f$[m^3 m^{-3}]\f$
   !
@@ -109,42 +108,50 @@ subroutine waterFlowInfiltrate (IVEG, THLIQ, THICE, TBARW, BASFLW, TBASFL, & ! F
   real, intent(in) :: TPOND (ILG)  !< Temperature of ponded water [C]
   real, intent(in) :: ZPOND (ILG)  !< Depth of ponded water on soil surface [m]
   real, intent(in) :: DT    (ILG)  !< Time period over which water movement takes place [s]
+
+  real :: GRKSATF(ILG,IG)          !< Effective saturated hydraulic conductivity \f$[m s^{-1}]\f$
+  real :: THPORF(ILG,IG)           !< Modified pore volume after accounting for ice \f$[m^3 m^{-3}]\f$
   !
   !     * WORK FIELDS (FOR ALL CALLED ROUTINES AS WELL).
   !
-  real, intent(in) :: ZMAT  (ILG,IGP2,IGP1)
-  !
-  real, intent(inout) :: WMOVE (ILG,IGP2), TMOVE(ILG,IGP2)
-  real :: GRKSATF(ILG,IG), THPORF(ILG,IG)
-  !
-  real, intent(inout) :: THLIQX(ILG,IGP1), THICEX(ILG,IGP1), TBARWX(ILG,IGP1), &
-                         DELZX (ILG,IGP1), ZBOTX (ILG,IGP1), FDT   (ILG,IGP1), &
-                         TFDT  (ILG,IGP1), PSIF  (ILG,IGP1), THLINF(ILG,IGP1), &
-                         GRKINF(ILG,IGP1), THLMAX(ILG,IG),   THTEST(ILG,IG), &
+  real, intent(in) :: ZMAT  (ILG,IGP2,IGP1)   !< depth of each soil layer J (including the dummy soil layer below the lowest layer) that is
+                                              !! filled by water from level K in the water movement matrix WMOVE [m]
+  real, intent(inout) :: WMOVE (ILG,IGP2)     !< Water movement matrix \f$[m^3 m^{-2}]\f$
+  real, intent(inout) :: TMOVE(ILG,IGP2)      !< Temperature of water in WMOVE [C]
+  real, intent(inout) :: THLIQX(ILG,IGP1)     !< Volumetric liquid water content of soil layer \f$[m^3 m^{-3}]\f$
+  real, intent(inout) :: THICEX(ILG,IGP1)     !< Volumetric ice content of soil layer \f$[m^3 m^{-3}]\f$
+  real, intent(inout) :: TBARWX(ILG,IGP1)     !< Temperature of water in soil layer [C]
+  real, intent(inout) :: DELZX (ILG,IGP1)     !< Permeable depth of soil layer \f$[m] (\Delta z_{g,w})\f$
+  real, intent(inout) :: ZBOTX (ILG,IGP1)     !< Depth of bottom of soil layer [m]     
+  real, intent(inout) :: PSIF  (ILG,IGP1)     !< Soil water suction across the wetting front [m]
+  real, intent(inout) :: GRKINF(ILG,IGP1)     !< Hydraulic conductivity of soil behind the wetting front \f$[m s^{-1}]\f$
+  real, intent(inout) :: THLINF(ILG,IGP1)     !< Volumetric liquid water content behind the wetting front \f$[m^3 m^{-3}]\f$                    
+  real, intent(inout) :: THLMAX(ILG,IG),   THTEST(ILG,IG), &
                          ZRMDR (ILG,IGP1), FDUMMY(ILG,IGP1), TDUMMY(ILG,IGP1), &
                          THLDUM(ILG,IG),   THIDUM(ILG,IG),   TDUMW (ILG,IG), &
-                         RDUMMY(ILG),      TRMDR(ILG),       ZF(ILG)
+                         RDUMMY(ILG)
+  real, intent(inout) :: ZF     (ILG)      !< Depth of the wetting front [m]
+  real, intent(inout) :: TRMDR  (ILG)      !< Remainder of time step after unsaturated infiltration ceases [s]                         
+  real, intent(inout) :: FDT   (ILG,IGP1)  !< Water flow at soil layer interfaces during current time step [m]
+  real, intent(inout) :: TFDT  (ILG,IGP1)  !< Temperature of water flowing between soil layers [C]
   !
   real, intent(in) :: FMAX  (ILG), TUSED (ILG), &
-                      ZERO  (ILG), WEXCES(ILG), FDTBND(ILG), &
-                      WADD  (ILG), TADD  (ILG), WADJ  (ILG), TIMPND(ILG), &
+                      ZERO  (ILG), WEXCES(ILG), FDTBND(ILG)
+  real, intent(in) :: WADD  (ILG)
+  real, intent(in) :: TADD  (ILG), WADJ  (ILG), TIMPND(ILG), &
                       DZF   (ILG), DTFLOW(ILG), THLNLZ(ILG), THLQLZ(ILG), &
                       DZDISP(ILG), WDISP (ILG), WABS  (ILG)
   !
   !     * SOIL INFORMATION ARRAYS.
   !
   real, intent(in) :: THPOR (ILG,IG)   !< Pore volume in soil layer \f$[m^3 m^{-3}] (\theta_p)\f$
-  real, intent(in) :: THLRET(ILG,IG)   !< Liquid water retention capacity for organic
-  !< soil \f$[m^3 m^{-3}] (\theta_{l,ret})\f$
-  real, intent(in) :: THLMIN(ILG,IG)   !< Residual soil liquid water content
-  !< remaining after freezing or evaporation
-  !< \f$[m^3 m^{-3}] (theta_{l,min})\f$
+  real, intent(in) :: THLRET(ILG,IG)   !< Liquid water retention capacity for organic soil \f$[m^3 m^{-3}] (\theta_{l,ret})\f$
+  real, intent(in) :: THLMIN(ILG,IG)   !< Residual soil liquid water content remaining after freezing or evaporation
+                                       !< \f$[m^3 m^{-3}] (theta_{l,min})\f$
   real, intent(in) :: BI    (ILG,IG)   !< Clapp and Hornberger empirical "b" parameter [ ] (b)
   real, intent(in) :: PSISAT(ILG,IG)   !< Soil moisture suction at saturation \f$[m] (\Psi_{sat})\f$
-  real, intent(in) :: GRKSAT(ILG,IG)   !< Hydraulic conductivity of soil at
-  !< saturation \f$[m s^{-1}] (K_{sat})\f$
-  real, intent(in) :: THLRAT(ILG,IG)   !< Fractional saturation of soil behind the
-  !< wetting front \f$[ ] (f_{inf})\f$
+  real, intent(in) :: GRKSAT(ILG,IG)   !< Hydraulic conductivity of soil at saturation \f$[m s^{-1}] (K_{sat})\f$
+  real, intent(in) :: THLRAT(ILG,IG)   !< Fractional saturation of soil behind the wetting front \f$[ ] (f_{inf})\f$
   real, intent(in) :: THFC  (ILG,IG)   !< Field capacity \f$[m^3 m^{-3}]\f$
   real, intent(in) :: DELZW (ILG,IG)   !< Permeable depth of soil layer \f$[m] (\Delta z_{g,w})\f$
   real, intent(in) :: ZBOTW (ILG,IG)   !< Depth to permeable bottom of soil layer [m]
@@ -160,10 +167,15 @@ subroutine waterFlowInfiltrate (IVEG, THLIQ, THICE, TBARW, BASFLW, TBASFL, & ! F
   integer, intent(in)    :: ISAND(ILG,IG) !< Sand content flag
   integer, intent(inout) :: IGRN (ILG)    !< Flag to indicate whether calculations in this subroutine are to be done
   integer, intent(in)    :: IGRD (ILG)    !< Flag to indicate whether calculations in subroutine waterFlowNonInfiltrate are to be done
-  integer, intent(in)    :: IZERO(ILG), IFIND(ILG), &
-                            ITER (ILG), NEND (ILG), ISIMP (ILG)
+  integer, intent(in)    :: IZERO(ILG)
+  integer, intent(in)    :: IFIND(ILG)    !< Flag indicating the depth of the wetting front has been found
+  integer, intent(in)    :: ITER (ILG)    !< Flag to indicate if the saturated infiltration calculations are occurring for that tile. 0 if not.
+  integer, intent(in)    :: NEND (ILG)    !< Maximum number of iterations in waterInfiltrateSat
+  integer, intent(in)    :: ISIMP (ILG)   !< Flag for whether water movement occurred (values < 0), used by waterInfiltrateSat
 
-  integer, intent(inout) :: IFILL(ILG), LZF(ILG), NINF(ILG)
+  integer, intent(inout) :: IFILL (ILG)   !< Flag indicating whether unsaturated infiltration is occurring
+  integer, intent(inout) :: NINF(ILG)     !< Number of levels involved in water movement
+  integer, intent(inout) :: LZF(ILG)      !< index of the soil layer in which the wetting front occurs
   integer, intent(in)    :: IGDR (ILG)    !< Index of soil layer in which bedrock is encountered
   !
   !-----------------------------------------------------------------------
@@ -181,13 +193,14 @@ subroutine waterFlowInfiltrate (IVEG, THLIQ, THICE, TBARW, BASFLW, TBASFL, & ! F
   !! any of these conditions is not met, IGRN is set to zero.
   !!
   do I = IL1,IL2 ! loop 75
-    if (FI(I) > 0. .and. &
-        ISAND(I,1) > - 4 .and. DT(I) > 0. .and. &
-        (R(I) > 0. .or. ZPOND(I) > 0.)) then
-      IGRN(I) = 1
+    if (FI(I) > 0. .and. &                    ! if fractional coverage of subareas is not zero,
+        ISAND(I,1) > - 4 .and. &              ! tile is not ice,
+        DT(I) > 0. .and. &                    ! time period of water movement is not zero,
+        (R(I) > 0. .or. ZPOND(I) > 0.)) then  ! there is rain and no ponded water on surface then
+      IGRN(I) = 1                             ! perform calculations on this sub area
       RDUMMY(I) = 0.
     else
-      IGRN(I) = 0
+      IGRN(I) = 0 ! don't perform calculations for this subarea
     end if
   end do ! loop 75
   !

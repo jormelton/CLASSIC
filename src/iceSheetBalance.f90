@@ -104,10 +104,11 @@ subroutine iceSheetBalance (TBAR, TPOND, ZPOND, TSNOW, RHOSNO, ZSNOW, HCPSNO, & 
   !
   !     * WORK FIELDS.
   !
-  real, intent(inout) :: ZMAT  (ILG,IGP2,IGP1)
-  real, intent(inout) :: TMOVE (ILG,IGP2)
-  real, intent(inout) :: WMOVE (ILG,IGP2)
-  real, intent(inout) :: ZRMDR (ILG,IGP1)
+  real, intent(inout) :: ZMAT  (ILG,IGP2,IGP1)    !< represents the depth of each ice layer J that is occupied by ice from level K
+                                                  !! in the layer movement matrix WMOVE after the layer adjustments are complete [m]
+  real, intent(inout) :: TMOVE (ILG,IGP2)         !< Temperature of ice in WMOVE [C]
+  real, intent(inout) :: WMOVE (ILG,IGP2)         !< Ice movement matrix \f$[m^3 m^{-2}]\f$
+  real, intent(inout) :: ZRMDR (ILG,IGP1)         !< available depth matrix ZRMDR for ice layer thicknesses [m]
   real, intent(inout) :: TADD  (ILG)
   real, intent(inout) :: ZMOVE (ILG)
   real, intent(inout) :: TBOT  (ILG)

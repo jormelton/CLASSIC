@@ -251,8 +251,11 @@ module ctemStateVars
     !< if any of these switches is set to 1, the value of the
     !< corresponding parameter calculated by class is overridden by
     !< a user-supplied input value.
-    integer :: isnoalb !< if isnoalb is set to 0, the original two-band snow albedo algorithms are used.
-    !< if it is set to 1, the new four-band routines are used.
+    character(7) :: fracSnowParam !< Switch for snow cover fraction parameterization schemes in the model. 
+                                  !! fracSnowParam = 'Default' means using the original default scheme.
+                                  !! fracSnowParam = 'SL12' means using the SL12 scheme (developed by Swenson and Lawrence, 2012).
+    character(7) :: snoAlbedoParam !< Choose the snow albedo parameterization: '2-band' = the original CLASS two-band snow albedo algorithms are used.
+                                   !< '4-band' is the four-band routines from Can-ESM.
     character(350) :: alb4BandParamsFile ! Look up table file for the 4-band albedo parameterization
     character(350) :: blackCarbonFile    ! Black carbon concentration file for the 4-band albedo scheme BC parameterization.
     logical :: blackCdepon          ! If true, include consideration of black carbon deposition in snow processes (4-band scheme)
@@ -3484,7 +3487,8 @@ contains
     print *, 'IALC ', c_switch%IALC
     print *, 'IALS ', c_switch%IALS
     print *, 'IALG ', c_switch%IALG
-    print *, 'isnoalb ', c_switch%isnoalb
+    print *, 'fracSnowParam ', c_switch%fracSnowParam
+    print *, 'snoAlbedoParam ', c_switch%snoAlbedoParam
     print *, 'alb4BandParamsFile ', c_switch%alb4BandParamsFile
     print *, 'KsatScalaron ', c_switch%KsatScalaron
     print *, 'EcTResistancePart ', c_switch%EcTResistancePart

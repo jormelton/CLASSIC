@@ -14,8 +14,8 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
                             CWLCPS, CWFCPS, RC, RCS, RBCOEF, FROOT, &
                             FROOTS, ZPLIMC, ZPLIMG, ZPLMCS, ZPLMGS, ZSNOW, &
                             WSNOW, ALVS, ALIR, HTCC, HTCS, HTC, &
-                            ALTG, ALSNO, TRSNOWC, TRSNOWG, &
-                            WTRC, WTRS, WTRG, CMAI, FSNOW, &
+                            ALTG, ALSNO, TRSNOWC, TRSNOWG, WTRC, WTRS, WTRG, &
+                            CMAI, FSNOW, SNOMAX, SNOPRE, FSNOPRE, stddevTopography,&
                             FCANMX, ZOLN, ALVSC, ALIRC, PAIMAX, PAIMIN, &
                             CWGTMX, ZRTMAX, RSMIN, QA50, VPDA, VPDB, &
                             PSIGA, PSIGB, PAIDAT, HGTDAT, ACVDAT, ACIDAT, &
@@ -35,7 +35,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
                             IDAY, ILG, IL1, IL2, NBS, &
                             JL, N, IC, ICP1, IG, IDISP, IZREF, &
                             IWF, IPAI, IHGT, IALC, IALS, IALG, &
-                            ISNOALB, ALVSCTM, ALIRCTM, mossPresent, &
+                            fracSnowParam, snoAlbedoParam, ALVSCTM, ALIRCTM, mossPresent, &
                             DSL, LAIPAIRatio, LAISPAISRatio) 
 
   !     * Nov  7/23 - J.Melton    Remove ipeatland and replace with mossPresent
@@ -58,7 +58,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   !     *                         - PASS "RHOSNO"IN TO snowAlbedoTransmiss TO
   !     *                           CALCULATE THE PROPER BC MIXING RATIO
   !     *                           IN SNOW.
-  !     *                         - NEW "ISNOALBA" OPTION, BASED ON
+  !     *                         - NEW "snoAlbedoParamA" OPTION, BASED ON
   !     *                           4-BAND SOLAR.
   !     * NOV 14/11 - M.LAZARE.   IMPLEMENT CTEM SUPPORT, PRIMARILY
   !     *                         INVOLVING ADDITIONAL FIELDS TO PASS
@@ -134,8 +134,8 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
 
   use, intrinsic :: iso_fortran_env, only: r8=>real64
   use snowAlbedoTransmissMod, only : snowAlbedoTransmiss
- 
-  use classicParams,     only : DELT
+  use snowProcesses, only : fsnowSL12, fsnowDefault
+  use classicParams,     only : DELT, PI
 
   implicit none
   !
@@ -145,7 +145,8 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
                          IPAI, IHGT, IALC, IALS, IALG, N, NBS
   integer :: I, J
 
-  integer, intent(in) :: ISNOALB !< Switch to model snow albedo in two or more wavelength bands
+  character(7), intent(in) :: fracSnowParam  !< Switch to model snow cover fraction using the default or SL12 scheme
+  character(7), intent(in) :: snoAlbedoParam !< Switch to model snow albedo in two or more wavelength bands
   !
   !     * OUTPUT ARRAYS.
   !
@@ -239,6 +240,10 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   !! out of the soil \f$[kg m^{-2} s^{-1}]\f$
   real, intent(out) :: CMAI  (ILG)  !< Aggregated mass of vegetation canopy \f$[kg m^{-2}]\f$
   real, intent(inout) :: FSNOW(ILG) !< Simulated fractional snow coverage [ ]
+  real, intent(inout) :: SNOMAX(ILG)  !< Effective maximum snow mass used in recession curve \f$[kg m^{-2}]\f$
+  real, intent(inout) :: SNOPRE  (ILG)  !< Mass of snow pack in previous time step \f$[kg m^{-2}]\f$
+  real, intent(inout) :: FSNOPRE  (ILG)  !< Previous time step Fraction of entire grid-cell covered by snow [ ]
+  real, intent(in) :: stddevTopography(ILG)  !< Standard deviation of elevation in grid-cell [m]
   !
   real, intent(out) :: FROOT (ILG,IG)   !< Fraction of total transpiration contributed by soil layer over snow-free subarea  [  ]
   real, intent(out) :: FROOTS(ILG,IG)   !< Fraction of total transpiration contributed
@@ -341,8 +346,8 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   real, intent(in) :: ZPLMS0(ILG)  !< Maximum water ponding depth for snow-covered
   !! subareas (user-specified when running MESH code) [m]
   real, intent(in) :: RADJ  (ILG)  !< Latitude of grid cell (positive north of equator) [rad]
-  real, intent(in) :: REFSNO(ILG)  !< Snow grain size (for ISNOALB=1 option)  [m]
-  real, intent(in) :: BCSNO(ILG)   !< Black carbon mixing ratio (for ISNOALB=1 option)  \f$[kg m^{-3}]\f$
+  real, intent(in) :: REFSNO(ILG)  !< Snow grain size (for snoAlbedoParam='4-band' option)  [m]
+  real, intent(in) :: BCSNO(ILG)   !< Black carbon mixing ratio (for snoAlbedoParam='4-band' option)  \f$[kg m^{-3}]\f$
   real, intent(in) :: FSDB(ILG,NBS) !< Direct solar radiation in each modelled wavelength band  \f$[W m^{-2}]\f$
   real, intent(in) :: FSFB(ILG,NBS) !< Diffuse solar radiation in each modelled wavelength band \f$[W m^{-2}]\f$
   !
@@ -433,28 +438,15 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   !!
   !     * CALCULATION OF SNOW DEPTH ZSNOW AND FRACTIONAL SNOW COVER
   !     * FSNOW; INITIALIZATION OF COMPUTATIONAL ARRAYS.
-  !     * MODIFIED VERSION OF SWENSON & LAWRENCE (2012) FROM CLM.
-  !     * MOST CALCULATIONS ARE AT THE END OF waterBudgetDriver.
-  !     * HERE FSNOW IS INITIALIZED FOR THE FIRST TIME STEP AND
-  !     * IS ADJUSTED TO KEEP ZSNOW IN THE SNOW COVERED FRACTION
-  !     * GREATER THAN OR EQUAL TO 0.1 m.  
   !
-  do I = IL1,IL2
-    if (SNO(I) > 0.0) then
-	    if (N == 1) then
-        FSNOW(I) = MAX(0.,MIN(1.,TANH(0.1 * SNO(I) / DELT)))  
-      end if
-      ZSNOW(I) = SNO(I) / RHOSNO(I) / FSNOW(I)
-      if (ZSNOW(I) < (SNOLIM(I) - 0.00001)) then
-        FSNOW(I) = MAX(0.,MIN(1.,SNO(I) / RHOSNO(I) / SNOLIM(I)))
-        ZSNOW(I) = SNOLIM(I)
-      end if
-      WSNOW(I) = WSNOW(I) / FSNOW(I)
-    else
-      ZSNOW(I) = 0.0
-      FSNOW(I) = 0.0
-    end if
-    !
+  if (fracSnowParam == 'SL12') then  
+    call fsnowSL12(SNO, FSNOW, ZSNOW, WSNOW, RHOSNO, SNOLIM, SNOMAX, SNOPRE, FSNOPRE, stddevTopography, ILG, IL1, IL2, N)
+  else
+    call fsnowDefault(SNO, FSNOW, ZSNOW, WSNOW, RHOSNO, SNOLIM, ILG, IL1, IL2)
+  end if
+
+   do I = IL1,IL2
+
     ALVSCN(I) = 0.0
     ALIRCN(I) = 0.0
     ALVSCS(I) = 0.0
@@ -533,7 +525,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
                            TRSNOWC, ALSNO, TRSNOWG, FSDB, FSFB, RHOSNO, &
                            REFSNO, BCSNO, SNO, COSZS, ZSNOW, FSNOW, ASVDAT, ASIDAT, &
                            ALVSG, ALIRG, &
-                           ILG, IG, IL1, IL2, JL, IALS, NBS, ISNOALB)
+                           ILG, IG, IL1, IL2, JL, IALS, NBS, snoAlbedoParam)
 
   !     * CANOPY ALBEDOS AND TRANSMISSIVITIES, AND VEGETATION
   !     * STOMATAL RESISTANCE.
@@ -556,14 +548,14 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
               FGS(I) * ALIRSN(I)
   end do ! loop 500
   !
-  if (ISNOALB == 0) then
+  if (snoAlbedoParam == '2-band') then
     do I = IL1,IL2
       ALTG(I,1) = ALVS(I)
       ALTG(I,2) = ALIR(I)
       ALTG(I,3) = ALIR(I)
       ALTG(I,4) = ALIR(I)
     end do ! I
-  else if (ISNOALB == 1) then
+  else if (snoAlbedoParam == '4-band') then
     do I = IL1,IL2
       ALTG(I,1) = FC(I) * ALVSCN(I) + FG(I) * ALVSG(I) + FCS(I) * ALVSCS(I) + &
                   FGS(I) * ALSNO(I,1)
@@ -574,6 +566,9 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
       ALTG(I,4) = FC(I) * ALIRCN(I) + FG(I) * ALIRG(I) + FCS(I) * ALIRCS(I) + &
                   FGS(I) * ALSNO(I,4)
     end do ! I
-  end if ! ISNOALB
+  else
+    print*,'unknown snoAlbedoParam!',snoAlbedoParam
+    call errorHandler('radiationDriver', 3) 
+  end if ! snoAlbedoParam
   return
 end subroutine radiationDriver

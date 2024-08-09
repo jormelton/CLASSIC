@@ -225,7 +225,7 @@ contains
     real, dimension(ilg,ignd), intent(in) :: QFC       !< water removed from soil layers by transpiration \f$[kg m^{-2} s^{-1}]\f$
     real, dimension(ilg), intent(in) :: co2conc        !< ATMOS. CO2 CONC. IN PPM
     real, intent(in) :: faregat(ilg)
-    real, intent(in) :: prsfireareagat(ilg)
+    real, intent(in) :: prsfireareagat(ilg)             !< FLAG rsc  please add info for these
     logical, intent(in) :: prescribedFire
     logical, intent(in) :: trackTileAge
 
@@ -338,10 +338,10 @@ contains
     real, intent(inout) :: tracerMossLitrMass(:)   !< Tracer mass in moss litter, 14C: \f$ng ^{14}C/m^2\f$
     real, dimension(ilg,icc), intent(inout) :: slai           !< storage/imaginary lai for phenology purposes
     real, dimension(ilg,icc), intent(inout) :: nppveg         !< NPP for individual pfts, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
-    real, intent(inout), dimension(ilg) :: timharvareagat
+    real, intent(inout), dimension(ilg) :: timharvareagat      !< FLAG rsc  please add info for these
     real, intent(inout), dimension(nlat,nmos) :: timharvarearow
     real, intent(inout), dimension(ilg) :: tileAgegat            !< the age of the tile since the start of the run in months
-    logical, intent(in) :: timberHarvest
+    logical, intent(in) :: timberHarvest                       !< FLAG rsc  please add info for these
     logical, intent(in) :: dynamicTilingOn
     !
     !   outputs
@@ -529,15 +529,15 @@ contains
 
     real, intent(in) :: QACGAT(ilg)     !< Specific humidity
     real, intent(in) :: PRESGAT(ilg)    !<atmospheric pressure
-    real, intent(out) :: isi(ilg)     !< Initial Spread Index 
-    real, intent(out) :: bui(ilg)     !< Build-Up Index 
-    real, intent(out) :: fwi(ilg)     !< Fire Weather Index
-    real, intent(inout) :: ffmc(ilg)     !<  Fine Fuel Moisture Code
-    real, intent(inout) :: dmc(ilg)     !<  Duff Moisture Code
-    real, intent(inout) :: dc(ilg)     !< Drought Code
+    real, intent(out) :: isi(ilg)     !< Initial Spread Index (FWI-based fire scheme)
+    real, intent(out) :: bui(ilg)     !< Build-Up Index (FWI-based fire scheme) 
+    real, intent(out) :: fwi(ilg)     !< Fire Weather Index (FWI-based fire scheme)
+    real, intent(inout) :: ffmc(ilg)     !<  Fine Fuel Moisture Code (FWI-based fire scheme)
+    real, intent(inout) :: dmc(ilg)     !<  Duff Moisture Code (FWI-based fire scheme)
+    real, intent(inout) :: dc(ilg)     !< Drought Code (FWI-based fire scheme)
     integer, intent(in) :: IMONTH        !< Month of the year simulation is in.
 
-    real, dimension(ilg), intent(in) :: NoonTempc
+    real, dimension(ilg), intent(in) :: NoonTempc   !< FLAG rsc  please add info for these
     real, dimension(ilg), intent(in) :: NoonPrecip
     real, dimension(ilg), intent(in) :: NoonWindtot
     real, dimension(ilg), intent(in) :: NoonRhum
@@ -1648,7 +1648,7 @@ contains
     real, intent(out) :: dstcemls1(ilg)    !< grid ave. carbon emission losses due to disturbance, vegetation,  \f$\mu mol CO_2 m^{-2} s^{-1}\f$
     real, intent(out) :: dstcemls3(ilg)    !< grid ave. carbon emission losses due to disturbance, litter,  \f$\mu mol CO_2 m^{-2} s^{-1}\f$
     real, intent(out) :: nbp(ilg)          !< Net biome productivity, tile average, \f$\mu mol CO_2 m^{-2} s^{-1}\f$
-    real, intent(out) :: nepCMIP(ilg)
+    real, intent(out) :: nepCMIP(ilg)      !< FLAG rsc please add in description
 
     ! Local vars
     integer :: i, j

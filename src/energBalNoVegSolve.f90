@@ -13,7 +13,7 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
                                GCONST, GCOEFF, TSTART, PCPR, TRSNOWG, FSSB, ALSNO, &
                                THLIQ, THLMIN, DELZW, RHOSNO, ZSNOW, ZPOND, &
                                IWATER, IEVAP, ITERCT, ISAND, &
-                               ISLFD, ITG, ILG, IG, IL1, IL2, JL, NBS, ISNOALB, &
+                               ISLFD, ITG, ILG, IG, IL1, IL2, JL, NBS, snoAlbedoParam, &
                                TSTEP, TVIRTS, EVBETA, Q0SAT, RESID, &
                                DCFLXM, CFLUXM, WZERO, TRTOP, A, B, &
                                LZZ0, LZZ0T, FM, FH, ITER, NITER, JEVAP, KF, &
@@ -33,9 +33,9 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   !     *                         BISECTION SCHEME.
   !     * NOV 16/13 - J.COLE/     FINAL VERSION FOR GCM17:
   !     *             M.LAZARE.   - FIX COMPUTATION OF QSWNI OVER SNOW FREE
-  !     *                           BARE SOIL for ISNOW=0 and ISNOALB=1 (NEED
+  !     *                           BARE SOIL for ISNOW=0 and snoAlbedoParam='4-band' (NEED
   !     *                           TO SUM OVER THE 3 NEAR-IR BANDS).
-  !     * JUN 22/13 - J.COLE/     - ADD "ISNOALB" OPTION (4-BAND SOLAR).
+  !     * JUN 22/13 - J.COLE/     - ADD "snoAlbedoParam" OPTION (4-BAND SOLAR).
   !     *             M.LAZARE.   - MODIFY ABORT CONDITION FOR TOO COLD
   !     *                           TEMPS FROM 173 TO 123, SO WON'T
   !     *                           BLOW UP OVER ANTARCTICA.
@@ -123,7 +123,7 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   integer, intent(in) :: ISNOW !< Flag indicating presence or absence of snow
   integer, intent(in) :: ISLFD, ITG, ILG, IG, IL1, IL2, JL, NBS
   integer :: I, IB
-  integer, intent(in) :: ISNOALB !< Switch to model snow albedo in two or more wavelength bands
+  character(7), intent(in) :: snoAlbedoParam !< Switch to model snow albedo in two or more wavelength bands
   !
   integer :: NUMIT,NIT,IBAD,ITERMX
   !
@@ -284,20 +284,20 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   !! In the next section, calculations of surface net and transmitted
   !! shortwave radiation are done depending on whether a snow pack is present
   !! (ISNOW=1) and whether the incoming shortwave radiation is being supplied
-  !! in two bands (one visible and one near-IR, ISNOALB=0) or four bands
-  !! (one visible and three near-IR, ISNOALB=1).  For each band the net
+  !! in two bands (one visible and one near-IR, snoAlbedoParam='2-band') or four bands
+  !! (one visible and three near-IR, snoAlbedoParam='4-band').  For each band the net
   !! shortwave radiation is calculated as the incoming radiation multiplied
   !! by one minus the appropriate albedo.  If there is no snow present the
   !! shortwave transmissivity at the surface is set to zero and the absorbed
   !! visible radiation is calculated from the first radiation band.  If
-  !! ISNOALB=0 the absorbed near-IR radiation is calculated from the second
-  !! band and if ISNOALB=1 it is calculated from the sum of the second to
+  !! snoAlbedoParam='2-band' the absorbed near-IR radiation is calculated from the second
+  !! band and if snoAlbedoParam='4-band' it is calculated from the sum of the second to
   !! fourth bands.  The total net shortwave radiation QSWNET  is then evaluated.
-  !! If a snow pack is present, then if ISNOALB=0 the calculations are done
-  !! separately for the visible and near-IR bands; if ISNOALB=1, they are done
+  !! If a snow pack is present, then if snoAlbedoParam='2-band' the calculations are done
+  !! separately for the visible and near-IR bands; if snoAlbedoParam='4-band', they are done
   !! separately over the four wavelength bands. The transmissivity is calculated
-  !! as an average value for ISNOALB=0, and separately for the four wavelength
-  !! ranges for ISNOALB=1. The net shortwave radiation at the surface is
+  !! as an average value for snoAlbedoParam='2-band', and separately for the four wavelength
+  !! ranges for snoAlbedoParam='4-band'. The net shortwave radiation at the surface is
   !! obtained from the sum of the net values in each wavelength band,
   !! corrected for the respective loss by transmission into the surface.
 
@@ -319,13 +319,16 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
       if (FI(I) > 0.) then
         TRTOP(I,1) = 0.
         QSWNV(i) = FSSB(I,1) * (1.0 - ALVISG(I))
-        if (ISNOALB == 0) then
+        if (snoAlbedoParam == '2-band') then
           QSWNI = FSSB(I,2) * (1.0 - ALNIRG(I))
-        else if (ISNOALB == 1) then
+        else if (snoAlbedoParam == '4-band') then
           QSWNI = 0.0
           do IB = 2,NBS
             QSWNI = QSWNI + FSSB(I,IB) * (1.0 - ALNIRG(I))
           end do ! IB
+        else
+          print*,'unknown snoAlbedoParam!',snoAlbedoParam
+          call errorHandler('energBalNoVegSolve', 0) 
         end if
         QSWNET(I) = QSWNV(i) + QSWNI
         QTRANS(I) = QSWNET(I) * TRTOP(I,1)
@@ -335,7 +338,7 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
 
   else ! There is snow
 
-    if (ISNOALB == 0) then ! Use the existing snow albedo and transmission
+    if (snoAlbedoParam == '2-band') then ! Use the existing snow albedo and transmission
       do I = IL1,IL2
         if (FI(I) > 0.) then
           TRTOP(I,1) = TRSNOWG(I,1)
@@ -346,7 +349,7 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
           QSWNET(I) = QSWNET(I) - QTRANS(I)
         end if
       end do ! I
-    else if (ISNOALB == 1) then ! Use the band-by-band snow albedo and transmission
+    else if (snoAlbedoParam == '4-band') then ! Use the band-by-band snow albedo and transmission
       do I = IL1,IL2
         QTRANS(I) = 0.0
         QSWNET(I) = 0.0
@@ -366,7 +369,10 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
           QSWNET(I) = QSWNET(I) - QTRANS(I)
         end if
       end do ! I
-    end if ! ISNOALB
+    else 
+      print*,'unknown snoAlbedoParam!',snoAlbedoParam
+      call errorHandler('energBalNoVegSolve', 1)       
+    end if ! snoAlbedoParam
   end if ! ISNOW
   !
   do I = IL1,IL2

@@ -1,6 +1,5 @@
-
-!> \file                                                                                                  ! Rose: changes to be
-!! Assigns thermal and hydraulic properties to soil layers based on sand/clay content, or soil type.      ! Rose: implemented
+!> \file                                                                                                  
+!! Assigns thermal and hydraulic properties to soil layers based on sand/clay content, or soil type.     
 !! Also calculates permeable thickness of soil layers, and wet and dry surface albedo for mineral soils.
 !! @author D. Verseghy, M. Lazare, V. Fortin, Y. Wu, J. Melton
 !!

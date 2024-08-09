@@ -1,4 +1,4 @@
-!> \file                                                                                ! Rose: changes to be made (?)
+!> \file
 !> Central module for all soil C processes involving movement of soil C up or down in soil column
 module soilCProcesses
 
@@ -51,12 +51,12 @@ contains
     real, allocatable, dimension(:) :: avect            !< vectors for tridiagonal solver, subdiagonal a
     real, allocatable, dimension(:) :: bvect            !< diagonal b
     real, allocatable, dimension(:) :: cvect            !< superdiagonal c
-    real, allocatable, dimension(:) :: rvect_lt         !< Righthand side of Crank-Nicholson solver for litter
-    real, allocatable, dimension(:) :: rvect_sc         !< Righthand side of Crank-Nicholson solver for soilc
+    real, allocatable, dimension(:) :: rvect            !< Righthand side of Crank-Nicholson solver
     real, allocatable, dimension(:) :: soilcinter       !< soil carbon array for the tridiagonal solver[ \f$kg C/m^2\f$ ]
     real, allocatable, dimension(:) :: littinter        !< litter array for the tridiagonal solver [ \f$kg C/m^2\f$ ]
     real, allocatable, dimension(:) :: depthinter       !< soil depth at layer interfaces [m]
-    real, allocatable, dimension(:) :: effectiveD       !< effective diffusion coefficient for that soil layer
+    real, allocatable, dimension(:) :: effectiveD_sc    !< effective diffusion coefficient for soil C in that soil layer
+    real, allocatable, dimension(:) :: effectiveD_lt    !< effective diffusion coefficient for litter in that soil layer
 
     integer :: i, l, j, k                                    !< counters
     integer :: botlyr                                   !< index of deepest permeable soil layer
@@ -102,12 +102,12 @@ contains
           allocate(avect(botlyr))
           allocate(bvect(botlyr))
           allocate(cvect(botlyr))
-          allocate(rvect_sc(botlyr))
-          allocate(rvect_lt(botlyr))
+          allocate(rvect(botlyr))
           allocate(soilcinter(botlyr))
           allocate(littinter(botlyr))
           allocate(depthinter(botlyr))
-          allocate(effectiveD(botlyr))
+          allocate(effectiveD_lt(botlyr))
+          allocate(effectiveD_sc(botlyr))
 
           do j = 1,iccp1     !> We assume that the LUC pools do not migrate from the first soil layer so
             !! we don't include them in our calculations (we don't calculate over position iccp2).
@@ -167,30 +167,38 @@ contains
                 diffus = biodiffus
               end if
 
+              !! Because soil C can have spinfast applied, but litter won't, we need to treat them differently here.
+
               if (actlyr(i) <= 1.) then ! Cryoturbation is dominant
                 do l = 1,botlyr
                   if (depthinter(l) <= actlyr(i)) then ! shallow so vigorous cryoturb.
-                    effectiveD(l) = diffus * real(spinfast)
+                    effectiveD_sc(l) = diffus * real(spinfast)
+                    effectiveD_lt(l) = diffus ! no spinfast allowed
                     turblyrbot = l  ! deepest layer in which turbation occurs
                   else if (depthinter(l) > actlyr(i) .and. depthinter(l) <= kactlyr) then ! linear reduction in diffusion coef.
-                    effectiveD(l) = diffus * (1. - (depthinter(l) - actlyr(i)) &
-                                    / ((kterm - 1.) * actlyr(i))) * real(spinfast)
+                    effectiveD_lt(l) = diffus * (1. - (depthinter(l) - actlyr(i)) &
+                                    / ((kterm - 1.) * actlyr(i))) 
+                    effectiveD_sc(l) = effectiveD_lt(l) * real(spinfast)  ! soil C is the same but can have spinfast applied.
                     turblyrbot = l  ! deepest layer in which turbation occurs
                   else ! too deep, no cryoturbation assumed
-                    effectiveD(l) = 0.
+                    effectiveD_lt(l) = 0.
+                    effectiveD_sc(l) = 0.
                   end if
                 end do  
               else
                 do l = 1,botlyr
                   if (depthinter(l) <= bturblyr) then ! shallow so vigorous bioturb.
-                    effectiveD(l) = diffus * real(spinfast)
+                    effectiveD_sc(l) = diffus * real(spinfast)
+                    effectiveD_lt(l) = diffus ! no spinfast allowed
                     turblyrbot = l  ! deepest layer in which turbation occurs
                   else if (depthinter(l) > bturblyr .and. depthinter(l) <= kbturblyr) then ! linear reduction in diffusion coef.
-                    effectiveD(l) = diffus * (1. - (depthinter(l) - bturblyr) &
-                                    / (kbturblyr - bturblyr)) * real(spinfast)
+                    effectiveD_lt(l) = diffus * (1. - (depthinter(l) - bturblyr) &
+                                    / (kbturblyr - bturblyr)) 
+                    effectiveD_sc(l) = effectiveD_lt(l) * real(spinfast) ! soil C is the same but can have spinfast applied.
                     turblyrbot = l  ! deepest layer in which turbation occurs
                   else ! too deep, no bioturbation assumed
-                    effectiveD(l) = 0.
+                    effectiveD_lt(l) = 0.
+                    effectiveD_sc(l) = 0.
                   end if
                 end do  
               end if
@@ -198,42 +206,55 @@ contains
               !> Then set up the coefficients for the tridiagonal matrix solver.
               !! Derivation here: https://en.wikipedia.org/wiki/Crank%E2%80%93Nicolson_method#Example:_1D_diffusion
 
-              ! upper boundary condition
+              ! upper boundary condition (common to all pools)
               avect(1) = 0.0 ! not defined in this element
               bvect(1) = 1.0
               cvect(1) = 0.0
-              rvect_sc(1) = 0.
-              rvect_lt(1) = 0.
+              rvect(1) = 0.
+
+              ! bottom boundary condition (common to all pools)
+              avect(botlyr) = 0.
+              bvect(botlyr) = 1.
+              cvect(botlyr) = 0. ! not defined in this element
+              rvect(botlyr) = 0
+
+              !> First treat the soil C:
 
               ! soil layers
               do l = 2,botlyr - 1
 
                 dzm = depthinter(l) - depthinter(l - 1)
 
-                termr = effectiveD(l) * deltat / dzm ** 2
-                avect(l) = - termr
+                termr = effectiveD_sc(l) * deltat / dzm ** 2
+                avect(l) = -termr
                 bvect(l) = 2. * (1. + termr)
-                cvect(l) = - termr
-                rvect_sc(l) = termr * soilcinter(l - 1) + 2. * (1. - termr) &
+                cvect(l) = -termr
+                rvect(l) = termr * soilcinter(l - 1) + 2. * (1. - termr) &
                               * soilcinter(l) +  termr * soilcinter(l + 1)
-                rvect_lt(l) = termr * littinter(l - 1) + 2. * (1. - termr) &
+              end do
+
+              !> Once set up, call tridiagonal solver for the soil C mass:
+              call tridiag(avect, bvect, cvect, rvect, soilcinter)
+
+
+              !> Now do the same for the litter: 
+
+              ! litter layers
+              do l = 2,botlyr - 1
+
+                dzm = depthinter(l) - depthinter(l - 1)
+
+                termr = effectiveD_lt(l) * deltat / dzm ** 2
+                avect(l) = -termr
+                bvect(l) = 2. * (1. + termr)
+                cvect(l) = -termr
+                rvect(l) = termr * littinter(l - 1) + 2. * (1. - termr) &
                               * littinter(l) +  termr * littinter(l + 1)
 
               end do
 
-              ! bottom boundary condition
-              avect(botlyr) = 0.
-              bvect(botlyr) = 1.
-              cvect(botlyr) = 0. ! not defined in this element
-              rvect_sc(botlyr) = 0
-              rvect_lt(botlyr) = 0.
-
-              !> Once set up, call tridiagonal solver for the soil C mass:
-              call tridiag(avect, bvect, cvect, rvect_sc, soilcinter)
-
               !> Next call tridiagonal solver for the litter mass:
-              call tridiag(avect, bvect, cvect, rvect_lt, littinter)
-              
+              call tridiag(avect, bvect, cvect, rvect, littinter)
 
               !> Lastly, put the soil C/litter back into their arrays
               soilC(i,j,1:botlyr - 2) = soilcinter(2:botlyr - 1)
@@ -259,12 +280,12 @@ contains
           deallocate(avect)
           deallocate(bvect)
           deallocate(cvect)
-          deallocate(rvect_sc)
-          deallocate(rvect_lt)
+          deallocate(rvect)
           deallocate(soilcinter)
           deallocate(littinter)
           deallocate(depthinter)
-          deallocate(effectiveD)
+          deallocate(effectiveD_sc)
+          deallocate(effectiveD_lt)
 
         end if ! must be some soil (botlyr > 0)
       end if ! mineral vs peat soils 

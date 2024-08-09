@@ -148,7 +148,7 @@ contains
     real, intent(in) :: QACROT (NL,NT)   !< Specific humidity of air within vegetation
     !! canopy \f$[kg kg^{-1}]\f$
     real, intent(in) :: WSNOROT(NL,NM)   !< Liquid water content of snow pack \f$[kg m^{-2}]\f$
-    real, intent(in) :: REFROT(NL,NM)    !< Snow grain size (for ISNOALB=1 option)
+    real, intent(in) :: REFROT(NL,NM)    !< Snow grain size (for snoAlbedoParam='4-band' option)
     real, intent(in) :: maxAnnualActLyrROT(NL,NT)  !< Active layer depth maximum over the e-folding period specified by parameter eftime (m)
 	  real, intent(in) :: FSNOROT(NL,NM)   !< Fractional snow cover
 	  real, intent(in) :: SNMXROT(NL,NM)   !< Effective maximum SWE used to reconcile accumulation and ablation curves \f$[kg m^{-2}]\f$.

@@ -40,7 +40,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                                TCSNOW, GSNOW, &
                                ITC, ITCG, ITG, ILG, IL1, IL2, JL, N, IC, &
                                IG, IZREF, ISLFD, NLANDCS, NLANDGS, NLANDC, NLANDG, NLANDI, &
-                               NBS, ISNOALB, DAYL, DAYL_MAX, &
+                               NBS, snoAlbedoParam, DAYL, DAYL_MAX, &
                                peatlandType, mossPresent, ancsmoss, angsmoss, ancmoss, angmoss, &
                                rmlcsmoss, rmlgsmoss, rmlcmoss, rmlgmoss, Cmossmas, dmoss, &
                                iday, pdd, REDCOEFF_VCMAX, &
@@ -71,7 +71,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
   !     *                         "QFLUX" (NOW DONE IN waterBudgetDriver).
   !     * JUN 21/13 - M.LAZARE.   REVISED CALL TO energyBudgetPrep TO SUPPORT ADDING
   !     *                         INITIALIZATION OF "GSNOW".
-  !     * JUN 10/13 - M.LAZARE/   ADD SUPPORT FOR "ISNOALB" FORMULATION.
+  !     * JUN 10/13 - M.LAZARE/   ADD SUPPORT FOR "snoAlbedoParam" FORMULATION.
   !     *             M.NAMAZI.
   !
   !     * NOV 11/11 - M.LAZARE.   IMPLEMENT CTEM (INITIALIZATION OF FIELDS
@@ -209,7 +209,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
   integer, intent(inout) :: NLANDI !< Number of modelled areas that are ice sheets [ ]
   integer, intent(in) :: N      !<
   integer, intent(in) :: NBS    !<
-  integer, intent(in) :: ISNOALB !< Switch to model snow albedo in two or more wavelength bands
+  character(7), intent(in) :: snoAlbedoParam !< Switch to model snow albedo in two or more wavelength bands
   !
   integer, intent(in) :: ITC   !< Flag to select iteration scheme for canopy temperature
   integer, intent(in) :: ITCG  !< Flag to select iteration scheme for surface under canopy
@@ -1161,7 +1161,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                             TRSNOWG, FSSB, ALSNO, &
                             THLIQG, THLMIN, DELZW, RHOSGS, ZSNOW, ZPOND, &
                             IWATER, IEVAP, ITERCT, ISAND, &
-                            ISLFD, ITG, ILG, IG, IL1, IL2, JL, NBS, ISNOALB, &
+                            ISLFD, ITG, ILG, IG, IL1, IL2, JL, NBS, snoAlbedoParam, &
                             TSTEP, TVIRTS, EVBETA, Q0SAT, RESID, &
                             DCFLXM, CFLUXM, WZERO, TRTOPG, AC, BC, &
                             LZZ0, LZZ0T, FM, FH, ITER, NITER, JEVAP, KF, &
@@ -1319,8 +1319,8 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                            HMFC, HTCC, FC, CMASSC, ILG, IL1, IL2, JL)
     call soilHeatFluxPrep(A1, A2, B1, B2, C2, GDENOM, GCOEFF, & ! Formerly TNPREP
                           GCONST, CPHCHG, IWATER, &
-                          TBAR, TCTOPC, TCBOTC, &
-                          FC, ZPOND, TBAR1P, DELZ, TCSNOW, ZSNOW, &
+                          TBAR, TCTOPC, TCBOTC, &    
+                          FC, ZPOND, TBAR1P, DELZ, TCSNOW, ZERO, &      
                           ISAND, ILG, IL1, IL2, JL, IG)
     ISNOW = 0
 
@@ -1507,8 +1507,8 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
     !
     call soilHeatFluxPrep(A1, A2, B1, B2, C2, GDENOM, GCOEFF, & ! Formerly TNPREP
                           GCONST, CPHCHG, IWATER, &
-                          TBAR, TCTOPG, TCBOTG, &
-                          FG, ZPOND, TBAR1P, DELZ, TCSNOW, ZSNOW, &
+                          TBAR, TCTOPG, TCBOTG, &  
+                          FG, ZPOND, TBAR1P, DELZ, TCSNOW, ZERO, &     !replace ZSNOW with ZERO
                           ISAND, ILG, IL1, IL2, JL, IG)
     ISNOW = 0
     call energBalNoVegSolve(ISNOW, FG, & ! Formerly TSOLVE
@@ -1522,7 +1522,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                             TRSNOWG, FSSB, ALSNO, &
                             THLIQG, THLMIN, DELZW, ZERO, ZERO, ZPOND, &
                             IWATER, IEVAP, ITERCT, ISAND, &
-                            ISLFD, ITG, ILG, IG, IL1, IL2, JL, NBS, ISNOALB, &
+                            ISLFD, ITG, ILG, IG, IL1, IL2, JL, NBS, snoAlbedoParam, &
                             TSTEP, TVIRTS, EVBETA, Q0SAT, RESID, &
                             DCFLXM, CFLUXM, WZERO, TRTOPG, AC, BC, &
                             LZZ0, LZZ0T, FM, FH, ITER, NITER, JEVAP, KF, &
