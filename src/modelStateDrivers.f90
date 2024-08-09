@@ -855,7 +855,7 @@ contains
     !< check the tiling setup
     if(dynamicTilingOn) then
       if(.not. (timberHarvest .or. prescribedFire)) then
-        write(6, * ) 'Dynamic tiling is not avaliable'
+        write(6, * ) 'Dynamic tiling is not available'
               write(6, * ) 'without perscribed fire or harvest'
               print*,'----- Run aborting. -----'
                 call errorHandler('read_initialstate', - 2)
@@ -2261,7 +2261,7 @@ contains
       ! Find the requested years in the file.
       arrindex = fndloc(fileTime,real(readMetStartYear,kind=r8),1)
       if (arrindex == 0) stop ('getInput says: The prescribed fire file does not contain first requested year')
-      if (metLoop > 1) stop ('getInput says: prescribed fire with tiling does not make sense when recycling MET years')
+      ! if (metLoop > 1) stop ('getInput says: prescribed fire with tiling does not make sense when recycling MET years')
       arrindex2 = fndloc(fileTime,real(readMetEndYear,kind=r8),1)
       if (arrindex2 == 0) stop ('getInput says: The timber harvest file does not contain last requested year')
       ntimes = arrindex2 - arrindex + 1

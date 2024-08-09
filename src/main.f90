@@ -48,6 +48,7 @@ contains
     logical :: metDone             !< Logical switch when the end of the stored meteorological array is reached.
     logical :: leapnow             !< Leap year flag (if the switch 'leap' is true, this will be used, otherwise it remains false)
     integer :: runyr               !< Year of the model run (counts up starting with readMetStartYear continously, even if metLoop > 1)
+    integer :: fireYr              !< Year to use of the prescribed fire forcing (works with metLoop > 1)
 
     integer :: N       !< Timestep counter
     integer :: NCOUNT  !< Counter for daily averaging
@@ -272,7 +273,13 @@ contains
     end if
 
     if(timberHarvest) call getInput('TimberHarvest',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! annual fractional area harvested
-    if(prescribedFire) call getInput('PrescribedFire',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! annual fractional area burned
+    if(prescribedFire) then
+      if (.not. projectedGrid) then ! regular lon/lat grid
+        call getInput('PrescribedFire',longitude,latitude) ! annual fractional area burned
+      else  ! Projected grids use the lon and lat indexes, not the actual coordinates
+        call getInput('PrescribedFire',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) ! annual fractional area burned
+      end if
+    end if      
 
     !> Read in the meteorological forcing data to a suite of arrays
     if (.not. projectedGrid) then
@@ -318,6 +325,8 @@ contains
     !! area (see the manual section on “Data Requirements”).
 
     runyr = readMetStartYear  ! Initialize the runyr as the first year of met forcing.
+
+    fireYr = readMetStartYear ! Initialize the fireYr as the first year of met forcing.
      
     ! start up the main model loop
 
@@ -392,7 +401,8 @@ contains
             end if
 
             if (prescribedFire) then
-              call updateInput('PrescribedFire', runyr, imonth = imonth, iday = iday, dom = DOM)
+              ! call updateInput('PrescribedFire', runyr, imonth = imonth, iday = iday, dom = DOM)
+              call updateInput('PrescribedFire', fireYr)
             else
               prsfirerow = 0.0
             end if
@@ -522,6 +532,8 @@ contains
         ! Increment the runyr
         runyr = runyr + 1
 
+        fireYr = fireYr + 1
+
         ! Reset the month
         imonth = 0
 
@@ -546,6 +558,7 @@ contains
           !> Loop again so reset the metTimeIndex
           lopcount = lopcount + 1
           metTimeIndex = 1
+          fireYr = readMetStartYear
         end if
       end if
 
