@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<variableSet type="CLASS" version="1.2" created="2024/1/3">
+<variableSet type="CLASS" version="1.2" created="2024/8/2">
     <group type="class">
         <variable id="0" includeBareGround="false" dormant="false">
             <standardName>Net Shortwave Surface Radiation</standardName>
@@ -2534,48 +2534,6 @@
                 <nameInCode>nep_d_g</nameInCode>
                 <units>kg m$^{-2}$ s$^{-1}$</units>
             </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>nep_yr_g</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>pft</outputForm>
-                <nameInCode>nep_yr</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>nep_yr_t</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>nep_mo_g</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>pft</outputForm>
-                <nameInCode>nep_mo</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>nep_mo_t</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>daily</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>nep_d_g</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
         </variable>
         <variable id="79" includeBareGround="true" dormant="false">
             <standardName>Net Carbon Mass Flux out of Atmosphere due to Net Biospheric Productivity on Land</standardName>
@@ -3415,26 +3373,14 @@
             <variant>
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>luc_emc_yr_g</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>luc_emc_yr_t</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
+                <nameInCode>emit_nh3_yr_g</nameInCode>
+                <units>kg NH3 m$^{-2}$ s$^{-1}$</units>
             </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>luc_emc_mo_g</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>luc_emc_mo_t</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
+                <nameInCode>emit_nh3_mo_g</nameInCode>
+                <units>kg NH3 m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="119" includeBareGround="false" dormant="false">
@@ -3445,14 +3391,8 @@
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
-                <nameInCode>lucltrin_mo_g</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>tile</outputForm>
-                <nameInCode>lucltrin_mo_t</nameInCode>
-                <units>kg m$^{-2}$ s$^{-1}$</units>
+                <nameInCode>emit_nmhc_mo_g</nameInCode>
+                <units>kg NMHC m$^{-2}$ s$^{-1}$</units>
             </variant>
         </variable>
         <variable id="120" includeBareGround="false" dormant="false">
@@ -3976,12 +3916,6 @@
                 <nameInCode>tracerSoilCMass_yr</nameInCode>
                 <units>14C: $\Delta ^{14}C \permille$</units>
             </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
-                <outputForm>layer</outputForm>
-                <nameInCode>tracerSoilCMass_mo</nameInCode>
-                <units>14C: $\Delta ^{14}C \permille$</units>
-            </variant>
         </variable>
         <variable id="172" includeBareGround="true" dormant="true">
             <standardName>Tracer of litter C</standardName>
@@ -3990,12 +3924,6 @@
             <defaultUnits>14C: $\Delta ^{14}C \permille$</defaultUnits>
             <variant>
                 <timeFrequency>annually</timeFrequency>
-                <outputForm>layer</outputForm>
-                <nameInCode>tracerLitrMass_yr</nameInCode>
-                <units>14C: $\Delta ^{14}C \permille$</units>
-            </variant>
-            <variant>
-                <timeFrequency>monthly</timeFrequency>
                 <outputForm>layer</outputForm>
                 <nameInCode>tracerLitrMass_yr</nameInCode>
                 <units>14C: $\Delta ^{14}C \permille$</units>
@@ -4010,12 +3938,6 @@
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>tracerStemMass_yr_g</nameInCode>
-                <units>14C: $\Delta ^{14}C \permille$</units>
-            </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>pft</outputForm>
-                <nameInCode>tracerStemMass_yr_p</nameInCode>
                 <units>14C: $\Delta ^{14}C \permille$</units>
             </variant>
             <variant>
@@ -4040,12 +3962,6 @@
                 <timeFrequency>annually</timeFrequency>
                 <outputForm>grid</outputForm>
                 <nameInCode>tracerRootMass_yr_g</nameInCode>
-                <units>14C: $\Delta ^{14}C \permille$</units>
-            </variant>
-            <variant>
-                <timeFrequency>annually</timeFrequency>
-                <outputForm>pft</outputForm>
-                <nameInCode>tracerRootMass_yr_p</nameInCode>
                 <units>14C: $\Delta ^{14}C \permille$</units>
             </variant>
             <variant>
