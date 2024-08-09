@@ -291,8 +291,6 @@ subroutine waterFlowNonInfiltrate (IVEG, THLIQ, THICE, TBARW, FDT, TFDT, BASFLW,
       else
         FDT(I,IGDR(I) + 1) = 0.0
       end if
-    else 
-      FDT(I,:) = 0. ! FLAG temp fix for FDT values of NAN being encountered later. JM Mar 2024.
     end if
   end do ! loop 150
   !
@@ -379,8 +377,6 @@ subroutine waterFlowNonInfiltrate (IVEG, THLIQ, THICE, TBARW, FDT, TFDT, BASFLW,
           if (LZF(I) > 0 .and. J < LZF(I)) FDT(I,J + 1) = 0.0
           if (LZF(I) > 0 .and. J == LZF(I) .and. FDT(I,J + 1) &
               < 0.0) FDT(I,J + 1) = 0.0
-        else 
-          FDT(I,J+1) = 0. ! FLAG temp fix JM Mar 2024
         end if
       end if
     end do

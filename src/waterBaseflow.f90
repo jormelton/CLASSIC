@@ -104,7 +104,7 @@ subroutine waterBaseflow (THLIQX, THICEX, TBARWX, ZPOND, TPOND, & ! Formerly WEN
   real, intent(inout) :: ZRMDR(ILG,IGP1)       !< depth that has not been affected by infiltration for each soil layer [m]
   real, intent(inout) :: FDTBND(ILG)
   real, intent(inout) :: WADD(ILG)             !< Water movement accounting variable \f$[m^3 m^{-2}]\f$
-  real, intent(inout) :: TADD(ILG)
+  real, intent(inout) :: TADD(ILG)             !< Temperature of water associated with WADD [C]
   !
   !     * INTERNAL ARRAYS USED IN CALLING waterFlowNonInfiltrate.
   !
