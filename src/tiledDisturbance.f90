@@ -252,7 +252,7 @@ contains
               nrootmass(i,:) = nrootmass_ns(i,:) + nrootmass_s(i,:)
             end if
 
-            !> update grid averaged vegetation biomass,and litter and soil c densities
+            !> update grid averaged vegetation biomass and litter and soil C densities
             vgbiomas(i) = 0.0
             gavgltms(i) = 0.0
             gavgscms(i) = 0.0
@@ -288,8 +288,6 @@ contains
         if(trackTileAge .or. dynamicTilingOn) tileAgegat(:) = tileAgegat(:)*(1-timharvareagat(:))
     end if
 
- 
-
   end subroutine harvestTile
   !! @}
   ! ---------------------------------------------------------------------------------------------------
@@ -319,12 +317,13 @@ contains
                             ngleafmasrow, nstemmassrow, nrootmassrow, soilpHrow, gleafmasrow, &
                             stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
                             WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
-                            useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, tileAgegat, NDAY, NCOUNT,veghghtrow)
+                            useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, tileAgegat, NDAY, NCOUNT, veghghtrow, DOM)
     
     use, intrinsic :: iso_fortran_env, only: r8=>real64
     use modelStateDrivers, only : updateInput
     use dynamicTiling, only : moveSplitCopyTiles, cleanTiles, indexSort
     use classicParams, only : DELT, crop, dynTilingMaxDisturb
+    use ctemStateVars, only : c_switch
 
     implicit none
 
@@ -339,6 +338,7 @@ contains
     integer, intent(in) :: IDAY       !< Julian day of the year (computed in updateMet, which is not done for CanESM, so must be passed in).
     integer, intent(in) :: NDAY          !< Number of short (physics) timesteps in one day. e.g., if physics timestep is 15 min this is 48.
     integer, intent(in) :: NCOUNT        !< Counter for daily averaging
+    integer, intent(in) :: DOM           !< day of month
 
     real, intent(inout), dimension(nlat) :: prsfirerow                !< the annual fractional area where fire burned (0-1, read in from the external forcing file)
     real, intent(inout), dimension(nlat,nmos) :: prsfirearearow       !< the fractional area of the cell where fire burned 
@@ -479,7 +479,7 @@ contains
     real, intent(inout), dimension(nlat,nmos,iccp2,ignd) :: tracerLitrMassrot       !< Tracer mass in the litter pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
     real, intent(inout), dimension(nlat,nmos,iccp2,ignd) :: tracerSoilCMassrot      !< Tracer mass in the soil carbon pool for each of the CTEM pfts + bareground and LUC products, \f$kg c/m^2\f$
 
-    !these are the switched
+    !these are the switches
     logical, intent(in) :: Ncycle_on
     character(6), intent(in) :: useTracer
 
@@ -496,24 +496,24 @@ contains
     real, dimension(nlat) :: fcancmxcrop !< the fractional area of crops for use in calculating area burned
 
     integer :: i, j, m
-  
-    !perform a check and stop the model if CTEM is off, competition is on or agricultural LUC is on
+
+    associate(prescribedFireTimestep  => c_switch%prescribedFireTimestep)   !< Switch determining the time step in the prescribed fire file.
+
+    ! perform a check and stop the model if CTEM is off, competition is on or agricultural LUC is on
     if ((.not.(ctem_on)) .or. lnduseon .or. PFTCompetition) then
-        write(6, * ) 'tiledDisturbancePrep: tiled Disturbance not avaliable with competition, agricultural LUC or when CTEM is off'
+        write(6, * ) 'tiledDisturbancePrep: tiled Disturbance not available with competition, agricultural LUC or when CTEM is off'
         call errorHandler('tiledDisturbancePrep', -1)
     end if
 
-    !set FAREAROUT to 0.0. moveSplitCopyTiles will error out with a value of 0.0
-    !so the value must be re-set based on the file below
+    ! set FAREAROUT to 0.0. moveSplitCopyTiles will error out with a value of 0.0
+    ! so the value must be re-set based on the file below
     FAREAROUT = 0.0
 
-    !if timber harvest is on and this is the first day of the year execute the timber harvest case
-    if ((iday == 1) .and. (ncount == nday) .and. (timberHarvest .or. prescribedFire)) then
+    ! If timber harvest or prescribed fire is on and this is the first day of the year, execute the timber harvest or prescribed fire case.
+    ! Also execute the prescribed fire case, if prescribed fire is on, the fire forcing file time step is monthly and it's the first day of the month.
+    if ((iday == 1) .and. (ncount == nday) .and. (timberHarvest .or. prescribedFire) .or. (prescribedFire .and. (prescribedFireTimestep == 'Monthly') .and. (DOM == 1))) then
 
-      !print *,"timharvrow = ", timharvrow
-      !print *,"prsfirerow = ", prsfirerow
-
-      !decide if harvest need to occur and select the appropriate case, probably the simplified dyn cases are not needed
+      ! decide if harvest or prescribed fire need to occur and select the appropriate case, probably the simplified dyn cases are not needed
       if (any(timharvrow(:) > 0.0) .and. dynamicTilingOn .and. timberHarvest .and. .not.(prescribedFire)) then
         title = 'timhar'  ! Timber harvest
       else if (any(prsfirerow(:) > 0.0) .and. dynamicTilingOn .and. prescribedFire .and. .not.(timberHarvest) ) then
@@ -528,18 +528,18 @@ contains
       else if (dynamicTilingOn .and. (timberHarvest .or. prescribedFire)) then
        title = 'cleandyn' ! run cleanTiles to pre-emptively join tiles in years with no harvest or fire prescribed
       else 
-        title = 'noaction' ! The defeault return, nothing needs to happen
+        title = 'noaction' ! The default return, nothing needs to happen
       end if 
     else if (ncount == nday .and. (timberHarvest .or. prescribedFire)) then
        title = 'reset' ! On the second day of the year leave the tiles as is but make sure that timharvarearow is set to zero so extra biomass isn't harvested
     else
-      title = 'noaction' ! The defeault return, nothing needs to happen
+      title = 'noaction' ! The default return, nothing needs to happen
     end if
 
     select case (title)
 
-    !The case structure here is intended to make things easier later on
-    !and make easier to create special cases
+    ! The case structure here is intended to make things easier later on
+    ! and to make it easier to create special cases
 
     case ('timhar') ! Timber harvest -----------------------
 
@@ -570,23 +570,23 @@ contains
                   WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
                   useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, veghghtrow)
         
-        tneeded(:) = 0  !set to 0 now that we have made room.
+        tneeded(:) = 0  ! set to 0 now that we have made room.
 
         do i=1,nlat 
           if(timharvrow(i) > 0.0) then
-            !take the area needed from the oldest active tile)
+            ! take the area needed from the oldest active tile
             inputVector(i,:) = 0
             ageSort = indexSort(tileAgerow(i,:),nmos)
 
             areaTemp = 0.0
             m = 1
 
-            !keep setting valid tiles as input tiles until there's enough input tile area to cary out a split
+            ! keep setting valid tiles as input tiles until there's enough input tile area to cary out a split
             wloop4: do while(areaTemp < timharvrow(i))
               if(m > nmos) then
                 write(6, * ) 'tiledDisturbancePrep: not enough tile area'
                 call errorHandler('tiledDisturbancePrep', -3)
-                !this exit statement is important or else the code can get stuck here
+                ! this exit statement is important or else the code can get stuck here
                 exit wloop4
               end if
               if(controlVector(i,ageSort(m)) /= 0 .and. FAREROT(i,ageSort(m)) > 0) then 
@@ -599,11 +599,11 @@ contains
             FAREAROUT(i) = min(dynTilingMaxDisturb, timharvrow(i))
             mode(i) = "split"
           else
-            mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
+            mode(i) = "skip" ! this skip option is in here for nlat > 1, but it should never be used offline
           end if
         end do
 
-        !now we do the actual splits
+        ! now we do the actual splits
         call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,DynTilInitializeFlag,outputIndex, &
                             ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                             GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
@@ -624,12 +624,12 @@ contains
 
         do i=1,nlat 
           if(timharvrow(i) > 0.0) then
-            !now we pass forward information about what harvesting will actually occur later on
+            ! now we pass forward information about what harvesting will actually occur later on
             timharvarearow(i,:) = 0.0
             timharvarearow(i,outputIndex(i)) = 1.0
             prsfirearearow(i,:) = 0.0 ! because we defined timhar as having no prescribed fire
           else
-            !if these no disturbance we make certain timharvarearow is set to zero 
+            ! if there is no disturbance we make certain timharvarearow is set to zero 
             timharvarearow(i,:) = 0.0
             prsfirearearow(i,:) = 0.0 ! because we defined timhar as having no prescribed fire
           end if 
@@ -644,8 +644,8 @@ contains
           end if
         end do
 
-        call cleanTiles(controlVector,tneeded,DynTilInitializeFlag,outputIndex, & !these are the main intputs that control the routine
-                  ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & !these are just other major variables
+        call cleanTiles(controlVector,tneeded,DynTilInitializeFlag,outputIndex, & ! these are the main intputs that control the routine
+                  ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & ! these are just other major variables
                   GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
                   SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
                   bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
@@ -662,14 +662,14 @@ contains
                   WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
                   useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, veghghtrow)
         
-        tneeded(:) = 0  !set to 0 now that we have made room.
+        tneeded(:) = 0  ! set to 0 now that we have made room.
 
         do i=1,nlat 
           if(prsfirerow(i) > 0.0) then
-            !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
-            !this calculation appears a few times but with subtle differences depending on the job options selected
-            !when dynamic tiling is on this has to be done using characteristics from the head tile (i.e. FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1))
-            !because harvest alone is being applied here there's not need to further checks after FAREAROUT is determined
+            ! this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
+            ! this calculation appears a few times but with subtle differences depending on the job options selected
+            ! when dynamic tiling is on, this has to be done using characteristics from the head tile (i.e. FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1))
+            ! because prescribed fire alone is being applied here, there's no need for further checks after FAREAROUT is determined
             fcancmxcrop(i) = 0.0
             do j = 1,icc
               if (crop(j)) then
@@ -679,7 +679,7 @@ contains
             FAREAROUT(i) = min(dynTilingMaxDisturb, (prsfirerow(i) / (-fcancmxcrop(i) + sum(fcancmxrow(i,FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1),:))))) 
             mode(i) = "split" 
             
-            !<select and rank tiles to be burned using the bterm from CLASSIC's prognostic fire scheme
+            !< select and rank tiles to be burned using the bterm from CLASSIC's prognostic fire scheme
             call fireRank(gleafmasrow,bleafmasrow,stemmassrow,litrmassrow,fcancmxrow,bterm_veg) 
             btermSort = indexSort(bterm_veg(i,:),nmos)
 
@@ -703,7 +703,7 @@ contains
                 write(6, * ) 'FAREAROUT = ', FAREAROUT(i)
                 write(6, * ) 'areaTemp = ', areaTemp
                 call errorHandler('tiledDisturbancePrep', -6)
-                !this exit statement is important or else the code can get stuck here
+                ! this exit statement is important or else the code can get stuck here
                 exit wloop6
               end if
               if(controlVector(i,btermSort(m)) /= 0 .and. FAREROT(i,btermSort(m)) > 0.0 .and. inputVector(i,btermSort(m)) /= 1) then 
@@ -714,12 +714,12 @@ contains
             end do wloop6
 
           else
-            mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
+            mode(i) = "skip" ! this skip option is in here for nlat > 1, but it should never be used offline
             FAREAROUT(i) = 0.0
           end if
         end do
 
-        !now we do the actual splits
+        ! now we do the actual splits
         call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,DynTilInitializeFlag,outputIndex, &
                             ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                             GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
@@ -740,14 +740,14 @@ contains
 
         do i=1,nlat 
           if(prsfirerow(i) > 0.0) then
-            !now we pass forward information about what burning will actually occur later on
+            ! now we pass forward information about what burning will actually occur later on
             prsfirearearow(i,:) = 0.0
             prsfirearearow(i,outputIndex(i)) = 1.0
-            timharvarearow(i,:) = 0.0 ! because we defined this as only a prescribed fire operation, not timber harvest allowed.
+            timharvarearow(i,:) = 0.0 ! because we defined this as only a prescribed fire operation, no timber harvest allowed.
           else
-            !if these no disturbance we make certain prsfirearearow is set to zero 
+            ! if there is no disturbance we make certain prsfirearearow is set to zero 
             prsfirearearow(i,:) = 0.0
-            timharvarearow(i,:) = 0.0 ! because we defined this as only a prescribed fire operation, not timber harvest allowed.
+            timharvarearow(i,:) = 0.0 ! because we defined this as only a prescribed fire operation, no timber harvest allowed.
           end if 
         end do
 
@@ -755,7 +755,7 @@ contains
 
         do i=1,nlat 
           if ((prsfirerow(i) + timharvrow(i)) > 1.0) then
-              write(6, * ) 'tiledDisturbancePrep: distrubances exceed avaliable tile area'
+              write(6, * ) 'tiledDisturbancePrep: disturbances exceed available tile area'
               call errorHandler('tiledDisturbancePrep', -4)
           end if
         end do
@@ -777,8 +777,8 @@ contains
 
         end do
 
-        call cleanTiles(controlVector,tneeded,DynTilInitializeFlag,outputIndex, & !these are the main intputs that control the routine
-                  ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & !these are just other major variables
+        call cleanTiles(controlVector,tneeded,DynTilInitializeFlag,outputIndex, & ! these are the main intputs that control the routine
+                  ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & ! these are just other major variables
                   GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
                   SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
                   bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
@@ -795,14 +795,14 @@ contains
                   WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
                   useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, veghghtrow)
         
-        tneeded(:) = 0   !set to 0 now that we have made room.
+        tneeded(:) = 0   ! set to 0 now that we have made room.
 
         do i=1,nlat 
           if (prsfirerow(i) > 0.0) then
-            !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
-            !this calculation appears a few times but with subtle differences depending on the job options selected
-            !when dynamic tiling is on this has to be done using characteristics from the head tile (i.e. FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1))
-            !because harvest and fire are being applied here a bunch of checks are run on FAREAROUT
+            ! this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
+            ! this calculation appears a few times but with subtle differences depending on the job options selected
+            ! when dynamic tiling is on, this has to be done using characteristics from the head tile (i.e. FINDLOC(controlVector(i,:),VALUE = -1, DIM = 1))
+            ! because harvest and fire are being applied here, a bunch of checks are run on FAREAROUT
             fcancmxcrop(i) = 0.0
             do j = 1,icc
               if (crop(j)) then
@@ -814,12 +814,12 @@ contains
 
             if(FAREAROUT(i) + timharvrow(i) > dynTilingMaxDisturb) then
 
-              !If this trips it is likely because the burned fraction requested in the input file exceeds 
-              !the about to be harvested/non-vegetated/non-crop area avaliable in the grid cell
-              !as a result fire is downscaled and priority is given to harvest because it is stand replacing
+              ! If this trips, it is likely because the burned fraction requested in the input file exceeds 
+              ! the amout to be harvested/non-vegetated/non-crop area available in the grid cell
+              ! as a result fire is downscaled and priority is given to harvest because it is stand replacing
 
               write(6, * ) '########################################'
-              write(6, * ) 'warning in tiledDisturbancePrep: disturbance was corrected as to not exceed avaliable land area'
+              write(6, * ) 'warning in tiledDisturbancePrep: disturbance was corrected as to not exceed available land area'
               write(6, * )  "prior requested total area = ", timharvrow(i) + FAREAROUT(i) 
               write(6, * )  "harvested area = ", timharvrow(i)
               write(6, * )  "burned area = ", FAREAROUT(i) 
@@ -844,13 +844,13 @@ contains
               write(6, * ) '########################################'
 
               if ((FAREAROUT(i) + timharvrow(i)) > dynTilingMaxDisturb) then
-                  write(6, * ) 'tiledDisturbancePrep: distrubance rescaling failed'
+                  write(6, * ) 'tiledDisturbancePrep: disturbance rescaling failed'
                   call errorHandler('tiledDisturbancePrep', -5)
               end if
 
             end if 
 
-            !<select and rank tiles to be burned using the bterm
+            !< select and rank tiles to be burned using the bterm
             call fireRank(gleafmasrow, bleafmasrow,stemmassrow,litrmassrow,fcancmxrow,bterm_veg)
             btermSort = indexSort(bterm_veg(i,:),nmos)
 
@@ -873,13 +873,13 @@ contains
                 write(6, * ) 'tiledDisturbancePrep: not enough tile area'
                 write(6, * ) 'FAREAROUT = ', FAREAROUT(i)
                 write(6, * ) 'areaTemp = ', areaTemp
-                write(6, * ) 'tile itteration = ', m
+                write(6, * ) 'tile iteration = ', m
                 write(6, * ) 'nmos = ', nmos
                 !write(6, * ) 'FAREROT = ', FAREROT(i,:)
                 !write(6, * ) 'controlVector = ', controlVector(i,:)
                 !write(6, * ) 'inputVector = ', inputVector(i,:)
                 call errorHandler('tiledDisturbancePrep', -8)
-                !this exit statement is important or else the code can get stuck here
+                ! this exit statement is important or else the code can get stuck here
                 exit wloop7
               end if
               if(controlVector(i,btermSort(m)) /= 0 .and. FAREROT(i,btermSort(m)) > 0.0 .and. inputVector(i,btermSort(m)) /= 1) then 
@@ -890,12 +890,12 @@ contains
             end do wloop7
 
           else
-            mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
+            mode(i) = "skip" ! this skip option is in here for nlat > 1, but it should never be used offline
             FAREAROUT(i) = 0.0
           end if
         end do
 
-        !now we do the actual splits
+        ! now we do the actual splits
         call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,DynTilInitializeFlag,outputIndex, &
                             ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                             GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
@@ -916,30 +916,30 @@ contains
 
         do i=1,nlat 
           if(prsfirerow(i) > 0.0) then
-            !now we pass forward information about what burning will actually occur later on
+            ! now we pass forward information about what burning will actually occur later on
             prsfirearearow(i,:) = 0.0
             prsfirearearow(i,outputIndex(i)) = 1.0
           else
-            !if these no disturbance we make certain prsfirearearow is set to zero 
+            ! if there is no disturbance, we make certain prsfirearearow is set to zero 
             prsfirearearow(i,:) = 0.0
           end if 
         end do
 
         do i=1,nlat 
           if (timharvrow(i) > 0.0) then
-            !now we take the area for harvest from the oldest active tile excluding the last output tile
+            ! now we take the area for harvest from the oldest active tile excluding the last output tile
             inputVector(i,:) = 0
             ageSort = indexSort(tileAgerow(i,:),nmos)
 
             areaTemp = 0.0
             m = 1
 
-            !keep setting valid tiles as input tiles until there's enough input tile area to cary out a split
+            ! keep setting valid tiles as input tiles until there's enough input tile area to carry out a split
             wloop5: do while(areaTemp < timharvrow(i))
               if(m > nmos) then
                 write(6, * ) 'tiledDisturbancePrep: not enough tile area'
                 call errorHandler('tiledDisturbancePrep', -5)
-                !this exit statement is important or else the code can get stuck here
+                ! this exit statement is important or else the code can get stuck here
                 exit wloop5
               end if
               if(controlVector(i,ageSort(m)) /= 0 .and. FAREROT(i,ageSort(m)) > 0.0 .and. m /= outputIndex(i)) then 
@@ -953,12 +953,12 @@ contains
             mode(i) = "split"
 
           else
-            mode(i) = "skip" !this skip option is in here for nlat > 1, but it should never be used offline
+            mode(i) = "skip" ! this skip option is in here for nlat > 1, but it should never be used offline
             FAREAROUT(i) = 0
           end if
         end do
 
-        !now we do the actual splits
+        ! now we do the actual splits
         call moveSplitCopyTiles(controlVector,inputVector,FAREAROUT,mode,DynTilInitializeFlag,outputIndex, &
                             ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                             GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
@@ -979,20 +979,20 @@ contains
 
         do i=1,nlat 
           if(timharvrow(i) > 0.0) then
-            !now we pass forward information about what harvesting will actually occur later on
+            ! now we pass forward information about what harvesting will actually occur later on
             timharvarearow(i,:) = 0.0
             timharvarearow(i,outputIndex(i)) = 1.0
           else
-            !if these no disturbance we make certain timharvarearow is set to zero 
+            ! if there is no disturbance, we make certain timharvarearow is set to zero 
             timharvarearow(i,:) = 0.0
           end if 
         end do
 
-    case('notdyn')  ! Prescribed fire or timber harvest but without dyanmic tiling -----------------
+    case('notdyn')  ! Prescribed fire or timber harvest but without dynamic tiling -----------------
 
         do i=1,nlat 
           if ((prsfirerow(i) + timharvrow(i)) > 1.0) then
-            write(6, * ) 'tiledDisturbancePrep: distrubances exceed avaliable tile area'
+            write(6, * ) 'tiledDisturbancePrep: disturbances exceed available tile area'
             call errorHandler('tiledDisturbancePrep', -4)
           end if
         end do
@@ -1001,10 +1001,10 @@ contains
             timharvarearow(i,:) = 0.0
             prsfirearearow(i,:) = 0.0
             timharvarearow(i,1) = min(dynTilingMaxDisturb, timharvrow(i))
-            !this just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn
-            !this calculation appears a few times but with subtle differences depending on the job options selected
-            !when dynamic tiling is off there is only a single tile involved and the value is applied directly to prsfirearearow so the
-            !"average individual" can be harvested because harvest and fire are being applied here a bunch of checks are then run on prsfirearearow
+            ! This just adds a small amount of area to account for the models representation of area burned and the fact that crops don't burn.
+            ! This calculation appears a few times but with subtle differences depending on the job options selected.
+            ! When dynamic tiling is off, there is only a single tile involved and the value is applied directly to prsfirearearow so the
+            ! "average individual" can be harvested. Because harvest and fire are being applied here, a bunch of checks are then run on prsfirearearow.
             fcancmxcrop(i) = 0.0
             do j = 1,icc
               if (crop(j)) then
@@ -1015,12 +1015,12 @@ contains
 
             if((prsfirearearow(i,1) + timharvarearow(i,1)) > dynTilingMaxDisturb) then
 
-              !If this trips it is likely becuase the burned fraction requested in the input file exceeds 
-              !the not about to be harvested/non-vegetated/non-crop area avaliable in the grid cell
-              !as a result fire is downscaled and priority is given to harvest because it is stand replacing
+              ! If this trips, it is likely becuase the burned fraction requested in the input file exceeds 
+              ! the not about to be harvested/non-vegetated/non-crop area available in the grid cell.
+              ! As a result, fire is downscaled and priority is given to harvest, because it is stand replacing.
 
               write(6, * ) '########################################'
-              write(6, * ) 'warning in tiledDisturbancePrep: disturbance was corrected as to not exceed avaliable land area'
+              write(6, * ) 'warning in tiledDisturbancePrep: disturbance was corrected as to not exceed available land area'
               write(6, * ) "prior requested total area = ", timharvarearow(i,1) + prsfirearearow(i,1)
               write(6, * ) "harvested area = ", timharvarearow(i,1)
               write(6, * )  "burned area = ", prsfirearearow(i,1)
@@ -1045,7 +1045,7 @@ contains
               write(6, * ) '########################################'
 
               if ((prsfirearearow(i,1) + timharvarearow(i,1)) > dynTilingMaxDisturb) then
-                write(6, * ) 'tiledDisturbancePrep: distrubance rescaling failed'
+                write(6, * ) 'tiledDisturbancePrep: disturbance rescaling failed'
                 call errorHandler('tiledDisturbancePrep', -5)
               end if
             end if
@@ -1055,8 +1055,8 @@ contains
 
         tneeded(:) = 0
 
-        call cleanTiles(controlVector,tneeded,DynTilInitializeFlag,outputIndex, & !these are the main intputs that control the routine
-                  ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & !these are just other major variables
+        call cleanTiles(controlVector,tneeded,DynTilInitializeFlag,outputIndex, & ! these are the main intputs that control the routine
+                  ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, & ! these are just other major variables
                   GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
                   SDEPROT, SNOROT, SOCIROT, TBARROT, TCANROT, THICROT,THLQROT, TPNDROT, TSNOROT, ZPNDROT, &
                   bleafmasrow, bnfantrow, bnfnatrow, cfluxcgrow, cfluxcsrow, co2i1cgrow, co2i1csrow, &
@@ -1073,7 +1073,7 @@ contains
                   WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
                   useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, veghghtrow)
 
-    case ('noaction') ! The defeault return, nothing needs to happen
+    case ('noaction') ! The default return, nothing needs to happen
 
     case ('reset') ! On the second day of the year leave the tiles as is but make sure that timharvarearow is set to zero so extra biomass isn't harvested
         timharvarearow(:,:) = 0.0
@@ -1085,13 +1085,15 @@ contains
         call errorHandler('tiledDisturbancePrep', -7)
     end select
 
+    end associate
+
   end subroutine tiledDisturbancePrep
   !! @}
   ! ---------------------------------------------------------------------------------------------------
 
   !> \ingroup tiledDisturbance_initialMassBalance
   !! @{
-  !> This function calulates the intial total mass of carbon, water, etc in a grid cell under consideration
+  !> This function calulates the intial total mass of carbon, water, etc. in a grid cell under consideration
   !> @author S.R. Curasi
   subroutine initialMassBalance(fcancmx, gleafmas, bleafmas, stemmass, rootmass, &
                                 soilcmas, litrmass, nlitrmass, soilnmas, &
@@ -1104,26 +1106,26 @@ contains
 
     implicit none 
 
-    !these are used or calcualted within the function
+    ! these are used or calculated within the function
     integer :: i, k, j, l
     real :: barefrac(ilg)
 
-    !these are important descriptors of the land surface taken by the function
+    ! these are important descriptors of the land surface used by the function
     real, intent(in), dimension(ilg,icc) :: fcancmx
     logical, intent(in) :: Ncycle_on
     real, intent(in), dimension(ilg) :: faregat
 
-    !vegetation biomass related variables taken by mass balance checks
+    ! vegetation biomass related variables used by mass balance checks
     real, intent(in), dimension(ilg,icc) :: gleafmas
     real, intent(in), dimension(ilg,icc) :: bleafmas
     real, intent(in), dimension(ilg,icc) :: stemmass
     real, intent(in), dimension(ilg,icc) :: rootmass
 
-    !soil and litter variables taken by mass balance checks
+    ! soil and litter variables used by mass balance checks
     real, intent(in), dimension(ilg,iccp2,ignd) :: soilcmas
     real, intent(in), dimension(ilg,iccp2,ignd) :: litrmass
 
-    !ncycling related variables taken by mass balance checks
+    ! N cycling related variables used by mass balance checks
     real, intent(in), dimension(ilg,iccp2) :: nlitrmass
     real, intent(in), dimension(ilg,iccp2) :: soilnmas
     real, intent(in), dimension(ilg,icc) :: ngleafmas
@@ -1131,7 +1133,7 @@ contains
     real, intent(in), dimension(ilg,icc) :: nstemmass
     real, intent(in), dimension(ilg,icc) :: nrootmass
 
-    !aggregated outputs from mass balance checks
+    ! aggregated outputs from mass balance checks
     real, intent(inout), dimension(ilg) :: vegCMass_initial !< temporary storage variable for the total mass of carbon in vegetation
     real, intent(inout), dimension(ilg) :: soilCMass_initial !< temporary storage variable for the total mass of carbon in soil and litter
     real, intent(inout), dimension(ilg) :: lucMass_initial !< temporary storage variable for the total mass of carbon in the LUC pools
@@ -1215,7 +1217,7 @@ contains
 
   !> \ingroup tiledDisturbance_finalMassBalance
   !! @{
-  !> This function calulates the final total mass of carbon, water, etc in a grid cell under consideration
+  !> This function calulates the final total mass of carbon, water, etc. in a grid cell under consideration
   !> @author S.R. Curasi
   subroutine finalMassBalance(fcancmx, gleafmas, bleafmas, stemmass, rootmass, &
                                 soilcmas, litrmass, lucemcom, nlitrmass, soilnmas, &
@@ -1228,29 +1230,29 @@ contains
 
     implicit none 
 
-    !these are used or calcualted within the function
+    ! these are used or calculated within the function
     integer :: i, k, j, l
     real :: barefrac(ilg)
 
-    !these are important descriptors of the land surface taken by the function
+    ! these are important descriptors of the land surface used by the function
     real, intent(in), dimension(ilg,icc) :: fcancmx
     logical, intent(in) :: Ncycle_on
     real, intent(in), dimension(ilg) :: faregat
 
-    !vegetation biomass related variables taken by mass balance checks
+    ! vegetation biomass related variables used by mass balance checks
     real, intent(in), dimension(ilg,icc) :: gleafmas
     real, intent(in), dimension(ilg,icc) :: bleafmas
     real, intent(in), dimension(ilg,icc) :: stemmass
     real, intent(in), dimension(ilg,icc) :: rootmass
 
-    !soil and litter variables taken by mass balance checks
+    ! soil and litter variables used by mass balance checks
     real, intent(in), dimension(ilg,iccp2,ignd) :: soilcmas
     real, intent(in), dimension(ilg,iccp2,ignd) :: litrmass
 
-    !fire flux taken bas mass balance checks
+    ! fire flux used by mass balance checks
     real, intent(in), dimension(ilg) :: lucemcom !< luc related carbon emission losses from combustion (u-mol CO2-C/m2.sec)
 
-    !ncycling related variables taken by mass balance checks
+    ! N cycling related variables used by mass balance checks
     real, intent(in), dimension(ilg,iccp2) :: nlitrmass
     real, intent(in), dimension(ilg,iccp2) :: soilnmas
     real, intent(in), dimension(ilg,icc) :: ngleafmas
@@ -1258,10 +1260,10 @@ contains
     real, intent(in), dimension(ilg,icc) :: nstemmass
     real, intent(in), dimension(ilg,icc) :: nrootmass
 
-    !n cycling realted fire flux taken in by mass balance checks
+    ! N cycling related fire flux used by mass balance checks
     real, intent(in), dimension(ilg) :: lucemcomn !< luc related carbon emission losses from combustion of N (g N m^-2 day^-1)
 
-    !aggregated outputs from mass balance checks
+    ! aggregated outputs from mass balance checks
     real, intent(in), dimension(ilg) :: vegCMass_initial !< temporary storage variable for the total mass of carbon in vegetation
     real, intent(in), dimension(ilg) :: soilCMass_initial !< temporary storage variable for the total mass of carbon in soil and litter
     real, intent(in), dimension(ilg) :: lucMass_initial !< temporary storage variable for the total mass of carbon in the LUC pools
@@ -1272,7 +1274,7 @@ contains
     real, intent(in), dimension(ilg) :: lucNMass_initial !< temporary storage variable for the total mass of nitrogen in the land use change pools
     real, intent(in), dimension(ilg) :: totalNMass_initial !< temporary storage variable for the total mass of nitrogen in the vegetation
 
-    !aggregated outputs from mass balance checks
+    ! aggregated outputs from mass balance checks
     real, dimension(ilg) :: vegCMass_final !< temporary storage variable for the total mass of carbon in vegetation
     real, dimension(ilg) :: soilCMass_final !< temporary storage variable for the total mass of carbon in soil and litter
     real, dimension(ilg) :: lucMass_final !< temporary storage variable for the total mass of carbon in the LUC pools
@@ -1431,9 +1433,9 @@ contains
       do j=1,nmos
         do k=1,icc
           if (.not. crop(k)) then
-            biomass(i,j,k) = gleafmasrow(i,j,k) + bleafmasrow(i,j,k) + stemmassrow(i,j,k) + sum(litrmassrow(i,j,k,:)) !biomass
+            biomass(i,j,k) = gleafmasrow(i,j,k) + bleafmasrow(i,j,k) + stemmassrow(i,j,k) + sum(litrmassrow(i,j,k,:)) ! biomass
           end if
-          bterm_veg_pp(i,j,k) = min(1.0,max(0.0,(biomass(i,j,k) - bmasthrs_fire(1))/(bmasthrs_fire(2) - bmasthrs_fire(1)))) !actual bterm calculation
+          bterm_veg_pp(i,j,k) = min(1.0,max(0.0,(biomass(i,j,k) - bmasthrs_fire(1))/(bmasthrs_fire(2) - bmasthrs_fire(1)))) ! actual bterm calculation
           bterm_veg(i,j) = bterm_veg(i,j) + bterm_veg_pp(i,j,k) * fcancmxrow(i,j,k)
         end do
         bterm_veg(i,j) = bterm_veg(i,j)/sum(fcancmxrow(i,j,:))
@@ -1452,26 +1454,26 @@ contains
   !! Overview
   !!
   !! These subroutines are designed to allow for prescribed fire and timber harvest with or without dynamic tiling to represent the resulting subgrid-scale heterogeneity. 
-  !! These operations allow biomass to be harvested or burned basses upon inputs read in from a file. They call the subroutines within dynmaicTiling to construct
+  !! These operations allow biomass to be harvested or burned based upon inputs read in from a file. They call the subroutines within dynamicTiling to construct
   !! the tiled version of the simulation. The burning of grid cells for prescribed fire is carried out via some minor modifications to the subroutines in disturbance.f90
   !!
-  !! Constituent functions and subroutine
+  !! Constituent functions and subroutines
   !!
-  !! 1. harvestTile: This subroutine harvest biomass from a tile-based upon inputs read in from a file. It is called in ctemDriver.f90. It takes as its input timharvareagat
-  !! which is the fraction area (i.e. 1 - 0) of a given tile that should be subject to harvest. If dynamic tiling is on harvest usually impacts the entire area of the desired tile. However if dynamic
-  !! tiling is off just a portion of the single grid cell is harvested. After the tile is harvested it also alters its age [tileAgegat] as needed. It used the same parameters
+  !! 1. harvestTile: This subroutine harvests biomass from a tile based upon inputs read in from a file. It is called in ctemDriver.f90. It takes as its input timharvareagat,
+  !! which is the fraction area (i.e. 1 - 0) of a given tile that should be subject to harvest. If dynamic tiling is on, harvest usually impacts the entire area of the desired tile. However, if dynamic
+  !! tiling is off, just a portion of the single grid cell is harvested. After the tile is harvested, it also alters its age [tileAgegat] as needed. It uses the same parameters
   !! and storage pools as the default land use change module (i.e. Arora and Boer 2010).  
   !!
-  !! 2. tiledDisturbancePrep: The subroutine preps the simulation of disturbance. If dynamic tiling is off if just read in information from the disturbance files and 
-  !! prepares that information for later use by subroutines. If dynamic tiling is on it manages the tiles used by the simulation. It reads in the information from the disturbance
-  !! files. Determines how many tiles the simulation needs and then runs cleanTiles and moveSplitCopyTiles as needed. It then sets up the information needed by the subroutines
+  !! 2. tiledDisturbancePrep: The subroutine preps the simulation of disturbance. If dynamic tiling is off, if just reads in information from the disturbance files and 
+  !! prepares that information for later use by subroutines. If dynamic tiling is on, it manages the tiles used by the simulation. It reads in the information from the disturbance
+  !! files, determines how many tiles the simulation needs and then runs cleanTiles and moveSplitCopyTiles as needed. It then sets up the information needed by the subroutines
   !! that carry out the disturbance simulation and calls for the model to be re-initialized.
   !!
-  !! 3. initialMassBalance: The subroutine calculated the initial mass balance of the harvested tile for use later on.
+  !! 3. initialMassBalance: The subroutine calculates the initial mass balance of the harvested tile for use later on.
   !!
   !! 4. finalMassBalance: The subroutine calculates the final mass balance of the harvested tile to ensure that no material has been lost when simulating the harvest.
   !!
-  !! 5. fireRank: This subroutine uses the total biomass term [bterm_veg] for the standard fire model to rank tiles to be burned
+  !! 5. fireRank: This subroutine uses the total biomass term [bterm_veg] for the standard fire model to rank tiles to be burned.
   !!
   !!
   !> \file

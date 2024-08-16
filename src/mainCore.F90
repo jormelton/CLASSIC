@@ -44,7 +44,7 @@ contains
   !!     in this driver. We access the variables and parameters
   !!     through use statements for modules:
 
-  subroutine main_core_driver(nltest, NML, runyr, NDAY, ncount, IDAY, lastDOY, leapnow, N, IMONTH)
+  subroutine main_core_driver(nltest, NML, runyr, NDAY, ncount, IDAY, lastDOY, leapnow, N, IMONTH, DOM)
 
     use classicParams,      only : nlat, nmos, ilg, ican, ignd, icc, l2max, NBS, nol2pfts, DELT, TFREZ
     use ctemStateVars,      only : vrot, vgat, c_switch, ctem_tile, tracer
@@ -75,7 +75,7 @@ contains
     integer, intent(in) :: lastDOY !< Initialized to 365 days, can be overwritten later if leap = true and it is a leap year.
     logical, intent(in) :: leapnow !< Leap year flag
     integer, intent(inout) :: N    !< Time loop counter
-
+    integer, intent(in) :: DOM           ! day of month
 
     ! Local variables
     integer :: NMW     !< Counter representing number of mosaic tiles on modelled domain that are lakes
@@ -785,7 +785,7 @@ contains
     lnduseon          => c_switch%lnduseon,             & !< logical: 
     doMethane         => c_switch%doMethane,            & !< logical: 
     inibioclim        => c_switch%inibioclim,           & !< logical: 
-    dynamicTilingOn    => c_switch%dynamicTilingOn,     & !< logical:
+    dynamicTilingOn   => c_switch%dynamicTilingOn,      & !< logical:
     prescribedFire    => c_switch%prescribedFire,       & !< logical:
     timberHarvest     => c_switch%timberHarvest,        & !< logical
     trackTileAge      => c_switch%trackTileAge,         & !< logical
@@ -1486,7 +1486,7 @@ contains
 
     !    =================================================================================
 
-    ! Set the DynTilInitializeFlag to false to ensure the model isn't accidentaly re-initilized
+    ! Set the DynTilInitializeFlag to false to ensure the model isn't accidentaly re-initialized
     ! unless called for by tiledDisturbancePrep below this flag is used to re-initialize the model 
     ! after dynamic tiling runs
     DynTilInitializeFlag = .False.
@@ -1514,7 +1514,7 @@ contains
                             ngleafmasrow, nstemmassrow, nrootmassrow, soilpHrow, gleafmasrow, &
                             stemmassrow, rootmassrow, flhrlossrow, TBASROT, CMAIROT, &
                             WSNOROT, ZSNLROT, TSFSROT, TACROT, QACROT, ITCTROT, DLZWROT, &
-                            useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, tileAgegat, NDAY, NCOUNT,veghghtrow)
+                            useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, tileAgegat, NDAY, NCOUNT, veghghtrow, DOM)
     end if
 #if defined without_agcm_
     if ((N == 0) .or. DynTilInitializeFlag) then

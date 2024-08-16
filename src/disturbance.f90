@@ -444,611 +444,609 @@ contains
       surface_duff_f(i) = 0.0
 
     end do ! loop 180
+  !> initialization ends
 
   if (dofire .or. prescribedFire) then
 
-  !> initialization ends
+    !> Find pft areas before
+    do j = 1,icc
+      do i = il1,il2
+        pftareab(i,j) = fcancmx(i,j) * grclarea(i)  !> area in \f$km^2\f$
+      end do ! loop 83
+    end do ! loop 82
 
-
-  !> Find pft areas before
-  do j = 1,icc
-    do i = il1,il2
-      pftareab(i,j) = fcancmx(i,j) * grclarea(i)  !> area in \f$km^2\f$
-    end do ! loop 83
-  end do ! loop 82
-
-  !> do FWI calculations if fwiFire is being used
-  if(fireSubmodule == 'FWI') then
-    do i = il1,il2
-      if (fsnow(i) == 0.) then
-        snwct(i) = snwct(i) + 1
-      else
-        snwct(i) = 0
-      end if
-
-      !< This counter tracks snow free days. As in Turner and Lawson 1978 \cite Turner1978-pk FWI is updated after three snow free days.
-      if (snwct(i) > 3) then
-        !< FWI is calculated using et values from the hottest point in the day as in Turner and Lawson 1978 \cite Turner1978-pk.
-        call fwicalculation(NoonTempc(i),NoonWindtot(i),NoonPrecip(i),NoonRhum(i), & !in
-                    isi(i), bui(i), fwi(i), & !out
-                    ffmc(i), dmc(i), dc(i), IMONTH) !inout
-      end if
-    end do
-  end if
-
-  if (dofire) then !skip the burned area model if using prescribed fire
-
-  !     ------------------------------------------------------------------
-
-  !> Find the probability of fire as a product of three functions
-  !> with dependence on total biomass, soil moisture, and lightning
-
-  !> ### 1 Dependence on total biomass
-
-  do j = 1,icc
-    do i = il1,il2
-      if (.not. crop(j)) then !> don't allow it to bring in crops since they are not allowed to burn.
-
-        !> Root biomass is not used to initiate fire. For example if
-        !> the last fire burned all grass leaves, and some of the roots
-        !> were left, its unlikely these roots could catch fire.
-        !> Here we ignore the LUC litrmass on iccp2 and the litter on the bare ground
-        !> (iccp1). We only consider the litrmass on layer 1 as the rest are buried.
-        
-        ! FLAG COMBAK: perlayC. Here we would ideally use the top layer litter mass only
-        ! since that is the only one that is at the surface. However that requires retuning
-        ! the sensitivity to biomass since that would decrease the amount available to be 
-        ! burnt. So until we have the per layer soil C scheme parameters finalized we want to 
-        ! keep the model performance the same (while tracking per layer C) so leave as all 
-        ! litter able to be considered here. JM Jul 7 2020.
-        biomass(i,j) = gleafmas(i,j) + bleafmas(i,j) + stemmass(i,j) &
-                    ! + litrmass(i,j,1) 
-                      + sum(litrmass(i,j,:)) ! temp change.         
-        
-        !> Find average biomass over the vegetated fraction
-        avgbmass(i) = avgbmass(i) + biomass(i,j) * fcancmx(i,j)
-
-        !> Sum up the vegetated area
-        fcsum(i) = fcsum(i) + fcancmx(i,j)
-
-      end if
-    end do ! loop 210
-  end do ! loop 200
-
-  !> calculate bterm for individual PFTs as well
-
-  do j = 1,icc
-    do i = il1,il2
-      bterm_veg(i,j) = min(1.0,max(0.0,(biomass(i,j) - bmasthrs_fire(1))/(bmasthrs_fire(2) - bmasthrs_fire(1))))
-    end do ! loop 252
-  end do ! loop 251
-
-  !> ### 2 Dependence on soil moisture
-
-  !> This is calculated in a way such that the more dry the root zone
-  !> of a pft type is, and more fractional area is covered with that
-  !> pft, the more likely it is that fire will get started. that is
-  !> the dryness factor is weighted by fraction of roots in soil
-  !> layers, as well as according to the fractional coverage of
-  !> different pfts. the assumption here is that if there is less
-  !> moisture in root zone, then it is more likely the vegetation
-  !> will be dry and thus the likeliness of fire is more.
-  !!
-  !! First find the dryness factor for each soil layer.
-  !!
-  !! If there is snow on the ground, similarly if not soil,
-  !! do not allow fire so set betadrgt to 1.0
-  !! for all soil layers (so that mterm_veg is 0), otherwise calculate as per normal.
-  do i = il1,il2
-    if (fsnow(i) == 0.) then
-      do j = 1,ignd
-        if (isand(i,j) > - 3 .and. peatlandType(i) == 'None') then !was isand > -2, but added the peatlandType check instead
-          betadrgt(i,j) = min(1.0,max(0.0,(thliq(i,j) + thice(i,j) - THLW(i,j))/(THFC(i,j) - THLW(i,j))))
+    !> do FWI calculations if fwiFire is being used
+    if(fireSubmodule == 'FWI') then
+      do i = il1,il2
+        if (fsnow(i) == 0.) then
+          snwct(i) = snwct(i) + 1
         else
-          betadrgt(i,j) = 1.0
+          snwct(i) = 0
+        end if
+
+        !< This counter tracks snow free days. As in Turner and Lawson 1978 \cite Turner1978-pk FWI is updated after three snow free days.
+        if (snwct(i) > 3) then
+          !< FWI is calculated using et values from the hottest point in the day as in Turner and Lawson 1978 \cite Turner1978-pk.
+          call fwicalculation(NoonTempc(i),NoonWindtot(i),NoonPrecip(i),NoonRhum(i), & !in
+                      isi(i), bui(i), fwi(i), & !out
+                      ffmc(i), dmc(i), dc(i), IMONTH) !inout
         end if
       end do
     end if
-  end do
 
-  !> Now find weighted value of this dryness factor averaged over the rooting depth, for each pft
+    if (dofire) then !skip the burned area model if using prescribed fire
 
-  do j = 1,icc
-    do i = il1,il2
-      if (.not. crop(j)) then
+      !     ------------------------------------------------------------------
 
-        drgtstrs(i,j) =  sum((betadrgt(i,:)) * rmatctem(i,j,:))
-        drgtstrs(i,j) = min(1.0,max(0.0,drgtstrs(i,j)/sum(rmatctem(i,j,:))))
+      !> Find the probability of fire as a product of three functions
+      !> with dependence on total biomass, soil moisture, and lightning
 
-        !> Next find this dryness factor averaged over the vegetated fraction
-        !! \f$avgdryns(i) = avgdryns(i) + drgtstrs(i,j)*fcancmx(i,j)\f$
-        !!
-        !! The litter and brown leaves are not affected by the soil water potential
-        !! therefore they will react only to the moisture conditions (our proxy here
-        !! is the upper soil moisture). If it is dry they increase the probability of
-        !! fire corresponding to the proportion of total C they contribute. Only allow
-        !! if there is no snow.
-        !           if (biomass(i,j) > 0. .and. fsnow(i) == 0.) then
-        !             ! The surface duff calculation ignores the litter on the bare fraction.
-        !             surface_duff_f(i) = surface_duff_f(i) + (bleafmas(i,j)+litrmass(i,j)) &
-        !                                                      /biomass(i,j) * fcancmx(i,j)
-        !
-        !           end if
+      !> ### 1 Dependence on total biomass
 
-      end if
-    end do ! loop 330
-  end do ! loop 320
+      do j = 1,icc
+        do i = il1,il2
+          if (.not. crop(j)) then !> don't allow it to bring in crops since they are not allowed to burn.
 
-  !> Use average root zone vegetation dryness to find likelihood of
-  !! fire due to moisture.
-  !!
-  !! calculate mterm for each PFT
+            !> Root biomass is not used to initiate fire. For example if
+            !> the last fire burned all grass leaves, and some of the roots
+            !> were left, its unlikely these roots could catch fire.
+            !> Here we ignore the LUC litrmass on iccp2 and the litter on the bare ground
+            !> (iccp1). We only consider the litrmass on layer 1 as the rest are buried.
+            
+            ! FLAG COMBAK: perlayC. Here we would ideally use the top layer litter mass only
+            ! since that is the only one that is at the surface. However that requires retuning
+            ! the sensitivity to biomass since that would decrease the amount available to be 
+            ! burnt. So until we have the per layer soil C scheme parameters finalized we want to 
+            ! keep the model performance the same (while tracking per layer C) so leave as all 
+            ! litter able to be considered here. JM Jul 7 2020.
+            biomass(i,j) = gleafmas(i,j) + bleafmas(i,j) + stemmass(i,j) &
+                        ! + litrmass(i,j,1) 
+                          + sum(litrmass(i,j,:)) ! temp change.         
+            
+            !> Find average biomass over the vegetated fraction
+            avgbmass(i) = avgbmass(i) + biomass(i,j) * fcancmx(i,j)
 
-  do j = 1,icc
-    do i = il1,il2
-      !> duff fraction for each PFT, Vivek
-      !> We only consider the first layer litter
-      if (biomass(i,j) > 0. .and. fsnow(i) == 0.) then
-        !FLAG COMBAK perLayC: Consider all layers of litrmass for now.
-        !duff_frac_veg(i,j) = (bleafmas(i,j)+litrmass(i,j,1)) / biomass(i,j)
-        duff_frac_veg(i,j) = (bleafmas(i,j) + sum(litrmass(i,j,:))) / biomass(i,j)
-      end if
+            !> Sum up the vegetated area
+            fcsum(i) = fcsum(i) + fcancmx(i,j)
 
-      !> \f$drgtstrs(i,j)\f$ is \f$\phi_{root}\f$ in Melton and Arora GMDD (2015) paper
-      soilterm_veg = 1.0 - tanh((1.75 * drgtstrs(i,j)/extnmois_veg) ** 2)
-      duffterm_veg = 1.0 - tanh((1.75 * betadrgt(i,1)/extnmois_duff) ** 2)
+          end if
+        end do ! loop 210
+      end do ! loop 200
 
-      if (fcancmx(i,j) > zero) then
-        if(fireSubmodule == 'FWI') then
-          !> FWI mterm per PFT
-          select case (ctempfts(j))
-          case ('NdlEvgTr','NdlDcdTr','INEvgTr', 'CNEvgTr','BdlEvgTr','BdlDCoTr','BdlDDrTr','GrassC3','GrassC4 ','Sedge','BdlEvgSh','BdlDCoSh') !All Trees
-          !are assumed to have the same ignition probabilities similar to the standard model
-            !For Blackmarr 1972 \cite Blackmarr1972-fq
-            if (snwct(i) > 3) then
-              !mterm_veg(i,j) = min(1.0,max(0.0,(ffmc(i)-66.7)/(78.5-66.7))) !threshold version
-              mterm_veg(i,j) = exp(-25.2+0.34*ffmc(i))/(1+exp(-25.2+0.34*ffmc(i))) !logistic version
-            else
-              mterm_veg(i,j) = 0.0
-            end if
-          case ('CropC3','CropC4')
-            mterm_veg(i,j) = 0.0
-          case default
-            write(6,*)'unkown ctem PFT in disturbance'
-            write(6,*)"i = ",i," j= ",j," PFT = ",ctempfts(j)
-            call errorHandler('disturb',-10)
-          end select
-        else
-          !> standard mterm per PFT
-          mterm_veg(i,j) = soilterm_veg * (1. - duff_frac_veg(i,j)) + duffterm_veg * duff_frac_veg(i,j)
-        end if
-       else
-        mterm_veg(i,j) = 0.0   !> no fire likelihood due to moisture if no vegetation
-      end if
+      !> calculate bterm for individual PFTs as well
 
-    end do ! loop 382
-  end do ! loop 381
+      do j = 1,icc
+        do i = il1,il2
+          bterm_veg(i,j) = min(1.0,max(0.0,(biomass(i,j) - bmasthrs_fire(1))/(bmasthrs_fire(2) - bmasthrs_fire(1))))
+        end do ! loop 252
+      end do ! loop 251
 
-  !> ### 3 dependence on lightning
-  !!
-  !! Dependence on lightning is modelled in a simple way which implies that
-  !! a large no. of lightning flashes are more likely to cause fire than
-  !! few lightning flashes.
+      !> ### 2 Dependence on soil moisture
 
-  do i = il1,il2
-
-      !> New approximation of Price and Rind equation. It was developed from a more complete dataset than Prentice and Mackerras.
-      c2glgtng(i)=lightng(i) ! Lightning should already be already C2G
-      ! c2glgtng(i) = 0.219913 * exp(0.0058899 * abs(currlat(i))) * lightng(i) ! If lightning is not C2G this conversion can be used.
-
-    betalght(i) = min(1.0,max(0.0,(c2glgtng(i) - lwrlthrs)/(hgrlthrs - lwrlthrs)))
-    y(i) = 1.0/( 1.0 + exp((parmlght - betalght(i))/parblght) )
-
-    ! No need to calculate each time, once settled on parameters, precalc and moved into a parameter. JM. Feb 19 2014.
-    ymin = 1.0/( 1.0 + exp((parmlght - 0.0)/parblght) )
-    ymax = 1.0/( 1.0 + exp((parmlght - 1.0)/parblght) )
-    slope = abs(0.0 - ymin) + abs(1.0 - ymax)
-
-    temp(i) = y(i) + (0.0 - ymin) + betalght(i) * slope
-
-    !> Determine the probability of fire due to human causes
-    !! this is based upon the population density from the .popd read-in file
-
-    prbfrhuc(i) = min(1.0,(popdin(i)/popdthrshld) ** 0.43) ! From Kloster et al. (2010)
-
-    lterm(i) = max(0.0,min(1.0,temp(i) + (1.0 - temp(i)) * prbfrhuc(i) ))
-
-    !> ----------------------- Number of fire calculations ----------------------\\
-    !>
-    !> This is not used in CTEM in general but we keep the code here for testing purposes
-    !!
-    !! calculate natural and anthorpogenic ignitions/km2.day
-    !! the constant 0.25 assumes not all c2g lightning hits causes ignitions, only 0.25 of them do
-    !! the constant (1/30.4) converts c2g lightning from flashes/km2.month to flashes/km2.day
-    !! MAKE SURE LIGHTNING IS IN UNITS OF FLASHES/KM2.MONTH
-    !!
-    !! Eqs. (4) and (5) of Li et al. 2012 doi:10.5194/bg-9-2761-2012 + also see corrigendum
-
-    ! natural_ignitions(i)=c2glgtng(i) * 0.25 * (1/30.4)
-    ! anthro_ignitions(i)=9.72E-4 * (1/30.4) * popdin(i) * (6.8 * (popdin(i)**(-0.6)) )
-
-    !> calculate fire suppression also as a function of population density.
-    !! Li et al. (2012) formulation is quite similar to what we already use based
-    !! on Kloster et al. (2010, I think) but we use Kloster's formulation together
-    !! with our fire extingishing probability. Here, the fire suppression formulation
-    !! is just by itself
-
-    ! fire_supp(i)=0.99 - ( 0.98*exp(-0.025*popdin(i)*(i)) )
-
-    !> ----------------------- Number of fire calculations ----------------------//
-  end do ! loop 400
-
-  !> calculate fire probability for each PFT. Recall that lightning term is still grid averaged
-
-  do j = 1,icc
-    do i = il1,il2
-      probfire_veg(i,j) = bterm_veg(i,j) * mterm_veg(i,j) * lterm(i)
-      if (probfire_veg(i,j) > zero) fire_veg(i,j) = .true.
-
-      !> ----------------------- Number of fire calculations ----------------------\\
+      !> This is calculated in a way such that the more dry the root zone
+      !> of a pft type is, and more fractional area is covered with that
+      !> pft, the more likely it is that fire will get started. that is
+      !> the dryness factor is weighted by fraction of roots in soil
+      !> layers, as well as according to the fractional coverage of
+      !> different pfts. the assumption here is that if there is less
+      !> moisture in root zone, then it is more likely the vegetation
+      !> will be dry and thus the likeliness of fire is more.
       !!
-      !! This is not used in CTEM in general but we keep the code here for testing purposes
+      !! First find the dryness factor for each soil layer.
       !!
-      !! calculate total number of ignitions based natural and anthorpogenic ignitions
-      !! for the whole grid cell
-
-      ! num_ignitions(i,j) = ( natural_ignitions(i) + anthro_ignitions(i) ) * fcancmx(i,j)*grclarea(i)
-
-      !> finally calculate number of fire,noting that not all ignitions turn into fire
-      !! because moisture and biomass may now allow that to happen,and some of those
-      !! will be suppressed due to fire fighting efforts
-
-      ! num_fires(i,j) = num_ignitions(i,j)*(1-fire_supp(i))*bterm_veg(i,j)*mterm_veg(i,j)
-      !>
-      !> ----------------------- Number of fire calculations ----------------------//
-
-    end do ! loop 422
-  end do ! loop 421
-
-  !> Calculate area burned for each PFT, make sure it's not greater than the
-  !! area available, then find area and fraction burned for the whole gridcell
-
-  do j = 1,icc
-    do i = il1,il2
-      if (fire_veg(i,j) ) then
-
-        !> soil moisture dependence on fire spread rate
-        betmsprd_veg = (1.0 - min(1.0, (drgtstrs(i,j)/extnmois_veg) )) ** 2.0
-        betmsprd_duff = (1.0 - min(1.0, (betadrgt(i,1)/extnmois_duff) )) ** 2.0
-        smfunc_veg(i,j) = betmsprd_veg * (1.0 - duff_frac_veg(i,j)) + betmsprd_duff * duff_frac_veg(i,j)
-
-        !> wind speed, which is gridcell specific
-        wind(i) = sqrt(uwind(i) ** 2.0 + vwind(i) ** 2.0)
-        wind(i) = wind(i) * 3.60     ! change m/s to km/hr
-
-        !> Length to breadth ratio from Li et al. (2012)
-        lbratio(i) = 1.0 + 10.0 * (1.0 - exp( - 0.06 * wind(i)))
-
-        !> head to back ratio from Li et al. (2012).
-        hb_interm = (lbratio(i) ** 2 - 1.0) ** 0.5
-        hbratio(i) = (lbratio(i) + hb_interm) / (lbratio(i) - hb_interm)
-
-        !> dependence of spread rate on wind
-        wndfunc(i) = (2.0 * lbratio(i)) / (1.0 + 1.0 / hbratio(i)) * f0
-
-        !> fire spread rate per PFT
-        n = sort(j)
-        if(fireSubmodule == 'FWI') then
-          !> FWI based spread rates are calculated per PFT
-          select case (ctempfts(j))
-          case ('NdlEvgTr','NdlDcdTr','INEvgTr', 'CNEvgTr') ! Needleaf Trees
-            if (snwct(i) > 3) then
-              !From forestry canada fire danger group 1992 \cite Canada_Fire_Danger_Group1992-bt eqns. 26, 54
-              sprdrate_veg(i,j) = maxsprd(n) * min(1.0,(((110.0*(1-exp(-0.0282*isi(i)))**1.5)/110.0)*((exp(50.0*log(0.7)*(((1.0/BUI(i))-(1.0/64.0)))))/1.32135)))
-            else
-              sprdrate_veg(i,j) = 0.0
-            end if
-          case('BdlEvgTr','BdlDCoTr','BdlDDrTr','BdlEvgSh','BdlDCoSh') ! Broadleaf trees
-            if (snwct(i) > 3) then
-              !From forestry canada fire danger group 1992 eqns. 26, 54
-              !once normalized these functions are very similar
-              sprdrate_veg(i,j) = maxsprd(n) * min(1.0,(((30.0*(1-exp(-0.0232*isi(i)))**1.6)/30.0)*((exp(50.0*log(0.9)*(((1.0/BUI(i))-(1.0/32.0)))))/1.17895)))
-            else
-              sprdrate_veg(i,j) = 0.0
-            end if
-          case('GrassC3','GrassC4 ','Sedge')
-            if (snwct(i) > 3) then
-              !From forestry canada fire danger group 1992 eqns. 26, 54
-              !again normalized grass spread rated, it lack BUI
-              !but take brown grass into account
-              if ((gleafmas(i,j) + bleafmas(i,j)) > 0.0) then
-                sprdrate_veg(i,j) = &
-                ((maxsprd(n) * min(1.0,((190.0*(1-exp(-0.0310*isi(i)))**1.4)/190.0))) * &
-                (gleafmas(i,j)/(gleafmas(i,j) + bleafmas(i,j)))) + & !for the green fraction
-                (((maxsprd(n) * 1.3) * min(1.0,((250.0*(1-exp(-0.0350*isi(i)))**1.7)/250.0))) * &
-                (bleafmas(i,j)/(gleafmas(i,j) + bleafmas(i,j)))) ! for the brown fraction
-              else
-                sprdrate_veg(i,j) = 0.0
-              end if
-            else
-              sprdrate_veg(i,j) = 0.0
-            end if
-          case('CropC3','CropC4')
-              sprdrate_veg(i,j) = 0.0
-          case default
-            write(6,*)'unkown ctem PFT in disturbance'
-            write(6,*)"i = ",i," j= ",j," PFT = ",ctempfts(j)
-            call errorHandler('disturb',-11)
-          end select
-        else
-          !> standard spread rate is calculated per PFT
-          sprdrate_veg(i,j) = maxsprd(n) * smfunc_veg(i,j) * wndfunc(i)
-        end if
-
-        !> area burned in 1 day for that PFT
-        arbn1day_veg(i,j) = (pi * 24.0 * 24.0 * sprdrate_veg(i,j) ** 2.0)/(4.0 * lbratio(i)) * (1.0 + 1.0 / hbratio(i)) ** 2.0
-
-        !> fire extinguishing probability as a function of grid-cell averaged population density
-        if(fireSubmodule == 'FWI') then
-          !> canada specific supression function
-          v_in = (log(-(log(1-exp(-pi))/pi)))/(log(0.001/0.1))
-          extnprob(i) = max(0.0,1.0 - exp(-pi * (popdin(i) / 0.1) ** v_in))
-        else
-          !> account for low suppression in Savanna regions, see above for
-          !> increase in ignition due to cultural practices
-          extn_par1 = - 0.015 ! Value based on Vivek's testing. Jul 14 2016. old = -0.025 FLAG MOVE TO PARAM !
-          ! change 0.9 to 1.0 in eqn. A78 of Melton and Arora, 2016, GMD competition paper
-          extnprob(i) = max(0.0,1.0 - exp(extn_par1 * popdin(i)))
-        end if
-
-        extnprob(i) = 0.5 + extnprob(i)/2.0
-
-        !> area multipler to calculate area burned over the duration of the fire
-        areamult(i) = ((1.0 - extnprob(i)) * (2.0 - extnprob(i)))/ extnprob(i) ** 2.0
-
-        !> per PFT area burned, \f$km^2\f$
-        burnarea_veg(i,j) = arbn1day_veg(i,j) * areamult(i) * (grclarea(i) * fcancmx(i,j) * probfire_veg(i,j))/reparea
-
-
-        !          ------- Area burned based on number of fire calculations ----------------------\\
-
-        !       This is not used in CTEM in general but we keep the code here for testing purposes
-
-        !         the constant 4 is suppose to address the fact that Li et al. (2012) suggested to
-        !         double the fire spread rates. However, if we do that than our usual calculations
-        !         based on CTEM's original parameterization will be affected. Rather than do that
-        !         we just use a multiplier of 4, since doubling fire spread rates means 4 times the
-        !         area burned
-        !
-        !          burnarea_veg(i,j)=arbn1day_veg(i,j)*num_fires(i,j)*2.0  ! flag test was 4 !
-        !
-        !          ------- Area burned based on number of fire calculations ----------------------//
-
-        !         if area burned greater than area of PFT, set it to area of PFT
-
-        if (burnarea_veg(i,j) > grclarea(i) * fcancmx(i,j) ) then
-          burnarea_veg(i,j) = grclarea(i) * fcancmx(i,j)
-        end if
-      end if
-    end do ! loop 501
-  end do ! loop 500
-end if !end if doFire (supresses these calculations if prescribed fire is on)
-
-    !> Calculate gridcell area burned and fraction
-
-    do j = 1,icc
+      !! If there is snow on the ground, similarly if not soil,
+      !! do not allow fire so set betadrgt to 1.0
+      !! for all soil layers (so that mterm_veg is 0), otherwise calculate as per normal.
       do i = il1,il2
-        burnarea(i) = burnarea(i) + burnarea_veg(i,j)
-      end do ! loop 511
-    end do ! loop 510
+        if (fsnow(i) == 0.) then
+          do j = 1,ignd
+            if (isand(i,j) > - 3 .and. peatlandType(i) == 'None') then !was isand > -2, but added the peatlandType check instead
+              betadrgt(i,j) = min(1.0,max(0.0,(thliq(i,j) + thice(i,j) - THLW(i,j))/(THFC(i,j) - THLW(i,j))))
+            else
+              betadrgt(i,j) = 1.0
+            end if
+          end do
+        end if
+      end do
 
-    do i = il1,il2
-      burnfrac(i) = burnarea(i)/grclarea(i)
-    end do ! loop 512
+      !> Now find weighted value of this dryness factor averaged over the rooting depth, for each pft
 
-    !> if prescribedFire is on we set burned area to the value read in from the file
-    if (prescribedFire) then 
-      burnarea_veg = 0.0
-      burnarea = 0.0
-      burnfrac = 0.0
-
-      do i = il1,il2
-        do j = 1,icc
-          !> dividing the burned area equally among all PFTs except crops which do not burn
+      do j = 1,icc
+        do i = il1,il2
           if (.not. crop(j)) then
-            burnarea_veg(i,j) = prsfireareagat(i) * fcancmx(i,j) * grclarea(i)
-            burnarea(i) = burnarea(i) + burnarea_veg(i,j)
-          else
-            burnarea_veg(i,j) = 0.0
+
+            drgtstrs(i,j) =  sum((betadrgt(i,:)) * rmatctem(i,j,:))
+            drgtstrs(i,j) = min(1.0,max(0.0,drgtstrs(i,j)/sum(rmatctem(i,j,:))))
+
+            !> Next find this dryness factor averaged over the vegetated fraction
+            !! \f$avgdryns(i) = avgdryns(i) + drgtstrs(i,j)*fcancmx(i,j)\f$
+            !!
+            !! The litter and brown leaves are not affected by the soil water potential
+            !! therefore they will react only to the moisture conditions (our proxy here
+            !! is the upper soil moisture). If it is dry they increase the probability of
+            !! fire corresponding to the proportion of total C they contribute. Only allow
+            !! if there is no snow.
+            !           if (biomass(i,j) > 0. .and. fsnow(i) == 0.) then
+            !             ! The surface duff calculation ignores the litter on the bare fraction.
+            !             surface_duff_f(i) = surface_duff_f(i) + (bleafmas(i,j)+litrmass(i,j)) &
+            !                                                      /biomass(i,j) * fcancmx(i,j)
+            !
+            !           end if
+
           end if
-        end do
-          burnfrac(i) = burnarea(i)/grclarea(i)
-      end do
-    end if
+        end do ! loop 330
+      end do ! loop 320
 
-    !> Finally estimate amount of litter generated from each pft, and
-    !> each vegetation component (leaves, stem, and root) based on their
-    !> resistance to combustion. Update the veg pools due to combustion.
+      !> Use average root zone vegetation dryness to find likelihood of
+      !! fire due to moisture.
+      !!
+      !! calculate mterm for each PFT
 
-    do j = 1,icc
-      n = sort(j)
-      do i = il1,il2
-        if (pftareab(i,j) > zero) then
-
-          !> Set aside these pre-disturbance stem and root masses for use
-          !> in burntobare subroutine.
-          pstemmass(i,j) = stemmass(i,j)
-          pgleafmass(i,j) = gleafmas(i,j)
-
-          if (prescribedFire) then
-            fractionPFTburned = prsfireareagat(i)
-          else
-            fractionPFTburned = burnarea_veg(i,j) / pftareab(i,j)
-          end if
-
-          glfltrdt(i,j) = frltrglf(n) * gleafmas(i,j) * fractionPFTburned
-          if (useTracer /= 'None') tracer_glfltrdt(i,j) = frltrglf(n) * &
-                                            tracerGLeafMass(i,j) * fractionPFTburned
-          glfltrdt_ns(i,j) = frltrglf(n) * gleafmas_ns(i,j) * fractionPFTburned
-          glfltrdt_s(i,j)  = frltrglf(n) * gleafmas_s(i,j)  * fractionPFTburned
-          blfltrdt(i,j) = frltrblf(n) * bleafmas(i,j) * fractionPFTburned
-          if (useTracer /= 'None') tracer_blfltrdt(i,j) = frltrblf(n) * &
-                                            tracerBLeafMass(i,j) * fractionPFTburned
-          stemltdt(i,j) = frltrstm(n) * stemmass(i,j) * fractionPFTburned
-          if (useTracer /= 'None') tracer_stemltdt(i,j) = frltrstm(n) * &
-                                            tracerStemMass(i,j) * fractionPFTburned
-          stemltdt_ns(i,j) = frltrstm(n) * stemmass_ns(i,j) * fractionPFTburned
-          stemltdt_s(i,j)  = frltrstm(n) * stemmass_s(i,j)  * fractionPFTburned
-          rootltdt(i,j) = frltrrt(n)  * rootmass(i,j) * fractionPFTburned
-          if (useTracer /= 'None') tracer_rootltdt(i,j) = frltrrt(n)  * &
-                                            tracerRootMass(i,j) * fractionPFTburned
-          rootltdt_ns(i,j) = frltrrt(n) * rootmass_ns(i,j) * fractionPFTburned
-          rootltdt_s(i,j)  = frltrrt(n) * rootmass_s(i,j)  * fractionPFTburned
-          glcaemls(i,j) = frco2glf(n) * gleafmas(i,j) * fractionPFTburned
-          if (useTracer /= 'None') tracer_glcaemls(i,j) = frco2glf(n) * tracerGLeafMass(i,j) * fractionPFTburned
-          glcaemls_ns(i,j) = frco2glf(n) * gleafmas_ns(i,j) * fractionPFTburned
-          glcaemls_s(i,j)  = frco2glf(n) * gleafmas_s(i,j)  * fractionPFTburned
-          blcaemls(i,j) = frco2blf(n) * bleafmas(i,j) * fractionPFTburned
-          if (useTracer /= 'None') tracer_blcaemls(i,j) = frco2blf(n) * tracerBLeafMass(i,j) * fractionPFTburned
-          stcaemls(i,j) = frco2stm(n) * stemmass(i,j) * fractionPFTburned
-          if (useTracer /= 'None') tracer_stcaemls(i,j) = frco2stm(n) * tracerStemMass(i,j) * fractionPFTburned
-          stcaemls_ns(i,j) = frco2stm(n) * stemmass_ns(i,j) * fractionPFTburned
-          stcaemls_s(i,j)  = frco2stm(n) * stemmass_s(i,j)  * fractionPFTburned
-          rtcaemls(i,j) = frco2rt(n)  * rootmass(i,j) * fractionPFTburned
-          if (useTracer /= 'None') tracer_rtcaemls(i,j) = frco2rt(n)  * tracerRootMass(i,j) * fractionPFTburned
-          rtcaemls_ns(i,j) = frco2rt(n)  * rootmass_ns(i,j) * fractionPFTburned
-          rtcaemls_s(i,j)  = frco2rt(n)  * rootmass_s(i,j)  * fractionPFTburned
-          ltrcemls(i,j)= frltrbrn(n) * sum(litrmass(i,j,:)) * fractionPFTburned
-          if (useTracer /= 'None') tracer_ltrcemls(i,j)= frltrbrn(n) * &
-                                           sum(tracerLitrMass(i,j,:)) * fractionPFTburned
-         
-          if (Ncycle_on) then
-              nglfltrdt(i,j)   = frltrglf(n) * ngleafmas(i,j)   * fractionPFTburned
-              nglfltrdt_ns(i,j)= frltrglf(n) * ngleafmas_ns(i,j)* fractionPFTburned
-              nglfltrdt_s(i,j) = frltrglf(n) * ngleafmas_s(i,j) * fractionPFTburned
-              nblfltrdt(i,j)   = frltrblf(n) * nbleafmas(i,j)   * fractionPFTburned
-              nstemltdt(i,j)   = frltrstm(n) * nstemmass(i,j)   * fractionPFTburned
-              nstemltdt_ns(i,j)= frltrstm(n) * nstemmass_ns(i,j)* fractionPFTburned
-              nstemltdt_s(i,j) = frltrstm(n) * nstemmass_s(i,j) * fractionPFTburned
-              nrootltdt(i,j)   = frltrrt(n)  * nrootmass(i,j)   * fractionPFTburned
-              nrootltdt_ns(i,j)= frltrrt(n)  * nrootmass_ns(i,j)* fractionPFTburned
-              nrootltdt_s(i,j) = frltrrt(n)  * nrootmass_s(i,j) * fractionPFTburned
-              glniemls(i,j)    = frco2glf(n) * ngleafmas(i,j)   * fractionPFTburned
-              glniemls_ns(i,j) = frco2glf(n) * ngleafmas_ns(i,j)* fractionPFTburned
-              glniemls_s(i,j)  = frco2glf(n) * ngleafmas_s(i,j) * fractionPFTburned
-              blniemls(i,j)    = frco2blf(n) * nbleafmas(i,j)   * fractionPFTburned
-              stniemls(i,j)    = frco2stm(n) * nstemmass(i,j)   * fractionPFTburned
-              stniemls_ns(i,j) = frco2stm(n) * nstemmass_ns(i,j)* fractionPFTburned
-              stniemls_s(i,j)  = frco2stm(n) * nstemmass_s(i,j) * fractionPFTburned
-              rtniemls(i,j)    = frco2rt(n)  * nrootmass(i,j)   * fractionPFTburned
-              rtniemls_ns(i,j) = frco2rt(n)  * nrootmass_ns(i,j)* fractionPFTburned
-              rtniemls_s(i,j)  = frco2rt(n)  * nrootmass_s(i,j) * fractionPFTburned
-              ltrnemls(i,j)    = frltrbrn(n) * nlitrmass(i,j)   * fractionPFTburned
-            end if !for Ncycle_on
-
-          !> Update the pools:
-          gleafmas_ns(i,j) = gleafmas_ns(i,j)- glfltrdt_ns(i,j)- glcaemls_ns(i,j)
-          gleafmas_s(i,j)  = gleafmas_s(i,j) - glfltrdt_s(i,j) - glcaemls_s(i,j)
-          gleafmas(i,j) = gleafmas_ns(i,j) + gleafmas_s(i,j)
-          if (useTracer /= 'None') tracerGLeafMass(i,j) = tracerGLeafMass(i,j) - &
-                                         tracer_glfltrdt(i,j) - tracer_glcaemls(i,j)
-          bleafmas(i,j) = bleafmas(i,j) - blfltrdt(i,j) - blcaemls(i,j)
-          if (useTracer /= 'None') tracerBLeafMass(i,j) =  tracerBLeafMass(i,j) - &
-                                          tracer_blfltrdt(i,j) - tracer_blcaemls(i,j)
-          stemmass_ns(i,j) = stemmass_ns(i,j)- stemltdt_ns(i,j)- stcaemls_ns(i,j)
-          stemmass_s(i,j)  = stemmass_s(i,j) - stemltdt_s(i,j) - stcaemls_s(i,j)
-          stemmass(i,j) = stemmass_ns(i,j) + stemmass_s(i,j)
-          if (useTracer /= 'None') tracerStemMass(i,j) = tracerStemMass(i,j) - &
-                                           tracer_stemltdt(i,j) - tracer_stcaemls(i,j)
-          rootmass_ns(i,j) = rootmass_ns(i,j)- rootltdt_ns(i,j)- rtcaemls_ns(i,j)
-          rootmass_s(i,j)  = rootmass_s(i,j) - rootltdt_s(i,j) - rtcaemls_s(i,j)
-          rootmass(i,j) = rootmass_ns(i,j) + rootmass_s(i,j)
-          if (useTracer /= 'None') tracerRootMass(i,j) = tracerRootMass(i,j) - &
-                                           tracer_rootltdt(i,j) - tracer_rtcaemls(i,j)
-
-          ! The burned litter is placed on the top litter layer except for the root litter which
-          ! goes into litter layers according to the root distribution.
-
-          !ltrcemls is now distributed across the layers based on the fraction of the total
-          !per-pft and per-tile litter fraction in each layer rather than using rmatctem
-          litterTemp(i,j) = sum(litrmass(i,j,:))
-          if(litterTemp(i,j) > 0.0) then
-            litrmass(i,j,1) = litrmass(i,j,1) + glfltrdt(i,j) + blfltrdt(i,j) + stemltdt(i,j) &
-                            + rootltdt(i,j) * rmatctem(i,j,1) - ltrcemls(i,j) * (litrmass(i,j,1)/litterTemp(i,j))
-          else
-            litrmass(i,j,1) = litrmass(i,j,1) + glfltrdt(i,j) + blfltrdt(i,j) + stemltdt(i,j) &
-                            + rootltdt(i,j) * rmatctem(i,j,1)
+      do j = 1,icc
+        do i = il1,il2
+          !> duff fraction for each PFT, Vivek
+          !> We only consider the first layer litter
+          if (biomass(i,j) > 0. .and. fsnow(i) == 0.) then
+            !FLAG COMBAK perLayC: Consider all layers of litrmass for now.
+            !duff_frac_veg(i,j) = (bleafmas(i,j)+litrmass(i,j,1)) / biomass(i,j)
+            duff_frac_veg(i,j) = (bleafmas(i,j) + sum(litrmass(i,j,:))) / biomass(i,j)
           end if
 
-          if (useTracer /= 'None') then
-            tracerlitterTemp = sum(tracerLitrMass(i,j,:))
-            if (tracerlitterTemp(i,j) > 0.) then
-           
-              tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_glfltrdt(i,j) + &
-                                      tracer_blfltrdt(i,j) + tracer_stemltdt(i,j) + &
-                                      tracer_rootltdt(i,j) * rmatctem(i,j,1) - &
-                                      tracer_ltrcemls(i,j) * (tracerLitrMass(i,j,1)/tracerlitterTemp(i,j))
+          !> \f$drgtstrs(i,j)\f$ is \f$\phi_{root}\f$ in Melton and Arora GMDD (2015) paper
+          soilterm_veg = 1.0 - tanh((1.75 * drgtstrs(i,j)/extnmois_veg) ** 2)
+          duffterm_veg = 1.0 - tanh((1.75 * betadrgt(i,1)/extnmois_duff) ** 2)
 
-            else 
-              tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_glfltrdt(i,j) + &
-                                      tracer_blfltrdt(i,j) + tracer_stemltdt(i,j) + &
-                                      tracer_rootltdt(i,j) * rmatctem(i,j,1) 
-            end if 
-          end if 
-
-          do k = 2,ignd
-            if(litterTemp(i,j) > 0.0) then
-              litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k) - &
-                                   ltrcemls(i,j) * (litrmass(i,j,k)/litterTemp(i,j))
+          if (fcancmx(i,j) > zero) then
+            if(fireSubmodule == 'FWI') then
+              !> FWI mterm per PFT
+              select case (ctempfts(j))
+              case ('NdlEvgTr','NdlDcdTr','INEvgTr', 'CNEvgTr','BdlEvgTr','BdlDCoTr','BdlDDrTr','GrassC3','GrassC4 ','Sedge','BdlEvgSh','BdlDCoSh') !All Trees
+              !are assumed to have the same ignition probabilities similar to the standard model
+                !For Blackmarr 1972 \cite Blackmarr1972-fq
+                if (snwct(i) > 3) then
+                  !mterm_veg(i,j) = min(1.0,max(0.0,(ffmc(i)-66.7)/(78.5-66.7))) !threshold version
+                  mterm_veg(i,j) = exp(-25.2+0.34*ffmc(i))/(1+exp(-25.2+0.34*ffmc(i))) !logistic version
+                else
+                  mterm_veg(i,j) = 0.0
+                end if
+              case ('CropC3','CropC4')
+                mterm_veg(i,j) = 0.0
+              case default
+                write(6,*)'unkown ctem PFT in disturbance'
+                write(6,*)"i = ",i," j= ",j," PFT = ",ctempfts(j)
+                call errorHandler('disturb',-10)
+              end select
             else
-              litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k)
+              !> standard mterm per PFT
+              mterm_veg(i,j) = soilterm_veg * (1. - duff_frac_veg(i,j)) + duffterm_veg * duff_frac_veg(i,j)
             end if
+          else
+            mterm_veg(i,j) = 0.0   !> no fire likelihood due to moisture if no vegetation
+          end if
+
+        end do ! loop 382
+      end do ! loop 381
+
+      !> ### 3 dependence on lightning
+      !!
+      !! Dependence on lightning is modelled in a simple way which implies that
+      !! a large no. of lightning flashes are more likely to cause fire than
+      !! few lightning flashes.
+
+      do i = il1,il2
+
+          !> New approximation of Price and Rind equation. It was developed from a more complete dataset than Prentice and Mackerras.
+          c2glgtng(i)=lightng(i) ! Lightning should already be already C2G
+          ! c2glgtng(i) = 0.219913 * exp(0.0058899 * abs(currlat(i))) * lightng(i) ! If lightning is not C2G this conversion can be used.
+
+        betalght(i) = min(1.0,max(0.0,(c2glgtng(i) - lwrlthrs)/(hgrlthrs - lwrlthrs)))
+        y(i) = 1.0/( 1.0 + exp((parmlght - betalght(i))/parblght) )
+
+        ! No need to calculate each time, once settled on parameters, precalc and moved into a parameter. JM. Feb 19 2014.
+        ymin = 1.0/( 1.0 + exp((parmlght - 0.0)/parblght) )
+        ymax = 1.0/( 1.0 + exp((parmlght - 1.0)/parblght) )
+        slope = abs(0.0 - ymin) + abs(1.0 - ymax)
+
+        temp(i) = y(i) + (0.0 - ymin) + betalght(i) * slope
+
+        !> Determine the probability of fire due to human causes
+        !! this is based upon the population density from the .popd read-in file
+
+        prbfrhuc(i) = min(1.0,(popdin(i)/popdthrshld) ** 0.43) ! From Kloster et al. (2010)
+
+        lterm(i) = max(0.0,min(1.0,temp(i) + (1.0 - temp(i)) * prbfrhuc(i) ))
+
+        !> ----------------------- Number of fire calculations ----------------------\\
+        !>
+        !> This is not used in CTEM in general but we keep the code here for testing purposes
+        !!
+        !! calculate natural and anthorpogenic ignitions/km2.day
+        !! the constant 0.25 assumes not all c2g lightning hits causes ignitions, only 0.25 of them do
+        !! the constant (1/30.4) converts c2g lightning from flashes/km2.month to flashes/km2.day
+        !! MAKE SURE LIGHTNING IS IN UNITS OF FLASHES/KM2.MONTH
+        !!
+        !! Eqs. (4) and (5) of Li et al. 2012 doi:10.5194/bg-9-2761-2012 + also see corrigendum
+
+        ! natural_ignitions(i)=c2glgtng(i) * 0.25 * (1/30.4)
+        ! anthro_ignitions(i)=9.72E-4 * (1/30.4) * popdin(i) * (6.8 * (popdin(i)**(-0.6)) )
+
+        !> calculate fire suppression also as a function of population density.
+        !! Li et al. (2012) formulation is quite similar to what we already use based
+        !! on Kloster et al. (2010, I think) but we use Kloster's formulation together
+        !! with our fire extingishing probability. Here, the fire suppression formulation
+        !! is just by itself
+
+        ! fire_supp(i)=0.99 - ( 0.98*exp(-0.025*popdin(i)*(i)) )
+
+        !> ----------------------- Number of fire calculations ----------------------//
+      end do ! loop 400
+
+      !> calculate fire probability for each PFT. Recall that lightning term is still grid averaged
+
+      do j = 1,icc
+        do i = il1,il2
+          probfire_veg(i,j) = bterm_veg(i,j) * mterm_veg(i,j) * lterm(i)
+          if (probfire_veg(i,j) > zero) fire_veg(i,j) = .true.
+
+          !> ----------------------- Number of fire calculations ----------------------\\
+          !!
+          !! This is not used in CTEM in general but we keep the code here for testing purposes
+          !!
+          !! calculate total number of ignitions based natural and anthorpogenic ignitions
+          !! for the whole grid cell
+
+          ! num_ignitions(i,j) = ( natural_ignitions(i) + anthro_ignitions(i) ) * fcancmx(i,j)*grclarea(i)
+
+          !> finally calculate number of fire,noting that not all ignitions turn into fire
+          !! because moisture and biomass may now allow that to happen,and some of those
+          !! will be suppressed due to fire fighting efforts
+
+          ! num_fires(i,j) = num_ignitions(i,j)*(1-fire_supp(i))*bterm_veg(i,j)*mterm_veg(i,j)
+          !>
+          !> ----------------------- Number of fire calculations ----------------------//
+
+        end do ! loop 422
+      end do ! loop 421
+
+      !> Calculate area burned for each PFT, make sure it's not greater than the
+      !! area available, then find area and fraction burned for the whole gridcell
+
+      do j = 1,icc
+        do i = il1,il2
+          if (fire_veg(i,j) ) then
+
+            !> soil moisture dependence on fire spread rate
+            betmsprd_veg = (1.0 - min(1.0, (drgtstrs(i,j)/extnmois_veg) )) ** 2.0
+            betmsprd_duff = (1.0 - min(1.0, (betadrgt(i,1)/extnmois_duff) )) ** 2.0
+            smfunc_veg(i,j) = betmsprd_veg * (1.0 - duff_frac_veg(i,j)) + betmsprd_duff * duff_frac_veg(i,j)
+
+            !> wind speed, which is gridcell specific
+            wind(i) = sqrt(uwind(i) ** 2.0 + vwind(i) ** 2.0)
+            wind(i) = wind(i) * 3.60     ! change m/s to km/hr
+
+            !> Length to breadth ratio from Li et al. (2012)
+            lbratio(i) = 1.0 + 10.0 * (1.0 - exp( - 0.06 * wind(i)))
+
+            !> head to back ratio from Li et al. (2012).
+            hb_interm = (lbratio(i) ** 2 - 1.0) ** 0.5
+            hbratio(i) = (lbratio(i) + hb_interm) / (lbratio(i) - hb_interm)
+
+            !> dependence of spread rate on wind
+            wndfunc(i) = (2.0 * lbratio(i)) / (1.0 + 1.0 / hbratio(i)) * f0
+
+            !> fire spread rate per PFT
+            n = sort(j)
+            if(fireSubmodule == 'FWI') then
+              !> FWI based spread rates are calculated per PFT
+              select case (ctempfts(j))
+              case ('NdlEvgTr','NdlDcdTr','INEvgTr', 'CNEvgTr') ! Needleaf Trees
+                if (snwct(i) > 3) then
+                  !From forestry canada fire danger group 1992 \cite Canada_Fire_Danger_Group1992-bt eqns. 26, 54
+                  sprdrate_veg(i,j) = maxsprd(n) * min(1.0,(((110.0*(1-exp(-0.0282*isi(i)))**1.5)/110.0)*((exp(50.0*log(0.7)*(((1.0/BUI(i))-(1.0/64.0)))))/1.32135)))
+                else
+                  sprdrate_veg(i,j) = 0.0
+                end if
+              case('BdlEvgTr','BdlDCoTr','BdlDDrTr','BdlEvgSh','BdlDCoSh') ! Broadleaf trees
+                if (snwct(i) > 3) then
+                  !From forestry canada fire danger group 1992 eqns. 26, 54
+                  !once normalized these functions are very similar
+                  sprdrate_veg(i,j) = maxsprd(n) * min(1.0,(((30.0*(1-exp(-0.0232*isi(i)))**1.6)/30.0)*((exp(50.0*log(0.9)*(((1.0/BUI(i))-(1.0/32.0)))))/1.17895)))
+                else
+                  sprdrate_veg(i,j) = 0.0
+                end if
+              case('GrassC3','GrassC4 ','Sedge')
+                if (snwct(i) > 3) then
+                  !From forestry canada fire danger group 1992 eqns. 26, 54
+                  !again normalized grass spread rated, it lack BUI
+                  !but take brown grass into account
+                  if ((gleafmas(i,j) + bleafmas(i,j)) > 0.0) then
+                    sprdrate_veg(i,j) = &
+                    ((maxsprd(n) * min(1.0,((190.0*(1-exp(-0.0310*isi(i)))**1.4)/190.0))) * &
+                    (gleafmas(i,j)/(gleafmas(i,j) + bleafmas(i,j)))) + & !for the green fraction
+                    (((maxsprd(n) * 1.3) * min(1.0,((250.0*(1-exp(-0.0350*isi(i)))**1.7)/250.0))) * &
+                    (bleafmas(i,j)/(gleafmas(i,j) + bleafmas(i,j)))) ! for the brown fraction
+                  else
+                    sprdrate_veg(i,j) = 0.0
+                  end if
+                else
+                  sprdrate_veg(i,j) = 0.0
+                end if
+              case('CropC3','CropC4')
+                  sprdrate_veg(i,j) = 0.0
+              case default
+                write(6,*)'unkown ctem PFT in disturbance'
+                write(6,*)"i = ",i," j= ",j," PFT = ",ctempfts(j)
+                call errorHandler('disturb',-11)
+              end select
+            else
+              !> standard spread rate is calculated per PFT
+              sprdrate_veg(i,j) = maxsprd(n) * smfunc_veg(i,j) * wndfunc(i)
+            end if
+
+            !> area burned in 1 day for that PFT
+            arbn1day_veg(i,j) = (pi * 24.0 * 24.0 * sprdrate_veg(i,j) ** 2.0)/(4.0 * lbratio(i)) * (1.0 + 1.0 / hbratio(i)) ** 2.0
+
+            !> fire extinguishing probability as a function of grid-cell averaged population density
+            if(fireSubmodule == 'FWI') then
+              !> canada specific supression function
+              v_in = (log(-(log(1-exp(-pi))/pi)))/(log(0.001/0.1))
+              extnprob(i) = max(0.0,1.0 - exp(-pi * (popdin(i) / 0.1) ** v_in))
+            else
+              !> account for low suppression in Savanna regions, see above for
+              !> increase in ignition due to cultural practices
+              extn_par1 = - 0.015 ! Value based on Vivek's testing. Jul 14 2016. old = -0.025 FLAG MOVE TO PARAM !
+              ! change 0.9 to 1.0 in eqn. A78 of Melton and Arora, 2016, GMD competition paper
+              extnprob(i) = max(0.0,1.0 - exp(extn_par1 * popdin(i)))
+            end if
+
+            extnprob(i) = 0.5 + extnprob(i)/2.0
+
+            !> area multipler to calculate area burned over the duration of the fire
+            areamult(i) = ((1.0 - extnprob(i)) * (2.0 - extnprob(i)))/ extnprob(i) ** 2.0
+
+            !> per PFT area burned, \f$km^2\f$
+            burnarea_veg(i,j) = arbn1day_veg(i,j) * areamult(i) * (grclarea(i) * fcancmx(i,j) * probfire_veg(i,j))/reparea
+
+
+            !          ------- Area burned based on number of fire calculations ----------------------\\
+
+            !       This is not used in CTEM in general but we keep the code here for testing purposes
+
+            !         the constant 4 is suppose to address the fact that Li et al. (2012) suggested to
+            !         double the fire spread rates. However, if we do that than our usual calculations
+            !         based on CTEM's original parameterization will be affected. Rather than do that
+            !         we just use a multiplier of 4, since doubling fire spread rates means 4 times the
+            !         area burned
+            !
+            !          burnarea_veg(i,j)=arbn1day_veg(i,j)*num_fires(i,j)*2.0  ! flag test was 4 !
+            !
+            !          ------- Area burned based on number of fire calculations ----------------------//
+
+            !         if area burned greater than area of PFT, set it to area of PFT
+
+            if (burnarea_veg(i,j) > grclarea(i) * fcancmx(i,j) ) then
+              burnarea_veg(i,j) = grclarea(i) * fcancmx(i,j)
+            end if
+          end if
+        end do ! loop 501
+      end do ! loop 500
+    end if !end if doFire (supresses these calculations if prescribed fire is on)
+
+      !> Calculate gridcell area burned and fraction
+
+      do j = 1,icc
+        do i = il1,il2
+          burnarea(i) = burnarea(i) + burnarea_veg(i,j)
+        end do ! loop 511
+      end do ! loop 510
+
+      do i = il1,il2
+        burnfrac(i) = burnarea(i)/grclarea(i)
+      end do ! loop 512
+
+      !> if prescribedFire is on we set burned area to the value read in from the file
+      if (prescribedFire) then 
+        burnarea_veg = 0.0
+        burnarea = 0.0
+        burnfrac = 0.0
+
+        do i = il1,il2
+          do j = 1,icc
+            !> dividing the burned area equally among all PFTs except crops which do not burn
+            if (.not. crop(j)) then
+              burnarea_veg(i,j) = prsfireareagat(i) * fcancmx(i,j) * grclarea(i)
+              burnarea(i) = burnarea(i) + burnarea_veg(i,j)
+            else
+              burnarea_veg(i,j) = 0.0
+            end if
+          end do
+            burnfrac(i) = burnarea(i)/grclarea(i)
+        end do
+      end if
+
+      !> Finally estimate amount of litter generated from each pft, and
+      !> each vegetation component (leaves, stem, and root) based on their
+      !> resistance to combustion. Update the veg pools due to combustion.
+
+      do j = 1,icc
+        n = sort(j)
+        do i = il1,il2
+          if (pftareab(i,j) > zero) then
+
+            !> Set aside these pre-disturbance stem and root masses for use
+            !> in burntobare subroutine.
+            pstemmass(i,j) = stemmass(i,j)
+            pgleafmass(i,j) = gleafmas(i,j)
+
+            if (prescribedFire) then
+              fractionPFTburned = prsfireareagat(i)
+            else
+              fractionPFTburned = burnarea_veg(i,j) / pftareab(i,j)
+            end if
+
+            glfltrdt(i,j) = frltrglf(n) * gleafmas(i,j) * fractionPFTburned
+            if (useTracer /= 'None') tracer_glfltrdt(i,j) = frltrglf(n) * &
+                                              tracerGLeafMass(i,j) * fractionPFTburned
+            glfltrdt_ns(i,j) = frltrglf(n) * gleafmas_ns(i,j) * fractionPFTburned
+            glfltrdt_s(i,j)  = frltrglf(n) * gleafmas_s(i,j)  * fractionPFTburned
+            blfltrdt(i,j) = frltrblf(n) * bleafmas(i,j) * fractionPFTburned
+            if (useTracer /= 'None') tracer_blfltrdt(i,j) = frltrblf(n) * &
+                                              tracerBLeafMass(i,j) * fractionPFTburned
+            stemltdt(i,j) = frltrstm(n) * stemmass(i,j) * fractionPFTburned
+            if (useTracer /= 'None') tracer_stemltdt(i,j) = frltrstm(n) * &
+                                              tracerStemMass(i,j) * fractionPFTburned
+            stemltdt_ns(i,j) = frltrstm(n) * stemmass_ns(i,j) * fractionPFTburned
+            stemltdt_s(i,j)  = frltrstm(n) * stemmass_s(i,j)  * fractionPFTburned
+            rootltdt(i,j) = frltrrt(n)  * rootmass(i,j) * fractionPFTburned
+            if (useTracer /= 'None') tracer_rootltdt(i,j) = frltrrt(n)  * &
+                                              tracerRootMass(i,j) * fractionPFTburned
+            rootltdt_ns(i,j) = frltrrt(n) * rootmass_ns(i,j) * fractionPFTburned
+            rootltdt_s(i,j)  = frltrrt(n) * rootmass_s(i,j)  * fractionPFTburned
+            glcaemls(i,j) = frco2glf(n) * gleafmas(i,j) * fractionPFTburned
+            if (useTracer /= 'None') tracer_glcaemls(i,j) = frco2glf(n) * tracerGLeafMass(i,j) * fractionPFTburned
+            glcaemls_ns(i,j) = frco2glf(n) * gleafmas_ns(i,j) * fractionPFTburned
+            glcaemls_s(i,j)  = frco2glf(n) * gleafmas_s(i,j)  * fractionPFTburned
+            blcaemls(i,j) = frco2blf(n) * bleafmas(i,j) * fractionPFTburned
+            if (useTracer /= 'None') tracer_blcaemls(i,j) = frco2blf(n) * tracerBLeafMass(i,j) * fractionPFTburned
+            stcaemls(i,j) = frco2stm(n) * stemmass(i,j) * fractionPFTburned
+            if (useTracer /= 'None') tracer_stcaemls(i,j) = frco2stm(n) * tracerStemMass(i,j) * fractionPFTburned
+            stcaemls_ns(i,j) = frco2stm(n) * stemmass_ns(i,j) * fractionPFTburned
+            stcaemls_s(i,j)  = frco2stm(n) * stemmass_s(i,j)  * fractionPFTburned
+            rtcaemls(i,j) = frco2rt(n)  * rootmass(i,j) * fractionPFTburned
+            if (useTracer /= 'None') tracer_rtcaemls(i,j) = frco2rt(n)  * tracerRootMass(i,j) * fractionPFTburned
+            rtcaemls_ns(i,j) = frco2rt(n)  * rootmass_ns(i,j) * fractionPFTburned
+            rtcaemls_s(i,j)  = frco2rt(n)  * rootmass_s(i,j)  * fractionPFTburned
+            ltrcemls(i,j)= frltrbrn(n) * sum(litrmass(i,j,:)) * fractionPFTburned
+            if (useTracer /= 'None') tracer_ltrcemls(i,j)= frltrbrn(n) * &
+                                            sum(tracerLitrMass(i,j,:)) * fractionPFTburned
+          
+            if (Ncycle_on) then
+                nglfltrdt(i,j)   = frltrglf(n) * ngleafmas(i,j)   * fractionPFTburned
+                nglfltrdt_ns(i,j)= frltrglf(n) * ngleafmas_ns(i,j)* fractionPFTburned
+                nglfltrdt_s(i,j) = frltrglf(n) * ngleafmas_s(i,j) * fractionPFTburned
+                nblfltrdt(i,j)   = frltrblf(n) * nbleafmas(i,j)   * fractionPFTburned
+                nstemltdt(i,j)   = frltrstm(n) * nstemmass(i,j)   * fractionPFTburned
+                nstemltdt_ns(i,j)= frltrstm(n) * nstemmass_ns(i,j)* fractionPFTburned
+                nstemltdt_s(i,j) = frltrstm(n) * nstemmass_s(i,j) * fractionPFTburned
+                nrootltdt(i,j)   = frltrrt(n)  * nrootmass(i,j)   * fractionPFTburned
+                nrootltdt_ns(i,j)= frltrrt(n)  * nrootmass_ns(i,j)* fractionPFTburned
+                nrootltdt_s(i,j) = frltrrt(n)  * nrootmass_s(i,j) * fractionPFTburned
+                glniemls(i,j)    = frco2glf(n) * ngleafmas(i,j)   * fractionPFTburned
+                glniemls_ns(i,j) = frco2glf(n) * ngleafmas_ns(i,j)* fractionPFTburned
+                glniemls_s(i,j)  = frco2glf(n) * ngleafmas_s(i,j) * fractionPFTburned
+                blniemls(i,j)    = frco2blf(n) * nbleafmas(i,j)   * fractionPFTburned
+                stniemls(i,j)    = frco2stm(n) * nstemmass(i,j)   * fractionPFTburned
+                stniemls_ns(i,j) = frco2stm(n) * nstemmass_ns(i,j)* fractionPFTburned
+                stniemls_s(i,j)  = frco2stm(n) * nstemmass_s(i,j) * fractionPFTburned
+                rtniemls(i,j)    = frco2rt(n)  * nrootmass(i,j)   * fractionPFTburned
+                rtniemls_ns(i,j) = frco2rt(n)  * nrootmass_ns(i,j)* fractionPFTburned
+                rtniemls_s(i,j)  = frco2rt(n)  * nrootmass_s(i,j) * fractionPFTburned
+                ltrnemls(i,j)    = frltrbrn(n) * nlitrmass(i,j)   * fractionPFTburned
+              end if !for Ncycle_on
+
+            !> Update the pools:
+            gleafmas_ns(i,j) = gleafmas_ns(i,j)- glfltrdt_ns(i,j)- glcaemls_ns(i,j)
+            gleafmas_s(i,j)  = gleafmas_s(i,j) - glfltrdt_s(i,j) - glcaemls_s(i,j)
+            gleafmas(i,j) = gleafmas_ns(i,j) + gleafmas_s(i,j)
+            if (useTracer /= 'None') tracerGLeafMass(i,j) = tracerGLeafMass(i,j) - &
+                                          tracer_glfltrdt(i,j) - tracer_glcaemls(i,j)
+            bleafmas(i,j) = bleafmas(i,j) - blfltrdt(i,j) - blcaemls(i,j)
+            if (useTracer /= 'None') tracerBLeafMass(i,j) =  tracerBLeafMass(i,j) - &
+                                            tracer_blfltrdt(i,j) - tracer_blcaemls(i,j)
+            stemmass_ns(i,j) = stemmass_ns(i,j)- stemltdt_ns(i,j)- stcaemls_ns(i,j)
+            stemmass_s(i,j)  = stemmass_s(i,j) - stemltdt_s(i,j) - stcaemls_s(i,j)
+            stemmass(i,j) = stemmass_ns(i,j) + stemmass_s(i,j)
+            if (useTracer /= 'None') tracerStemMass(i,j) = tracerStemMass(i,j) - &
+                                            tracer_stemltdt(i,j) - tracer_stcaemls(i,j)
+            rootmass_ns(i,j) = rootmass_ns(i,j)- rootltdt_ns(i,j)- rtcaemls_ns(i,j)
+            rootmass_s(i,j)  = rootmass_s(i,j) - rootltdt_s(i,j) - rtcaemls_s(i,j)
+            rootmass(i,j) = rootmass_ns(i,j) + rootmass_s(i,j)
+            if (useTracer /= 'None') tracerRootMass(i,j) = tracerRootMass(i,j) - &
+                                            tracer_rootltdt(i,j) - tracer_rtcaemls(i,j)
+
+            ! The burned litter is placed on the top litter layer except for the root litter which
+            ! goes into litter layers according to the root distribution.
+
+            !ltrcemls is now distributed across the layers based on the fraction of the total
+            !per-pft and per-tile litter fraction in each layer rather than using rmatctem
+            litterTemp(i,j) = sum(litrmass(i,j,:))
+            if(litterTemp(i,j) > 0.0) then
+              litrmass(i,j,1) = litrmass(i,j,1) + glfltrdt(i,j) + blfltrdt(i,j) + stemltdt(i,j) &
+                              + rootltdt(i,j) * rmatctem(i,j,1) - ltrcemls(i,j) * (litrmass(i,j,1)/litterTemp(i,j))
+            else
+              litrmass(i,j,1) = litrmass(i,j,1) + glfltrdt(i,j) + blfltrdt(i,j) + stemltdt(i,j) &
+                              + rootltdt(i,j) * rmatctem(i,j,1)
+            end if
+
             if (useTracer /= 'None') then
+              tracerlitterTemp = sum(tracerLitrMass(i,j,:))
               if (tracerlitterTemp(i,j) > 0.) then
-                tracerLitrMass(i,j,k) = tracerLitrMass(i,j,k) + tracer_rootltdt(i,j) * rmatctem(i,j,k) - &
-                                      tracer_ltrcemls(i,j) * (tracerLitrMass(i,j,k)/tracerlitterTemp(i,j))
+            
+                tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_glfltrdt(i,j) + &
+                                        tracer_blfltrdt(i,j) + tracer_stemltdt(i,j) + &
+                                        tracer_rootltdt(i,j) * rmatctem(i,j,1) - &
+                                        tracer_ltrcemls(i,j) * (tracerLitrMass(i,j,1)/tracerlitterTemp(i,j))
+
               else 
-                tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_rootltdt(i,j) * rmatctem(i,j,k) 
+                tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_glfltrdt(i,j) + &
+                                        tracer_blfltrdt(i,j) + tracer_stemltdt(i,j) + &
+                                        tracer_rootltdt(i,j) * rmatctem(i,j,1) 
               end if 
             end if 
 
-          end do
-          
-          ! end FLAG
-          if (Ncycle_on) then
-            ngleafmas(i,j)   = ngleafmas(i,j)   - nglfltrdt(i,j)   - glniemls(i,j)
-            ngleafmas_ns(i,j)= ngleafmas_ns(i,j)- nglfltrdt_ns(i,j)- glniemls_ns(i,j)
-            ngleafmas_s(i,j) = ngleafmas_s(i,j) - nglfltrdt_s(i,j) - glniemls_s(i,j)
-            nbleafmas(i,j)   = nbleafmas(i,j)   - nblfltrdt(i,j)   - blniemls(i,j)
-            nstemmass(i,j)   = nstemmass(i,j)   - nstemltdt(i,j)   - stniemls(i,j)
-            nstemmass_ns(i,j)= nstemmass_ns(i,j)- nstemltdt_ns(i,j)- stniemls_ns(i,j)
-            nstemmass_s(i,j) = nstemmass_s(i,j) - nstemltdt_s(i,j) - stniemls_s(i,j)
-            nrootmass(i,j)   = nrootmass(i,j)   - nrootltdt(i,j)   - rtniemls(i,j)
-            nrootmass_ns(i,j)= nrootmass_ns(i,j)- nrootltdt_ns(i,j)- rtniemls_ns(i,j)
-            nrootmass_s(i,j) = nrootmass_s(i,j) - nrootltdt_s(i,j) - rtniemls_s(i,j)
-            ! Add "N emissions" (calculated following C emissions) to litter N.
-            ! Then, we re-calculate N emissions from emission factors and remove this from litter N below.
-            nlitrmass(i,j)   = nlitrmass(i,j)   + nglfltrdt(i,j)   + nblfltrdt(i,j)+ &
-                              nstemltdt(i,j)   + nrootltdt(i,j)   &
-                              + glniemls(i,j) + blniemls(i,j) + stniemls(i,j) + rtniemls(i,j)
-                              !- ltrnemls(i,j) + ltrnemls(i,j)
-          end if !Ncycle_on
+            do k = 2,ignd
+              if(litterTemp(i,j) > 0.0) then
+                litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k) - &
+                                    ltrcemls(i,j) * (litrmass(i,j,k)/litterTemp(i,j))
+              else
+                litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k)
+              end if
+              if (useTracer /= 'None') then
+                if (tracerlitterTemp(i,j) > 0.) then
+                  tracerLitrMass(i,j,k) = tracerLitrMass(i,j,k) + tracer_rootltdt(i,j) * rmatctem(i,j,k) - &
+                                        tracer_ltrcemls(i,j) * (tracerLitrMass(i,j,k)/tracerlitterTemp(i,j))
+                else 
+                  tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_rootltdt(i,j) * rmatctem(i,j,k) 
+                end if 
+              end if 
 
-          !> Output the burned area per PFT (the units here are burned fraction of each PFTs area. So
-          !> if a PFT has 50% gridcell cover and 50% of that burns it will have a burnvegf of 0.5 (which
-          !> then translates into a gridcell fraction of 0.25). This units is for consistency
-          !! outside of this subroutine.
+            end do
+            
+            ! end FLAG
+            if (Ncycle_on) then
+              ngleafmas(i,j)   = ngleafmas(i,j)   - nglfltrdt(i,j)   - glniemls(i,j)
+              ngleafmas_ns(i,j)= ngleafmas_ns(i,j)- nglfltrdt_ns(i,j)- glniemls_ns(i,j)
+              ngleafmas_s(i,j) = ngleafmas_s(i,j) - nglfltrdt_s(i,j) - glniemls_s(i,j)
+              nbleafmas(i,j)   = nbleafmas(i,j)   - nblfltrdt(i,j)   - blniemls(i,j)
+              nstemmass(i,j)   = nstemmass(i,j)   - nstemltdt(i,j)   - stniemls(i,j)
+              nstemmass_ns(i,j)= nstemmass_ns(i,j)- nstemltdt_ns(i,j)- stniemls_ns(i,j)
+              nstemmass_s(i,j) = nstemmass_s(i,j) - nstemltdt_s(i,j) - stniemls_s(i,j)
+              nrootmass(i,j)   = nrootmass(i,j)   - nrootltdt(i,j)   - rtniemls(i,j)
+              nrootmass_ns(i,j)= nrootmass_ns(i,j)- nrootltdt_ns(i,j)- rtniemls_ns(i,j)
+              nrootmass_s(i,j) = nrootmass_s(i,j) - nrootltdt_s(i,j) - rtniemls_s(i,j)
+              ! Add "N emissions" (calculated following C emissions) to litter N.
+              ! Then, we re-calculate N emissions from emission factors and remove this from litter N below.
+              nlitrmass(i,j)   = nlitrmass(i,j)   + nglfltrdt(i,j)   + nblfltrdt(i,j)+ &
+                                nstemltdt(i,j)   + nrootltdt(i,j)   &
+                                + glniemls(i,j) + blniemls(i,j) + stniemls(i,j) + rtniemls(i,j)
+                                !- ltrnemls(i,j) + ltrnemls(i,j)
+            end if !Ncycle_on
 
-          if (prescribedFire) then
-            burnvegf(i,j) = fractionPFTburned
-          else
-            burnvegf(i,j) = burnarea_veg(i,j) /  pftareab(i,j)
+            !> Output the burned area per PFT (the units here are burned fraction of each PFTs area. So
+            !> if a PFT has 50% gridcell cover and 50% of that burns it will have a burnvegf of 0.5 (which
+            !> then translates into a gridcell fraction of 0.25). This units is for consistency
+            !! outside of this subroutine.
+
+            if (prescribedFire) then
+              burnvegf(i,j) = fractionPFTburned
+            else
+              burnvegf(i,j) = burnarea_veg(i,j) /  pftareab(i,j)
+            end if
+
           end if
-
-        end if
-      end do ! loop 530
-    end do ! loop 520
-  end if ! dofire check.
+        end do ! loop 530
+      end do ! loop 520
+  end if ! end dofire or prescribedFire check.
 
   !> Calculate barefrac:
   do i = il1,il2

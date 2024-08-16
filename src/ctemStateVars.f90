@@ -169,6 +169,7 @@ module ctemStateVars
     character(350) :: timberHarvestFile !< location of the annual gridcell fraction harvested file
     logical :: prescribedFire            !< switch to simulate prescribed fire with dynamic tiling
     character(350) :: prescribedFireFile !< location of the annual gridcell fraction burned file
+    character(10) :: prescribedFireTimestep !< time step of the prescribed gridcell fraction burned file
 
     
     logical :: doPeatOutputs             !< logical switch that tells the model if any tiles contain peatlands - only used
