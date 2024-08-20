@@ -549,7 +549,7 @@ contains
 
     if (timberHarvest) then
 
-        !perform a check and stop the model if CTEM is off, competition is on or agricultural LUC is on
+        ! perform a check and stop the model if CTEM is off, competition is on or agricultural LUC is on
         if ((.not. (ctem_on)) .or. (lnduseon) .or. (PFTCompetition)) then
           write(6, * ) 'dynamic tiling and timber harvest not available with competition, agricultural LUC or when ctem is off'
           print*,'----- Run aborting. -----'
@@ -563,8 +563,8 @@ contains
 
     if (prescribedFire) then
 
-        !perform a check and stop the model if CTEM is off, competition is on or agricultural LUC is on
-        if ((.not. (ctem_on)) .or. (lnduseon) .or. (PFTCompetition)) then
+        ! perform a check and stop the model if CTEM is off, competition is on or agricultural LUC is on together with dynamic tiling
+        if ((.not. (ctem_on)) .or. (lnduseon) .or. (PFTCompetition) .and. dynamicTilingOn) then
           write(6, * ) 'dynamic tiling and prescribed fire not available with competition, agricultural LUC or when ctem is off'
           print*,'----- Run aborting. -----'
           stop
