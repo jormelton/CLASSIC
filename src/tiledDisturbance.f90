@@ -500,7 +500,7 @@ contains
     associate(prescribedFireTimestep  => c_switch%prescribedFireTimestep)   !< Switch determining the time step in the prescribed fire file.
 
     ! perform a check and stop the model if CTEM is off, competition is on or agricultural LUC is on and dynamic tiling is on
-    if ((.not.(ctem_on)) .or. lnduseon .or. PFTCompetition .and. dynamicTilingOn) then
+    if ((.not.(ctem_on)) .or. (lnduseon .or. PFTCompetition) .and. dynamicTilingOn) then
         write(6, * ) 'tiledDisturbancePrep: tiled Disturbance not available with competition, agricultural LUC or when CTEM is off'
         call errorHandler('tiledDisturbancePrep', -1)
     end if
