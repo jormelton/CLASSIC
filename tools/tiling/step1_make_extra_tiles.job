@@ -1,0 +1,46 @@
+#PBS -S /bin/bash
+#PBS -j oe
+#PBS -N setup
+#PBS -m abe -M sal.curasi@ec.gc.ca
+#PBS -o /home/rsc001/sc_file/sal_tools/inits/add_dynamic_tiles/text.out
+#PBS -W umask=022
+#PBS -l walltime=06:00:00
+#PBS -l select=1:ncpus=80:mem=160gb
+#PBS -l place=scatter
+#PBS -C place=ppp5
+
+#This is an example of a job script that expands an entire init file to allow for dynamic tiling.
+#As a general rule the final init file will be too large to do this interactively. Note that the PBS header above is likely system specific. 
+
+#user input
+initpath='/space/hall5/sitestore/eccc/crd/ccrp/users/rsc001/sc_site_files/experimental_run_files/inits/ms1/final_inits/hybrid_v1.4_newpfts.nc' #init file to use as the raw input
+finalpath='/space/hall5/sitestore/eccc/crd/ccrp/users/rsc001/sc_site_files/experimental_run_files/inits/dynamic_harvest/hybrid_v1.4_newpfs_32_tile_template.nc' #final location to output the init file
+stratchpath='/space/hall5/sitestore/eccc/crd/ccrp/users/rsc001/scrath/' #scratch location for these operations
+#Important: to change the number of tiles created the integer values at lines 34, 36, and 44 need to be edited.
+#end user input
+
+cd $stratchpath
+
+#make the tile dimension a record dimension so it can be expanded
+ncks --mk_rec_dmn tile $initpath -o temp1.nc
+ncks -F -d tile,1 temp1.nc temp2.nc
+
+#a function that increments the tile dimensions
+convert_tiles() {
+     j=$1
+     ncap2 -s "tile(:)=tile(:)+${j}" temp2.nc temp_toadd_${j}.nc
+}
+
+#run that function 32 times in parallel
+for i in {1..32}
+do
+     ((i=i%32)); ((i++==0)) && wait
+     convert_tiles $i &
+
+done
+
+#join the temp files together, fix the record dimension to finalize the merge and reset the tile dimension
+ncrcat temp_toadd_*.nc temp4.nc
+ncks --fix_rec_dmn tile temp4.nc temp5.nc
+ncap2 -s "tile(:)={1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32}" temp5.nc $finalpath 
+rm -rf temp*.nc
