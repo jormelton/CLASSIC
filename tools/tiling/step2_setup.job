@@ -1,0 +1,86 @@
+#PBS -S /bin/bash
+#PBS -j oe
+#PBS -N setup
+#PBS -m abe -M sal.curasi@ec.gc.ca
+#PBS -o /home/rsc001/sc_file/sal_tools/inits/add_dynamic_tiles/text.out
+#PBS -W umask=022
+#PBS -l walltime=06:00:00
+#PBS -l select=1:ncpus=10:mem=80gb
+#PBS -l place=scatter
+#PBS -C place=ppp5
+
+#This script sets up new fields required for dynamic tiling in the init file.
+#This job script calls a python script step2_setup.py.
+#As a general rule the init file will be too large to do this interactively.
+
+#user input
+py_path=/fs/homeu2/eccc/crd/ords/ccrp/rsc001/miniconda3/envs/py3-base-clone/bin/python #path for a suitable python environment
+script_path=/home/rsc001/sc_file/sal_tools/inits/add_dynamic_tiles #path to the folder containing step2_setup.py
+ipath=/space/hall5/sitestore/eccc/crd/ccrp/users/rsc001/sc_site_files/experimental_run_files/inits/dynamic_harvest/hybrid_v1.4_newpfs_32_tile_template.nc #input path leading to the file from step 1
+opath=/space/hall5/sitestore/eccc/crd/ccrp/users/rsc001/sc_site_files/experimental_run_files/inits/dynamic_harvest/hybrid_v1.4_newpfs_32_tile_template2.nc #output path for the full sized file
+opath2=/space/hall5/sitestore/eccc/crd/ccrp/users/rsc001/sc_site_files/experimental_run_files/inits/dynamic_harvest/hybrid_v1.4_newpfs_5_tile_template.nc #output path for a smaller file for testing
+#important: for an init with more or less than 32 tiles the integers at lines 43, and 61 need to be edited. To get the small testing file lines 76-82 need to be commented in and edited
+#end user input
+
+cat << EOF > step2_setup.py
+#!${py_path}
+
+ipath=${ipath}
+opath=${opath}
+opath2=${opath2}
+
+#load packages
+import xarray as xr
+import numpy as np
+import matplotlib.pyplot as plt
+
+#load the file
+init = xr.open_dataset(ipath)
+
+#add new init fields needed to support dynamic tiling and modify some of the pre-existing ones
+init["nmtest"].values = np.where(init['FLND'].values > 0,((init['nmtest'].values*0)+32),((init['nmtest'].values*0))) 
+
+for i in range(32):
+    if(i!=0):
+        init["FARE"].values[i,:,:] = (init["FARE"].values[i,:,:]*0)
+    if(i==0):
+        init["FARE"].values[i,:,:] = (init["FARE"].values[i,:,:]*0)+1
+
+lat = init['lat']
+lon = init['lon']
+tile = init['tile']
+
+zerosval = np.zeros((len(tile),len(lat),len(lon)),dtype=np.int32)
+tmp = xr.DataArray(zerosval, coords=[tile, lat, lon], dims=('tile', 'lat', 'lon')).astype(np.int32)
+
+init['control_vector'] = tmp
+init['control_vector'].attrs['long_name'] = 'the dynamic tiling control vector (0 = inactive,1 = active,-1 = head tile)'
+init['control_vector'].attrs['_FillValue'] = -999
+init['control_vector'].attrs['units'] = '-'        
+
+for i in range(32):
+    if (i==0):
+        init['control_vector'].values[i,:,:] = -1
+    else:
+        init['control_vector'].values[i,:,:] = 1
+
+tmp2 = xr.DataArray(zerosval, coords=[tile, lat, lon], dims=('tile', 'lat', 'lon')).astype(np.int32)
+init['tile_age'] = tmp2
+init['tile_age'].attrs['long_name'] = 'the age of the tile in months (this can be zeroed using namelist switch)'
+init['tile_age'].attrs['_FillValue'] = -999
+init['tile_age'].attrs['units'] = 'months'        
+
+#output the main file
+init.to_netcdf(opath)
+
+##make a smaller version to test optimizations either
+##init = init[dict(lat=[80,81], lon=[155,156])] #4 cells near each other
+##init = init[dict(tile=[0,1,2,3,4])] #or the full grid with 5 tiles
+##init["nmtest"].values = np.where(init['FLND'].values > 0,((init['nmtest'].values*0)+5),((init['nmtest'].values*0))) 
+##
+##output the smaller file
+##init.to_netcdf(opath2)
+
+EOF
+
+${py_path} ${script_path}/step2_setup.py
