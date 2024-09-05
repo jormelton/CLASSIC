@@ -1,6 +1,7 @@
 objectFiles/*.o
 objectFiles/*.mod
 objectFiles_*
+build_*
 documentation/html/*
 documentation/latex/*
 tools/metASCIILoader/*.o

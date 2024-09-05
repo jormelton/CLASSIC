@@ -261,13 +261,13 @@
     output_directory = 'outputFiles' ,        !< Directory where the output netcdfs will be placed
     xmlFile = 'configurationFiles/outputVariableDescriptors.xml' ,  !< location of the xml file that outlines the possible netcdf output files
 
-    doperpftoutput = .false. ,   ! Switch for making extra output files that are at the per PFT level
-    dopertileoutput = .false. , ! Switch for making extra output files that are at the per tile level
+    doperpftoutput = .false. ,   ! Switch for making extra output files that are at the per PFT level 
+    dopertileoutput = .false. , ! Switch for making extra output files that are at the per tile level [half hourly pertile output not implemented yet]
 
     ! NOTE: the half hourly and daily output files will work for leap years OR metloop > 1 but not both of those
     ! options. The monthly and annual output files can handle both. 
     
-    dohhoutput = .false. ,      ! Switch for making half hourly output files 
+    dohhoutput = .false. ,      ! Switch for making half hourly output files [half hourly pertile output not implemented yet]
     JHHSTD = 166 ,                ! day of the year to start writing the half-hourly output
     JHHENDD = 185 ,             ! day of the year to stop writing the half-hourly output
     JHHSTY = 1901 ,             ! simulation year (iyear) to start writing the half-hourly output

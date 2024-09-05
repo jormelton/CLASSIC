@@ -60,7 +60,7 @@
 #     - All executable names are labelled with the mode appended.
 
 # Object files
-OBJ = classicParams.o ctemStateVars.o classStateVars.o generalUtils.o mossMod.o peatlandsMod.o \
+OBJ = classicParams.o ctemStateVars.o classStateVars.o ctemOutputVars.o generalUtils.o mossMod.o peatlandsMod.o \
 	fileIOModule.o ctemUtilities.o calcLandSurfParams.o groundAlbedo.o mvidx.o snowProcesses.o \
 	snowAlbedoTransmissMod.o soilHeatFluxPrep.o waterInfiltrateUnsat.o \
 	canopyInterception.o waterFlowNonInfiltrate.o energyBudgetPrep.o waterInfiltrateSat.o canopyAlbedoTransmiss.o \
@@ -175,15 +175,17 @@ VOID := $(shell mkdir -p $(ODIR))
 
 # RECIPES
 # Compile object files from .F90 sources
-$(ODIR)/%.o: src/%.F90
+$(ODIR)/%.o: src/base/%.F90
+	$(COMPILER) $(FFLAGS) $(IFLAGS) -c $< -o $@
+
+$(ODIR)/%.o: src/driver/%.F90
 	$(COMPILER) $(FFLAGS) $(IFLAGS) -c $< -o $@
 
 # Compile object files from .f90 sources
-$(ODIR)/%.o: src/%.f90
+$(ODIR)/%.o: src/base/%.f90
 	$(COMPILER) $(FFLAGS) $(IFLAGS) -c $< -o $@
 
-# Compile object files from .f (Fortran 77) sources
-$(ODIR)/%.o: src/%.f
+$(ODIR)/%.o: src/driver/%.f90
 	$(COMPILER) $(FFLAGS) $(IFLAGS) -c $< -o $@
 
 # Properly reference the ODIR for the linking
