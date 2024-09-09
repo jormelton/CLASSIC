@@ -22,7 +22,7 @@ contains
   !> @author Joe Melton
   !! @{
 
-  subroutine turbation (il1, il2, delzw, zbotw, isand, &
+  subroutine turbation (il1, il2, zbotw, isand, &
                         actlyr, spinfast, peatlandType, & ! In
                         litter, soilC) ! In/Out
 
@@ -36,15 +36,14 @@ contains
     integer, intent(in) :: il1       !< il1=1
     integer, intent(in) :: il2       !< il2=ilg
     integer, intent(in) :: spinfast  !< spinup factor for soil carbon whose default value is 1.
-    !!  as this factor increases the soil c pool will come
-    !! into equilibrium faster. Reasonable value for spinfast is between 5 and 10.
+                                     !!  as this factor increases the soil c pool will come
+                                     !! into equilibrium faster. Reasonable value for spinfast is between 5 and 10.
     character(8), intent(in) :: peatlandType(ilg) !< Peatland type (else 'None')
-    real, intent(in) :: delzw(:,:)              !< Permeable thickness of soil layer [m]
-    real, intent(in) :: zbotw(:,:)               !< Bottom of soil layers [m]
-    integer, intent(in) :: isand(:,:)            !< flag for non-permeable layers
-    real, intent(in) :: actlyr(:)                   !< active layer depth [m]
+    real, intent(in) :: zbotw(:,:)                !< Bottom of soil layers [m]
+    integer, intent(in) :: isand(:,:)             !< flag for non-permeable layers
+    real, intent(in) :: actlyr(:)                 !< active layer depth [m]
 
-    real, intent(inout) :: litter(:,:,:)   !< litter mass for the pfts + bare [ \f$kg C/m^2\f$ ]
+    real, intent(inout) :: litter(:,:,:)  !< litter mass for the pfts + bare [ \f$kg C/m^2\f$ ]
     real, intent(inout) :: soilC(:,:,:)   !< soil carbon mass for the pfts + bare [ \f$kg C/m^2\f$ ]
 
     ! Local variables:
@@ -58,7 +57,7 @@ contains
     real, allocatable, dimension(:) :: effectiveD_sc    !< effective diffusion coefficient for soil C in that soil layer
     real, allocatable, dimension(:) :: effectiveD_lt    !< effective diffusion coefficient for litter in that soil layer
 
-    integer :: i, l, j, k                                    !< counters
+    integer :: i, l, j, k                               !< counters
     integer :: botlyr                                   !< index of deepest permeable soil layer
     integer :: turblyrbot                               !< index of deepest layer where turbation occurs
     real :: dzm                                         !< temp var

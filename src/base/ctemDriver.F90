@@ -1137,15 +1137,15 @@ contains
     !> Allow cryoturbation and bioturbation to move the soil C between
     !! layers. Since this is neither consuming nor adding C, this does not
     !! affect our C balance in balcar. There is also an internal C balance check.
-    call turbation(il1, il2, delzw, zbotw, isand, &
+    call turbation(il1, il2, zbotw, isand, &
                   maxAnnualActLyr, spinfast, peatlandType, &! In
                   litrmass, soilcmas)! In/Out
     
-    if (useTracer /= "None") call turbation(il1, il2, delzw, zbotw, isand, &
+    if (useTracer /= "None") call turbation(il1, il2, zbotw, isand, &
                                       maxAnnualActLyr, spinfast, peatlandType, &! In
                                       tracerLitrMass, tracerSoilCMass) ! In/Out
 
-    ! if (any(mossPresent /= 'None')) call turbation(il1, il2, delzw, zbotw, isand, &
+    ! if (any(mossPresent /= 'None')) call turbation(il1, il2, zbotw, isand, &
     !                                     maxAnnualActLyr, spinfast, peatlandType, &! In
     !                                     litrmsmoss, upMossSoilC) ! In/Out
 

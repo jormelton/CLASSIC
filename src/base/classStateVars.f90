@@ -925,6 +925,7 @@ contains
       class_out%RPCPACC_MO(I) = 0.
       class_out%PRESACC_MO(I) = 0.
       class_out%QAACC_MO(I) = 0.
+      class_out%UVACC_MO(I) = 0.
       class_out%EVAPACC_MO(I) = 0.
       class_out%TAACC_MO(I) = 0.
       class_out%ACTLYR_MO(I) = 0.

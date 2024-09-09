@@ -173,7 +173,6 @@ contains
     ! GAT:
     ILMOS             => class_gat%ILMOS,               & !< integer, dimension(:) : Index of gridcell corresponding to current element of gathered vector of land surface variables [ ] 
     JLMOS             => class_gat%JLMOS,               & !< integer, dimension(:) : Index of mosaic tile corresponding to current element of gathered vector of land surface variables [ ] 
-    grclarea          => vgat%grclarea,                 & !< real, dimension(:) : 
     wetfrac_presgat   => vgat%wetfrac_pres,             & !< real, dimension(:) : 
 
     !Disturbance forcing variables
