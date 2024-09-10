@@ -17,7 +17,10 @@ The Canadian Land Surface Scheme Including biogeochemical Cycles (CLASSIC) simul
    - @subpage overviewCTEM "Historical overview of the Canadian Terrestrial Ecosystem Model (CTEM)"
 2. @subpage tiles "Tiling for sub-grid heterogeneity"
   - @subpage compvsmosaic
-  - @subpage dynTile
+  - @subpage dyntiling
+    - @subpage dyntilingoverview
+    - @subpage dyntilingoverview
+    - @subpage scriptstohelp
 3. @subpage basicInputs "The five basic types of data that are required to run CLASSIC"
   - @subpage modelParams
   - @subpage forcingData
