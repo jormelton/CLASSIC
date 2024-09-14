@@ -2810,10 +2810,10 @@ the value will not be included for all models unless a value is defined for each
         "_": "humicfac: Humification factor - used for transferring carbon from litter into soil c pool",
             "humicfac" : {
                 "NdlEvgTr" : {
-                    "Default" : 0.42
+                    "Default" : 0.58
                 },
                 "NdlDcdTr" : {
-                    "Default" : 0.42
+                    "Default" : 0.47
                 },
                 "CNEvgTr" : {
                     "Canada" : 0.42
@@ -2822,13 +2822,13 @@ the value will not be included for all models unless a value is defined for each
                     "Canada" : 0.42
                 },
                 "BdlEvgTr" : {
-                    "Default" : 0.53
+                    "Default" : 0.44
                 },
                 "BdlDCoTr" : {
-                    "Default" : 0.48
+                    "Default" : 0.33
                 },
                 "BdlDDrTr" : {
-                    "Default" : 0.48
+                    "Default" : 0.68
                 },
                 "BdlDCoTr-Canada-phold3" : {
                     "Canada" : 0.48
@@ -2840,10 +2840,10 @@ the value will not be included for all models unless a value is defined for each
                     "Default" : 0.10
                 },
                 "GrassC3"  : {
-                    "Default" : 0.42
+                    "Default" : 0.26
                 },
                 "GrassC4"  : {
-                    "Default" : 0.42
+                    "Default" : 0.55
                 },
                 "Sedge" : {
                     "12PFT" : 0.42,
@@ -5982,19 +5982,19 @@ the value will not be included for all models unless a value is defined for each
         "_": "bsratelt: litter respiration rates at 15 c in in kg c/kg c.year",
             "bsratelt" : {
                 "NdlEvgTr" : {
-                    "Default" : 0.4453
+                    "Default" : 0.3597
                 },
                 "NdlDcdTr" : {
-                    "Default" : 0.5986
+                    "Default" : 0.3084
                 },
                 "BdlEvgTr" : {
-                    "Default" : 0.6339
+                    "Default" : 0.7322
                 },
                 "BdlDCoTr" : {
-                    "Default" : 0.7576
+                    "Default" : 0.9489
                 },
                 "BdlDDrTr" : {
-                    "Default" : 0.6957
+                    "Default" : 0.8000
                 },
                 "CropC3"   : {
                     "Default" : 0.6000
@@ -6003,10 +6003,10 @@ the value will not be included for all models unless a value is defined for each
                     "Default" : 0.6000
                 },
                 "GrassC3"  : {
-                    "Default" : 0.5260
+                    "Default" : 0.3481
                 },
                 "GrassC4"  : {
-                    "Default" : 0.5260
+                    "Default" : 0.6701
                 },
                 "Sedge" : {
                     "12PFT" : 0.5260,
@@ -6025,19 +6025,19 @@ the value will not be included for all models unless a value is defined for each
         "_": "bsratesc: soil carbon respiration rates at 15 c in kg c/kg c.year",
             "bsratesc" : {
                 "NdlEvgTr" : {
-                    "Default" : 0.0260
+                    "Default" : 0.0281
                 },
                 "NdlDcdTr" : {
-                    "Default" : 0.0260
+                    "Default" : 0.0135
                 },
                 "BdlEvgTr" : {
-                    "Default" : 0.0208
+                    "Default" : 0.0205
                 },
                 "BdlDCoTr" : {
-                    "Default" : 0.0208
+                    "Default" : 0.0120
                 },
                 "BdlDDrTr" : {
-                    "Default" : 0.0208
+                    "Default" : 0.0137
                 },
                 "CropC3"   : {
                     "Default" : 0.0350
@@ -6046,10 +6046,10 @@ the value will not be included for all models unless a value is defined for each
                     "Default" : 0.0350
                 },
                 "GrassC3"  : {
-                    "Default" : 0.0125
+                    "Default" : 0.0155
                 },
                 "GrassC4"  : {
-                    "Default" : 0.0125
+                    "Default" : 0.0076
                 },
                 "Sedge" : {
                     "12PFT" : 0.0125,
@@ -6108,16 +6108,16 @@ the value will not be included for all models unless a value is defined for each
         "_": "tanhq10: Constants used in tanh formulation of respiration Q10 determination",
             "tanhq10" : {
                 "Param1"  : {
-                    "Default" : 1.44
+                    "Default" : 2.16
                 },
                 "Param2"  : {
-                    "Default" : 0.56
+                    "Default" : 0.67
                 },
                 "Param3"  : {
                     "Default" : 0.075
                 },
                 "Param4"  : {
-                    "Default" : 46.0
+                    "Default" : 28.1
                 }
             },
 
@@ -6138,9 +6138,8 @@ the value will not be included for all models unless a value is defined for each
 
         "_": "r_depthredu: Following Lawrence et al. Environ. Res. Lett.,2015. we adopt 10.0 as our value, controls",
         "_": "decomposition at depth to account for observed reductions that are independent of temp and moisture.",
-        "_": "! FLAG this is turned off in the code for now JM",
             "r_depthredu" : {
-                "Default" : 10.0
+                "Default" : 8.3
             },
 
         "_": "tcrit: Temperature below which respiration is inhibited. [ C ]",
@@ -7509,17 +7508,13 @@ the value will not be included for all models unless a value is defined for each
         "_": "turbation (in soilC_processes.f90) parameters: -----------------------------------------------------------------------------------------------------------------------------------------",
 
         "_": "cryodiffus: Diffusivity (or simply the rate of the cryoturbation) (m^2/d)",
-        "_": "value from cite Koven2011-796 - 5 cm2/yr.",
-        "_": "1.36986E-6,  FLAG turn off for now JM",
             "cryodiffus" : {
-                "Default" : 0
+                "Default" : 1.26873E-6
             },
 
         "_": "biodiffus: Diffusivity (or simply the rate of the bioturbation) (m^2/d)",
-        "_": "value from cite Koven2011-796 - 1 cm2/yr.",
-        "_": "2.73972E-7,   FLAG turn off for now JM",
             "biodiffus" : {
-                "Default" : 0
+                "Default" : 3.57059E-7
             },
 
         "_": "kterm: Constant used in determination of depth at which cryoturbation ceases",
@@ -7541,7 +7536,7 @@ the value will not be included for all models unless a value is defined for each
             },
 
 
-        "_": "g_0: Scaling factor takes CH4_soills to mg CH4 m^-2 s^-1 (units: \f$mg CH_4 ppmv^{-1} s^{-1} m^{-2} cm{-1}\f$)",
+        "_": "g_0: Scaling factor takes CH4_soils to mg CH4 m^-2 s^-1 (units: \f$mg CH_4 ppmv^{-1} s^{-1} m^{-2} cm{-1}\f$)",
         "_": "586.7 / 86400.",
             "g_0" : {
                 "Default" : 6.79051E-3
