@@ -937,7 +937,7 @@ contains
     THLQROT = ncGet3DVar(initid, 'THLQ', start = [lonIndex,latIndex,1,1], count = [1,1,ignd,nmos], format = [nlat,nmos,ignd])
     THICROT = ncGet3DVar(initid, 'THIC', start = [lonIndex,latIndex,1,1], count = [1,1,ignd,nmos], format = [nlat,nmos,ignd])
     ipeatland = ncGet2DVar(initid, 'ipeatland', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
-    imoss = 0 !ncGet2DVar(initid, 'imoss', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos]) ! FLAG temporary so I can get testing!! JM Jul 19
+    imoss = ncGet2DVar(initid, 'imoss', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos]) 
     DELZ = ncGet1DVar(initid, 'DELZ', start = [1], count = [ignd])
 
     ! From DELZ we can find ZBOT as:
@@ -1669,7 +1669,7 @@ contains
     !! different years than the rest of the model inputs. If so, the 
     !! optional argument 'timeAdjustment' can be used to shift a dataset.
     !! If nothing is given for timeAdjustment, then the usual yearNeeded value is used.
-    !! Presently set up for tracerCO2.
+    !! Presently set up for tracerCO2 and CO2.
     if (present(timeAdjustment)) then
       useyear = readMetStartYear + timeAdjustment
     else 
@@ -1707,7 +1707,7 @@ contains
         arrindex = fndloc(fileTime,real(useyear,kind=r8),1)
         if (arrindex == 0) stop ('getInput says: The CO2 file does not contain first requested year')
 
-        ! Sometimes it is correct to have transient CO2 but otherwise have constant conditiions (recycling MET),
+        ! Sometimes it is correct to have transient CO2 but otherwise have constant conditions (recycling MET),
         ! in this case metloop is >1 but transientCO2 is true. So grab the full length of the CO2 file rather than only
         ! the years requested for the met.
         if (metLoop == 1) then
@@ -1718,7 +1718,7 @@ contains
 
         if (arrindex2 == 0) stop ('getInput says: The CO2 file does not contain last requested year')
         ntimes = arrindex2 - arrindex + 1
-        print*,ntimes
+        
         ! Read in and keep only the required elements.
 
         allocate(CO2FromFile(ntimes))
