@@ -89,7 +89,7 @@ contains
     use classicParams, only : ignd, icc, ican, zero, kk, pi, c2dom, crop, &
                               iccp2, standreplace, tolrance, bmasthrs_fire, &
                               lwrlthrs, hgrlthrs, parmlght, parblght, reparea, popdthrshld, &
-                              f0, maxsprd, frco2glf, frco2blf, &
+                              f0, maxsprd, maxsprd_FWI, frco2glf, frco2blf, &
                               frltrglf, frltrblf, frco2stm, frltrstm, frco2rt, frltrrt, &
                               frltrbrn, emif_co2, emif_co, emif_ch4, emif_nmhc, emif_h2, &
                               emif_nox, emif_n2o, emif_nh3, emif_pm25, emif_tpm, emif_tc, emif_oc, emif_bc, &
@@ -742,7 +742,7 @@ contains
           case ('NdlEvgTr','NdlDcdTr','INEvgTr', 'CNEvgTr') ! Needleaf Trees
             if (snwct(i) > 3) then
               !From forestry canada fire danger group 1992 \cite Canada_Fire_Danger_Group1992-bt eqns. 26, 54
-              sprdrate_veg(i,j) = maxsprd(n) * min(1.0,(((110.0*(1-exp(-0.0282*isi(i)))**1.5)/110.0)*((exp(50.0*log(0.7)*(((1.0/BUI(i))-(1.0/64.0)))))/1.32135)))
+              sprdrate_veg(i,j) = maxsprd_FWI(n) * min(1.0,(((110.0*(1-exp(-0.0282*isi(i)))**1.5)/110.0)*((exp(50.0*log(0.7)*(((1.0/BUI(i))-(1.0/64.0)))))/1.32135)))
             else
               sprdrate_veg(i,j) = 0.0
             end if
@@ -750,7 +750,7 @@ contains
             if (snwct(i) > 3) then
               !From forestry canada fire danger group 1992 eqns. 26, 54
               !once normalized these functions are very similar
-              sprdrate_veg(i,j) = maxsprd(n) * min(1.0,(((30.0*(1-exp(-0.0232*isi(i)))**1.6)/30.0)*((exp(50.0*log(0.9)*(((1.0/BUI(i))-(1.0/32.0)))))/1.17895)))
+              sprdrate_veg(i,j) = maxsprd_FWI(n) * min(1.0,(((30.0*(1-exp(-0.0232*isi(i)))**1.6)/30.0)*((exp(50.0*log(0.9)*(((1.0/BUI(i))-(1.0/32.0)))))/1.17895)))
             else
               sprdrate_veg(i,j) = 0.0
             end if
@@ -761,9 +761,9 @@ contains
               !but take brown grass into account
               if ((gleafmas(i,j) + bleafmas(i,j)) > 0.0) then
                 sprdrate_veg(i,j) = &
-                ((maxsprd(n) * min(1.0,((190.0*(1-exp(-0.0310*isi(i)))**1.4)/190.0))) * &
+                ((maxsprd_FWI(n) * min(1.0,((190.0*(1-exp(-0.0310*isi(i)))**1.4)/190.0))) * &
                 (gleafmas(i,j)/(gleafmas(i,j) + bleafmas(i,j)))) + & !for the green fraction
-                (((maxsprd(n) * 1.3) * min(1.0,((250.0*(1-exp(-0.0350*isi(i)))**1.7)/250.0))) * &
+                (((maxsprd_FWI(n) * 1.3) * min(1.0,((250.0*(1-exp(-0.0350*isi(i)))**1.7)/250.0))) * &
                 (bleafmas(i,j)/(gleafmas(i,j) + bleafmas(i,j)))) ! for the brown fraction
               else
                 sprdrate_veg(i,j) = 0.0
