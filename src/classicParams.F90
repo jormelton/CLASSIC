@@ -424,6 +424,7 @@ module classicParams
   real :: popdthrshld                 !< threshold of population density (people/km2) [Kloster et al., biogeosci. 2010]
   real :: f0                          !< Fire spread rate in the absence of wind
   real, dimension(kk) :: maxsprd      !< max. fire spread rate, km/hr
+  real, dimension(kk) :: maxsprd_FWI  !< max. fire spread rate, km/hr used by the FWI fire module
   real, dimension(kk) :: frco2glf     !< fraction of green leaf biomass converted to gases due to combustion
   real, dimension(kk) :: frco2blf     !< fraction of brown leaf biomass converted to gases due to combustion
   real, dimension(kk) :: frltrglf     !< fraction of green leaf biomass becoming litter after combustion
@@ -940,6 +941,7 @@ contains
         popdthrshld, &
         f0, &
         maxsprd, &
+        maxsprd_FWI, &
         frco2glf, &
         frco2blf, &
         frltrglf, &
