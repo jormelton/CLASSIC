@@ -1353,7 +1353,7 @@ contains
     real, intent(inout) :: rmsTracer(:,:)   !< Tracer maintenance respiration for stem for the CTEM pfts (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
     real, intent(inout) :: rmrTracer(:,:)   !< Tracer maintenance respiration for root for the CTEM pfts both (14C: \f$amol ^{14}CO_2 m^{-2} s^{-1}\f$)
 
-    real, intent(out) :: pheanveg(ilg,icc) !<
+    real, intent(out) :: pheanveg(ilg,icc) !< net photosynthesis passed to phenology (adopts value of ancgveg)
     real, intent(out) :: rmlveg(ilg,icc)   !< Leaf maintenance respiration per PFT (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real, intent(out) :: gppveg(ilg,icc)   !< Gross primary productivity per PFT (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)
     real, intent(out) :: rml(ilg)          !< Tile level leaf maintenance respiration (\f$\mu mol CO_2 m^{-2} s^{-1}\f$)

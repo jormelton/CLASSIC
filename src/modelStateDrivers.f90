@@ -1676,9 +1676,14 @@ contains
       useyear = readMetStartYear
     end if 
 
-    ! Add in small check to make sure a projectedGrid input will function correctly.
+    ! Add in small check to make sure a projectedGrid input will function correctly. Don't consider all aspatial inputs
 
-    if (projectedGrid .and. ((.not. present(projLonInd)) .or. (.not. present(projLatInd)))) then
+    if (projectedGrid .and. &
+     ((.not. present(projLonInd)) .or. (.not. present(projLatInd))) .and. &
+     (trim(inputRequested) /= 'CO2') .and. &
+     (trim(inputRequested) /= 'tracerCO2') .and. &
+     (trim(inputRequested) /= 'CH4') .and. &
+     (trim(inputRequested) /= 'FourBandAlbedo') ) then
 	    print * ,'your getInput statement for ',trim(inputRequested),' may not be setup to handle a projected grid (see: main.f90)'
 	    call errorHandler('getInput', - 2)
     end if
