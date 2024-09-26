@@ -401,6 +401,12 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
             end if
           end if 
 
+        else if (ISAND(I,M,J) == -2 .and. peatlandType(i,m) == 'None' .and. &
+                mossPresent(i,m) == 'Sphagnum') then ! Organic soils with Sphagnum moss
+
+          print*,'Error: soilProperties - Invalid model setup. Peatland type: ',peatlandType(i,m),' and moss type:',mossPresent(i,m)
+          call errorHandler('soilProperties', -3)
+
         ! Lastly, we have mineral soils:
         else if (SAND(I,M,J) >= 0.) then ! Mineral soil
           THPOR (I,M,J) = ( - 0.126 * SAND(I,M,J) + 48.9) / 100.0
