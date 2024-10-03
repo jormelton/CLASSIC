@@ -416,8 +416,8 @@ contains
                      re_alloc_s2lrow, re_alloc_r2lrow, re_alloc_sr2lrow, &
                      anmossrow, rmlmossrow, gppmossrow, armossrow, &
                      nppmossrow, peatdeprow, litrmsmossrow, upMossSoilCrow, Cmossmasrow, &
-                     litrmsmossNrow, upMossSoilNrow, Nmossmasrow, &
-                     dmossrow, peatSoilCrow, pddrow, wetfrac_presrow, & 
+                     dmossrow, litrmsmossNrow, upMossSoilNrow, Nmossmasrow, &
+                     peatSoilCrow, pddrow, wetfrac_presrow, & 
                      tracergLeafMassrot, tracerBLeafMassrot, tracerStemMassrot, &
                      tracerRootMassrot, tracerLitrMassrot, tracerSoilCMassrot, &
                      tracerMossCMassrot, tracerMossLitrMassrot, &
@@ -514,8 +514,8 @@ contains
                      re_alloc_s2lgat, re_alloc_r2lgat, re_alloc_sr2lgat, &
                      anmossgat, rmlmossgat, gppmossgat, armossgat, &
                      nppmossgat, peatdepgat, litrmsmossgat, upMossSoilCgat, Cmossmasgat, &
-                     litrmsmossNgat, upMossSoilNgat, Nmossmasgat, &
-                     dmossgat, peatSoilCgat, pddgat, wetfrac_presgat, &
+                     dmossgat, litrmsmossNgat, upMossSoilNgat, Nmossmasgat, &
+                     peatSoilCgat, pddgat, wetfrac_presgat, &
                      tracergLeafMassgat, tracerBLeafMassgat, tracerStemMassgat, &
                      tracerRootMassgat, tracerLitrMassgat, tracerSoilCMassgat, &
                      tracerMossCMassgat, tracerMossLitrMassgat, &

@@ -237,8 +237,8 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
         end if 
 
         ! Another couple checks, ISAND, moss, and peatland options should correspond.
-        ! ISAND for peat is -2
-        if (ISAND(I,M,J) > -2 .and. peatlandType(i,m) /= 'None') then 
+        ! ISAND for peat is -2 and peatlands need to be at least 30 cm deep
+        if (ISAND(I,M,J) > -2 .and. peatlandType(i,m) /= 'None' .and. ZBOTW(I,M,J) <= 0.3) then 
           print*,'Error: soilProperties - peatland type:',peatlandType(i,m),' but ISAND /= -2',ISAND(I,M,J)
           call errorHandler('soilProperties', -3)
         else if (j == 1 .and. ISAND(I,M,J) /= -2 .and. mossPresent(i,m) /= 'None') then 
@@ -307,9 +307,6 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
                 (peatlandType(i,m) == 'Bog' .or. peatlandType(i,m) == 'Fen') .and. &
                 mossPresent(i,m) == 'Sphagnum') then  
 
-          ! First set the thlrat, which is the same for each layer
-          thlrat(i,m,j) = 0.5 ** (1.0 / (2.0 * bi(i,m,j) + 3.0))
-
           ! Then set the volumetric heat capacity and thermal conductivity. These
           ! are overwritten for the moss layer (below)
           HCPS(I,M,J) = HCPOM
@@ -346,6 +343,8 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
             thpor(i,m,j)  = thporg(3)
           end if
           
+          ! First set the thlrat, which is the same for each layer
+          thlrat(i,m,j) = 0.5 ** (1.0 / (2.0 * bi(i,m,j) + 3.0))          
           THFC(I,M,J) = THLRET(I,M,J)
           THLW(I,M,J) = THLMIN(I,M,J)
           PSIWLT(I,M,J) = PSISAT(I,M,J) * (THLMIN(I,M,J) / &
@@ -401,6 +400,12 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
               thpor(i,m,j)  = thporg(3)
             end if
           end if 
+
+        else if (ISAND(I,M,J) == -2 .and. peatlandType(i,m) == 'None' .and. &
+                mossPresent(i,m) == 'Sphagnum') then ! Organic soils with Sphagnum moss
+
+          print*,'Error: soilProperties - Invalid model setup. Peatland type: ',peatlandType(i,m),' and moss type:',mossPresent(i,m)
+          call errorHandler('soilProperties', -3)
 
         ! Lastly, we have mineral soils:
         else if (SAND(I,M,J) >= 0.) then ! Mineral soil

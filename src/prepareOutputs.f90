@@ -875,7 +875,7 @@ contains
       wtableACC(:) = 0.0 ; ALTOTACC(:) = 0.0 ; THLQACC(:,:) = 0.0 ; THICACC(:,:) = 0.0
       TBARACC(:,:) = 0.0 ; ZPNDACC(:) = 0.0 ;   ALSNOACC(:) = 0.0 ; ZSNACC(:) = 0.0
       ACTLYRACC(:) = 0.0 ; TSURFACC(:) = 0.0 ; SPCPACC(:) = 0.0 ; RPCPACC(:) = 0.0 ; MRSOLACC(:,:) = 0.0
-      REFACC(:) = 0.0 ; BCSNOACC(:) = 0.0
+      REFACC(:) = 0.0 ; BCSNOACC(:) = 0.0 ; FSUPACC(:) = 0.0
 
       do I = 1,NLTEST
         do M = 1,NMTEST

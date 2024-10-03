@@ -24,3 +24,7 @@ make_classic.sh
 .ipynb_checkpoints
 classic_checksums
 classic_checksums/*
+build*
+cmake_classic.sh
+CMakeLists.txt
+configurationFiles/run_parameters.nml
