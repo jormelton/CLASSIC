@@ -19,12 +19,14 @@ Ncycle_toggle="off"
 
 runfolder=$1
 
-# Check if we are on the HPC. Use the uname, which will start with ppp if on the
+#Ndepfiles=
+
+# Check if we are on the HPC. Use the uname, which will start with ppp or hpc if on the
 # ECCC HPC. Otherwise, set false.
 systest=`uname -n`
 short=${systest:0:3}
 
-if [[ "$short" == "ppp" ]]; then
+if [[ "$short" == "ppp" ]] || [[ "$short" == "hpc" ]]; then
   on_HPC=true
 else
   on_HPC=false
@@ -70,9 +72,18 @@ echo "Ncycle is set to: $Ncycle"
 # deducing where the root of the repository is.
 script_location="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
 rootdir=${script_location%%/tools*}
-inputs=$rootdir/inputFiles/FLUXNETsites
+inputs=$rootdir/inputFiles/FLUXNETsites_12PFT
+
 # We'll need the yaml reader to access the site_info.yaml for each site
 yaml_reader=$script_location/yaml_reader.py
+
+# We also need to make the model parameters nml file. So make it so we can use conda:
+. ssmuse-sh --verbose -x /fs/ssm/eccc/crd/ccrp/ssm/miniconda3_latest
+# load the CLASSIC conda environment
+conda activate classic_env
+# finally make the nml file:
+python $rootdir/configurationFiles/namelistGenerator.py $rootdir/configurationFiles/model_parameters.json $runfolder/model_params.nml 12PFT
+
 # Iterate through the site directories
 for f in $inputs/*; do
   if [ -d $f ]; then
@@ -114,7 +125,7 @@ for f in $inputs/*; do
     sed -i "/leap/s| = \..*\, | = $leap_flag |" $jof
 
     # Use the proper default parameter file
-    sed -i "/runparams_file/s|'.*'|'$rootdir/configurationFiles/default_run_parameters_shrubs.txt'|" $jof
+    sed -i "/runparams_file/s|'.*'|'$runfolder/model_params.nml'|" $jof
 
     # Use the proper output variable descriptor file
     sed -i "/xmlFile/s|'.*'|'$rootdir/configurationFiles/outputVariableDescriptors.xml'|" $jof
@@ -146,6 +157,9 @@ for f in $inputs/*; do
     
     # Replace Ncycle_on, fertilizeron, and depositionon
     sed -i "/Ncycle_on/s| = \..*\. | = $Ncycle | ; /fertilizeron/s| = \..*\. | = $fertilizer | ; /depositionon/s| = \..*\. | = $deposition |" $jof
+
+    # Replace deposition file DEPFile =
+
 
     # Replace xmlFile
     sed -i "/xmlFile/s|'.*'|'$rootdir/configurationFiles/outputVariableDescriptors.xml'|" $jof
