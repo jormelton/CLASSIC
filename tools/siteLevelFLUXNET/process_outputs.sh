@@ -98,16 +98,16 @@ mkdir $plots_dir
 
 echo "Creating world maps of site locations..."
 if [[ "$useContainer" == "true" ]]; then
-  singularity exec -B $container_root:$container_root $container python3 $rootdir/tools/siteLevelFLUXNET/worldmap.py $rootdir/inputFiles/FLUXNETsites $runfolder/outputFiles/plots
+  singularity exec -B $container_root:$container_root $container python3 $rootdir/tools/siteLevelFLUXNET/worldmap.py $rootdir/inputFiles/FLUXNETsites_12PFT $runfolder/outputFiles/plots
 else
-  python3 $rootdir/tools/siteLevelFLUXNET/worldmap.py $rootdir/inputFiles/FLUXNETsites $runfolder/outputFiles/plots
+  python3 $rootdir/tools/siteLevelFLUXNET/worldmap.py $rootdir/inputFiles/FLUXNETsites_12PFT $runfolder/outputFiles/plots
 fi
 
 echo "Creating Canada maps of site locations..."
 if [[ "$useContainer" == "true" ]]; then
-  singularity exec -B $container_root:$container_root $container python3 $rootdir/tools/siteLevelFLUXNET/canadamap.py $rootdir/inputFiles/FLUXNETsites $runfolder/outputFiles/plots
+  singularity exec -B $container_root:$container_root $container python3 $rootdir/tools/siteLevelFLUXNET/canadamap.py $rootdir/inputFiles/FLUXNETsites_12PFT $runfolder/outputFiles/plots
 else
-  python3 $rootdir/tools/siteLevelFLUXNET/canadamap.py $rootdir/inputFiles/FLUXNETsites $runfolder/outputFiles/plots
+  python3 $rootdir/tools/siteLevelFLUXNET/canadamap.py $rootdir/inputFiles/FLUXNETsites_12PFT $runfolder/outputFiles/plots
 fi 
 
 echo "Creating Timeseries, Crossplots, and Seasonal Coverage graphs..."
@@ -115,7 +115,7 @@ ntb=$rootdir/tools/siteLevelFLUXNET/plot_site.ipynb
 
 #sed -i "/obs_data_path =/s|'.*'|'$rootdir/inputFiles/obsFiles'|" $ntb
 sed -i "/obs_data_path =/s|'.*'|$obs_path|" $ntb
-sed -i "/yaml_data_path =/s|'.*'|'$rootdir/inputFiles/FLUXNETsites'|" $ntb
+sed -i "/yaml_data_path =/s|'.*'|'$rootdir/inputFiles/FLUXNETsites_12PFT'|" $ntb
 
 # Use the first runfolder as the entry point
 for f in ${runfolder[0]}/outputFiles/*; do
