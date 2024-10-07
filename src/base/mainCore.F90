@@ -2244,10 +2244,10 @@ contains
                 annsrplsrow, annpcprow, dry_season_lengthrow, &
                 leafns2srow, stemns2srow, rootns2srow, &
                 re_alloc_s2lrow, re_alloc_r2lrow, re_alloc_sr2lrow, &
-                anmossrow, rmlmossrow, gppmossrow, armossrow, &
-                nppmossrow, peatdeprow, litrmsmossrow, upMossSoilCrow, Cmossmasrow, &
-                litrmsmossNrow, upMossSoilNrow, Nmossmasrow, &
-                dmossrow, peatSoilCrow, pddrow, wetfrac_presrow, &
+                anmossrow, rmlmossrow, gppmossrow, armossrow, nppmossrow, &
+                peatdeprow, litrmsmossrow, upMossSoilCrow, Cmossmasrow, &
+                dmossrow, litrmsmossNrow, upMossSoilNrow, Nmossmasrow, &
+                peatSoilCrow, pddrow, wetfrac_presrow, &
                 tracergLeafMassrot, tracerBLeafMassrot, tracerStemMassrot, &
                 tracerRootMassrot, tracerLitrMassrot, tracerSoilCMassrot, &
                 tracerMossCMassrot, tracerMossLitrMassrot, &
@@ -2342,10 +2342,10 @@ contains
                 annsrplsgat, annpcpgat, dry_season_lengthgat, &
                 leafns2sgat, stemns2sgat, rootns2sgat, &
                 re_alloc_s2lgat, re_alloc_r2lgat, re_alloc_sr2lgat, &
-                anmossgat, rmlmossgat, gppmossgat, armossgat, &
-                nppmossgat, peatdepgat, litrmsmossgat, upMossSoilCgat, Cmossmasgat, &
-                litrmsmossNgat, upMossSoilNgat, Nmossmasgat, &
-                dmossgat, peatSoilCgat, pddgat, wetfrac_presgat, &
+                anmossgat, rmlmossgat, gppmossgat, armossgat, nppmossgat, &
+                peatdepgat, litrmsmossgat, upMossSoilCgat, Cmossmasgat,  &
+                dmossgat, litrmsmossNgat, upMossSoilNgat, Nmossmasgat, &
+                peatSoilCgat, pddgat, wetfrac_presgat, &
                 tracergLeafMassgat, tracerBLeafMassgat, tracerStemMassgat, &
                 tracerRootMassgat, tracerLitrMassgat, tracerSoilCMassgat, &
                 tracerMossCMassgat, tracerMossLitrMassgat, &

@@ -168,6 +168,7 @@ module classicParams
 #if defined without_agcm_  
   ! Presently the offline benchmarking suite (CBC) is set up with 12 PFTs. If you wish to 
   ! run offline with 9 PFTs (or any other variation), change the numbers below.
+  ! Canada simulations use ican = 5 and icc = 15.
   integer, parameter :: ican = 5             !< Number of CLASS (physics) pfts, set in the code
   integer, parameter :: icc = 12             !< Number of CTEM (biogeochemical) pfts, set in the code
 #else
@@ -175,6 +176,7 @@ module classicParams
   integer, parameter :: ican = 4             !< Number of CLASS (physics) pfts, set in the code
   integer, parameter :: icc = 9              !< Number of CTEM (biogeochemical) pfts, set in the code
 #endif
+  ! Canada simulations use l2max = 4 while the rest of the model configurations use l2max=3.
   integer, parameter :: l2max = 3            !< Maximum number of level 2 CTEM PFTs, set in the code
 
   ! These are used for the model checks for these parameters

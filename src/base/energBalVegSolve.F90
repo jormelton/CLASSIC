@@ -394,7 +394,7 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
   !>
   !! For the subcanopy surface temperature iteration, two alternative schemes are offered: the bisection
   !! method (selected if the flag ITCG = 1) and the Newton-Raphson method (selected if ITCG = 2). In the
-  !! first case, the maximum number of iterations ITERMX is set to 12, and in the second case it is set to 5.
+  !! first case, the maximum number of iterations ITERMX is set to 50, and in the second case it is set to 12.
   !! An optional windless transfer coefficient EZERO is made available, which can be used, following the
   !! recommendations of Brown et al. (2006) \cite Brown2006-ec, to prevent the sensible heat flux over snow packs from
   !! becoming vanishingly small under highly stable conditions. If the snow cover flag ISNOW is zero

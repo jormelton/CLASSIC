@@ -178,10 +178,10 @@ the value will not be included for all models unless a value is defined for each
             "Default" : "NdlDcdTr"
         },
         "CNEvgTr" : {
-            "Canada" : "NdlEvgTr"
+            "Canada" : "CNEvgTr"
         }, 
         "INEvgTr" : {
-            "Canada" : "NdlEvgTr"
+            "Canada" : "INEvgTr"
         },
         "BdlEvgTr" : {
             "Default" : "BdlEvgTr"
@@ -1275,10 +1275,12 @@ the value will not be included for all models unless a value is defined for each
         "_" : "rtsrmin_peat: Minimum root:shoot ratio values used when ipeatland indicates a fen/bog,",        
             "rtsrmin_peat" : {
                 "NdlEvgTr" : {
-                    "12PFT" : 0.16
+                    "12PFT" : 0.16,
+                    "Canada" : 0.16
                 },
                 "NdlDcdTr" : {
-                    "12PFT" : 0.16
+                    "12PFT" : 0.16,
+                    "Canada" : 0.16
                 },
                 "CNEvgTr" : {
                     "Canada" : 0.16
@@ -1287,28 +1289,35 @@ the value will not be included for all models unless a value is defined for each
                     "Canada" : 0.16
                 },
                 "BdlEvgTr" : {
-                    "12PFT" : 0.16
+                    "12PFT" : 0.16,
+                    "Canada" : 0.16
                 },
                 "BdlDCoTr" : {
-                    "12PFT" : 0.16
+                    "12PFT" : 0.16,
+                    "Canada" : 0.16
                 },
                 "BdlDDrTr" : {
-                    "12PFT" : 0.32
+                    "12PFT" : 0.32,
+                    "Canada" : 0.32
                 },
                 "BdlDCoTr-Canada-phold3" : {
                     "Canada" : 0.16
                 },
                 "CropC3"   : {
-                    "12PFT" : 0.16
+                    "12PFT" : 0.16,
+                    "Canada" : 0.16
                 },
                 "CropC4"   : {
-                    "12PFT" : 0.16
+                    "12PFT" : 0.16,
+                    "Canada" : 0.16
                 },
                 "GrassC3"  : {
-                    "12PFT" : 0.50
+                    "12PFT" : 0.50,
+                    "Canada" : 0.50
                 },
                 "GrassC4"  : {
-                    "12PFT" : 0.50
+                    "12PFT" : 0.50,
+                    "Canada" : 0.50
                 },
                 "Sedge" : {
                     "12PFT" : 0.30,
@@ -1591,10 +1600,12 @@ the value will not be included for all models unless a value is defined for each
         "_" : "abar_peat: parameter determining average root profile",        
             "abar_peat" : {                    
                 "NdlEvgTr" : {
-                    "12PFT" : 4.70
+                    "12PFT" : 4.70,
+                    "Canada" : 4.70
                 },
                 "NdlDcdTr" : {
-                    "12PFT" : 5.86
+                    "12PFT" : 5.86,
+                    "Canada" : 5.86
                 },
                 "CNEvgTr" : {
                     "Canada" : 4.70
@@ -1603,28 +1614,35 @@ the value will not be included for all models unless a value is defined for each
                     "Canada" : 4.70
                 },
                 "BdlEvgTr" : {
-                    "12PFT" : 3.87
+                    "12PFT" : 3.87,
+                    "Canada" : 3.87
                 },
                 "BdlDCoTr" : {
-                    "12PFT" : 3.46
+                    "12PFT" : 3.46,
+                    "Canada" : 3.46
                 },
                 "BdlDDrTr" : {
-                    "12PFT" : 3.97
+                    "12PFT" : 3.97,
+                    "Canada" : 3.97
                 },
                 "BdlDCoTr-Canada-phold3" : {
                     "Canada" : 3.46
                 },
                 "CropC3"   : {
-                    "12PFT" : 3.97
+                    "12PFT" : 3.97,
+                    "Canada" : 3.97
                 },
                 "CropC4"   : {
-                    "12PFT" : 3.97
+                    "12PFT" : 3.97,
+                    "Canada" : 3.97
                 },
                 "GrassC3"  : {
-                    "12PFT" : 5.86
+                    "12PFT" : 5.86,
+                    "Canada" : 5.86
                 },
                 "GrassC4"  : {
-                    "12PFT" : 4.92
+                    "12PFT" : 4.92,
+                    "Canada" : 4.92
                 },
                 "Sedge" : {
                     "12PFT" : 9.50,
@@ -2810,10 +2828,10 @@ the value will not be included for all models unless a value is defined for each
         "_": "humicfac: Humification factor - used for transferring carbon from litter into soil c pool",
             "humicfac" : {
                 "NdlEvgTr" : {
-                    "Default" : 0.42
+                    "Default" : 0.58
                 },
                 "NdlDcdTr" : {
-                    "Default" : 0.42
+                    "Default" : 0.47
                 },
                 "CNEvgTr" : {
                     "Canada" : 0.42
@@ -2822,13 +2840,13 @@ the value will not be included for all models unless a value is defined for each
                     "Canada" : 0.42
                 },
                 "BdlEvgTr" : {
-                    "Default" : 0.53
+                    "Default" : 0.44
                 },
                 "BdlDCoTr" : {
-                    "Default" : 0.48
+                    "Default" : 0.33
                 },
                 "BdlDDrTr" : {
-                    "Default" : 0.48
+                    "Default" : 0.68
                 },
                 "BdlDCoTr-Canada-phold3" : {
                     "Canada" : 0.48
@@ -2840,10 +2858,10 @@ the value will not be included for all models unless a value is defined for each
                     "Default" : 0.10
                 },
                 "GrassC3"  : {
-                    "Default" : 0.42
+                    "Default" : 0.26
                 },
                 "GrassC4"  : {
-                    "Default" : 0.42
+                    "Default" : 0.55
                 },
                 "Sedge" : {
                     "12PFT" : 0.42,
@@ -4603,7 +4621,6 @@ the value will not be included for all models unless a value is defined for each
 
         "_": "hgrlthrs: higher cloud-to-ground lightning threshold for fire likelihood flashes/km^2.year, FireMIP value: 1.0",
             "hgrlthrs" : {
-                "Canada" : 12.0,
                 "Default" : 12.0
             },
 
@@ -4622,7 +4639,6 @@ the value will not be included for all models unless a value is defined for each
 
         "_": "reparea: typical area representing ctem's fire parameterization (km2), FireMIP value: 300.0",
             "reparea" : {
-                "Canada" : 800.0,
                 "CanESM_9PFT" : 1600.0,
                 "Default" : 800.0
             },
@@ -5704,6 +5720,9 @@ the value will not be included for all models unless a value is defined for each
                 "BdlDDrTr" : {
                     "Default" : 1.50
                 },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 1.50
+                },
                 "CropC3"   : {
                     "Default" : 2.30
                 },
@@ -5722,11 +5741,11 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlEvgSh" : {
                     "12PFT" : 1.20,
-                    "Canada" : 1.20
+                    "Canada" : 0.76
                 },
                 "BdlDCoSh" : {
                     "12PFT" : 1.20,
-                    "Canada" : 1.20
+                    "Canada" : 1.50
                 }
             }, 
 
@@ -5740,6 +5759,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 12.7
                 },
+                "CNEvgTr" : {
+                    "Canada" : 12.7
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 12.7
+                },
                 "BdlEvgTr" : {
                     "Default" : 10.5
                 },
@@ -5748,6 +5773,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 5.2
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 12.7
                 },
                 "CropC3"   : {
                     "Default" : 12.7
@@ -5789,6 +5817,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 17.6
                 },
+                "CNEvgTr" : {
+                    "Canada" : 17.6
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 17.6
+                },
                 "BdlEvgTr" : {
                     "Default" : 14.7
                 },
@@ -5797,6 +5831,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 8.5
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 17.6
                 },
                 "CropC3"   : {
                     "Default" : 17.6
@@ -5838,6 +5875,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 8.3
                 },
+                "CNEvgTr" : {
+                    "Canada" : 8.3
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 8.3
+                },
                 "BdlEvgTr" : {
                     "Default" : 7.2
                 },
@@ -5846,6 +5889,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 3.4
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 8.3
                 },
                 "CropC3"   : {
                     "Default" : 8.3
@@ -5887,6 +5933,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 9.1
                 },
+                "CNEvgTr" : {
+                    "Canada" : 9.1
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 9.1
+                },
                 "BdlEvgTr" : {
                     "Default" : 6.7
                 },
@@ -5895,6 +5947,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 3.2
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 9.1
                 },
                 "CropC3"   : {
                     "Default" : 9.1
@@ -5936,6 +5991,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 0.56
                 },
+                "CNEvgTr" : {
+                    "Canada" : 0.56
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.56
+                },
                 "BdlEvgTr" : {
                     "Default" : 0.56
                 },
@@ -5944,6 +6005,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 0.47
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.56
                 },
                 "CropC3"   : {
                     "Default" : 0.56
@@ -5982,19 +6046,28 @@ the value will not be included for all models unless a value is defined for each
         "_": "bsratelt: litter respiration rates at 15 c in in kg c/kg c.year",
             "bsratelt" : {
                 "NdlEvgTr" : {
-                    "Default" : 0.4453
+                    "Default" : 0.3597
                 },
                 "NdlDcdTr" : {
-                    "Default" : 0.5986
+                    "Default" : 0.3084
+                },
+                "CNEvgTr" : {
+                    "Canada" : 0.4453
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.4453
                 },
                 "BdlEvgTr" : {
-                    "Default" : 0.6339
+                    "Default" : 0.7322
                 },
                 "BdlDCoTr" : {
-                    "Default" : 0.7576
+                    "Default" : 0.9489
                 },
                 "BdlDDrTr" : {
-                    "Default" : 0.6957
+                    "Default" : 0.8000
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.7576
                 },
                 "CropC3"   : {
                     "Default" : 0.6000
@@ -6003,10 +6076,10 @@ the value will not be included for all models unless a value is defined for each
                     "Default" : 0.6000
                 },
                 "GrassC3"  : {
-                    "Default" : 0.5260
+                    "Default" : 0.3481
                 },
                 "GrassC4"  : {
-                    "Default" : 0.5260
+                    "Default" : 0.6701
                 },
                 "Sedge" : {
                     "12PFT" : 0.5260,
@@ -6025,19 +6098,28 @@ the value will not be included for all models unless a value is defined for each
         "_": "bsratesc: soil carbon respiration rates at 15 c in kg c/kg c.year",
             "bsratesc" : {
                 "NdlEvgTr" : {
-                    "Default" : 0.0260
+                    "Default" : 0.0281
                 },
                 "NdlDcdTr" : {
-                    "Default" : 0.0260
+                    "Default" : 0.0135
+                },
+                "CNEvgTr" : {
+                    "Canada" : 0.0260
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.0260
                 },
                 "BdlEvgTr" : {
-                    "Default" : 0.0208
+                    "Default" : 0.0205
                 },
                 "BdlDCoTr" : {
-                    "Default" : 0.0208
+                    "Default" : 0.0120
                 },
                 "BdlDDrTr" : {
-                    "Default" : 0.0208
+                    "Default" : 0.0137
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.0208
                 },
                 "CropC3"   : {
                     "Default" : 0.0350
@@ -6046,10 +6128,10 @@ the value will not be included for all models unless a value is defined for each
                     "Default" : 0.0350
                 },
                 "GrassC3"  : {
-                    "Default" : 0.0125
+                    "Default" : 0.0155
                 },
                 "GrassC4"  : {
-                    "Default" : 0.0125
+                    "Default" : 0.0076
                 },
                 "Sedge" : {
                     "12PFT" : 0.0125,
@@ -6068,56 +6150,77 @@ the value will not be included for all models unless a value is defined for each
         "_": "bsratesc_peat: soil carbon respiration rates at 15 c in kg c/kg c.year in peatlands",
             "bsratesc_peat" : {
                 "NdlEvgTr" : {
-                    "12PFT" : 0.0260
+                    "12PFT" : 0.0260,
+                    "Canada" : 0.0260
                 },
                 "NdlDcdTr" : {
-                    "12PFT" : 0.0260
+                    "12PFT" : 0.0260,
+                    "Canada" : 0.0260
+                },
+                "CNEvgTr" : {
+                    "Canada" : 0.0260
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.0260
                 },
                 "BdlEvgTr" : {
-                    "12PFT" : 0.0208
+                    "12PFT" : 0.0208,
+                    "Canada" : 0.0208
                 },
                 "BdlDCoTr" : {
-                    "12PFT" : 0.0208
+                    "12PFT" : 0.0208,
+                    "Canada" : 0.0208
                 },
                 "BdlDDrTr" : {
-                    "12PFT" : 0.0208
+                    "12PFT" : 0.0208,
+                    "Canada" : 0.0208
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.0208
                 },
                 "CropC3"   : {
-                    "12PFT" : 0.0350
+                    "12PFT" : 0.0350,
+                    "Canada" : 0.0350
                 },
                 "CropC4"   : {
-                    "12PFT" : 0.0350
+                    "12PFT" : 0.0350,
+                    "Canada" : 0.0350
                 },
                 "GrassC3"  : {
-                    "12PFT" : 0.0125
+                    "12PFT" : 0.0125,
+                    "Canada" : 0.0125
                 },
                 "GrassC4"  : {
-                    "12PFT" : 0.0125
+                    "12PFT" : 0.0125,
+                    "Canada" : 0.0125
                 },
                 "Sedge" : {
-                    "12PFT" : 0.0125
+                    "12PFT" : 0.0125,
+                    "Canada" : 0.0125
                 },
                 "BdlEvgSh" : {
-                    "12PFT" : 0.0260
+                    "12PFT" : 0.0260,
+                    "Canada" : 0.0260
                 },
                 "BdlDCoSh" : {
-                    "12PFT" : 0.0260
+                    "12PFT" : 0.0260,
+                    "Canada" : 0.0260
                 }
             },
 
         "_": "tanhq10: Constants used in tanh formulation of respiration Q10 determination",
             "tanhq10" : {
                 "Param1"  : {
-                    "Default" : 1.44
+                    "Default" : 2.16
                 },
                 "Param2"  : {
-                    "Default" : 0.56
+                    "Default" : 0.67
                 },
                 "Param3"  : {
                     "Default" : 0.075
                 },
                 "Param4"  : {
-                    "Default" : 46.0
+                    "Default" : 28.1
                 }
             },
 
@@ -6138,9 +6241,8 @@ the value will not be included for all models unless a value is defined for each
 
         "_": "r_depthredu: Following Lawrence et al. Environ. Res. Lett.,2015. we adopt 10.0 as our value, controls",
         "_": "decomposition at depth to account for observed reductions that are independent of temp and moisture.",
-        "_": "! FLAG this is turned off in the code for now JM",
             "r_depthredu" : {
-                "Default" : 10.0
+                "Default" : 8.3
             },
 
         "_": "tcrit: Temperature below which respiration is inhibited. [ C ]",
@@ -6220,7 +6322,13 @@ the value will not be included for all models unless a value is defined for each
                     "Default" : 0.0900
                 },
                 "NdlDcdTr" : {
-                    "Default" : 0.0550
+                    "Default" : 0.0900
+                },
+                "CNEvgTr" : {
+                    "Canada" : 0.0900
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.0260
                 },
                 "BdlEvgTr" : {
                     "Default" : 0.0600
@@ -6230,6 +6338,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 0.0300
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.0335
                 },
                 "CropC3"   : {
                     "Default" : 0.0365
@@ -6265,6 +6376,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 0.2850
                 },
+                "CNEvgTr" : {
+                    "Canada" : 0.5000
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.5000
+                },
                 "BdlEvgTr" : {
                     "Default" : 0.5000
                 },
@@ -6273,6 +6390,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 0.4000
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.2250
                 },
                 "CropC3"   : {
                     "Default" : 0.1600
@@ -6618,6 +6738,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 7
                 },
+                "CNEvgTr" : {
+                    "Canada" : 7
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 7
+                },
                 "BdlEvgTr" : {
                     "Default" : 7
                 },
@@ -6626,6 +6752,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 7
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 7
                 },
                 "CropC3"   : {
                     "Default" : 7
@@ -6661,6 +6790,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 3.0
                 },
+                "CNEvgTr" : {
+                    "Canada" : 3.0
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 3.0
+                },
                 "BdlEvgTr" : {
                     "Default" : 3.0
                 },
@@ -6669,6 +6804,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 3.0
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 3.0
                 },
                 "CropC3"   : {
                     "Default" : 3.0
@@ -6704,6 +6842,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 30.8
                 },
+                "CNEvgTr" : {
+                    "Canada" : 10.0
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 10.0
+                },
                 "BdlEvgTr" : {
                     "Default" : 31.0
                 },
@@ -6712,6 +6856,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 30.0
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 50.0
                 },
                 "CropC3"   : {
                     "Default" : 7.0
@@ -6742,40 +6889,61 @@ the value will not be included for all models unless a value is defined for each
         "_": "eta_peat: eta and kappa for peatland indicating fen/bog",
             "eta_peat" : {
                 "NdlEvgTr" : {
-                    "12PFT" : 10.0
+                    "12PFT" : 10.0,
+                    "Canada" : 10.0
                 },
                 "NdlDcdTr" : {
-                    "12PFT" : 30.8
+                    "12PFT" : 30.8,
+                    "Canada" : 30.8
+                },
+                "CNEvgTr" : {
+                    "Canada" : 10.0
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 10.0
                 },
                 "BdlEvgTr" : {
-                    "12PFT" : 31.0
+                    "12PFT" : 31.0,
+                    "Canada" : 31.0
                 },
                 "BdlDCoTr" : {
-                    "12PFT" : 50.0
+                    "12PFT" : 50.0,
+                    "Canada" : 50.0
                 },
                 "BdlDDrTr" : {
-                    "12PFT" : 30.0
+                    "12PFT" : 30.0,
+                    "Canada" : 30.0
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 50.0
                 },
                 "CropC3"   : {
-                    "12PFT" : 7.0
+                    "12PFT" : 7.0,
+                    "Canada" : 7.0
                 },
                 "CropC4"   : {
-                    "12PFT" : 7.0
+                    "12PFT" : 7.0,
+                    "Canada" : 7.0
                 },
                 "GrassC3"  : {
-                    "12PFT" : 3.0
+                    "12PFT" : 3.0,
+                    "Canada" : 3.0
                 },
                 "GrassC4"  : {
-                    "12PFT" : 3.0
+                    "12PFT" : 3.0,
+                    "Canada" : 3.0
                 },
                 "Sedge" : {
-                    "12PFT" : 3.0
+                    "12PFT" : 3.0,
+                    "Canada" : 3.0
                 },
                 "BdlEvgSh" : {
-                    "12PFT" : 10.0
+                    "12PFT" : 10.0,
+                    "Canada" : 10.0
                 },
                 "BdlDCoSh" : {
-                    "12PFT" : 30.8
+                    "12PFT" : 30.8,
+                    "Canada" : 30.8
                 }
             },
 
@@ -6787,6 +6955,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 1.6
                 },
+                "CNEvgTr" : {
+                    "Canada" : 1.6
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 1.6
+                },
                 "BdlEvgTr" : {
                     "Default" : 1.6
                 },
@@ -6795,6 +6969,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 1.6
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 1.6
                 },
                 "CropC3"   : {
                     "Default" : 1.6
@@ -6825,31 +7002,49 @@ the value will not be included for all models unless a value is defined for each
         "_": "kappa_peat: kappa for peatland indicating fen/bog",
             "kappa_peat" : {
                 "NdlEvgTr" : {
-                    "12PFT" : 1.6
+                    "12PFT" : 1.6,
+                    "Canada" : 1.6
                 },
                 "NdlDcdTr" : {
-                    "12PFT" : 1.6
+                    "12PFT" : 1.6,
+                    "Canada" : 1.6
+                },
+                "CNEvgTr" : {
+                    "Canada" : 1.6
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 1.6
                 },
                 "BdlEvgTr" : {
-                    "12PFT" : 1.6
+                    "12PFT" : 1.6,
+                    "Canada" : 1.6
                 },
                 "BdlDCoTr" : {
-                    "12PFT" : 1.6
+                    "12PFT" : 1.6,
+                    "Canada" : 1.6
                 },
                 "BdlDDrTr" : {
-                    "12PFT" : 1.6
+                    "12PFT" : 1.6,
+                    "Canada" : 1.6
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 1.6
                 },
                 "CropC3"   : {
-                    "12PFT" : 1.6
+                    "12PFT" : 1.6,
+                    "Canada" : 1.6
                 },
                 "CropC4"   : {
-                    "12PFT" : 1.6
+                    "12PFT" : 1.6,
+                    "Canada" : 1.6
                 },
                 "GrassC3"  : {
-                    "12PFT" : 1.2
+                    "12PFT" : 1.2,
+                    "Canada" : 1.2
                 },
                 "GrassC4"  : {
-                    "12PFT" : 1.2
+                    "12PFT" : 1.2,
+                    "Canada" : 1.2
                 },
                 "Sedge" : {
                     "12PFT" : 1.2,
@@ -6890,6 +7085,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 0.0
                 },
+                "CNEvgTr" : {
+                    "Canada" : 0.0
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.0
+                },
                 "BdlEvgTr" : {
                     "Default" : 0.0
                 },
@@ -6904,6 +7105,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "CropC4"   : {
                     "Default" : 3.5
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.0
                 },
                 "GrassC3"  : {
                     "Default" : 0.0
@@ -6929,31 +7133,49 @@ the value will not be included for all models unless a value is defined for each
         "_": "as 0 values and then the leaf life span is used to calculate the SLA (in ctemUtilities.f90:calcSLA)",
             "specsla" : {
                 "NdlEvgTr" : {
-                    "Default" : 11.18
+                    "Default" : 11.18,
+                    "Canada" : 0.0
                 },
                 "NdlDcdTr" : {
-                    "Default" : 25.00
+                    "Default" : 25.00,
+                    "Canada" : 0.0
+                },
+                "CNEvgTr" : {
+                    "Canada" : 0.0
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.0
                 },
                 "BdlEvgTr" : {
-                    "Default" : 20.41
+                    "Default" : 20.41,
+                    "Canada" : 0.0
                 },
                 "BdlDCoTr" : {
-                    "Default" : 20.00
+                    "Default" : 20.00,
+                    "Canada" : 0.0
                 },
                 "BdlDDrTr" : {
-                    "Default" : 25.00
+                    "Default" : 25.00,
+                    "Canada" : 0.0
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.0
                 },
                 "CropC3"   : {
-                    "Default" : 18.90
+                    "Default" : 18.90,
+                    "Canada" : 0.0
                 },
                 "CropC4"   : {
-                    "Default" : 18.90
+                    "Default" : 18.90,
+                    "Canada" : 0.0
                 },
                 "GrassC3"  : {
-                    "Default" : 25.00
+                    "Default" : 25.00,
+                    "Canada" : 0.0
                 },
                 "GrassC4"  : {
-                    "Default" : 25.00
+                    "Default" : 25.00,
+                    "Canada" : 0.0
                 },
                 "Sedge" : {
                     "12PFT" : 10.00,
@@ -6977,6 +7199,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 40.0
                 },
+                "CNEvgTr" : {
+                    "Canada" : 40.0
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 40.0
+                },
                 "BdlEvgTr" : {
                     "Default" : 40.0
                 },
@@ -6985,6 +7213,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 50.0
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 50.0
                 },
                 "CropC3"   : {
                     "Default" : 50.0
@@ -7026,6 +7257,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : -1.0
                 },
+                "CNEvgTr" : {
+                    "Canada" : -46.0
+                }, 
+                "INEvgTr" : {
+                    "Canada" : -46.0
+                },
                 "BdlEvgTr" : {
                     "Default" : 9.0
                 },
@@ -7034,6 +7271,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 9.0
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 12.0
                 },
                 "CropC3"   : {
                     "Default" : 9.0
@@ -7075,6 +7315,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 0.20
                 },
+                "CNEvgTr" : {
+                    "Canada" : 0.10
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.05
+                },
                 "BdlEvgTr" : {
                     "Default" : 0.30
                 },
@@ -7083,6 +7329,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 0.15
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.30
                 },
                 "CropC3"   : {
                     "Default" : 0.15
@@ -7124,27 +7373,41 @@ the value will not be included for all models unless a value is defined for each
                 "NdlEvgTr" : {
                     "CanESM_9PFT" : 0.000, 
                     "9PFT" : 0.005,
-                    "12PFT" : 0.005
+                    "12PFT" : 0.005,
+                    "Canada" : 0.005
                 },
                 "NdlDcdTr" : {
                     "CanESM_9PFT" : 0.000, 
                     "9PFT" : 0.005,
-                    "12PFT" : 0.005
+                    "12PFT" : 0.005,
+                    "Canada" : 0.005
+                },
+                "CNEvgTr" : {
+                    "Canada" : 0.005
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.005
                 },
                 "BdlEvgTr" : {
                     "CanESM_9PFT" : 0.000, 
                     "9PFT" : 0.005,
-                    "12PFT" : 0.005
+                    "12PFT" : 0.005,
+                    "Canada" : 0.005
                 },
                 "BdlDCoTr" : {
                     "CanESM_9PFT" : 0.000, 
                     "9PFT" : 0.005,
-                    "12PFT" : 0.005
+                    "12PFT" : 0.005,
+                    "Canada" : 0.005
                 },
                 "BdlDDrTr" : {
                     "CanESM_9PFT" : 0.000, 
                     "9PFT" : 0.005,
-                    "12PFT" : 0.005
+                    "12PFT" : 0.005,
+                    "Canada" : 0.005
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.005
                 },
                 "CropC3"   : {
                     "Default" : 0.00
@@ -7180,6 +7443,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 0.005
                 },
+                "CNEvgTr" : {
+                    "Canada" : 0.005
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.005
+                },
                 "BdlEvgTr" : {
                     "Default" : 0.005
                 },
@@ -7188,6 +7457,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 0.005
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.005
                 },
                 "CropC3"   : {
                     "Default" : 0.00
@@ -7225,6 +7497,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 400.0
                 },
+                "CNEvgTr" : {
+                    "Canada" : 250.0
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 250.0
+                },
                 "BdlEvgTr" : {
                     "Default" : 600.0
                 },
@@ -7233,6 +7511,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 500.0
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 250.0
                 },
                 "CropC3"   : {
                     "Default" : 0.0
@@ -7263,31 +7544,49 @@ the value will not be included for all models unless a value is defined for each
         "_": "maxage_peat: maxage when peatland indicates bog/fen",
             "maxage_peat" : {
                 "NdlEvgTr" : {
-                    "12PFT" : 250.0
+                    "12PFT" : 250.0,
+                    "Canada" : 500.0
                 },
                 "NdlDcdTr" : {
-                    "12PFT" : 400.0
+                    "12PFT" : 400.0,
+                    "Canada" : 800.0
+                },
+                "CNEvgTr" : {
+                    "Canada" : 500.0
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 500.0
                 },
                 "BdlEvgTr" : {
-                    "12PFT" : 600.0
+                    "12PFT" : 600.0,
+                    "Canada" : 600.0
                 },
                 "BdlDCoTr" : {
-                    "12PFT" : 250.0
+                    "12PFT" : 250.0,
+                    "Canada" : 250.0
                 },
                 "BdlDDrTr" : {
-                    "12PFT" : 500.0
+                    "12PFT" : 500.0,
+                    "Canada" : 250.0
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 250.0
                 },
                 "CropC3"   : {
-                    "12PFT" : 0.0
+                    "12PFT" : 0.0,
+                    "Canada" : 0.0
                 },
                 "CropC4"   : {
-                    "12PFT" : 0.0
+                    "12PFT" : 0.0,
+                    "Canada" : 0.0
                 },
                 "GrassC3"  : {
-                    "12PFT" : 0.0
+                    "12PFT" : 0.0,
+                    "Canada" : 0.0
                 },
                 "GrassC4"  : {
-                    "12PFT" : 0.0
+                    "12PFT" : 0.0,
+                    "Canada" : 0.0
                 },
                 "Sedge" : {
                     "12PFT" : 0.0,
@@ -7295,11 +7594,11 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlEvgSh" : {
                     "12PFT" : 250.0,
-                    "Canada" : 250.0
+                    "Canada" : 500.0
                 },
                 "BdlDCoSh" : {
                     "12PFT" : 400.0,
-                    "Canada" : 400.0
+                    "Canada" : 800.0
                 }
             },
 
@@ -7313,6 +7612,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 1.00
                 },
+                "CNEvgTr" : {
+                    "Canada" : 5.00
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 5.00
+                },
                 "BdlEvgTr" : {
                     "Default" : 1.50
                 },
@@ -7321,6 +7626,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 1.00
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 1.00
                 },
                 "CropC3"   : {
                     "Default" : 1.75
@@ -7351,31 +7659,49 @@ the value will not be included for all models unless a value is defined for each
         "_": "lfespany_peat: Leaf life span when peatland indicates bog/fen",
             "lfespany_peat" : {
                 "NdlEvgTr" : {
-                    "12PFT" : 5.00
+                    "12PFT" : 5.00,
+                    "Canada" : 5.00
                 },
                 "NdlDcdTr" : {
-                    "12PFT" : 1.00
+                    "12PFT" : 1.00,
+                    "Canada" : 1.00
+                },
+                "CNEvgTr" : {
+                    "Canada" : 5.00
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 5.00
                 },
                 "BdlEvgTr" : {
-                    "12PFT" : 1.50
+                    "12PFT" : 1.50,
+                    "Canada" : 1.50
                 },
                 "BdlDCoTr" : {
-                    "12PFT" : 1.00
+                    "12PFT" : 1.00,
+                    "Canada" : 1.00
                 },
                 "BdlDDrTr" : {
-                    "12PFT" : 1.00
+                    "12PFT" : 1.00,
+                    "Canada" : 1.00
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 1.00
                 },
                 "CropC3"   : {
-                    "12PFT" : 1.75
+                    "12PFT" : 1.75,
+                    "Canada" : 1.75
                 },
                 "CropC4"   : {
-                    "12PFT" : 1.75
+                    "12PFT" : 1.75,
+                    "Canada" : 1.75
                 },
                 "GrassC3"  : {
-                    "12PFT" : 1.00
+                    "12PFT" : 1.00,
+                    "Canada" : 1.00
                 },
                 "GrassC4"  : {
-                    "12PFT" : 1.00
+                    "12PFT" : 1.00,
+                    "Canada" : 1.00
                 },
                 "Sedge" : {
                     "12PFT" : 1.00,
@@ -7399,6 +7725,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 0.005
                 },
+                "CNEvgTr" : {
+                    "Canada" : 0.0025
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.00125
+                },
                 "BdlEvgTr" : {
                     "Default" : 0.005
                 },
@@ -7407,6 +7739,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 0.025
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.005
                 },
                 "CropC3"   : {
                     "Default" : 0.005
@@ -7443,6 +7778,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 3.0
                 },
+                "CNEvgTr" : {
+                    "Canada" : 3.0
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 3.0
+                },
                 "BdlEvgTr" : {
                     "Default" : 3.0
                 },
@@ -7451,6 +7792,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 3.0
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 3.0
                 },
                 "CropC3"   : {
                     "Default" : 3.0
@@ -7509,17 +7853,13 @@ the value will not be included for all models unless a value is defined for each
         "_": "turbation (in soilC_processes.f90) parameters: -----------------------------------------------------------------------------------------------------------------------------------------",
 
         "_": "cryodiffus: Diffusivity (or simply the rate of the cryoturbation) (m^2/d)",
-        "_": "value from cite Koven2011-796 - 5 cm2/yr.",
-        "_": "1.36986E-6,  FLAG turn off for now JM",
             "cryodiffus" : {
-                "Default" : 0
+                "Default" : 1.26873E-6
             },
 
         "_": "biodiffus: Diffusivity (or simply the rate of the bioturbation) (m^2/d)",
-        "_": "value from cite Koven2011-796 - 1 cm2/yr.",
-        "_": "2.73972E-7,   FLAG turn off for now JM",
             "biodiffus" : {
-                "Default" : 0
+                "Default" : 3.57059E-7
             },
 
         "_": "kterm: Constant used in determination of depth at which cryoturbation ceases",
@@ -7541,7 +7881,7 @@ the value will not be included for all models unless a value is defined for each
             },
 
 
-        "_": "g_0: Scaling factor takes CH4_soills to mg CH4 m^-2 s^-1 (units: \f$mg CH_4 ppmv^{-1} s^{-1} m^{-2} cm{-1}\f$)",
+        "_": "g_0: Scaling factor takes CH4_soils to mg CH4 m^-2 s^-1 (units: \f$mg CH_4 ppmv^{-1} s^{-1} m^{-2} cm{-1}\f$)",
         "_": "586.7 / 86400.",
             "g_0" : {
                 "Default" : 6.79051E-3
@@ -7568,6 +7908,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 86.3
                 },
+                "CNEvgTr" : {
+                    "Canada" : 86.3
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 86.3
+                },
                 "BdlEvgTr" : {
                     "Default" : 80.5
                 },
@@ -7576,6 +7922,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 75.8
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 80.5
                 },
                 "CropC3"   : {
                     "Default" : 20.0
@@ -7613,6 +7962,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 13.2
                 },
+                "CNEvgTr" : {
+                    "Canada" : 13.8
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 13.8
+                },
                 "BdlEvgTr" : {
                     "Default" : 12.7
                 },
@@ -7621,6 +7976,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 9.8
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 10.9
                 },
                 "CropC3"   : {
                     "Default" : 3.0
@@ -7731,6 +8089,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 268.1
                 },
+                "CNEvgTr" : {
+                    "Canada" : 268.1
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 268.1
+                },
                 "BdlEvgTr" : {
                     "Default" : 273.1
                 },
@@ -7739,6 +8103,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 273.1
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 273.1
                 },
                 "CropC3"   : {
                     "Default" : 270.1
@@ -7774,6 +8141,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 307.1
                 },
+                "CNEvgTr" : {
+                    "Canada" : 307.1
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 307.1
+                },
                 "BdlEvgTr" : {
                     "Default" : 318.1
                 },
@@ -7782,6 +8155,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 310.1
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 310.1
                 },
                 "CropC3"   : {
                     "Default" : 315.1
@@ -7801,11 +8177,11 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlEvgSh" : {
                     "12PFT" : 313.1,
-                    "Canada" : 313.1
+                    "Canada" : 307.1
                 },
                 "BdlDCoSh" : {
                     "12PFT" : 313.1,
-                    "Canada" : 313.1
+                    "Canada" : 307.1
                 }
             },
 
@@ -7817,6 +8193,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 0.08
                 },
+                "CNEvgTr" : {
+                    "Canada" : 0.08
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.08
+                },
                 "BdlEvgTr" : {
                     "Default" : 0.08
                 },
@@ -7825,6 +8207,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 0.08
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.08
                 },
                 "CropC3"   : {
                     "Default" : 0.08
@@ -7860,6 +8245,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 0.15
                 },
+                "CNEvgTr" : {
+                    "Canada" : 0.15
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.15
+                },
                 "BdlEvgTr" : {
                     "Default" : 0.15
                 },
@@ -7868,6 +8259,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 0.15
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.15
                 },
                 "CropC3"   : {
                     "Default" : 0.15
@@ -7903,6 +8297,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 9.0
                 },
+                "CNEvgTr" : {
+                    "Canada" : 9.0
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 9.0
+                },
                 "BdlEvgTr" : {
                     "Default" : 12.0
                 },
@@ -7911,6 +8311,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 12.0
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 12.0
                 },
                 "CropC3"   : {
                     "Default" : 12.0
@@ -7946,6 +8349,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 0.01
                 },
+                "CNEvgTr" : {
+                    "Canada" : 0.01
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.01
+                },
                 "BdlEvgTr" : {
                     "Default" : 0.01
                 },
@@ -7954,6 +8363,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 0.01
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.01
                 },
                 "CropC3"   : {
                     "Default" : 0.01
@@ -7989,6 +8401,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 2000
                 },
+                "CNEvgTr" : {
+                    "Canada" : 2000
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 2000
+                },
                 "BdlEvgTr" : {
                     "Default" : 2000
                 },
@@ -7997,6 +8415,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 2000
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 2000
                 },
                 "CropC3"   : {
                     "Default" : 1500
@@ -8036,6 +8457,12 @@ the value will not be included for all models unless a value is defined for each
                     "CanESM_9PFT" : 4,
                     "Default" : 2
                 },
+                "CNEvgTr" : {
+                    "Canada" : 2
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 2
+                },
                 "BdlEvgTr" : {
                     "CanESM_9PFT" : 7,
                     "Default" : 4
@@ -8047,6 +8474,9 @@ the value will not be included for all models unless a value is defined for each
                 "BdlDDrTr" : {
                     "CanESM_9PFT" : 4,
                     "Default" : 2
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 2
                 },
                 "CropC3"   : {
                     "CanESM_9PFT" : 4,
@@ -8087,6 +8517,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 0.0
                 },
+                "CNEvgTr" : {
+                    "Canada" : 0.0
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.0
+                },
                 "BdlEvgTr" : {
                     "Default" : 0.0
                 },
@@ -8095,6 +8531,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 0.0
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.0
                 },
                 "CropC3"   : {
                     "Default" : 0.1
@@ -8131,6 +8570,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 47.0e-06
                 },
+                "CNEvgTr" : {
+                    "Canada" : 24.5e-06
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 42.0e-06
+                },
                 "BdlEvgTr" : {
                     "CanESM_9PFT" : 40.0e-06,
                     "Default" : 35.0e-06
@@ -8140,6 +8585,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 40.0e-06
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 57.0e-06
                 },
                 "CropC3"   : {
                     "Default" : 55.0e-06
@@ -8170,31 +8618,49 @@ the value will not be included for all models unless a value is defined for each
         "_": "vmax_peat_redu: max. photosynthetic rate reduction when in a peatland (fraction)",
             "vmax_peat_redu" : {
                 "NdlEvgTr" : {
-                    "12PFT" : 1.0
+                    "12PFT" : 1.0,
+                    "Canada" : 1.0
                 },
                 "NdlDcdTr" : {
-                    "12PFT" : 1.0
+                    "12PFT" : 1.0,
+                    "Canada" : 1.0
+                },
+                "CNEvgTr" : {
+                    "Canada" : 1.0
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 1.0
                 },
                 "BdlEvgTr" : {
-                    "12PFT" : 1.0
+                    "12PFT" : 1.0,
+                    "Canada" : 1.0
                 },
                 "BdlDCoTr" : {
-                    "12PFT" : 1.0
+                    "12PFT" : 1.0,
+                    "Canada" : 1.0
                 },
                 "BdlDDrTr" : {
-                    "12PFT" : 1.0
+                    "12PFT" : 1.0,
+                    "Canada" : 1.0
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 1.0
                 },
                 "CropC3"   : {
-                    "12PFT" : 1.0
+                    "12PFT" : 1.0,
+                    "Canada" : 1.0
                 },
                 "CropC4"   : {
-                    "12PFT" : 1.0
+                    "12PFT" : 1.0,
+                    "Canada" : 1.0
                 },
                 "GrassC3"  : {
-                    "12PFT" : 1.0
+                    "12PFT" : 1.0,
+                    "Canada" : 1.0
                 },
                 "GrassC4"  : {
-                    "12PFT" : 1.0
+                    "12PFT" : 1.0,
+                    "Canada" : 1.0
                 },
                 "Sedge" : {
                     "12PFT" : 1.0,
@@ -8236,6 +8702,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 0.65
                 },
+                "CNEvgTr" : {
+                    "Canada" : 0.65
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.65
+                },
                 "BdlEvgTr" : {
                     "Default" : 0.65
                 },
@@ -8244,6 +8716,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 0.65
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.65
                 },
                 "CropC3"   : {
                     "Default" : 0.65
@@ -8280,14 +8755,24 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 0.021
                 },
+                "CNEvgTr" : {
+                    "Canada" : 0.015
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.015
+                },
                 "BdlEvgTr" : {
                     "Default" : 0.025
                 },
                 "BdlDCoTr" : {
+                    "Canada" : 0.015,
                     "Default" : 0.013
                 },
                 "BdlDDrTr" : {
                     "Default" : 0.015
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.015
                 },
                 "CropC3"   : {
                     "Default" : 0.015
@@ -8307,11 +8792,11 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlEvgSh" : {
                     "12PFT" : 0.015,
-                    "Canada" : 0.015
+                    "Canada" : 0.025
                 },
                 "BdlDCoSh" : {
                     "12PFT" : 0.015,
-                    "Canada" : 0.015
+                    "Canada" : 0.020
                 }
             },      
 
@@ -8323,6 +8808,12 @@ the value will not be included for all models unless a value is defined for each
                 "NdlDcdTr" : {
                     "Default" : 0.01
                 },
+                "CNEvgTr" : {
+                    "Canada" : 0.01
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.01
+                },
                 "BdlEvgTr" : {
                     "Default" : 0.17
                 },
@@ -8331,6 +8822,9 @@ the value will not be included for all models unless a value is defined for each
                 },
                 "BdlDDrTr" : {
                     "Default" : 0.17
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.17
                 },
                 "CropC3"   : {
                     "Default" : -0.30
