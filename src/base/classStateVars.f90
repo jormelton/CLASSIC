@@ -1201,6 +1201,7 @@ contains
     class_rot%WSNOROW = 0.
     class_rot%TPNDROW = 0.
     class_rot%ZPNDROW = 0.
+    class_rot%BCSNROW = 0.
 
     class_rot%ILMOROW = 0.
     class_rot%UEROW = 0.
@@ -1219,6 +1220,7 @@ contains
 
     ! Initialize to 0 for the start of a run.
     class_rot%actLyrThisYrROT = 0.
+    class_rot%REFROT = 0.
 
   end subroutine initRowVarsPhysics
   !! @}

@@ -44,7 +44,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                                ipeatland, ancsmoss, angsmoss, ancmoss, angmoss, &
                                rmlcsmoss, rmlgsmoss, rmlcmoss, rmlgmoss, Cmossmas, dmoss, &
                                iday, pdd, REDCOEFF_VCMAX, GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_GA, &
-                               PSISAT, BI, DSL, DSLC, RB)  
+                               PSISAT, BI, DSL, DSLC, RB, DLON, DLAT)  
 
   !
   !     * SEP 16/20 - G.Meyer.    Pass additional variables to energyBudgetPrep, 
@@ -486,6 +486,8 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
   real, intent(in) :: DAYL(ILG)              !< DAYLENGTH FOR THAT LOCATION
 
   integer, intent(in) :: L2MAX, NOL2PFTS(IC)
+  real, intent(in) :: DLON(ILG)        !< Grid longitude [degrees]
+  real, intent(in) :: DLAT(ILG)       !< Grid latitude [degrees]
   !
   real, intent(inout) :: RB(ILG) !< Leaf boundary resistance of vegetation \f$[s m^{-1}]\f$
   !     * INTERNAL WORK ARRAYS FOR THIS ROUTINE.
@@ -1160,7 +1162,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                             DCFLXM, CFLUXM, WZERO, TRTOPG, AC, BC, &
                             LZZ0, LZZ0T, FM, FH, ITER, NITER, JEVAP, KF, &
                             ipeatland, co2conc, pressg, Cmossmas, dmoss, &
-                            angsmoss, rmlgsmoss, iday, DAYL, pdd, RSOIL)
+                            angsmoss, rmlgsmoss, iday, DAYL, pdd, RSOIL, DLON, DLAT)
     !
     call snowTempUpdate(GSNOWG, TSNOGS, WSNOGS, RHOSGS, QMELTG, & ! Formerly TSPOST
                         GZROGS, TSNBOT, HTCS, HMFN, &
@@ -1518,7 +1520,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                             DCFLXM, CFLUXM, WZERO, TRTOPG, AC, BC, &
                             LZZ0, LZZ0T, FM, FH, ITER, NITER, JEVAP, KF, &
                             ipeatland, co2conc, pressg, Cmossmas, dmoss, &
-                            angmoss, rmlgmoss, iday, DAYL, pdd, RSOIL)
+                            angmoss, rmlgmoss, iday, DAYL, pdd, RSOIL, DLON, DLAT)
     !
     call soilHeatFluxCleanup(TBARG, G12G, G23G, TPONDG, GZEROG, QFREZG, GCONST, & ! Formerly TNPOST
                              GCOEFF, TBAR, TCTOPG, TCBOTG, HCPG, ZPOND, TSURX, &

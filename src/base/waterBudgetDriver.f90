@@ -346,7 +346,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   integer, intent(in) :: IGDR  (ILG)   !< Index of soil layer in which bedrock is encountered
   !
   real, intent(in) :: DLON(ILG)        !< Grid longitude [degrees]
-  real, intent(in) :: DLAT(IG)         !< Grid latitude [degrees]
+  real, intent(in) :: DLAT(ILG)         !< Grid latitude [degrees]
   !
   !     * INTERNAL WORK ARRAYS USED THROUGHOUT waterBudgetDriver.
   !
@@ -1102,6 +1102,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   end do ! loop 700
   !
   if (IPTBAD /= 0) then
+    write(6,*) 'Longitude,Latitude:', DLON(iptbad), DLAT(iptbad)
     write(6,6600) IPTBAD,JL,TBAR(IPTBAD,1)
 6600 format('0AT (I,J) = (',I3,',',I3,'),TBAR(1) = ',F10.5)
     call errorHandler('waterBudgetDriver2', - 1)

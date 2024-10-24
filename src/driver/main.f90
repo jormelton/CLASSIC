@@ -161,7 +161,6 @@ contains
     FAREROT          => class_rot%FAREROT,              & !< real, dimension(:,:) : 
     TCANROT          => class_rot%TCANROT,              & !< real, dimension(:,:) : Vegetation canopy temperature [K]
     TAROW            => class_rot%TAROW,                & !< real, dimension(:) : Air temperature at reference height [K] 
-    BCSNROW          => class_rot%BCSNROW,              & !< real, dimension(:) : Black carbon mixing ratio [kg m-3] 
 
     ! GAT:
     ILMOS             => class_gat%ILMOS,               & !< integer, dimension(:) : Index of gridcell corresponding to current element of gathered vector of land surface variables [ ] 
@@ -220,12 +219,10 @@ contains
                               !! real wetland fractions. Otherwise the negative is used as a switch so the dynamic
                               !! wetland extent is used instead of the prescribed.
 
-
     !> Reset variables in preparation for the run
     call initRowVarsBioGeoChem(vrot, nlat, nmos, ignd)
     call initRowVarsPhysics(class_rot, nmos, nlat, ignd, nbs)
     call resetAccVars(class_rot, nlat, nmos, ignd, nbs)
-    BCSNROW(:)=0.0
    
     !> Read in the model initial state. 
     call read_initialstate(lonIndex, latIndex, class_gat, class_rot, vrot, vgat, tracer)
@@ -234,7 +231,6 @@ contains
     !! parameters. If black carbon deposition is desired, read in the BC deposition flux
     if (isnoalb == 1) then
       call getInput(vrot, tracer, 'FourBandAlbedo')
-      if (blackCdepon) call getInput(vrot, tracer, 'BlackCarbon',longitude,latitude)
     end if
     
     if (ctem_on) then
@@ -244,6 +240,7 @@ contains
       if (useTracer > 0) call getInput(vrot, tracer, 'tracerCO2', longitude, latitude) ! tracer atmospheric values
       if (.not. projectedGrid) then
         ! regular lon/lat grid
+        if (isnoalb == 1 .and. blackCdepon) call getInput(vrot, tracer, 'BlackCarbon',longitude,latitude)
         if (dofire) call getInput(vrot, tracer, 'POPD', longitude, latitude) ! Population density
         if (dofire) call getInput(vrot, tracer, 'LGHT', longitude, latitude) ! Cloud-to-ground lightning frequency
         if (doMethane .and. transientOBSWETF .or. fixedYearOBSWETF /= - 9999) call getInput(vrot, tracer, 'OBSWETF', longitude, latitude) ! Observed wetland distribution
@@ -254,6 +251,7 @@ contains
         end if
       else
         ! Projected grids use the lon and lat indexes, not the actual coordinates
+        if (isnoalb == 1 .and. blackCdepon) call getInput(vrot, tracer, 'BlackCarbon',longitude,latitude,projLonInd = lonIndex,projLatInd = latIndex) !BC deposition flux
         if (dofire) call getInput(vrot, tracer, 'POPD', longitude, latitude, projLonInd = lonIndex, projLatInd = latIndex) ! Population density
         if (dofire) call getInput(vrot, tracer, 'LGHT', longitude, latitude, projLonInd = lonIndex, projLatInd = latIndex) ! Cloud-to-ground lightning frequency
         if (doMethane .and. transientOBSWETF .or. fixedYearOBSWETF /= - 9999) &
@@ -343,6 +341,9 @@ contains
           call updateInput(vrot, vgat, tracer, class_rot, 'OBSWETF', runyr, imonth = imonth, iday = iday, dom = DOM)
         end if
   
+        ! Update the black carbon deposition flux if we are using it.
+        if (isnoalb == 1 .and. blackCdepon) call updateInput(vrot, vgat, tracer, class_rot, 'BlackCarbon',runyr,imonth = imonth,iday = iday,dom = DOM)
+
         ! Check if this is the first day of the year
         if (iday == 1) then
 

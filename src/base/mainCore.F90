@@ -1170,7 +1170,7 @@ contains
                             rmlcsmoss, rmlgsmoss, rmlcmoss, rmlgmoss, &
                             Cmossmasgat, dmossgat, iday, pddgat, redcoeff_vcmaxgat, &
                             GLEAFMASGAT, NGLEAFMASGAT, Ncycle_on, vcmax0gat, PSISGAT, BIGAT, &
-                            DSL, DSLC, RB)
+                            DSL, DSLC, RB, DLONGAT, DLATGAT)
 
     !-----------------------------------------------------------------------
     !          * WATER BUDGET CALCULATIONS.
