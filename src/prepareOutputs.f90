@@ -2697,7 +2697,7 @@ contains
 
         !> Do the bare ground also:
         do k = 1,ignd
-          betadrgt_l(i,k) = betadrgt_l(i,k) + betadrgtrow(i,m,k) * FAREROT(i,m)
+          !betadrgt_l(i,k) = betadrgt_l(i,k) + betadrgtrow(i,m,k) * FAREROT(i,m)
           betadrgt_g(i) = betadrgt_g(i) + betadrgtrow(i,m,k) * FAREROT(i,m) * DLZWROT(i,m,k)
           litrmass_t(i,m,k) = litrmass_t(i,m,k) + litrmassrow(i,m,iccp1,k)*barefrac
           soilcmas_t(i,m,k) = soilcmas_t(i,m,k) + soilcmasrow(i,m,iccp1,k)*barefrac
