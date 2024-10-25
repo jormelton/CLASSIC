@@ -12,7 +12,7 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
                                ZOSCLH, ZOSCLM, ZRSLFH, ZRSLFM, ZOH, ZOM, FCOR, &
                                GCONST, GCOEFF, TSTART, PCPR, TRSNOWG, FSSB, ALSNO, &
                                THLIQ, THLMIN, DELZW, RHOSNO, ZSNOW, ZPOND, &
-                               IWATER, IEVAP, ITERCT, ISAND, &
+                               IWATER, IEVAP, ITERCT, ISAND, DLON, DLAT, &
                                ISLFD, ITG, ILG, IG, IL1, IL2, JL, NBS, snoAlbedoParam, &
                                TSTEP, TVIRTS, EVBETA, Q0SAT, RESID, &
                                DCFLXM, CFLUXM, WZERO, TRTOP, A, B, &
@@ -214,6 +214,8 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   integer, intent(inout) :: ITERCT(ILG,6,50) !< Counter of number of iterations required to
   !< solve energy balance for four subareas
   integer, intent(in) :: ISAND(ILG,IG)    !< Sand content flag
+  real, intent(in)    :: DLON(ILG)        !< Grid longitude [degrees]
+  real, intent(in)    :: DLAT(ILG)        !< Grid latitude [degrees]
 
   character(8), intent(in) :: mossPresent(ilg)   !< Type of moss present (else 'None')
   integer, intent(in) :: iday
@@ -809,6 +811,7 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   end do ! loop 200
   !
   if (IBAD /= 0) then
+      write(6,*) 'Longitude,Latitude:', DLON(ibad), DLAT(ibad)
     write(6,6275) IBAD,JL,TZERO(IBAD),NITER(IBAD),ISNOW
 6275 format('0BAD ITERATION TEMPERATURE',3X,2I3,F16.2,2I4)
     write(6,6280) QSWNET(IBAD),QLWIN(IBAD),QSENS(IBAD), &

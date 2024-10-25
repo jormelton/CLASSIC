@@ -40,13 +40,13 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                                TCSNOW, GSNOW, &
                                ITC, ITCG, ITG, ILG, IL1, IL2, JL, N, IC, &
                                IG, IZREF, ISLFD, NLANDCS, NLANDGS, NLANDC, NLANDG, NLANDI, &
-                               NBS, snoAlbedoParam, DAYL, DAYL_MAX, &
+                               NBS, snoAlbedoParam, DAYL, DAYL_MAX, DLON, DLAT, &
                                peatlandType, mossPresent, ancsmoss, angsmoss, ancmoss, angmoss, &
                                rmlcsmoss, rmlgsmoss, rmlcmoss, rmlgmoss, Cmossmas, dmoss, &
                                iday, pdd, REDCOEFF_VCMAX, &
                                redcoeff_vcmaxMoss, Nmossmas, &
                                GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_GA, &
-                               PSISAT, BI, DSL, DSLC, RB)  
+                               PSISAT, BI, DSL, DSLC, RB)
 
   !
   !     * SEP 16/20 - G.Meyer.    Pass additional variables to energyBudgetPrep, 
@@ -486,6 +486,8 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
   logical, intent(in) :: ctem_on             !< TRUE GIVES COUPLING TO CTEM
   real, intent(in) :: DAYL_MAX(ILG)          !< MAXIMUM DAYLENGTH FOR THAT LOCATION
   real, intent(in) :: DAYL(ILG)              !< DAYLENGTH FOR THAT LOCATION
+  real, intent(in) :: DLON(ILG)              !< Grid longitude [degrees]
+  real, intent(in) :: DLAT(ILG)              !< Grid latitude [degrees]
 
   integer, intent(in) :: L2MAX, NOL2PFTS(IC)
   !
@@ -1160,7 +1162,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                             GCONSTS, GCOEFFS, TSFSAV(1, 2), PCPR, &
                             TRSNOWG, FSSB, ALSNO, &
                             THLIQG, THLMIN, DELZW, RHOSGS, ZSNOW, ZPOND, &
-                            IWATER, IEVAP, ITERCT, ISAND, &
+                            IWATER, IEVAP, ITERCT, ISAND, DLON, DLAT, &
                             ISLFD, ITG, ILG, IG, IL1, IL2, JL, NBS, snoAlbedoParam, &
                             TSTEP, TVIRTS, EVBETA, Q0SAT, RESID, &
                             DCFLXM, CFLUXM, WZERO, TRTOPG, AC, BC, &
@@ -1520,7 +1522,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                             GCONST, GCOEFF, TSFSAV(1, 4), PCPR, &
                             TRSNOWG, FSSB, ALSNO, &
                             THLIQG, THLMIN, DELZW, ZERO, ZERO, ZPOND, &
-                            IWATER, IEVAP, ITERCT, ISAND, &
+                            IWATER, IEVAP, ITERCT, ISAND, DLON, DLAT, &
                             ISLFD, ITG, ILG, IG, IL1, IL2, JL, NBS, snoAlbedoParam, &
                             TSTEP, TVIRTS, EVBETA, Q0SAT, RESID, &
                             DCFLXM, CFLUXM, WZERO, TRTOPG, AC, BC, &

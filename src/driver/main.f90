@@ -168,7 +168,6 @@ contains
     FAREROT          => class_rot%FAREROT,              & !< real, dimension(:,:) : 
     TCANROT          => class_rot%TCANROT,              & !< real, dimension(:,:) : Vegetation canopy temperature [K]
     TAROW            => class_rot%TAROW,                & !< real, dimension(:) : Air temperature at reference height [K] 
-    BCSNROW          => class_rot%BCSNROW,              & !< real, dimension(:) : Black carbon mixing ratio [kg m-3] 
 
     ! GAT:
     ILMOS             => class_gat%ILMOS,               & !< integer, dimension(:) : Index of gridcell corresponding to current element of gathered vector of land surface variables [ ] 
@@ -230,12 +229,10 @@ contains
                               !! real wetland fractions. Otherwise the negative is used as a switch so the dynamic
                               !! wetland extent is used instead of the prescribed.
 
-
     !> Reset variables in preparation for the run
     call initRowVarsBioGeoChem(vrot, nlat, nmos, ignd)
     call initRowVarsPhysics(class_rot, nmos, nlat, ignd, nbs)
     call resetAccVars(class_rot, nlat, nmos, ignd, nbs)
-    BCSNROW(:)=0.0
    
     !> Read in the model initial state. 
     call read_initialstate(lonIndex, latIndex, class_gat, class_rot, vrot, vgat, tracer)

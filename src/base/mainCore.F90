@@ -1296,7 +1296,7 @@ contains
                             ANCSVEGGAT, ANCGVEGGAT, RMLCSVEGGAT, RMLCGVEGGAT, &
                             TCSNOW, GSNOW, ITC, ITCG, ITG, ILG, 1, NML, JLAT, N, ICAN, &
                             IGND, IZREF, ISLFD, NLANDCS, NLANDGS, NLANDC, NLANDG, NLANDI, &
-                            NBS, snoAlbedoParam, daylgat, dayl_maxgat, &
+                            NBS, snoAlbedoParam, daylgat, dayl_maxgat, DLONGAT, DLATGAT, &
                             peatlandTypegat, mossPresentgat, ancsmoss, angsmoss, ancmoss, angmoss, &
                             rmlcsmoss, rmlgsmoss, rmlcmoss, rmlgmoss, &
                             Cmossmasgat, dmossgat, iday, pddgat, redcoeff_vcmaxgat, &
