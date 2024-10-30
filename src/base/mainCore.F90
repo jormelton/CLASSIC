@@ -45,7 +45,7 @@ contains
   !!     through use statements for modules:
 
   subroutine main_core_driver(class_gat, class_rot, vrot, vgat, ctem_tile, tracer, &
-                              nltest, NML, runyr, NDAY, ncount, IDAY, lastDOY, leapnow, N, IMONTH)
+                              nltest, NML, NDAY, ncount, IDAY, lastDOY, leapnow, N, IMONTH)
 
     use classicParams,      only : nlat, nmos, ilg, ican, ignd, icc, l2max, NBS, nol2pfts, c_switch
     use ctemStateVars,      only : veg_rot, veg_gat, ctem_tile_level, tracersType, resetMosaicAccum
@@ -65,7 +65,6 @@ contains
 
     ! Arguments
     integer, intent(in) :: nltest  !< Number of grid cells being modelled for this run
-    integer, intent(in) :: runyr   !< Year of the model run (counts up starting with readMetStartYear continously, even if metLoop > 1)
     integer, intent(in) :: IMONTH  !< Month of the year simulation is in.
     integer, intent(in) :: NDAY    !< Number of short (physics) timesteps in one day. e.g., if physics timestep is 15 min this is 48.
     integer, intent(in) :: NCOUNT  !< Counter for daily averaging
@@ -991,7 +990,7 @@ contains
 
     if (timberHarvest .or. dynamicTilingOn .or. prescribedFire) then
       call tiledDisturbancePrep(ctem_on, lnduseon, PFTCompetition, timberHarvest, prescribedFire, &
-                            dynamicTilingOn, runyr, iday, controlVector, DynTilInitializeFlag, timharvrow, & 
+                            dynamicTilingOn, iday, controlVector, DynTilInitializeFlag, timharvrow, & 
                             timharvarearow, timharvareagat, prsfirerow, prsfirearearow, prsfireareagat, &
                             ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                             GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &

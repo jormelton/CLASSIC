@@ -345,6 +345,7 @@ contains
       !> Update the meteorological forcing data for current time step
       !
       call updateMet(metTimeIndex, lastDOY, iyear, iday, ihour, imin, metDone, class_rot)
+      if (.not. run_model) exit mainModelLoop ! Abandon the grid cell if there was a problem in updateMet.
 
       ! Check if we are on the first timestep of the day
       if (ihour == 0 .and. imin == 0) then
@@ -443,7 +444,7 @@ contains
       !> The call to main_core_driver is the same in both CLASSIC and CanAM.
       !> Changes to it and all common routines must be applicable to both models.
       call main_core_driver(class_gat, class_rot, vrot, vgat, ctem_tile, tracer, &
-                            nltest, NML, runyr, NDAY, ncount, IDAY, lastDOY, leapnow, N, IMONTH)
+                            nltest, NML, NDAY, ncount, IDAY, lastDOY, leapnow, N, IMONTH)
 
       if (ncount == nday) then
 

@@ -298,7 +298,7 @@ contains
   !! @{
   !> Subroutine that prepares information for the tiled disturbance subroutines 
   subroutine tiledDisturbancePrep(ctem_on, lnduseon, PFTCompetition, timberHarvest, prescribedFire, &
-                            dynamicTilingOn, runyr, iday, controlVector, DynTilInitializeFlag, timharvrow, & 
+                            dynamicTilingOn, iday, controlVector, DynTilInitializeFlag, timharvrow, & 
                             timharvarearow, timharvareagat, prsfirerow, prsfirearearow, prsfireareagat, &
                             ALBSROT, ALICROT, ALVCROT, CLAYROT, CMASROT, Cmossmasrow, DRNROT, FAREROT, FCANROT, &
                             GROROT, LNZ0ROT, ORGMROT, PAMNROT, PAMXROT, RCANROT, RHOSROT, ROOTROT, SANDROT, SCANROT, &
@@ -335,7 +335,6 @@ contains
     logical, intent(in) :: timberHarvest
     logical, intent(in) :: dynamicTilingOn
     logical, intent(in) :: prescribedFire
-    integer, intent(in) :: runyr         !< Year of the model run (counts up starting with readMetStartYear continously, even if metLoop > 1)
     integer, intent(in) :: IDAY       !< Julian day of the year (computed in updateMet, which is not done for CanESM, so must be passed in).
     integer, intent(in) :: NDAY          !< Number of short (physics) timesteps in one day. e.g., if physics timestep is 15 min this is 48.
     integer, intent(in) :: NCOUNT        !< Counter for daily averaging

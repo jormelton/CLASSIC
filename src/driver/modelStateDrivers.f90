@@ -941,7 +941,8 @@ contains
     THLQROT = ncGet3DVar(initid, 'THLQ', start = [lonIndex,latIndex,1,1], count = [1,1,ignd,nmos], format = [nlat,nmos,ignd])
     THICROT = ncGet3DVar(initid, 'THIC', start = [lonIndex,latIndex,1,1], count = [1,1,ignd,nmos], format = [nlat,nmos,ignd])
     ipeatland = ncGet2DVar(initid, 'ipeatland', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
-    imoss = ncGet2DVar(initid, 'imoss', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos]) 
+    !imoss = ncGet2DVar(initid, 'imoss', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos]) 
+    imoss=0 ! FLAG: Revert to the above line when imoss is available in the init file.
     DELZ = ncGet1DVar(initid, 'DELZ', start = [1], count = [ignd])
 
     ! From DELZ we can find ZBOT as:
@@ -2975,6 +2976,11 @@ contains
     FSSROW(I)   = metFss(metTimeIndex)
     if (allocated(metfracFsf)) then 
       fracFSFROW(I)  = max(0., metfracFsf(metTimeIndex))  ! FLAG lbw - what about we check for neg and then kill run if so?
+      if (fracFSFROW(I) > 1.) then
+        ! Note that missing values are typically set to 1E20.
+        print *, 'fracFSFROW is: ',fracFSFROW(I)
+        call abandonCell(class_rot, 'updateMet says: Check your met file')
+      end if
     else
       fracFSFROW(I) = -9999. ! Flag used to denote no real value. 
     end if 

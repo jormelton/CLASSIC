@@ -459,7 +459,8 @@ contains
 
     ! Set defaults (i.e. for CanESM). Overridden when set via job options file.
     lnduseon = .true.
-    snoAlbedoParam = '4-band' ! FLAG: CanESM doesn't use a metFilefracFsf file, see sanity check below.
+    snoAlbedoParam = '4-band' 
+    metFilefracFsf = 'blank' ! FLAG: CanESM doesn't use a metFilefracFsf file, see sanity check below.
     blackCdepon = .true.
     KsatScalaron = .true.
 

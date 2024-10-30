@@ -1105,7 +1105,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
       !     1            HCPW*DELZW(I,J)/DELT
       !              THLIQ(I,J)=THFC(I,J)
       !          END IF
-      if (TBAR(I,1) < 173.16 .or. TBAR(I,1) > 373.16) then
+      if ( (J == 1) .and. (TBAR(I,1) < 173.16 .or. TBAR(I,1) > 373.16) ) then
         write(6,*) 'Longitude,Latitude:', DLON(I), DLAT(I)
         write(6,6600) I,JL,TBAR(I,1)
         6600 format('0AT (I,J) = (',I3,',',I3,'),TBAR(1) = ',F10.5)
