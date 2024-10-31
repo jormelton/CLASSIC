@@ -156,7 +156,7 @@ subroutine energyWaterBalanceCheck (ISTEP, CTVSTP, CTSSTP, CT1STP, CT2STP, CT3ST
   real, intent(in) :: FG    (ILG)      !< Fractional coverage of bare ground on modelled area [ ]
   !
   real, intent(in) :: DLON(ILG)        !< Grid longitude [degrees]
-  real, intent(in) :: DLAT(IG)       !< Grid latitude [degrees]
+  real, intent(in) :: DLAT(ILG)       !< Grid latitude [degrees]
   !
   ! =================================================================
   !
