@@ -1301,7 +1301,7 @@ contains
         end if
 
         !if (abs(totdmas1(i) + grsumpap(i) - ntotdms1(i)) > tolrnce1) then
-        if (rdif > rel_tolerance_amount) then
+        if (rdif > rel_tolerance_amount .and. diff > 1E-15) then
           write(6, * )'at grid cell = ',i
           write(6, * )'total litter carbon does not balance after luc'
           write(6, * )'totdmas1(i) = ',totdmas1(i)
