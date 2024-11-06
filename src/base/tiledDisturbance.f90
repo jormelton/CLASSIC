@@ -113,9 +113,11 @@ contains
 
     integer :: i, j, k, m
 
-    real, dimension(ilg) :: barefrac = 1. !< initialized to 1.0
+    real, dimension(ilg) :: barefrac
     real :: abvpooltots        !< temp pool used for aboveground biomass, \f$kg c/m^2\f$.
     real :: Nabvpooltots       !< temp pool used for aboveground N mass, (\f$g N/m^2\f$).
+
+    barefrac = 1.
 
     if (any(timharvareagat > 0.0)) then
         call initialMassBalance(fcancmx, gleafmas, bleafmas, stemmass, rootmass, &
@@ -322,7 +324,6 @@ contains
                             useTracer, Ncycle_on, DELZ, THPROT, HCPSROT, tileAgerow, tileAgegat, NDAY, NCOUNT,veghghtrow)
     
     use, intrinsic :: iso_fortran_env, only: r8=>real64
-    use modelStateDrivers, only : updateInput
     use dynamicTiling, only : moveSplitCopyTiles, cleanTiles, indexSort
     use classicParams, only : DELT, crop, dynTilingMaxDisturb
 
@@ -1415,8 +1416,8 @@ contains
 
     real, intent(in), dimension(nlat,nmos,icc) :: fcancmxrow
 
-    real, dimension(nlat,nmos,icc) :: biomass = 0.0
-    real, dimension(nlat,nmos,icc) :: bterm_veg_pp = 0.0
+    real, dimension(nlat,nmos,icc) :: biomass
+    real, dimension(nlat,nmos,icc) :: bterm_veg_pp
     
     real, intent(out), dimension(nlat,nmos) :: bterm_veg
 
@@ -1424,6 +1425,8 @@ contains
 
     !> 1. Total biomass term
 
+    biomass = 0.0
+    bterm_veg_pp = 0.0
     bterm_veg = 0.0
 
     do i=1,nlat 
