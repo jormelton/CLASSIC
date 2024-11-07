@@ -346,7 +346,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   integer, intent(in) :: IGDR  (ILG)   !< Index of soil layer in which bedrock is encountered
   !
   real, intent(in) :: DLON(ILG)        !< Grid longitude [degrees]
-  real, intent(in) :: DLAT(IG)         !< Grid latitude [degrees]
+  real, intent(in) :: DLAT(ILG)         !< Grid latitude [degrees]
   !
   !     * INTERNAL WORK ARRAYS USED THROUGHOUT waterBudgetDriver.
   !

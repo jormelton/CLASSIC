@@ -135,7 +135,7 @@ subroutine checkWaterBudget (ISFC, PCPR, EVAP, RUNOFF, WLOST, RAICAN, SNOCAN, & 
   integer, intent(in) :: ISAND (ILG,IG)
   !
   real, intent(in) :: DLON(ILG)        !< Grid longitude [degrees]
-  real, intent(in) :: DLAT(IG)       !< Grid latitude [degrees]
+  real, intent(in) :: DLAT(ILG)       !< Grid latitude [degrees]
   !
   !      ACCLMT=3.0*DELT/3.1536E7
   ACCLMT = 1.0E-3

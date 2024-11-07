@@ -1020,6 +1020,9 @@ contains
     class_rot%THLQACC_M = 0.
     class_rot%THICACC_M = 0.
 
+    class_rot%BCSNROW = 0.
+    class_rot%REFROT = 0.
+
   end subroutine resetAccVars
   !! @}
   !==================================================
