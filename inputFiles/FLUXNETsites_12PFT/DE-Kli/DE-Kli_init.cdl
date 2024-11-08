@@ -804,13 +804,15 @@ soilcmas =
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
-// Non-structural green leaf mass (icc)
-gleafmas_ns = 
-0.0, 0.0, 0.0, 0.0, 0.0, 6.617048183644876e-05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+// Soil nitrogen mass (iccp2)
+soilnmas = 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
-// Structural green leaf mass (icc)
-gleafmas_s = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0005955343365280388, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+// soil pH
+soilpH = 5.75 ;
+
+// number of months in a year with surplus water i.e. precipitation more than potential evaporation(running averages in an e-folding sense)
+srplsmon = -99.0 ;
 
 // Non-structural stem mass (icc)
 stemmass_ns = 
