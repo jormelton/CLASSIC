@@ -6,8 +6,8 @@ lat: 63.1534
 soilcolour: 18
 start: 2017
 end: 2018
-ZRFH: 20
-ZRFM: 20
+ZRFH: 30
+ZRFM: 30
 PFTs: "0.22 NdlEvgTr, 0.15 Sedge, 0.34 BdlEvgSh, 0.12 BdlDCoSh" # use same naming convention as in run_parameters.txt/model code.
 leap: ".true." #.true. if the meteorology contains leap years
 peatland: "false"
@@ -16,6 +16,8 @@ doi: "10.17190/AMF/1767830"
 notes: "
 
 Boreal forest-peatland landscape with discontinuous permafrost, 19 km southeast of Wrigley, NT, Canada
+
+Note: Original values ZRFH = 20 m and ZRFM = 20 m. They were raised to 30 m to account for CLASSIC growing a vegetation canopy that was taller than the measurement heights.
 
 General:
 

@@ -146,6 +146,7 @@ contains
     dynamicTilingOn   => c_switch%dynamicTilingOn,      & !< logical:
     timberHarvest     => c_switch%timberHarvest,        & !< logical:
     prescribedFire    => c_switch%prescribedFire,       & !< logical:
+    prescribedFireTimestep => c_switch%prescribedFireTimestep, & !< character(10): Sets whether you have an annual or monthly time step in the prescribed fire file
     tracertimeAdjust  => c_switch%tracertimeAdjust,     & !< integer: Number of years to adjust the year sought in the tracerCO2file
 
     ! ROW:
@@ -366,6 +367,19 @@ contains
         if (snoAlbedoParam == '4-band' .and. blackCdepon) & 
           call updateInput(vrot, vgat, tracer, class_rot, 'BlackCarbon',runyr,imonth = imonth,iday = iday,dom = DOM)
 
+        ! Update the prescribed fire if prescribed fire and ctem are on 
+        if (prescribedFire .and. ctem_on) then
+          if (prescribedFireTimestep == 'Annual' .and. iday == 1) then
+            call updateInput(vrot, vgat, tracer, class_rot, 'PrescribedFire',fireYr,imonth = imonth,iday = iday,dom = DOM)
+          else if (prescribedFireTimestep == 'Monthly' .and. dynamicTilingOn) then
+            stop  ('Prescribed fire forcings at a monthly time step are not set up with dynamic tiling. Use annual forcings or turn dynamic tiling off.')
+          else if (prescribedFireTimestep == 'Monthly' .and. DOM == 1 .and. .not.(dynamicTilingOn)) then
+            call updateInput(vrot, vgat, tracer, class_rot, 'PrescribedFire',fireYr,imonth = imonth,iday = iday,dom = DOM)
+          end if
+        else
+          prsfirerow = 0.0
+        end if
+
         ! Check if this is the first day of the year
         if (iday == 1) then
 
@@ -412,13 +426,6 @@ contains
             else
               timharvrow = 0.0
             end if
-
-            if (prescribedFire) then
-              ! call updateInput('PrescribedFire', runyr, imonth = imonth, iday = iday, dom = DOM)
-              call updateInput(vrot, vgat, tracer, class_rot, 'PrescribedFire', fireYr)
-            else
-              prsfirerow = 0.0
-            end if
   
           end if
         end if ! first day
@@ -444,7 +451,7 @@ contains
       !> The call to main_core_driver is the same in both CLASSIC and CanAM.
       !> Changes to it and all common routines must be applicable to both models.
       call main_core_driver(class_gat, class_rot, vrot, vgat, ctem_tile, tracer, &
-                            nltest, NML, NDAY, ncount, IDAY, lastDOY, leapnow, N, IMONTH)
+                            nltest, NML, NDAY, ncount, IDAY, lastDOY, leapnow, N, IMONTH, DOM)
 
       if (ncount == nday) then
 

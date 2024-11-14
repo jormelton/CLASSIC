@@ -164,9 +164,10 @@ contains
     DEPFile                 => c_switch%DEPFile,              & !< character(350): 
     timberHarvest           => c_switch%timberHarvest,        & !< logical:
     timberHarvestFile       => c_switch%timberHarvestFile,    & !< character(350): 
-    prescribedFire           => c_switch%prescribedFire,      & !< logical: 
-    prescribedFireFile       => c_switch%prescribedFireFile,  & !< character(350): 
-    dynamicTilingOn     => c_switch%dynamicTilingOn,        & !< logical:
+    prescribedFire          => c_switch%prescribedFire,       & !< logical: 
+    prescribedFireFile      => c_switch%prescribedFireFile,   & !< character(350): 
+    prescribedFireTimestep  => c_switch%prescribedFireTimestep, & !< character(10): 
+    dynamicTilingOn         => c_switch%dynamicTilingOn,      & !< logical:
     OBSWETFFile             => c_switch%OBSWETFFile,          & !< character(350): 
     ctem_on                 => c_switch%ctem_on,              & !< logical: 
     Ncycle_on               => c_switch%Ncycle_on,            & !< logical: 
@@ -548,9 +549,9 @@ contains
 
     if (timberHarvest) then
 
-        !perform a check and stop the model if CTEM is off, competition is on or agricultural LUC is on
+        ! perform a check and stop the model if CTEM is off, competition is on or agricultural LUC is on
         if ((.not. (ctem_on)) .or. (lnduseon) .or. (PFTCompetition)) then
-          write(6, * ) 'dynamic tiling and timber harvest not avaliable with competition, agricultural LUC or when ctem is off'
+          write(6, * ) 'dynamic tiling and timber harvest not available with competition, agricultural LUC or when ctem is off'
           print*,'----- Run aborting. -----'
           stop
         end if
@@ -562,9 +563,9 @@ contains
 
     if (prescribedFire) then
 
-        !perform a check and stop the model if CTEM is off, competition is on or agricultural LUC is on
-        if ((.not. (ctem_on)) .or. (lnduseon) .or. (PFTCompetition)) then
-          write(6, * ) 'dynamic tiling and prescribed fire harvest not avaliable with competition, agricultural LUC or when ctem is off'
+        ! perform a check and stop the model if CTEM is off, competition is on or agricultural LUC is on together with dynamic tiling
+        if ((.not. (ctem_on)) .or. ((lnduseon) .or. (PFTCompetition)) .and. dynamicTilingOn) then
+          write(6, * ) 'dynamic tiling and prescribed fire not available with competition, agricultural LUC or when ctem is off'
           print*,'----- Run aborting. -----'
           stop
         end if
@@ -1655,6 +1656,9 @@ contains
     depositionon    => c_switch%depositionon,           & !< logical: 
     fixedYearDEP    => c_switch%fixedYearDEP,           & !< integer: 
     transientDEP    => c_switch%transientDEP,           & !< logical: 
+    dynamicTilingOn => c_switch%dynamicTilingOn,        & !< logical:
+    prescribedFire  => c_switch%prescribedFire,         & !< logical: 
+    prescribedFireTimestep  => c_switch%prescribedFireTimestep, & !< character(10): 
     blackCtransientDep => c_switch%blackCtransientDep,  & ! logical: If true, allow time-varying black carbon deposition flux in snow processes (4-band scheme)
     fixedYearBCDep  => c_switch%fixedYearBCDep,         & ! integer: set the year to use for black carbon deposition flux if blackCtransientDep is false.
     leap            => c_switch%leap,                   & !< logical: 
@@ -2277,7 +2281,7 @@ contains
       allocate(fileTime(lengthOfFile))
 
       fileTime = ncGetTime(fireid, 'time', start = 1, count = lengthOfFile)
-      fileTime=aint(fileTime/10000)
+      fileTime=aint(fileTime)
 
       if (.not. projectedGrid) then
         lonloc = closestCell(fireid,'lon',longitude)
@@ -2288,19 +2292,30 @@ contains
         latloc = projLatInd
       end if
 
+      ! Find the beginning and end day in the file.
+      ! Assume we are grabbing from first day of start year to last month of last year.
+
+      startTime = real(readMetStartYear,kind=r8) * 10000. + 1. * 100. + 1.
+      if (prescribedFireTimestep == 'Annual') then
+        endTime = real(readMetEndYear,kind=r8) * 10000. + 1. * 100. + 1.
+      else if (prescribedFireTimestep == 'Monthly') then
+        endTime = real(readMetEndYear,kind=r8) * 10000. + 12. * 100. + 1.
+      else
+        stop ('getInput says: The prescribedFireTimestep is not Annual or Monthly and thus not set up.')
+      end if
 
       ! Find the requested years in the file.
-      arrindex = fndloc(fileTime,real(readMetStartYear,kind=r8),1)
-      if (arrindex == 0) stop ('getInput says: The prescribed fire file does not contain first requested year')
-      ! if (metLoop > 1) stop ('getInput says: prescribed fire with tiling does not make sense when recycling MET years')
-      arrindex2 = fndloc(fileTime,real(readMetEndYear,kind=r8),1)
-      if (arrindex2 == 0) stop ('getInput says: The timber harvest file does not contain last requested year')
-      ntimes = arrindex2 - arrindex + 1
+      arrindex = fndloc(fileTime,startTime,1)
+      if (arrindex == 0) stop ('getInput says: The prescribed fire file does not contain first requested time')
+      if (metLoop > 1 .and. dynamicTilingOn) stop ('getInput says: prescribed fire with dynamic tiling does not make sense when recycling MET years')
+      arrindex2 = fndloc(fileTime,endTime,1)
+      if (arrindex2 == 0) stop ('getInput says: The prescribed fire file does not contain last requested time')
+      ntimes = arrindex2 - arrindex + 1.
       ! Read in and keep only the required elements.
       allocate(FireFromFile(ntimes))
       FireFromFile = ncGet1DVar(fireid,trim(fireVarName),start = [lonloc,latloc,arrindex], count = [1,1,ntimes])
       allocate(FireTime(ntimes))
-      FireTime = int(fileTime(arrindex:arrindex2))
+      FireTime = fileTime(arrindex:arrindex2)
 
     case ('FourBandAlbedo') ! Four-band albedo parameters
 
@@ -2465,11 +2480,11 @@ contains
     integer, intent(in) :: yearNeeded
     integer, intent(in), optional :: imonth
     integer, intent(in), optional :: iday
-    integer, intent(in), optional :: dom            ! day of monthncmxrow
+    integer, intent(in), optional :: dom            ! day of month
     integer, intent(in), optional :: timeAdjustment ! adjustment to shift the year if needed (yrs) 
     integer :: arrindex, lengthTime, i, m
     integer :: useyear                              ! Year that is searched for in the dataset.
-    real(r8) :: LGHTTimeNow, OBSWTimeNow, BCdepTimeNow
+    real(r8) :: LGHTTimeNow, OBSWTimeNow, BCdepTimeNow, FireTimeNow
     character(4) :: seqstring
 
     associate( &
@@ -2494,7 +2509,9 @@ contains
     lightng         => vgat%lightng,                    & !< real, dimension(:) : total \f$lightning, flashes/(km^2 . year)\f$ it is assumed that cloud
                                                           !!                      to ground lightning is some fixed fraction of total lightning. 
     DEPBROW         => class_rot%DEPBROW,               & !< real, dimension(:) : Black carbon deposition flux \f$[kg m^{-2} s^{-1} ]\f$
-    wetfrac_presgat => vgat%wetfrac_pres                & !< real, dimension(:) : 
+    wetfrac_presgat => vgat%wetfrac_pres,               & !< real, dimension(:) : 
+    prescribedFire          => c_switch%prescribedFire,       & !< logical: 
+    prescribedFireTimestep  => c_switch%prescribedFireTimestep & !< character(10): 
     )
 
     !> Some datasets for some particular purposes might need to be
@@ -2592,11 +2609,22 @@ contains
 
     case ('PrescribedFire')
 
+      ! This file is annual or monthly so we need to find the year or year and month we are looking for.
+      ! imonth is starting at 0 so always add 1.
+
+      if (prescribedFireTimestep == 'Annual') then 
+        FireTimeNow = real(yearNeeded,kind=r8) * 10000. + 101.
+      else if (prescribedFireTimestep == 'Monthly') then
+        FireTimeNow = real(yearNeeded,kind=r8) * 10000. + real(imonth + 1) * 100. + 1.
+      else
+        stop ('getInput says: The prescribedFireTimestep is not Annual or Monthly and thus not set up.')
+      end if
+
       ! Find the requested year in the file.
-      arrindex = fndloc(FireTime,yearNeeded,1)
+      arrindex = fndloc(real(FireTime,kind=r8),real(FireTimeNow,kind=r8),1)
 
       if (arrindex == 0) then
-        write (seqstring,'(I0)') yearNeeded
+        write (seqstring,'(I0)') FireTimeNow
         call abandonCell(class_rot, 'updateInput says: The prescribed fire file does not contain requested year: '//seqstring)
       else
         i = 1 ! offline nlat is always 1 so just set

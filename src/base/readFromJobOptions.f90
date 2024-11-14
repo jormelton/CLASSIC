@@ -185,6 +185,7 @@ contains
     character(:), pointer :: timberHarvestFile
     logical, pointer :: prescribedFire
     character(:), pointer :: prescribedFireFile
+    character(:), pointer :: prescribedFireTimestep
     ! -------------
     ! class model switches
 
@@ -249,6 +250,7 @@ contains
         timberHarvestFile, &
         prescribedFire, &
         prescribedFireFile, &
+        prescribedFireTimestep, &
         spinfast, &
         useTracer, &
         tracerCO2file, &
@@ -361,6 +363,7 @@ contains
     timberHarvestFile => c_switch%timberHarvestFile
     prescribedFire  => c_switch%prescribedFire
     prescribedFireFile  => c_switch%prescribedFireFile
+    prescribedFireTimestep  => c_switch%prescribedFireTimestep
     fertilizeron    => c_switch%fertilizeron
     depositionon    => c_switch%depositionon
     lnduseon        => c_switch%lnduseon

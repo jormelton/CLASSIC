@@ -1042,8 +1042,8 @@ contains
                   rootltrm_n, rootltrm_ns_n, rootltrm_s_n, & ! Out
                   glealtrm_n, glealtrm_ns_n, glealtrm_s_n) ! Out
 
-    !> Update leaf, stem, and root biomass pools to take into loss due to mortality, and put the
-    !! litter into the litter pool. the mortality for green grasses doesn't generate litter, instead they turn brown.
+    !> Update leaf, stem, and root biomass pools to take into account losses due to mortality, and put the
+    !! litter into the litter pool. Mortality of green grasses doesn't generate litter, instead they turn brown.
     if(.not. PFTCompetition) then
       call updatePoolsMortality(il1, il2, ilg, stemltrm, stemltrm_ns, stemltrm_s, & ! In
                               rootltrm, rootltrm_ns, rootltrm_s, & ! In
@@ -1085,14 +1085,14 @@ contains
         end do
       end do
     end if
-    !> Call the disturbance subroutine which calculates mortality due to fire and other disturbances.
-    !> the primary output from from disturbance subroutine is litter generated, c emissions due to fire
+    !> Call the disturbance subroutine, which calculates mortality due to fire and other disturbances.
+    !! The primary outputs from the disturbance subroutine are litter generated, C emissions due to fire
     !! and area burned, which may be used to estimate change in fractional coverages.
     !!
-    !! Disturbance is spatial and requires area of gcm grid cell and areas of different pfts present in
-    !! a given grid cell. however, when ctem is operated at a point scale then it is assumed that the
-    !! spatial scale is 1 hectare = 10, 000 m2. the disturbance subroutine may be stopped from simulating
-    !! any fire by specifying fire extingushing probability equal to 1.
+    !! Disturbance is spatial and requires the area of the gcm grid cell and areas of different pfts present in
+    !! a given grid cell. However, when ctem is operated at a point scale then it is assumed that the
+    !! spatial scale is 1 hectare = 10,000 m2. the disturbance subroutine may be stopped from simulating
+    !! any fire by specifying fire extinguishing probability equal to 1.
     call disturbance (thliq, THLW, THFC, THPOR, uwind, useTracer, peatlandType, & ! In
                       vwind, lightng, fcancmx, isand, & ! In
                       rmatctem, ilg, il1, il2, sort, & ! In
@@ -1124,10 +1124,10 @@ contains
 
     !> Calculate NBP (net biome production) for each pft by taking into account
     !! C emission losses. The disturbance routine produces emissions due to fire
-    !! and while the land use change subroutine calculates emissions due to LUC.
+    !! while the land use change subroutine calculates emissions due to LUC.
     !! The LUC related combustion flux is assumed to be spread uniformly over the
-    !! tile as it is no longer associated with any one PFT. To calculate the NBP
-    !! we do not subtract LUC emissions from the PFT-level NBP but we do subtract
+    !! tile as it is no longer associated with any one PFT. To calculate NBP,
+    !! we do not subtract LUC emissions from the PFT-level NBP, but we do subtract
     !! it from the per tile NBP.
     call calcNBP(il1, il2, ilg, nepveg, fcancmx, & ! In
                  lucemcom, ltresveg, scresveg, nep, & ! In
