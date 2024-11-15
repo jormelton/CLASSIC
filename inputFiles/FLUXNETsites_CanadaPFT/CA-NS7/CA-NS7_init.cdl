@@ -7,9 +7,9 @@ dimensions:
 	layer = 20 ;
 	ic = 5 ;
 	icc = 12 ;
-	iccp1 = 13 ;
 	iccp2 = 14 ;
 	slope = 8 ;
+	iccp1 = 13 ;
 variables:
 	double lat(lat) ;
 		lat:_FillValue = NaN ;
@@ -175,7 +175,7 @@ variables:
 		grclarea:_FillValue = -999. ;
 		grclarea:units = "km2" ;
 		grclarea:long_name = "Area of grid cell" ;
-	double ipeatland(tile, lat, lon) ;
+	int ipeatland(tile, lat, lon) ;
 		ipeatland:_FillValue = -999. ;
 		ipeatland:units = "-" ;
 		ipeatland:long_name = "Peatland flag: 0 = not a peatland, 1= bog, 2 = fen" ;
@@ -189,10 +189,10 @@ variables:
 		litrmass:_FillValue = NaN ;
 		litrmass:units = "kgC/m2" ;
 		litrmass:long_name = "Litter mass per soil layer" ;
-	double litrmsmoss(tile, lat, lon) ;
+	double litrmsmoss(tile, layer, lat, lon) ;
 		litrmsmoss:_FillValue = -999. ;
-		litrmsmoss:units = "kgC/m2" ;
-		litrmsmoss:long_name = "Moss litter mass" ;
+		litrmsmoss:long_name = "Moss litter (detrital) mass" ;
+		litrmsmoss:units = "kg C/m2" ;
 	double nmtest(lat, lon) ;
 		nmtest:_FillValue = -999. ;
 		nmtest:units = "-" ;
@@ -248,25 +248,21 @@ variables:
 		peatSoilC:long_name = "Peat soil C for peatland tiles" ;
 		peatSoilC:units = "kg C/m^2" ;
 	double lystemmassmax(tile, icc, lat, lon) ;
-		lystemmassmax:_FillValue = -999.f ;
+		lystemmassmax:_FillValue = -999. ;
 		lystemmassmax:long_name = "last year maximum of the stem mass for each PFT" ;
 		lystemmassmax:units = "kg C/m^2" ;
-	double lyrootmassmax(tile, icc, lat, lon) ; 
-		lyrootmassmax:_FillValue = -999.f ;
+	double lyrootmassmax(tile, icc, lat, lon) ;
+		lyrootmassmax:_FillValue = -999. ;
 		lyrootmassmax:long_name = "last year maximum of the root mass for each PFT" ;
 		lyrootmassmax:units = "kg C/m^2" ;
 	double lygleafmasmax(tile, icc, lat, lon) ;
-		lygleafmasmax:_FillValue = -999.f ;
+		lygleafmasmax:_FillValue = -999. ;
 		lygleafmasmax:long_name = "last year maximum of the green leaf mass for each PFT" ;
 		lygleafmasmax:units = "kg C/m^2" ;
 	double nbleafmas(tile, icc, lat, lon) ;
 		nbleafmas:_FillValue = -999. ;
 		nbleafmas:units = "g N/m2" ;
 		nbleafmas:long_name = "Brown leaf nitrogen mass" ;
-	double ngleafmas(tile, icc, lat, lon) ;
-		ngleafmas:_FillValue = -999. ;
-		ngleafmas:units = "g N/m2" ;
-		ngleafmas:long_name = "Green leaf nitrogen mass" ;
 	double ngleafmas_ns(tile, icc, lat, lon) ;
 		ngleafmas_ns:_FillValue = -999. ;
 		ngleafmas_ns:units = "g N/m2" ;
@@ -276,7 +272,7 @@ variables:
 		ngleafmas_s:units = "g N/m2" ;
 		ngleafmas_s:long_name = "structural green leaf nitrogen mass" ;
 	double nh4_mass(tile, iccp2, lat, lon) ;
-		nh4_mass:_FillValue = -999.f ;
+		nh4_mass:_FillValue = -999. ;
 		nh4_mass:units = "g N/m2" ;
 		nh4_mass:long_name = "Nitrogen Mass in Model Ammonium Pool" ;
 	double nlitrmass(tile, iccp2, lat, lon) ;
@@ -287,33 +283,21 @@ variables:
 		soilnmas:_FillValue = -999. ;
 		soilnmas:long_name = "Soil N mass" ;
 		soilnmas:units = "g N/m2" ;
-	double gleafmas(tile, icc, lat, lon) ;
-		gleafmas:_FillValue = -999. ;
-		gleafmas:units = "kgC/m2" ;
-		gleafmas:long_name = "Green leaf mass" ;
-	double stemmass(tile, icc, lat, lon) ;
-		stemmass:_FillValue = -999. ;
-		stemmass:units = "kgC/m2" ;
-		stemmass:long_name = "Stem mass" ;
-	double rootmass(tile, icc, lat, lon) ;
-		rootmass:_FillValue = -999. ;
-		rootmass:units = "kgC/m2" ;
-		rootmass:long_name = "Root mass" ;
 	int iccp1(iccp1) ;
 		iccp1:standard_name = "biogeochemical (CTEM) PFTs plus bareground" ;
-	float anndefct(lat, lon) ;
+	double anndefct(lat, lon) ;
 		anndefct:_FillValue = -999.f ;
 		anndefct:units = "mm" ;
 		anndefct:long_name = "Annual water deficit (PFTCompetition variable)" ;
-	float annpcp(lat, lon) ;
+	double annpcp(lat, lon) ;
 		annpcp:_FillValue = -999.f ;
 		annpcp:units = "mm" ;
 		annpcp:long_name = "Annual precipitation (PFTCompetition variable)" ;
-	float annsrpls(lat, lon) ;
+	double annsrpls(lat, lon) ;
 		annsrpls:_FillValue = -999.f ;
 		annsrpls:units = "mm" ;
 		annsrpls:long_name = "Annual water surplus (PFTCompetition variable)" ;
-	float aridity(lat, lon) ;
+	double aridity(lat, lon) ;
 		aridity:_FillValue = -999.f ;
 		aridity:units = "-" ;
 		aridity:long_name = "Aridity index, ratio of potential evaporation to precipitation (PFTCompetition variable)" ;
@@ -349,11 +333,11 @@ variables:
 		colddays_harvest:_FillValue = -999. ;
 		colddays_harvest:long_name = "Cold days counters for CROPS (days below temperature threshold for harvest)" ;
 		colddays_harvest:units = "-" ;
-	float defctmon(lat, lon) ;
+	double defctmon(lat, lon) ;
 		defctmon:_FillValue = -999.f ;
 		defctmon:units = "months" ;
 		defctmon:long_name = "Number of months in a year with water deficit i.e. precipitation less than potential evaporation (PFTCompetition variable)" ;
-	float dry_season_length(lat, lon) ;
+	double dry_season_length(lat, lon) ;
 		dry_season_length:_FillValue = -999.f ;
 		dry_season_length:units = "months" ;
 		dry_season_length:long_name = "Length of dry season (PFTCompetition variable)" ;
@@ -369,11 +353,11 @@ variables:
 		flhrloss_s:_FillValue = -999. ;
 		flhrloss_s:long_name = "Fall and harvest loss rate for dcd trees and crops (structural)" ;
 		flhrloss_s:units = "1/day" ;
-	float FLND(lat, lon) ;
+	double FLND(lat, lon) ;
 		FLND:_FillValue = -999.f ;
 		FLND:long_name = "Fractional land cover. Excludes lakes, glaciers, and icesheets" ;
 		FLND:units = "-" ;
-	float gdd5(lat, lon) ;
+	double gdd5(lat, lon) ;
 		gdd5:_FillValue = -999.f ;
 		gdd5:long_name = "Growing degree days above 5 C (PFTCompetition variable)" ;
 		gdd5:units = "days" ;
@@ -385,7 +369,7 @@ variables:
 		lyrotmas:_FillValue = -999. ;
 		lyrotmas:long_name = "Root mass at the end of last year" ;
 		lyrotmas:units = "Kg C/m2" ;
-	float no3_mass(tile, iccp1, lat, lon) ;
+	double no3_mass(tile, iccp1, lat, lon) ;
 		no3_mass:_FillValue = -999.f ;
 		no3_mass:units = "g N/m2" ;
 		no3_mass:long_name = "Nitrogen Mass in Model Nitrate Pool" ;
@@ -409,11 +393,11 @@ variables:
 		rothrlos:_FillValue = -999. ;
 		rothrlos:long_name = "Root harvest loss rate for crops" ;
 		rothrlos:units = "1/day" ;
-	float soilpH(tile, lat, lon) ;
+	double soilpH(tile, lat, lon) ;
 		soilpH:_FillValue = -999.f ;
 		soilpH:units = "pH units" ;
 		soilpH:long_name = "soil pH" ;
-	float srplsmon(lat, lon) ;
+	double srplsmon(lat, lon) ;
 		srplsmon:_FillValue = -999.f ;
 		srplsmon:units = "months" ;
 		srplsmon:long_name = "Number of months in a year with surplus water i.e. precipitation more than potential evaporation (PFTCompetition variable)" ;
@@ -421,11 +405,11 @@ variables:
 		stmhrlos:_FillValue = -999. ;
 		stmhrlos:long_name = "Stem harvest loss rate for crops" ;
 		stmhrlos:units = "1/day" ;
-	float tcoldm(lat, lon) ;
+	double tcoldm(lat, lon) ;
 		tcoldm:_FillValue = -999.f ;
 		tcoldm:units = "C" ;
 		tcoldm:long_name = "Temperature of the coldest month (PFTCompetition variable)" ;
-	float twarmm(lat, lon) ;
+	double twarmm(lat, lon) ;
 		twarmm:_FillValue = -999.f ;
 		twarmm:units = "C" ;
 		twarmm:long_name = "Temperature of the warmest month (PFTCompetition variable)" ;
@@ -433,10 +417,46 @@ variables:
 		tymaxlai:_FillValue = -999. ;
 		tymaxlai:long_name = "This year\'s maximum LAI" ;
 		tymaxlai:units = "m2/m2" ;
+	double FSNO(tile, lat, lon) ;
+		FSNO:_FillValue = -999. ;
+		FSNO:long_name = "Fractional snow cover" ;
+		FSNO:units = "fraction" ;
+	double stddevTopography(tile, lat, lon) ;
+		stddevTopography:_FillValue = -999. ;
+		stddevTopography:long_name = "Standard deviation of elevation" ;
+		stddevTopography:units = "m" ;
+	double maxSNO3(tile, lat, lon) ;
+		maxSNO3:_FillValue = -999. ;
+		maxSNO3:long_name = "Effective maximum SWE used to reconcile accumulation and ablation curves" ;
+		maxSNO3:units = "kg/m2" ;
+	int imoss(tile, lat, lon) ;
+		imoss:_FillValue = -999 ;
+		imoss:long_name = "Flag indicating moss presence: 0 = None, 1 = Sphagnum, 2 = Feather" ;
+		imoss:units = "none" ;
+	double upMossSoilC(tile, layer, lat, lon) ;
+		upMossSoilC:_FillValue = -999. ;
+		upMossSoilC:long_name = "Moss soil C (humified) mass (non-peat)" ;
+		upMossSoilC:units = "kg C/m2" ;
+	double Nmossmas(tile, lat, lon) ;
+		Nmossmas:_FillValue = -999. ;
+		Nmossmas:long_name = "Nitrogen in moss biomass" ;
+		Nmossmas:units = "g N/m2" ;
+	double litrmsmossN(tile, lat, lon) ;
+		litrmsmossN:_FillValue = -999. ;
+		litrmsmossN:long_name = "Nitrogen in moss litter (detrital) mass" ;
+		litrmsmossN:units = "g N/m2" ;
+	double upMossSoilN(tile, lat, lon) ;
+		upMossSoilN:_FillValue = -999. ;
+		upMossSoilN:long_name = "Moss soil nitrogen (humified) mass (non-peat)" ;
+		upMossSoilN:units = "g N/m2" ;
+	double bnf_moss(tile, lat, lon) ;
+		bnf_moss:_FillValue = -999. ;
+		bnf_moss:long_name = "Moss biological nitrogen fixation" ;
+		bnf_moss:units = "g N/m2/day" ;
 
 // global attributes:
 		:title = "CLASSIC initialization file created from: /home/acrp001/mattFortier2019/code/temp/CA-TPD.INI" ;
-		:creation_date = "20190523" ;
+		:creation_date = "20241115" ;
 		:history = "Wed Jun 12 17:19:01 2019: ncks -4 ./rsfile.nc ./rsfile.nc" ;
 		:NCO = "4.4.2" ;
 		:row_bounds = "1 1" ;
@@ -502,7 +522,6 @@ FCAN =
 GC = -1.0 ;
 
 // Vegetation growth index
-//check
 GRO = 0.0 ;
 
 // Natural logarithm of maximum vegetation roughness length (icp1)
@@ -536,7 +555,7 @@ ROOT =
 
 // Percentage sand content (layer)
 SAND = 
--2, 9.56, 10.04, 10.8, 10.8, 10.8, 11.4, 11.4, 11.4, 11.4, 11.7, 11.7, 11.7, 11.7, 11.7, 11.7, 11.7, 11.7, 11.7, 11.7 ;
+-2.0, 9.56, 10.04, 10.8, 10.8, 10.8, 11.4, 11.4, 11.4, 11.4, 11.7, 11.7, 11.7, 11.7, 11.7, 11.7, 11.7, 11.7, 11.7, 11.7 ;
 
 // Intercepted frozen water stored on canopy
 SCAN = 0.0 ;
@@ -593,7 +612,7 @@ fcancmx =
 grclarea = 100.0 ;
 
 // Peatland flag: 0 = not a peatland, 1= bog, 2 = fen
-ipeatland = 0.0 ;
+ipeatland = 0 ;
 
 // Leaf status, see Phenology (icc)
 lfstatus = 
@@ -626,8 +645,9 @@ litrmass =
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
-// Moss litter mass
-litrmsmoss = 0.0 ;
+// Moss litter (detrital) mass (layer)
+litrmsmoss = 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Number of tiles in each grid cell
 nmtest = 1.0 ;
@@ -701,41 +721,53 @@ rootmass_s =
 // Peat soil C for peatland tiles
 peatSoilC = 0.0 ;
 
-// Last year maximum of the stem mass for each PFT
-lystemmassmax = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+// last year maximum of the stem mass for each PFT (icc)
+lystemmassmax = 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
-// Last year maximum of the root mass for each PFT
-lyrootmassmax =  0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+// last year maximum of the root mass for each PFT (icc)
+lyrootmassmax = 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
-// Last year maximum of the green leaf mass for each
-lygleafmasmax =  0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+// last year maximum of the green leaf mass for each PFT (icc)
+lygleafmasmax = 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
-// Brown leaf nitrogen mass
-nbleafmas =  0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
-		
-// Green leaf nitrogen mass
-ngleafmas = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+// Brown leaf nitrogen mass (icc)
+nbleafmas = 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
-// Non-structural green leaf nitrogen mass
-ngleafmas_ns = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+// Green leaf nitrogen mass (icc)
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
-// Structural green leaf nitrogen mass
-ngleafmas_s = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+// non-structural green leaf nitrogen mass (icc)
+ngleafmas_ns = 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
-// Nitrogen Mass in Model Ammonium Pool
-nh4_mass = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
-		
-// Litter nitrogen mass
-nlitrmass = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
-		
-// Soil N mass
-soilnmas= 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+// structural green leaf nitrogen mass (icc)
+ngleafmas_s = 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
-gleafmas = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+// Nitrogen Mass in Model Ammonium Pool (iccp2)
+nh4_mass = 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0., 0. ;
 
-stemmass = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+// Litter nitrogen mass (iccp2)
+nlitrmass = 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0., 0. ;
 
-rootmass = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+// Soil N mass (iccp2)
+soilnmas = 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0., 0. ;
+
+// Green leaf mass (icc)
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0., 0., 0. ;
+
+// Stem mass (icc)
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0., 0., 0. ;
+
+// Root mass (icc)
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0., 0., 0. ;
 
 // biogeochemical (CTEM) PFTs plus bareground (iccp1)
 iccp1 = 
@@ -776,12 +808,10 @@ co2i2cs =
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Cold days counters for NDL DCD TREES (days below temperature threshold for leaf fall)
-colddays_leaffall = 
-0.0 ;
+colddays_leaffall = 0.0 ;
 
 // Cold days counters for CROPS (days below temperature threshold for harvest)
-colddays_harvest = 
-0.0 ;
+colddays_harvest = 0.0 ;
 
 // Number of months in a year with water deficit i.e. precipitation less than potential evaporation (PFTCompetition variable)
 defctmon = -99.0 ;
@@ -796,12 +826,12 @@ fcol = 0.0 ;
 flhrloss_ns = 
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
-// Fractional land cover
-FLND = 1.0;
-
 // Fall and harvest loss rate for dcd trees and crops (structural) (icc)
 flhrloss_s = 
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+
+// Fractional land cover. Excludes lakes, glaciers, and icesheets
+FLND = 1.0 ;
 
 // Growing degree days above 5 C (PFTCompetition variable)
 gdd5 = 0 ;
@@ -857,4 +887,33 @@ twarmm = -99.0 ;
 // This year's maximum LAI (icc)
 tymaxlai = 
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+
+// Fractional snow cover
+FSNO = 0.0 ;
+
+// Standard deviation of elevation
+stddevTopography = 0.0 ;
+
+// Effective maximum SWE used to reconcile accumulation and ablation curves
+maxSNO3 = 0.0 ;
+
+// Flag indicating moss presence: 0 = None, 1 = Sphagnum, 2 = Feather
+imoss = 0 ;
+
+// Moss soil C (humified) mass (non-peat) (layer)
+upMossSoilC = 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+
+// Nitrogen in moss biomass
+Nmossmas = 0.0 ;
+
+// Nitrogen in moss litter (detrital) mass
+litrmsmossN = 0.0 ;
+
+// Moss soil nitrogen (humified) mass (non-peat)
+upMossSoilN = 0.0 ;
+
+// Moss biological nitrogen fixation
+bnf_moss = 0.0 ;
+
 }

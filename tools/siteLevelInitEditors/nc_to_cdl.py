@@ -6,6 +6,7 @@ from subprocess import check_output
 
 # external libs
 import xarray as xr
+import numpy as np
 
 # NOTE: This assumes you have nco installed and available (uses ncdump)! 
 
@@ -16,6 +17,27 @@ to_match = ".*init.nc"
 
 DO_ROUNDING = False # swap this to True if you want rounding to occur
 DECIMAL_PRECISION = 3
+
+def ensure_int_or_float(arr):
+    # Check if the array is empty
+    if arr.size == 0:
+        return arr
+    
+    # Get the current dtype
+    current_dtype = arr.dtype
+    
+    # Check if the dtype is 'timedelta64[ns]' and not already int or float
+    if current_dtype != np.int32 and current_dtype != np.int64 and current_dtype != np.float32 and current_dtype != np.float64:
+
+        # Convert to int 
+        arr = arr.astype(np.int32)
+    
+    # If it's still not int or float after conversion, try converting to float
+    if arr.dtype not in [np.int32, np.int64, np.float32, np.float64]:
+        arr = arr.astype(float)
+    
+    return arr
+
 
 for root, dirs, files in os.walk(indir, topdown = True):
     for name in files:
@@ -66,10 +88,11 @@ for root, dirs, files in os.walk(indir, topdown = True):
                                     f.write(f'{val}, ')
                             f.writelines('\n')
                         # 0D arrs: output single-value with semi-colon at the end
-                        elif len(squeezed.shape) == 0:
+                        elif len(squeezed.shape) == 0:                            
                             val = arr_data.round(DECIMAL_PRECISION) if DO_ROUNDING else arr_data
+                            val2 = ensure_int_or_float(val)
                             f.writelines(f'// {desc}\n')
-                            f.writelines(f'{var} = {val} ;\n')
+                            f.writelines(f'{var} = {val2} ;\n')
                         f.writelines('\n')
                     f.writelines('}\n')
             print(f'Created CDL file: {abspath(OUT_CDL)}')

@@ -2,6 +2,10 @@
 
 The numbering here should use the same numbering as the main code for release versions but minor increments need not match up.
 
+## 1.0.11 
+
+Add in the new SL12 fractional snow scheme variables (3), add in the moss-related variables (7). Fix the units of the soilnmas.
+
 ## 1.0.10
 
 Add new N cycle variables to init-files
