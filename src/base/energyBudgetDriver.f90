@@ -46,7 +46,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                                iday, pdd, REDCOEFF_VCMAX, &
                                redcoeff_vcmaxMoss, Nmossmas, &
                                GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_GA, &
-                               PSISAT, BI, DSL, DSLC, RB)
+                               PSISAT, BI, DSL, DSLC, RB, AVE_SM_FUNC)  
 
   !
   !     * SEP 16/20 - G.Meyer.    Pass additional variables to energyBudgetPrep, 
@@ -352,6 +352,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
   real, intent(out) :: WTABLE(ILG)  !< Depth of water table in soil [m]
   real, intent(out) :: WTRG  (ILG)  !< Diagnosed residual water transferred into or out of the soil \f$[kg m^{-2} s^{-1} ]\f$
   real, intent(out) :: groundHeatFlux(ILG) !< Heat flux at soil surface \f$[W m^{-2} ]\f$
+  real, intent(out) :: AVE_SM_FUNC(ILG,ICTEM)  !< Soil mositure stress function, (unitless) FOR EACH PFT
   !
   !
   !     * INPUT FIELDS.
@@ -563,6 +564,8 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
   !
   real :: THTOT, WACSAT, QACSAT, RATIOM, RATIOH, FACTM, FACTH
   real :: VCMAX0_CS(ILG,ICTEM), VCMAX0_CG(ILG,ICTEM)                  !< Vcmax over canopy/snow and canopy/ground subareas
+  real :: AVE_SM_FUNC_CS(ILG,ICTEM)  !< Soil mositure stress function, (unitless) FOR EACH PFT temorary for use in averaging the canopy over snow subareas
+  real :: AVE_SM_FUNC_CG(ILG,ICTEM)  !< Soil mositure stress function, (unitless) FOR EACH PFT temorary for use in averaging the canopy over bare subareas
   !
   !----------------------------------------------------------------------
   !
@@ -809,6 +812,9 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
       VCMAX0_GA(I,J) = 0.0
       VCMAX0_CS(I,J) = 0.0
       VCMAX0_CG(I,J) = 0.0
+      AVE_SM_FUNC(I,J) = 0.0
+      AVE_SM_FUNC_CS(I,J) = 0.0
+      AVE_SM_FUNC_CG(I,J) = 0.0
     enddo 
   enddo ! loop 51
   !
@@ -993,7 +999,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                           ancsmoss, rmlcsmoss, iday, pdd, &
                           REDCOEFF_VCMAX, redcoeff_vcmaxMoss, Nmossmas, &
                           GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_CS, &
-                          CEVAPC, RSOILC)	
+                          CEVAPC, RSOILC, AVE_SM_FUNC_CS)	
 
     call snowTempUpdate(GSNOWC, TSNOCS, WSNOCS, RHOSCS, QMELTC, & ! Formerly TSPOST
                         GZROCS, TSNBOT, HTCS, HMFN, &
@@ -1321,8 +1327,8 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                            HMFC, HTCC, FC, CMASSC, ILG, IL1, IL2, JL)
     call soilHeatFluxPrep(A1, A2, B1, B2, C2, GDENOM, GCOEFF, & ! Formerly TNPREP
                           GCONST, CPHCHG, IWATER, &
-                          TBAR, TCTOPC, TCBOTC, &    
-                          FC, ZPOND, TBAR1P, DELZ, TCSNOW, ZERO, &      
+                          TBAR, TCTOPC, TCBOTC, &
+                          FC, ZPOND, TBAR1P, DELZ, TCSNOW, ZERO, &
                           ISAND, ILG, IL1, IL2, JL, IG)
     ISNOW = 0
 
@@ -1354,10 +1360,10 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                           ancmoss, rmlcmoss, iday, pdd, &
                           REDCOEFF_VCMAX, redcoeff_vcmaxMoss, Nmossmas, &
                           GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_CG, &
-                          CEVAPC, RSOILC)
+                          CEVAPC, RSOILC, AVE_SM_FUNC_CG)
 
     !
-    !  * CALCULATE GRID AVERAGED VCMAX0 USING VALUES FROM CANOPY/SNOW AND CANOPY/GROUND
+    !  * CALCULATE GRID AVERAGED VCMAX0 and AVE_SM_FUNC USING VALUES FROM CANOPY/SNOW AND CANOPY/GROUND
     !  * SUBAREAS
     !
     do J = 1, ICTEM ! loop 51
@@ -1365,6 +1371,8 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
         if ((FCANC(I,J) + FCANCS(I,J)) > 0.) then
           VCMAX0_GA(I,J) = VCMAX0_CG(I,J) * FCANC(I,J) + VCMAX0_CS(I,J) * FCANCS(I,J)
           VCMAX0_GA(I,J) = VCMAX0_GA(I,J) / (FCANC(I,J) + FCANCS(I,J))
+          AVE_SM_FUNC(I,J) = AVE_SM_FUNC_CG(I,J) * FCANC(I,J) + AVE_SM_FUNC_CS(I,J) * FCANCS(I,J)
+          AVE_SM_FUNC(I,J) =  AVE_SM_FUNC(I,J) / (FCANC(I,J) + FCANCS(I,J))
         end if
       end do 
     end do ! loop 51
@@ -1508,7 +1516,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
     !
     call soilHeatFluxPrep(A1, A2, B1, B2, C2, GDENOM, GCOEFF, & ! Formerly TNPREP
                           GCONST, CPHCHG, IWATER, &
-                          TBAR, TCTOPG, TCBOTG, &  
+                          TBAR, TCTOPG, TCBOTG, &
                           FG, ZPOND, TBAR1P, DELZ, TCSNOW, ZERO, &     !replace ZSNOW with ZERO
                           ISAND, ILG, IL1, IL2, JL, IG)
     ISNOW = 0

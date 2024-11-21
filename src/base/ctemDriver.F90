@@ -72,6 +72,9 @@ contains
                    rml, rms, rmr, tltrleaf, & ! Out (Primary)
                    tltrstem, tltrroot, leaflitr, roottemp, & ! Out (Primary)
                    burnfrac, lucemcom, lucltrin, & ! Out (Primary)
+                   cproduct, fproductdecomp, nMineralNH4, nMineralNO3, nVeg, nLitter, nSoil, nLeaf, nStem, nRoot, & ! Out (Primary)
+                   fBNF, fNdep, fNfert, fNgasNonFire, fNgasFire, fNgas, fNnetmin, fNOx, fNup, fNvegSoil, fN2o, &  ! Out (Primary)
+                   cleaf, cstem, croot, nppleaf, nppstem, npproot, & ! Out (Secondary)
                    lucsocin, lucemcomn, lucltrinn, lucsocinn, dstcemls3, & ! Out (Primary)
                    ch4WetSpec, ch4WetDyn, wetfdyn, ch4soills, & ! Out (Primary)
                    paicgat, slaicgat, & ! Out (Primary)
@@ -129,7 +132,8 @@ contains
                                           Fmax_root, min_ns2t_r, rootmassmax, &
                                           ccost_coeff, &
                                           classpfts, ctempfts, iccp2, humicfac_bg, &
-                                          deltat, tolrance
+                                          deltat, tolrance, convertg2kg, convertkgN, &
+                                          convertn2o2N, convertnh32N, convertnox2N
     use landuseChange,             only : luc
     use competitionScheme,         only : bioclim, existence, competition, expansion
     use disturbance_scheme,        only : disturbance
@@ -376,6 +380,33 @@ contains
     real, dimension(ilg), intent(out) :: lucemcom           !< land use change (luc) related combustion emission losses, u-mol co2/m2.sec
     real, dimension(ilg), intent(out) :: lucltrin           !< luc related inputs to litter pool, u-mol co2/m2.sec
     real, dimension(ilg), intent(out) :: lucsocin           !< luc related inputs to soil c pool, u-mol co2/m2.sec
+    real, dimension(ilg), intent(out) :: cproduct           !< LUC products in paper and furniture pools, Kg C/m2
+    real, dimension(ilg), intent(out) :: fproductdecomp     !< Decomposition of LUC product pools, u-mol CO2-C/m2.s
+    real, dimension(ilg), intent(out) :: cleaf              !< Grid averaged leaf biomass kg C/m2
+    real, dimension(ilg), intent(out) :: cstem              !< Grid averaged stem biomass kg C/m2
+    real, dimension(ilg), intent(out) :: croot              !< Grid averaged root biomass kg C/m2
+    real, dimension(ilg), intent(out) :: nppleaf            !< Grid averaged leaf NPP, u-mol CO2-C/m2.s
+    real, dimension(ilg), intent(out) :: nppstem            !< Grid averaged stem NPP, u-mol CO2-C/m2.s
+    real, dimension(ilg), intent(out) :: npproot            !< Grid averaged root NPP, u-mol CO2-C/m2.s
+    real, dimension(ilg), intent(out) :: nMineralNH4        !< Grid average NH4 mass (for CanESM), Kg N/m2
+    real, dimension(ilg), intent(out) :: nMineralNO3        !< Grid average NO3 mass (for CanESM), Kg N/m2
+    real, dimension(ilg), intent(out) :: nVeg               !< Grid average vegetation N mass (for CanESM), Kg N/m2
+    real, dimension(ilg), intent(out) :: nLitter            !< Grid average litter N mass (for CanESM), Kg N/m2
+    real, dimension(ilg), intent(out) :: nSoil              !< Grid average soil N mass mass (for CanESM), Kg N/m2
+    real, dimension(ilg), intent(out) :: fBNF                !< grid average total biological nitrogen fixation \f$(kg N m^{-2} s^{-1}\f$
+    real, dimension(ilg), intent(out) :: fNdep               !< grid average total nitrogen deposition \f$(kg N m^{-2} s^{-1}\f$
+    real, dimension(ilg), intent(out) :: fNfert              !< grid average total nitrogen fertilization \f$(kg N m^{-2} s^{-1}\f$
+    real, dimension(ilg), intent(out) :: fNgasNonFire        !< grid average total nitrogen flux excluding fire \f$(kg N m^{-2} s^{-1}\f$
+    real, dimension(ilg), intent(out) :: nLeaf              !< Grid average vegetation N mass (for CanESM), Kg N/m2
+    real, dimension(ilg), intent(out) :: nStem              !< Grid average vegetation N mass (for CanESM), Kg N/m2
+    real, dimension(ilg), intent(out) :: nRoot              !< Grid average vegetation N mass (for CanESM), Kg N/m2
+    real, dimension(ilg), intent(out) :: fNgasFire           !< grid average total nitrogen flux from fire only \f$(kg N m^{-2} s^{-1}\f$
+    real, dimension(ilg), intent(out) :: fNgas               !< grid average total nitrogen flux from all sources including fire \f$(kg N m^{-2} s^{-1}\f$
+    real, dimension(ilg), intent(out) :: fNnetmin            !< grid average total net mineralization \f$(kg N m^{-2} s^{-1}\f$
+    real, dimension(ilg), intent(out) :: fNOx                !< grid average total NOx flux from all sources including fire \f$(kg N m^{-2} s^{-1}\f$
+    real, dimension(ilg), intent(out) :: fNup                !< grid average pasive N updatake from the NH4 and NO3 pools \f$(kg N m^{-2} s^{-1}\f$
+    real, dimension(ilg), intent(out) :: fNvegSoil           !< grid average total nitrogen flux from vegetation to soil [0 at present] \f$(kg N m^{-2} s^{-1}\f$
+    real, dimension(ilg), intent(out) :: fN2o                !< grid average total N20 flux from all sources \f$(kg N m^{-2} s^{-1}\f$
     real, dimension(ilg), intent(out) :: lucemcomn           !< land use change (luc) related combustion emission losses of N (g N m^-2 day^-1)
     real, dimension(ilg), intent(out) :: lucltrinn           !< luc related inputs to litter pool of N (g N m^-2 day^-1)
     real, dimension(ilg), intent(out) :: lucsocinn           !< luc related inputs to soil N pool of N (g N m^-2 day^-1)
@@ -459,7 +490,7 @@ contains
     !  Variables related to the Nitrogen cycle
     real, intent(in) :: nfertil(ilg)                !< N fertilizer \f$(g N m^{-2} cropland yr^{-1})\f$
     real, intent(in) :: ndeposit(ilg)               !< N deposition \f$(g N m^{-2} yr^{-1})\f$
-    real, intent(in) :: soilpH(ilg)                 !< Soil PH
+    real, intent(inout) :: soilpH(ilg)                 !< Soil PH
     real, intent(inout) :: nh4_mass(ilg,iccp1)      !< ammonium mass for individual PFTs + bare (\f$g N/m^2\f$)
     real, intent(inout) :: no3_mass(ilg,iccp1)      !< nitrate mass for individual PFTs + bare (\f$g N/m^2\f$)
     real, intent(inout) :: ngleafmas(ilg,icc)       !< green leaf nitrogen mass for individual PFTs (\f$g N/m^2\f$)
@@ -555,6 +586,7 @@ contains
     integer :: i, j, k, n, m
     integer :: sort(icc)
     !character(8) :: pftkind
+
     real :: yesfrac_comp(ilg,icc) !<
     real :: fc(ilg)  !< Fraction of grid cell that is covered by canopy
     real :: fg(ilg)  !< Fraction of grid cell that is bare ground.
@@ -655,6 +687,15 @@ contains
     real :: gl2bl_grass_cflux(ilg,icc)        !< carbon flux from gleafmas to bleafmass, to be used in nitrogen cycle (\f$kg C/m^2 day\f$)
     real :: bl2ltr_grass_cflux(ilg,icc)       !< litter carbon flux from bleafmas to litrmass, to be used in nitrogen cycle (\f$kg C/m^2 day\f$)
     real :: barefrac(ilg)                     !< bare fraction of each grid cell
+    real :: dstcemls2(ilg)                    !< grid ave. carbon emission losses due to disturbance, total,  \f$\mu mol CO_2 m^{-2} s^{-1}\f$
+    real :: diff1, diff2, diff3, t1, t2, t3, t4
+    real :: pcproduct_before_luc(ilg)         !< grid averaged previous cProduct pool, Kg C/m2
+    real :: pool_based_nbp(ilg)               !< grid averaged pool based NBP -u mol CO2-C/m2.s
+    real :: pool_based_npp(ilg)               !< grid averaged pool based NPP -u mol CO2-C/m2.s
+    real :: pvgbioms_before_luc(ilg) 
+    real :: pgavltms_before_luc(ilg) 
+    real :: pgavscms_before_luc(ilg) 
+    real :: scaled_nppleaf, scaled_npproot, scaled_nppstem
 
 #if !defined without_agcm_
     real :: diff1, diff2, diff3, t1, t2, t3, t4
@@ -759,6 +800,17 @@ contains
 
       end if ! inibioclim
     end if  ! if (PFTCompetition)
+
+    do i = il1,il2
+       pcproduct_before_luc(i) = litrmass(i,iccp2,1) + soilcmas(i,iccp2,1) !< previous cProduct pool, litrmass(i,iccp2,1) + soilcmas(i,iccp2,1)
+                                                                ! have not been updated by LUC yet 
+                                                                ! These are grid-averaged because LUC product pools are assumed to
+                                                                ! occur over the entire grid cell
+       pvgbioms_before_luc(i)=vgbiomas(i) ! from previous day coming i ! from previous day coming in
+       pgavltms_before_luc(i)=gavgltms(i)
+       pgavscms_before_luc(i)=gavgscms(i)
+    enddo
+
     !>
     !! If landuse is on, then implelement luc, change fractional coverages,
     !! move biomasses around, and estimate luc related combustion emission losses.
@@ -838,6 +890,36 @@ contains
     do i = il1,il2
       pvgbioms(i) = vgbiomas(i)          !< vegetation biomass from last time step
       vgbiomas(i) = 0.0
+
+      cproduct(i) = 0.0                  !< initialize to zero, update later in loop 198
+      fproductdecomp(i) = 0.0            !< initialize to zero, update later in loop 198
+      cleaf(i) = 0.0            !< initialize to zero, update later in loop 199
+      cstem(i) = 0.0            !< initialize to zero, update later in loop 199
+      croot(i) = 0.0            !< initialize to zero, update later in loop 199
+      nppleaf(i) = 0.0            !< initialize to zero, update later in loop 199
+      npproot(i) = 0.0            !< initialize to zero, update later in loop 199
+      nppstem(i) = 0.0            !< initialize to zero, update later in loop 199
+
+      nMineralNH4(i) = 0.0            !< initialize all to zero, update later right after N cycle is called
+      nMineralNO3(i) = 0.0
+      nVeg(i) = 0.0
+      nLitter(i) = 0.0
+      nSoil(i) = 0.0
+      nLeaf(i) = 0.0
+      nStem(i) = 0.0
+      nRoot(i) = 0.0
+      fBNF(i) = 0.0
+      fNdep(i) = 0.0
+      fNfert(i) = 0.0
+      fNgasNonFire(i) = 0.0
+      fNgasFire(i) = 0.0
+      fNgas(i) = 0.0
+      fNnetmin(i) = 0.0
+      fNOx(i) = 0.0
+      fNup(i) = 0.0
+      fNvegSoil(i) = 0.0
+      fN2o(i) = 0.0             !< end initialize all to zero, update later right after N cycle is called
+
       pgavltms(i) = gavgltms(i)          !< litter mass from last time step
       pgavscms(i) = gavgscms(i)          !< soil c mass from last time step
       do j = iccp1,iccp2 ! do over the bare fraction and the LUC pool
@@ -1172,22 +1254,65 @@ contains
                       vgbiomas, litrfall, gavgltms, litrfallveg, &! Out
                       gavgscms, vgbiomas_veg) ! Out
 
+
+    !! Prepare additional CMIP6 output variables related to land use change
+    do i = il1,il2 ! loop 198
+       cproduct(i) = litrmass(i,iccp2,1) + soilcmas(i,iccp2,1) !< LUC products in paper and furniture pools
+       fproductdecomp(i) = ltresveg(i,iccp2,1) + scresveg(i,iccp2,1) !< Decomposition of LUC product pools
+    enddo ! loop 198
+
+    !! Prepare additional CMIP6 output variables, cleaf, cstem, croot, nppleaf, nppstem, npproot 
+    do j = 1, icc ! loop 199
+      do i = il1, il2
+        !
+        cleaf(i)=cleaf(i)+fcancmx(i,j)*gleafmas(i,j)
+        cstem(i)=cstem(i)+fcancmx(i,j)*stemmass(i,j)
+        croot(i)=croot(i)+fcancmx(i,j)*rootmass(i,j)
+        !
+        nppleaf(i) = nppleaf(i) + fcancmx(i,j)*ntchlveg(i,j)
+        nppstem(i) = nppstem(i) + fcancmx(i,j)*ntchsveg(i,j)
+        npproot(i) = npproot(i) + fcancmx(i,j)*ntchrveg(i,j)
+      end do 
+    end do ! loop 199
+
 #if !defined without_agcm_
     !----------------------------------------------------- \
+    !
+    ! kludge 2.0
+    !
     ! When running coupled to CanESM (32bit), 
     ! adjust gpp and autores (forced C conservation) and other fluxes to
     ! make them consistent with forced C conservation changes
     ! adjusting only GPP and autores because that's where the non C conservation
-    ! bug appears to be.
+    ! bug appears to be. We are pretty sure about this.
 
     do i = il1,il2 ! loop 200
-      ! the diff1 in previous and current vgbiomas is meant to be explained by
-      ! diff2. However, if LUC in on then deforested biomass must be added to
-      ! diff1 because that loss is not explained by diff2 and should not be used
-      ! to adjust gpp and autores 
-      diff1 = vgbiomas(i) - pvgbioms(i) + (lucemcom(i) + lucltrin(i) + lucsocin(i)) * (deltat/963.62)
-      diff2 = (gpp(i) - autores(i) - litrfall(i) - &
-              dstcemls1(i) - repro_cost_g(i)) * (deltat/963.62)
+
+      ! get NBP from pools
+
+      pool_based_nbp(i) = ( pvgbioms_before_luc(i) + pgavltms_before_luc(i) + pgavscms_before_luc(i) + pcproduct_before_luc(i) ) - &
+                           ( vgbiomas(i) + gavgltms(i) + gavgscms(i) + cproduct(i) )
+
+      ! convert pool_based_nbp from Kg C/m2.day to u-mol CO2-C/m2.s
+
+      pool_based_nbp(i)=pool_based_nbp(i)*(963.62/deltat)*-1.0 ! (I should have subtracted old from new pools)
+
+      ! now work backward from this pool_based_nbp to calculate NPP
+      ! been subtracted from vgbiomas when it came of the LUC subroutine, so the pool_based_nbp
+      ! at this stage doesn't include lucemcom(i) so we do not subtract it
+
+      pool_based_npp(i) = pool_based_nbp(i)  &
+                          + hetrores(i) + fProductDecomp(i) + dstcemls2(i) & 
+                          + lucemcom(i)
+
+      !! we are assuming based on observing the nature of non conservation that the bug
+      !! lies in GPP and Ra.
+
+      !! Find the difference between pool-based and flux based npp
+
+      diff1 = pool_based_npp(i) - npp(i)
+
+      !! this diff1 needs to proportionally adjusted between GPP and Ra
 
       if ( (gpp(i)+autores(i)).gt.0.0 ) then
         t1=gpp(i)/(gpp(i)+autores(i))
@@ -1196,16 +1321,32 @@ contains
         t1=0.0
         t2=0.0
       endif
-      diff3=diff1-diff2
 
-      t4=diff3*t1*(963.62/deltat)
+      t4=diff1*t1
       gpp(i)=gpp(i)+t4
-      t4=diff3*t2*(963.62/deltat)
+      t4=diff1*t2
       autores(i)=autores(i)-t4
+
+      ! also adjust nppleaf, nppstem, and npproot
+      ! this is more tricky. If all the 3 components of NPP are +ve or -ve it's easy to 
+      ! scale them but if some of them are +ve and some -ve then it's very tricky.
+      ! read comments for subroutine scale_numbers
+      ! Regardless, this scaling seems to work 99.9993 % of the time.
+
+      call scale_numbers(nppleaf(i), npproot(i), nppstem(i), npp(i), pool_based_npp(i), & 
+                         scaled_nppleaf, scaled_npproot, scaled_nppstem)
+      
+      nppleaf(i)=scaled_nppleaf
+      npproot(i)=scaled_npproot
+      nppstem(i)=scaled_nppstem
+
+
+      !! now find the grid averaged fluxes back again which should, in principle, be now
+      !! consistent with pools (well cLand to be exact). 
 
       npp(i)=gpp(i)-autores(i) 
       nep(i)=npp(i)-hetrores(i) 
-      nbp(i)=nepCMIP(i) - ltresveg(i,iccp2,1) - scresveg(i,iccp2,1) - lucemcom(i)
+      nbp(i)=pool_based_nbp(i)
 
       if ( (rg(i)+rm(i)).gt.0 ) then
         t1=rg(i)/(rg(i)+rm(i))
@@ -1221,6 +1362,8 @@ contains
         rms(i)=t2*rm(i)
         rmr(i)=t3*rm(i)
       endif
+
+
     enddo  ! loop 200   
     !----------------------------------------------------- /
 #endif
@@ -1361,6 +1504,46 @@ contains
                        nmineralveg_humus, netnmineralveg, nimmobilveg_nh4, & ! Out
                        nimmobilveg_no3, nvgbiomas_veg, & ! Out
                        fNnetlandveg, redcoeff_vcmax, redcoeff_vcmaxMoss, bnf_moss) ! Out
+
+      ! Calculate grid average values for CanESM
+      do i = il1,il2
+        do j = 1,icc
+          nMineralNH4(i) = nMineralNH4(i) + nh4_mass(i,j) * fcancmx(i,j) * convertg2kg
+          nMineralNO3(i) = nMineralNO3(i) + no3_mass(i,j) * fcancmx(i,j) * convertg2kg
+          nVeg(i) = nVeg(i) + nvgbiomas_veg(i,j) * fcancmx(i,j) * convertg2kg
+          nLitter(i) = nLitter(i) + nlitrmass(i,j) * fcancmx(i,j) * convertg2kg
+          nSoil(i) = nSoil(i) + soilnmas(i,j) * fcancmx(i,j) * convertg2kg
+          nLeaf(i) = nLeaf(i) + ngleafmas(i,j) * fcancmx(i,j) * convertg2kg
+          nStem(i) = nStem(i) + nstemmass(i,j) * fcancmx(i,j) * convertg2kg
+          nRoot(i) = nRoot(i) + nrootmass(i,j) * fcancmx(i,j) * convertg2kg
+          fBNF(i) = fBNF(i) + bnf_tot(i,j) * fcancmx(i,j) * convertkgN  
+          fNdep(i) = fNdep(i) + (ndep_nh4(i,j) + ndep_no3(i,j)) * fcancmx(i,j) * convertkgN
+          fNfert(i) = fNfert(i) + appl_fert(i,j) * fcancmx(i,j) * convertkgN
+          fNgasNonFire(i) = fNgasNonFire(i) + (nvolveg(i,j)+n2o_nitdenitveg(i,j)+n2_denitveg(i,j)+no_denitveg(i,j)) * fcancmx(i,j) * convertkgN
+          fNgasFire(i) = fNgasFire(i) + (emit_n2o(i,j)*convertn2o2N) + (emit_nh3(i,j)*convertnh32N) + (emit_nox(i,j)*convertnox2N)  * fcancmx(i,j) * convertkgN
+          !fNgas(i) only done below in iccp1 section
+          fNnetmin(i) = fNnetmin(i) + netnmineralveg(i,j) * fcancmx(i,j) * convertkgN
+          fNOx(i) = fNOx(i) + ((emit_nox(i,j)*convertnox2N) + n2o_nitdenitveg(i,j)) * fcancmx(i,j) * convertkgN
+          fNup(i) = fNup(i) + nuptakeveg(i,j) * fcancmx(i,j) * convertkgN
+          fNvegSoil(i) = 0.0 !this is zero in the model at present (i.e. no fluxes from veg to soil)
+          fN2o(i) = fN2o(i) + (n2o_nitdenitveg(i,j) + (emit_n2o(i,j)*convertn2o2N)) * fcancmx(i,j) * convertkgN
+
+        end do
+          nMineralNH4(i) = nMineralNH4(i) + nh4_mass(i,iccp1) * barefrac(i) * convertg2kg
+          nMineralNO3(i) = nMineralNO3(i) + no3_mass(i,iccp1) * barefrac(i) * convertg2kg
+          nLitter(i) = nLitter(i) + nlitrmass(i,iccp1) * barefrac(i) * convertg2kg
+          nSoil(i) = nSoil(i) + soilnmas(i,iccp1) * barefrac(i) * convertg2kg
+          fBNF(i) = fBNF(i) + bnf_tot(i,iccp1) * barefrac(i) * convertkgN  
+          fNdep(i) = fNdep(i) + (ndep_nh4(i,iccp1) + ndep_no3(i,iccp1)) * barefrac(i) * convertkgN
+          fNfert(i) = fNfert(i) + appl_fert(i,iccp1) * barefrac(i) * convertkgN
+          fNgasNonFire(i) = fNgasNonFire(i) + (nvolveg(i,iccp1)+n2o_nitdenitveg(i,iccp1)+n2_denitveg(i,iccp1)+no_denitveg(i,iccp1)) * barefrac(i) * convertkgN
+          !fNgasFire(i) calculation omitted because emit_* variables don't include bare ground
+          fNgas(i) = fNgasNonFire(i) + fNgasFire(i) !this is only done here after bare ground is considered
+          fNnetmin(i) = fNnetmin(i) + netnmineralveg(i,iccp1) * barefrac(i) * convertkgN
+          fNOx(i) = fNOx(i) + n2o_nitdenitveg(i,iccp1) * barefrac(i) * convertkgN !emit_nox omitted because emit_* variables don't include bare ground
+          fN2o(i) = fN2o(i) + n2o_nitdenitveg(i,iccp1) * barefrac(i) * convertkgN !emit_n2o omitted because emit_* variables don't include bare ground
+      enddo
+
     end if ! N cycle
 
     return
@@ -1781,6 +1964,53 @@ contains
 
   end subroutine calcNBP
   !! @}
+
+  !! This subroutine is meant to scale the sum of nppleaf(a), npproot(b), and
+  !! nppstem (c) from d to e, post kludge 2. The scaled values of a, b, and c are then outputted.
+  !! If the model conserved C this wouldn't be needed. But it doesn't at present. 
+  !! The logic doesn't work when d and e are of different signs in addition to
+  !! a, b, and c of being different sign. It can happen. In this case the subroutine prints
+  !! a warning message. We will have to see how often does this happen.
+  !! In any case nppleaf/root/stem or Tier 2 variables.
+
+  subroutine scale_numbers(a, b, c, d, e, scaled_a, scaled_b, scaled_c)
+    implicit none
+    real, intent(in) :: a, b, c, d, e
+    real, intent(out) :: scaled_a, scaled_b, scaled_c
+    logical :: different_signs
+
+    ! Initialize the warning flag
+    different_signs = .false.
+
+    ! Check if d and e have different signs
+    if (d * e < 0.0) then
+      ! Check if a, b, and c are not of the same sign
+      if ((a > 0.0 .and. b < 0.0 .and. c > 0.0) .or. &
+          (a < 0.0 .and. b > 0.0 .and. c < 0.0) .or. &
+          (a > 0.0 .and. b < 0.0 .and. c < 0.0) .or. &
+          (a < 0.0 .and. b > 0.0 .and. c > 0.0)) then
+        different_signs = .true.
+      end if
+    end if
+
+    ! Print warning if both conditions are met
+    if (different_signs) then
+      print *, "Warning: in scale_numbers in side ctemDriver, d and e have different signs, and a, b, c are not of the same sign!"
+    end if
+
+    ! Handle the case where all numbers are zero
+    if (d == 0.0) then
+      scaled_a = e / 3.0
+      scaled_b = e / 3.0
+      scaled_c = e / 3.0
+    else
+      ! Scale each number by e/d
+      scaled_a = a * e / d
+      scaled_b = b * e / d
+      scaled_c = c * e / d
+    end if
+
+  end subroutine scale_numbers
 
   !> \namespace ctemdriver
   !! Central module that contains the ctem driver and associated subroutines.

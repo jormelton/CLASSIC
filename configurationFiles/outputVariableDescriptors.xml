@@ -3853,7 +3853,7 @@
                 <outputForm>pft</outputForm>
                 <nameInCode>mm_mo</nameInCode>
                 <units>day$^{-1}$</units>
-            </variant>       
+            </variant>
         </variable>
         <variable id="162" includeBareGround="false" dormant="false">
             <standardName>colonization rate</standardName>

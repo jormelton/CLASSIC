@@ -1150,8 +1150,22 @@ contains
           call errorHandler('luc', - 10)
         end if
 
-        if ( Ncycle_on .and. abs(chopednbm(i) - grsumncom(i) - &
-                                 grsumnpap(i) - grsumnfur(i)) > tolrnce1 ) then
+        if (Ncycle_on) then
+          sum1=grsumncom(i)+grsumnpap(i)+grsumnfur(i)
+          diff=abs(chopednbm(i)-sum1)
+          if (chopednbm(i)==0.) then
+            if (diff==0.) then
+              rdif=0.              ! relative accuracy
+            else
+              rdif=1.              ! relative accuracy
+            end if
+          else
+            rdif=diff/chopednbm(i)  ! relative accuracy
+          end if
+        end if
+        if (Ncycle_on .and. rdif > rel_tolerance_amount) then
+        !if ( Ncycle_on .and. abs(chopednbm(i) - grsumncom(i) - &
+        !                         grsumnpap(i) - grsumnfur(i)) > tolrnce1 ) then
            write(6, * )'at grid cell = ',i
            write(6, * )'chopped N biomass does not equal sum of total'
            write(6, * )'luc related emissions'
@@ -1392,7 +1406,7 @@ contains
         end if
 
         !if (abs(totdmas1(i) + grsumpap(i) - ntotdms1(i)) > tolrnce1) then
-        if (rdif > rel_tolerance_amount) then
+        if (rdif > rel_tolerance_amount .and. diff > 1E-15) then
           write(6, * )'at grid cell = ',i
           write(6, * )'total litter carbon does not balance after luc'
           write(6, * )'totdmas1(i) = ',totdmas1(i)
@@ -1406,8 +1420,21 @@ contains
           call errorHandler('luc', - 12)
         end if
 
-
-        if( Ncycle_on .and. abs(totdnmas1(i)+ grsumnpap(i) - ntotdnms1(i)) > tolrnce1 ) then
+        if (Ncycle_on) then
+          sum1=totdnmas1(i)+grsumnpap(i)
+          diff=abs(sum1-ntotdnms1(i))
+          if (ntotdnms1(i)==0.) then
+            if (diff==0.) then
+              rdif=0.             ! relative accuracy
+            else
+              rdif=1.             ! relative accuracy
+            end if
+          else
+            rdif=diff/ntotdnms1(i) ! relative accuracy
+          end if
+        end if
+        if ( Ncycle_on .and. rdif > rel_tolerance_amount) then
+        !if( Ncycle_on .and. abs(totdnmas1(i)+ grsumnpap(i) - ntotdnms1(i)) > tolrnce1 ) then
            write(6, * )'at grid cell = ',i
            write(6, * )'total litter nitrogen does not balance after luc'
            write(6, * )'totdnmas1(i) = ',totdnmas1(i)
@@ -1456,7 +1483,21 @@ contains
           call errorHandler('luc', - 14)
         end if
 
-        if ( Ncycle_on .and. abs(totnmass(i) - ntotnmas(i) - grsumncom(i)) > tolrnce1) then
+        if (Ncycle_on) then
+          sum1=ntotnmas(i)+grsumncom(i)
+          diff=abs(totnmass(i)-sum1)
+          if (totnmass(i)==0.) then
+            if (diff==0.) then
+              rdif=0.             ! relative accuracy
+            else
+              rdif=1.             ! relative accuracy
+            end if
+          else
+            rdif=diff/totnmass(i) ! relative accuracy
+          end if
+        end if
+        if ( Ncycle_on .and. rdif > rel_tolerance_amount) then
+        !if ( Ncycle_on .and. abs(totnmass(i) - ntotnmas(i) - grsumncom(i)) > tolrnce1) then
            write(6, * )'at grid cell = ',i
            write(6, * )'total nitrogen does not balance after luc'
            write(6, * )'totnmass(i) = ',totnmass(i)

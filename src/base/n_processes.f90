@@ -74,7 +74,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
   real,intent(in), dimension(ilg,icc) :: fcancmx        !< max. fractional coverage of each PFT
   real,intent(in), dimension(ilg,ignd) :: THFC          !< volumetric soil moisture at field capacity, \f$m^3 m^{-3}\f$
   real,intent(in), dimension(ilg,ignd) :: THLW          !< volumetric soil moisture at wilting point, \f$m^3 m^{-3}\f$
-  real,intent(in), dimension(ilg) :: soilpH             !< soil pH
+  real,intent(inout), dimension(ilg) :: soilpH             !< soil pH
   real,intent(in), dimension(ilg) :: nfertil            !< nitrogen fertilizer, \f$g N m^{-2} yr^{-1}\f$
   real,intent(in), dimension(ilg) :: ndeposit           !< nitrogen deposition, \f$g N m^{-2} yr^{-1}\f$
   real,intent(in), dimension(ilg) :: CFLUX_GA           !< aerodynamic conductance, inverse of aerodynamic resistance, \f$m s^{-1}\f$

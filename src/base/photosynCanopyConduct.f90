@@ -9,8 +9,8 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
                                   THFC, THLW, FCANCMX, L2MAX, NOL2PFTS, & !In
                                   REDCOEFF_VCMAX, GLEAFMAS, NGLEAFMAS, Ncycle_on, & !In
                                   DAYL, DAYL_MAX, peatlandType, & ! In 
-                                  VCMAX0, CO2I1, CO2I2, & ! In/Out
-                                  RC, AN_VEG, RML_VEG) ! Out
+                                  VCMAX0_OUT, CO2I1, CO2I2, & ! In/Out
+                                  RC, AN_VEG, RML_VEG, AVE_SM_FUNC) ! Out
 
   use classicParams, only : KN, TUP, TLOW, alpha_phtsyn, omega_phtsyn, &
                             ISC4, MM, BB, VPD0, SN, SMSCALE, VMAX, VMAX_peat_redu, &
@@ -58,12 +58,13 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
                                        !! FCANCMX DOESN'T CHANGE, UNLESS OF COURSE ITS CHANGED BY LAND USE CHANGE OR DYNAMIC VEGETATION.
   real, intent(in) :: COSZS(ILG)   !< COS OF ZENITH ANGLE
   real, intent(in) :: XDIFFUS(ILG) !< FRACTION OF DIFFUSED PAR
-  real, intent(inout) :: VCMAX0(ILG,ICC)  !< Max. N-dependent photosynthetic rate at the top of canopy (\f$(mol CO_2 m^{-2} s^{-1}\f$)
+  real, intent(inout) :: VCMAX0_OUT(ILG,ICC)  !< Max. N-dependent photosynthetic rate at the top of canopy (\f$(mol CO_2 m^{-2} s^{-1}\f$)
   real, intent(inout) :: CO2I1(ILG,ICC)   !< INTERCELLULAR \f$CO_2\f$ CONCENTRATION FROM THE PREVIOUS TIME STEP WHICH GETS UPDATED FOR THE SINGLE LEAF OR THE SUNLIT PART OF THE TWO LEAF MODEL
   real, intent(inout) :: CO2I2(ILG,ICC)   !< INTERCELLULAR \f$CO_2\f$ CONCENTRATION FOR THE SHADED PART OF THE TWO LEAF MODEL FROM THE PREVIOUS TIME STEP
   real, intent(out) :: RC(ILG)      !< GRID-AVERAGED STOMATAL RESISTANCE, S/M
   real, intent(out) :: RML_VEG(ILG,ICC) !< LEAF RESPIRATION RATE, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$) FOR EACH PFT
   real, intent(out) :: AN_VEG(ILG,ICC)  !< NET PHOTOSYNTHESIS RATE, (\f$\mu mol CO_2 m^{-2} s^{-1}\f$) FOR EACH PFT
+  real, intent(out) :: AVE_SM_FUNC(ILG,ICC)  !< Soil mositure stress function, (unitless) FOR EACH PFT
 
   !
   real :: Q10_FUNCD        !<
@@ -90,9 +91,9 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
                                            
   real, DIMENSION(ICC)      :: USEBB
 
-  real, DIMENSION(ILG,ICC)  :: USEAILCG, AVE_SM_FUNC, VMAXC, JE3, TOT_RMAT, VMUNS1, VMUNS2, VMUNS3, &
+  real, DIMENSION(ILG,ICC)  :: USEAILCG, VMAXC, JE3, TOT_RMAT, VMUNS1, VMUNS2, VMUNS3, &
                                             VMUNS, FPAR, JC, JC1, JC2, JC3, JE, JE1, JE2, JS, A_VEG, &
-                                           RC_VEG, GCTU, GCMIN, GCMAX, VPD_TERM, CO2LS, GC, VM, CO2I, PREV_CO2I
+                                           RC_VEG, GCTU, GCMIN, GCMAX, VPD_TERM, CO2LS, GC, VM, CO2I, PREV_CO2I, VCMAX0
   
   real, DIMENSION(ILG,IG) :: SM_FUNC, SM_FUNC2
 
@@ -115,7 +116,7 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
   !
   real :: DELTA_CO2(ILG)
   real :: N_EFFECT(ILG)
-  logical :: SMOOTH, MIN2, MIN3
+  logical :: SMOOTH, MIN2, MIN3, NcycleConnect_on
   !
   real :: TEMP_PHI1, TEMP_PHI2, EA, EASAT, T_TEMP(ILG)
   !     -----------------------------------------------------------------
@@ -139,9 +140,12 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
   !
   !     --------------------------------------------------------------
   !
+  !     DECIDE IF WE WANT THE NITROGEN CYCLE AND PHOTOYSTHESIS CONNECTED
+  !     FOR DIAGNOSTIC PURPOSES. WHEN SET TO FALSE THE MODEL WILL RUN WITH
+  !     N CYCLING ON BUT NITROGEN LIMITATION WILL NOT IMPACT VCMAX
   !
-
-
+  NcycleConnect_on = .true.
+  !
   !
   !     --------------------------------------------------------------
   !
@@ -261,6 +265,7 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
         USEAILCG(I,J) = 0.0
         NGLEAFMAS0(I,J) = 0.0
         VCMAX0(I,J) = 0.0
+        VCMAX0_OUT(I,J) = 0.0
       end do ! loop 220
     end do ! loop 230
   end if
@@ -459,7 +464,7 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
           !!
           !> Making Vcmax dependent on the leaf Nitrogen content
  
-          if (Ncycle_on) then
+          if (Ncycle_on .and. NcycleConnect_on) then
  
             NGLEAFMAS0(I,M) = NGLEAFMAS(I,M) / FPAR(I,M)
  
@@ -471,7 +476,7 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
                VCMAX0(I,M) = MAX(VCMAX0(I,M),0.5 * VMAX(SORT(M)))
                VCMAX0(I,M) = MIN(VCMAX0(I,M),1.5 * VMAX(SORT(M)))
 
-               if (REDCOEFF_VCMAX(I,M) > 0.0) VCMAX0(I,M) = VCMAX0(I,M) * REDCOEFF_VCMAX(I,M)
+               if ((REDCOEFF_VCMAX(I,M) > 0.0) .and. (REDCOEFF_VCMAX(I,M) <= 1.0)) VCMAX0(I,M) = VCMAX0(I,M) * REDCOEFF_VCMAX(I,M)
 
             else
                   VCMAX0(I,M) = VMAX(SORT(M))
@@ -479,7 +484,7 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
  
           else
  
-            VCMAX0(I,M) = VMAX(SORT(M))
+                VCMAX0(I,M) = VMAX(SORT(M))
  
           end if ! N cycle
  
@@ -515,6 +520,7 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
 
           end select  
 
+          VCMAX0_OUT(i,m) = vcmax0(i,m)
           vmaxc(i,m) = vcmax0(i,m) * fpar(i,m)
 
           if (LEAFOPT == 2) then
@@ -829,7 +835,8 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
     !> LIMIT N_EFFECT TO MAX OF 1.0 SO THAT NO UP-REGULATION OCCURS
     N_EFFECT(I) = MIN(1.0,N_EFFECT(I))
 
-    if (Ncycle_on) N_EFFECT(I) = 1.0
+    if (Ncycle_on .and. NcycleConnect_on) N_EFFECT(I) = 1.0
+    VCMAX0_OUT(i,:) = VCMAX0_OUT(i,:) * N_EFFECT(I)
 
   end do ! loop 641
   !>
@@ -1215,6 +1222,14 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
     do I = IL1,IL2
       AN_VEG(I,J) = AN_VEG(I,J) * 1.0E+06
       RML_VEG(I,J) = RML_VEG(I,J) * 1.0E+06
+
+      if( RML_VEG(I,J) < 0.0 .or. (A_VEG(I,J) * 1.0E+06) < 0.0 .or. RML_VEG(I,J) > 1000 .or. (A_VEG(I,J) * 1.0E+06) > 1000) then
+        write(6, * )'unreasonable rates in photosynthesis'
+        write(6, * )'leaf respiration = ',RML_VEG(I,J)
+        write(6, * )'gross photosyntehsis = ',(A_VEG(I,J) * 1.0E+06)
+        call errorHandler('PHTSYN', - 100)
+      end if
+      
     end do ! loop 880
   end do ! loop 870
   !

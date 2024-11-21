@@ -850,13 +850,13 @@ module classStateVars
     real, dimension(nlat) :: FSINACC_YR  !< Downwelling shortwave radiation above surface \f$[W m^{-2} ]\f$
     real, dimension(nlat) :: FLINACC_YR  !< Downwelling longwave radiation above surface \f$[W m^{-2} ]\f$
     real, dimension(nlat) :: HFSACC_YR   !< Diagnosed total surface sensible heat flux over modelled area \f$[W m^{-2} ]\f$
+    real, dimension(nlat) :: ROFBACC_YR  !< Base flow from bottom of the soil column \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
+    real, dimension(nlat) :: OVRACC_YR   !< Overland flow from top of soil column \f$[kg m^{-2} s^{-1} ]\f$ (accumulated)
     real, dimension(nlat) :: QEVPACC_YR  !< Diagnosed total surface latent heat flux over modelled area \f$[W m^{-2} ]\f$
     real, dimension(nlat) :: ROFACC_YR   !< Total runoff from soil \f$[kg m^{-2} s^{-1} ]\f$
-    real, dimension(nlat) :: ROFBACC_YR  !< Base flow from bottom of soil column \f$[kg m^{-2} s^{-1} ]\f$
-    real, dimension(nlat) :: OVRACC_YR   !< Overland flow from top of soil column \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(nlat) :: PREACC_YR   !< Surface precipitation rate \f$[kg m^{-2} s^{-1}]\f$
-    real, dimension(nlat) :: SPCPACC_YR   !< Snowfall rate \f$[kg m^{-2} s^{-1} ]\f$
-    real, dimension(nlat) :: RPCPACC_YR   !< Rainfall rate \f$[kg m^{-2} s^{-1} ]\f$
+    real, dimension(nlat) :: SPCPACC_YR  !< Snowfall rate \f$[kg m^{-2} s^{-1} ]\f$
+    real, dimension(nlat) :: RPCPACC_YR  !< Rainfall rate \f$[kg m^{-2} s^{-1} ]\f$
     real, dimension(nlat) :: PRESACC_YR  !< Surface air pressure [Pa]
     real, dimension(nlat) :: QAACC_YR    !< Specific humidity at reference height \f$[kg kg^{-1} ]\f$
     real, dimension(nlat) :: UVACC_YR    !< Wind speed \f$[m s^{-1} ]\f$
@@ -976,10 +976,10 @@ contains
       class_out%FSINACC_YR(I) = 0.
       class_out%FLINACC_YR(I) = 0.
       class_out%HFSACC_YR(I) = 0.
-      class_out%QEVPACC_YR(I) = 0.
-      class_out%ROFACC_YR(I) = 0.
       class_out%ROFBACC_YR(I) = 0.
       class_out%OVRACC_YR(I) = 0.
+      class_out%QEVPACC_YR(I) = 0.
+      class_out%ROFACC_YR(I) = 0.
       class_out%PREACC_YR(I) = 0.
       class_out%PRESACC_YR(I) = 0.
       class_out%SPCPACC_YR(I) = 0.
@@ -1083,6 +1083,9 @@ contains
     class_rot%THLQACC_M = 0.
     class_rot%THICACC_M = 0.
     class_rot%MRSOLACC_M = 0.
+
+    class_rot%BCSNROW = 0.
+    class_rot%REFROT = 0.
 
   end subroutine resetAccVars
   !! @}

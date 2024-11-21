@@ -30,8 +30,8 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
                              anmoss, rmlmoss, iday, pdd, &
                              REDCOEFF_VCMAX, redcoeff_vcmaxMoss, Nmossmas, &
                              GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0, &
-                             CEVAPC, RSOILC) 
-  !
+                             CEVAPC, RSOILC, AVE_SM_FUNC)
+
   !     * APR  1/22 - G.Meyer     Include effects of dry surface layer (DSL) parameterization
   !     *                         on latent heat flux and thermal conductivity (loop 125).
   !     * OCT 30/16 - J.Melton    Finish implementation of peatlands by Yuanqiao Wu
@@ -368,6 +368,8 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
   real, intent(in) :: redcoeff_vcmaxMoss(ILG)   !< Reduction coefficient of the VCMAX0 for moss
   real,intent(in)  :: Nmossmas(ilg)             !< moss biomass N pool, \f$g N/m^2\f$
   logical, intent(in) :: Ncycle_on              !< True if simulation includes Nitrogen Cycle processes
+  real, intent(out) :: AVE_SM_FUNC(ILG,ICTEM)  !< Soil mositure stress function, (unitless) FOR EACH PFT
+
 
   !-----------------------------------------------------------------------
   !     * INITIALIZATION AND PRE-ITERATION SEQUENCE.
@@ -554,7 +556,7 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
                                REDCOEFF_VCMAX, GLEAFMAS, NGLEAFMAS, Ncycle_on, & ! In
                                DAYL, DAYL_MAX, peatlandType, & ! In 
                                VCMAX0, CO2I1, CO2I2, & ! In/Out
-                               RCPHTSYN, ANVEG, RMLVEG) ! Out
+                               RCPHTSYN, ANVEG, RMLVEG, AVE_SM_FUNC) ! Out
     !
     !       * KEEP CLASS RC FOR BONEDRY POINTS (DIANA'S FLAG OF 1.E20) SUCH
     !       * THAT WE GET (BALT-BEG) CONSERVATION.

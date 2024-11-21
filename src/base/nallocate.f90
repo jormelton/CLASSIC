@@ -585,19 +585,33 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg,  & ! In
               temp_s(i,j) = nntchveg_l(i,j) * (ngleafmas_s(i,j) / ngleafmas(i,j))
           end if
 
-         !! B) Preventing negative ngleafmas_ns(i,j) when nntchveg_l(i,j) < nleafns2sveg(i,j)
-         else if (ngleafmas_ns(i,j) + nntchveg_l(i,j) < nleafns2sveg(i,j)) then
-
-            nleafns2sveg(i,j) = nntchveg_l(i,j)
-            temp_ns(i,j) = nntchveg_l(i,j)
-            temp_s(i,j) = 0.0
-
          !! E) normal situation
          else
 
             temp_ns(i,j) = nntchveg_l(i,j)
             temp_s(i,j) = 0.0
 
+         end if
+
+         !! Preventing negative ngleafmas_ns(i,j) when nntchveg_l(i,j) < nleafns2sveg(i,j)
+         if (ngleafmas_ns(i,j) + nntchveg_l(i,j) < nleafns2sveg(i,j)) then
+            !write(6,*)'warning nleafns2sveg(i,j) exceeds avaliable leaf mass at i = ',i,' for pft = ',j
+            nleafns2sveg(i,j) = max(0.0, ngleafmas_ns(i,j) + nntchveg_l(i,j))
+            temp_ns(i,j) = nntchveg_l(i,j)
+            temp_s(i,j) = 0.0
+         end if
+
+         !! Preventing negative ngleafmas_ns(i,j) when nntchveg_l(i,j) > avaliable leaf pool
+         if (ngleafmas_ns(i,j) + nntchveg_l(i,j) < 0.0) then
+            !write(6,*)'warning nntchveg_l(i,j) exceeds avaliable leaf mass at i = ',i,' for pft = ',j
+            if(ngleafmas_s(i,j) > abs(ngleafmas_ns(i,j) + nntchveg_l(i,j))) then
+               temp_s(i,j) = ngleafmas_ns(i,j) + nntchveg_l(i,j)
+               temp_ns(i,j) = nntchveg_l(i,j) - temp_s(i,j)
+            else
+               temp_s(i,j) = -ngleafmas_s(i,j)
+               temp_ns(i,j) = -ngleafmas_ns(i,j)
+               nntchveg_l(i,j) = temp_s(i,j) + temp_ns(i,j)
+            end if
          end if
 
        case default
@@ -610,12 +624,21 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg,  & ! In
        ngleafmas_s(i,j) = ngleafmas_s(i,j) + nleafns2sveg(i,j) + temp_s(i,j)
        ngleafmas(i,j) = ngleafmas_ns(i,j) + ngleafmas_s(i,j)
 
+      if (ngleafmas_ns(i,j) < 0.0 .and. abs(ngleafmas_ns(i,j)) < 1.E-05) then
+          ngleafmas_ns(i,j) = 0.0
+          ngleafmas(i,j) = ngleafmas_s(i,j)
+       end if
+       if (ngleafmas_s(i,j) < 0.0 .and. abs(ngleafmas_s(i,j)) < 1.E-05) then
+          ngleafmas_s(i,j) = 0.0
+          ngleafmas(i,j) = ngleafmas_ns(i,j)
+       end if
+
        if (ngleafmas_ns(i,j) < 0.0 .or. ngleafmas_s(i,j) < 0.0 .or. &
            ngleafmas(i,j) < 0.0) then
-           write(*,*)'ngleafmas lt zero in nallocate.f90 at i=',i,' for pft=',j
-           !write(*,*)'ngleafmas_ns = ',ngleafmas_ns(i,j)
-           !write(*,*)'ngleafmas_s  = ',ngleafmas_s(i,j)
-           !write(*,*)'ngleafmas    = ',ngleafmas(i,j)
+           write(6,*)'ngleafmas lt zero in nallocate.f90 at i=',i,' for pft=',j
+           !write(6,*)'ngleafmas_ns = ',ngleafmas_ns(i,j)
+           !write(6,*)'ngleafmas_s  = ',ngleafmas_s(i,j)
+           !write(6,*)'ngleafmas    = ',ngleafmas(i,j)
            call errorHandler('nallocate', - 8)
        end if
 
@@ -624,25 +647,25 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg,  & ! In
             + nre_allocveg_s2l(i,j) + nre_allocveg_r2l(i,j) &
             - nresorpedveg_s(i,j) - nresorpedveg_r(i,j) &
             ) > ntolerance) then
-            write(*,*)'imbalance in ngleafmas pool in nallocate subroutine at (i)=',i,'pft=',j
+            write(6,*)'imbalance in ngleafmas pool in nallocate subroutine at (i)=',i,'pft=',j
             call errorHandler('nallocate', - 9)
        end if
        if ((ngleafmas_ns_in(i,j) - ngleafmas_ns(i,j) + temp_ns(i,j) &
             - nleafns2sveg(i,j)) > ntolerance) then
-            write(*,*)'ngleafmas_ns_in = ',ngleafmas_ns_in(i,j)
-            write(*,*)'ngleafmas_ns = ',ngleafmas_ns(i,j)
-            write(*,*)'temp_ns = ',temp_ns(i,j)
-            write(*,*)'nleafns2sveg = ',nleafns2sveg(i,j)
-            write(*,*)'imbalance in ngleafmas_ns pool in nallocate subroutine at (i)=',i,'pft=',j
+            write(6,*)'ngleafmas_ns_in = ',ngleafmas_ns_in(i,j)
+            write(6,*)'ngleafmas_ns = ',ngleafmas_ns(i,j)
+            write(6,*)'temp_ns = ',temp_ns(i,j)
+            write(6,*)'nleafns2sveg = ',nleafns2sveg(i,j)
+            write(6,*)'imbalance in ngleafmas_ns pool in nallocate subroutine at (i)=',i,'pft=',j
             call errorHandler('nallocate', - 10)
        end if
        if ((ngleafmas_s_in(i,j) - ngleafmas_s(i,j) + temp_s(i,j) &
             + nleafns2sveg(i,j)) > ntolerance) then
-            write(*,*)'ngleafmas_s_in = ',ngleafmas_s_in(i,j)
-            write(*,*)'ngleafmas_s = ',ngleafmas_s(i,j)
-            write(*,*)'temp_s = ',temp_s(i,j)
-            write(*,*)'nleafns2sveg = ',nleafns2sveg(i,j)
-            write(*,*)'imbalance in ngleafmas_s pool in nallocate subroutine at (i)=',i,'pft=',j
+            write(6,*)'ngleafmas_s_in = ',ngleafmas_s_in(i,j)
+            write(6,*)'ngleafmas_s = ',ngleafmas_s(i,j)
+            write(6,*)'temp_s = ',temp_s(i,j)
+            write(6,*)'nleafns2sveg = ',nleafns2sveg(i,j)
+            write(6,*)'imbalance in ngleafmas_s pool in nallocate subroutine at (i)=',i,'pft=',j
             call errorHandler('nallocate', - 11)
        end if
 
@@ -691,13 +714,6 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg,  & ! In
               temp_s(i,j) = nntchveg_s(i,j) * (nstemmass_s(i,j) / nstemmass(i,j))
           endif
 
-       !! B) Preventing negative nstemmass_ns(i,j) when nntchveg_s(i,j) < nstemns2sveg(i,j)
-       else if ((nstemmass_ns(i,j) + nntchveg_s(i,j)) < nstemns2sveg(i,j)) then
-
-          nstemns2sveg(i,j) = nntchveg_s(i,j)
-          temp_ns(i,j) = nntchveg_s(i,j)
-          temp_s(i,j) = 0.0
-
        !! C) normal situation
        else
 
@@ -706,24 +722,45 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg,  & ! In
 
        end if
 
+      !! Preventing negative nstemmass_ns(i,j) when nntchveg_s(i,j) < nstemns2sveg(i,j)
+      if ((nstemmass_ns(i,j) + nntchveg_s(i,j)) < nstemns2sveg(i,j)) then
+         !write(6,*)'warning nstemns2sveg(i,j) exceeds avaliable stem mass at i = ',i,' for pft = ',j
+          nstemns2sveg(i,j) = max(0.0, nstemmass_ns(i,j) + nntchveg_s(i,j))
+          temp_ns(i,j) = nntchveg_s(i,j)
+          temp_s(i,j) = 0.0
+      end if
+
+      !! Preventing negative nstemmass_ns(i,j) when nntchveg_s(i,j) > avaliable stem pool
+      if (nstemmass_ns(i,j) + nntchveg_s(i,j) < 0.0) then
+         !write(6,*)'warning nntchveg_s(i,j) exceeds avaliable stem mass at i = ',i,' for pft = ',j
+         if(nstemmass_s(i,j) > abs(nstemmass_ns(i,j) + nntchveg_s(i,j))) then
+            temp_s(i,j) = nstemmass_ns(i,j) + nntchveg_s(i,j)
+            temp_ns(i,j) = nntchveg_s(i,j) - temp_s(i,j)
+           else
+            temp_s(i,j) = -nstemmass_s(i,j)
+            temp_ns(i,j) = -nstemmass_ns(i,j)
+            nntchveg_s(i,j) = temp_s(i,j) + temp_ns(i,j)
+         end if
+      end if
+
        nstemmass_ns(i,j) = nstemmass_ns(i,j) - nstemns2sveg(i,j) + temp_ns(i,j)
        nstemmass_s(i,j) = nstemmass_s(i,j)  + nstemns2sveg(i,j) + temp_s(i,j)
        nstemmass(i,j) = nstemmass_ns(i,j) + nstemmass_s(i,j)
 
-       if (nstemmass_ns(i,j) < 0.0 .and. abs(nstemmass_ns(i,j)) < 1.E-10) then
+       if (nstemmass_ns(i,j) < 0.0 .and. abs(nstemmass_ns(i,j)) < 1.E-05) then
           nstemmass_ns(i,j) = 0.0
           nstemmass(i,j) = nstemmass_s(i,j)
        end if
-       if (nstemmass_s(i,j) < 0.0 .and. abs(nstemmass_s(i,j)) < 1.E-10) then
+       if (nstemmass_s(i,j) < 0.0 .and. abs(nstemmass_s(i,j)) < 1.E-05) then
           nstemmass_s(i,j) = 0.0
           nstemmass(i,j) = nstemmass_ns(i,j)
        end if
 
        if (nstemmass_ns(i,j) < 0.0 .or. nstemmass_s(i,j) < 0.0 .or. nstemmass(i,j) < 0.0) then
-           write(*,*)'nstemmass_ns lt zero in nallocate.f90 at i=',i,' for pft=',j
-           ! write(*,*)'nstemmass_ns = ',nstemmass_ns(i,j)
-           ! write(*,*)'nstemmass_s  = ',nstemmass_s(i,j)
-           ! write(*,*)'nstemmass    = ',nstemmass(i,j)
+           write(6,*)'nstemmass_ns lt zero in nallocate.f90 at i=',i,' for pft=',j
+           ! write(6,*)'nstemmass_ns = ',nstemmass_ns(i,j)
+           ! write(6,*)'nstemmass_s  = ',nstemmass_s(i,j)
+           ! write(6,*)'nstemmass    = ',nstemmass(i,j)
            call errorHandler('nallocate', - 12)
        end if
 
@@ -731,25 +768,25 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg,  & ! In
        if ((nstemmass_in(i,j) - nstemmass(i,j) + nallocveg_s(i,j) &
             - nre_allocveg_s2l(i,j) + nresorpedveg_s(i,j) &
             ) > ntolerance) then
-            write(*,*)'imbalance in nstemmass pool in nallocate subroutine at (i)=',i,'pft=',j
+            write(6,*)'imbalance in nstemmass pool in nallocate subroutine at (i)=',i,'pft=',j
             call errorHandler('nallocate', - 13)
        end if
        if ((nstemmass_ns_in(i,j) - nstemmass_ns(i,j) + temp_ns(i,j) &
             - nstemns2sveg(i,j)) > ntolerance) then
-            write(*,*)'nstemmass_ns_in = ',nstemmass_ns_in(i,j)
-            write(*,*)'nstemmass_ns = ',nstemmass_ns(i,j)
-            write(*,*)'temp_ns = ',temp_ns(i,j)
-            write(*,*)'nstemns2sveg = ',nstemns2sveg(i,j)
-            write(*,*)'imbalance in nstemmass_ns pool in nallocate subroutine at (i)=',i,'pft=',j
+            write(6,*)'nstemmass_ns_in = ',nstemmass_ns_in(i,j)
+            write(6,*)'nstemmass_ns = ',nstemmass_ns(i,j)
+            write(6,*)'temp_ns = ',temp_ns(i,j)
+            write(6,*)'nstemns2sveg = ',nstemns2sveg(i,j)
+            write(6,*)'imbalance in nstemmass_ns pool in nallocate subroutine at (i)=',i,'pft=',j
             call errorHandler('nallocate', - 10)
        end if
        if ((nstemmass_s_in(i,j) - nstemmass_s(i,j) + temp_s(i,j) &
             + nstemns2sveg(i,j)) > ntolerance) then
-            write(*,*)'nstemmass_s_in = ',nstemmass_s_in(i,j)
-            write(*,*)'nstemmass_s = ',nstemmass_s(i,j)
-            write(*,*)'temp_s = ',temp_s(i,j)
-            write(*,*)'nstemns2sveg = ',nstemns2sveg(i,j)
-            write(*,*)'imbalance in nstemmass_s pool in nallocate subroutine at (i)=',i,'pft=',j
+            write(6,*)'nstemmass_s_in = ',nstemmass_s_in(i,j)
+            write(6,*)'nstemmass_s = ',nstemmass_s(i,j)
+            write(6,*)'temp_s = ',temp_s(i,j)
+            write(6,*)'nstemns2sveg = ',nstemns2sveg(i,j)
+            write(6,*)'imbalance in nstemmass_s pool in nallocate subroutine at (i)=',i,'pft=',j
             call errorHandler('nallocate', - 11)
        end if
 
@@ -796,13 +833,6 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg,  & ! In
               temp_s(i,j) = nntchveg_r(i,j) * (nrootmass_s(i,j) / nrootmass(i,j))
           end if
 
-       !! B) Preventing negative nrootmass_ns(i,j) when nntchveg_r(i,j) < nrootns2sveg(i,j)
-       else if ((nrootmass_ns(i,j) + nntchveg_r(i,j)) < nrootns2sveg(i,j)) then
-
-          nrootns2sveg(i,j) = nntchveg_r(i,j)
-          temp_ns(i,j) = nntchveg_r(i,j)
-          temp_s(i,j) = 0.0
-
        !! C) normal situation
        else
 
@@ -811,25 +841,46 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg,  & ! In
 
        end if
 
+      !! B) Preventing negative nrootmass_ns(i,j) when nntchveg_r(i,j) < nrootns2sveg(i,j)
+      if ((nrootmass_ns(i,j) + nntchveg_r(i,j)) < nrootns2sveg(i,j)) then
+          !write(6,*)'warning nrootns2sveg(i,j) exceeds avaliable root mass at i = ',i,' for pft = ',j
+          nrootns2sveg(i,j) = max(0.0, nrootmass_ns(i,j) + nntchveg_r(i,j))
+          temp_ns(i,j) = nntchveg_r(i,j)
+          temp_s(i,j) = 0.0
+      end if
+
+      !! Preventing negative ntoormass_ns(i,j) when nntchveg_r(i,j) > avaliable root pool
+      if (nrootmass_ns(i,j) + nntchveg_r(i,j) < 0.0) then
+         !write(6,*)'warning nntchveg_r(i,j) exceeds avaliable root mass at i = ',i,' for pft = ',j
+         if(nrootmass_s(i,j) > abs(nrootmass_ns(i,j) + nntchveg_r(i,j))) then
+            temp_s(i,j) = nrootmass_ns(i,j) + nntchveg_r(i,j)
+            temp_ns(i,j) = nntchveg_r(i,j) - temp_s(i,j)
+           else
+            temp_s(i,j) = -nrootmass_s(i,j)
+            temp_ns(i,j) = -nrootmass_ns(i,j)
+            nntchveg_r(i,j) = temp_s(i,j) + temp_ns(i,j)
+         end if
+      end if
+
        nrootmass_ns(i,j) = nrootmass_ns(i,j) - nrootns2sveg(i,j) + temp_ns(i,j)
        nrootmass_s(i,j) = nrootmass_s(i,j) + nrootns2sveg(i,j) + temp_s(i,j)
        nrootmass(i,j) = nrootmass_ns(i,j) + nrootmass_s(i,j)
 
-      if (nrootmass_ns(i,j) < 0.0 .and. abs(nrootmass_ns(i,j)) < 1.E-10) then
+      if (nrootmass_ns(i,j) < 0.0 .and. abs(nrootmass_ns(i,j)) < 1.E-05) then
          nrootmass_ns(i,j) = 0.0
          nrootmass(i,j) = nrootmass_s(i,j)
       end if
-      if (nrootmass_s(i,j) < 0.0 .and. abs(nrootmass_s(i,j)) < 1.E-10) then
+      if (nrootmass_s(i,j) < 0.0 .and. abs(nrootmass_s(i,j)) < 1.E-05) then
          nrootmass_s(i,j) = 0.0
          nrootmass(i,j) = nrootmass_ns(i,j)
       end if
 
       if (nrootmass_ns(i,j) < 0.0 .or. nrootmass_s(i,j) < 0.0 .or. &
           nrootmass(i,j) < 0.0) then
-         write(*,*)'nrootmass lt zero in nallocate.f90 at i=',i,' for pft=',j
-         ! write(*,*)'nrootmass_ns(i,j)= ',nrootmass_ns(i,j)
-         ! write(*,*)'nrootmass_s(i,j) = ',nrootmass_s(i,j)
-         ! write(*,*)'nrootmass(i,j)   = ',nrootmass(i,j)
+         write(6,*)'nrootmass lt zero in nallocate.f90 at i=',i,' for pft=',j
+         ! write(6,*)'nrootmass_ns(i,j)= ',nrootmass_ns(i,j)
+         ! write(6,*)'nrootmass_s(i,j) = ',nrootmass_s(i,j)
+         ! write(6,*)'nrootmass(i,j)   = ',nrootmass(i,j)
          call errorHandler('nallocate', - 14)
      end if
 
@@ -837,25 +888,25 @@ subroutine nallocate(il1, il2, fcancmx, lfstatus, sort, ailcg,  & ! In
      if ((nrootmass_in(i,j) - nrootmass(i,j) + nallocveg_r(i,j) &
          - nre_allocveg_r2l(i,j) + nresorpedveg_r(i,j) &
          ) > ntolerance) then
-          write(*,*)'imbalance in nrootmass pool in nallocate.f90 subroutine at (i)=',i,'pft=',j
+          write(6,*)'imbalance in nrootmass pool in nallocate.f90 subroutine at (i)=',i,'pft=',j
           call errorHandler('nallocate', - 15)
      end if
      if ((nrootmass_ns_in(i,j) - nrootmass_ns(i,j) + temp_ns(i,j) &
             - nrootns2sveg(i,j)) > ntolerance) then
-            write(*,*)'nrootmass_ns_in = ',nrootmass_ns_in(i,j)
-            write(*,*)'nrootmass_ns = ',nrootmass_ns(i,j)
-            write(*,*)'temp_ns = ',temp_ns(i,j)
-            write(*,*)'nrootns2sveg = ',nrootns2sveg(i,j)
-            write(*,*)'imbalance in nrootmass_ns pool in nallocate subroutine at (i)=',i,'pft=',j
+            write(6,*)'nrootmass_ns_in = ',nrootmass_ns_in(i,j)
+            write(6,*)'nrootmass_ns = ',nrootmass_ns(i,j)
+            write(6,*)'temp_ns = ',temp_ns(i,j)
+            write(6,*)'nrootns2sveg = ',nrootns2sveg(i,j)
+            write(6,*)'imbalance in nrootmass_ns pool in nallocate subroutine at (i)=',i,'pft=',j
             call errorHandler('nallocate', - 10)
      end if
      if ((nrootmass_s_in(i,j) - nrootmass_s(i,j) + temp_s(i,j) &
             + nrootns2sveg(i,j)) > ntolerance) then
-            write(*,*)'nrootmass_s_in = ',nrootmass_s_in(i,j)
-            write(*,*)'nrootmass_s = ',nrootmass_s(i,j)
-            write(*,*)'temp_s = ',temp_s(i,j)
-            write(*,*)'nrootns2sveg = ',nrootns2sveg(i,j)
-            write(*,*)'imbalance in nrootmass_s pool in nallocate subroutine at (i)=',i,'pft=',j
+            write(6,*)'nrootmass_s_in = ',nrootmass_s_in(i,j)
+            write(6,*)'nrootmass_s = ',nrootmass_s(i,j)
+            write(6,*)'temp_s = ',temp_s(i,j)
+            write(6,*)'nrootns2sveg = ',nrootns2sveg(i,j)
+            write(6,*)'imbalance in nrootmass_s pool in nallocate subroutine at (i)=',i,'pft=',j
             call errorHandler('nallocate', - 11)
      end if
 
