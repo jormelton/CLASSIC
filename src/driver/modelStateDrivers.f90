@@ -942,8 +942,7 @@ contains
     THLQROT = ncGet3DVar(initid, 'THLQ', start = [lonIndex,latIndex,1,1], count = [1,1,ignd,nmos], format = [nlat,nmos,ignd])
     THICROT = ncGet3DVar(initid, 'THIC', start = [lonIndex,latIndex,1,1], count = [1,1,ignd,nmos], format = [nlat,nmos,ignd])
     ipeatland = ncGet2DVar(initid, 'ipeatland', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
-    !imoss = ncGet2DVar(initid, 'imoss', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos]) 
-    imoss=0 ! FLAG: Revert to the above line when imoss is available in the init file.
+    imoss = ncGet2DVar(initid, 'imoss', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos]) 
     DELZ = ncGet1DVar(initid, 'DELZ', start = [1], count = [ignd])
 
     ! From DELZ we can find ZBOT as:

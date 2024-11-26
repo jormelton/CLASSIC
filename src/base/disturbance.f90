@@ -490,16 +490,9 @@ contains
             !> were left, its unlikely these roots could catch fire.
             !> Here we ignore the LUC litrmass on iccp2 and the litter on the bare ground
             !> (iccp1). We only consider the litrmass on layer 1 as the rest are buried.
-            
-            ! FLAG COMBAK: perlayC. Here we would ideally use the top layer litter mass only
-            ! since that is the only one that is at the surface. However that requires retuning
-            ! the sensitivity to biomass since that would decrease the amount available to be 
-            ! burnt. So until we have the per layer soil C scheme parameters finalized we want to 
-            ! keep the model performance the same (while tracking per layer C) so leave as all 
-            ! litter able to be considered here. JM Jul 7 2020.
+
             biomass(i,j) = gleafmas(i,j) + bleafmas(i,j) + stemmass(i,j) &
-                        ! + litrmass(i,j,1) 
-                          + sum(litrmass(i,j,:)) ! temp change.         
+                          + litrmass(i,j,1)       
             
             !> Find average biomass over the vegetated fraction
             avgbmass(i) = avgbmass(i) + biomass(i,j) * fcancmx(i,j)
@@ -585,9 +578,7 @@ contains
           !> duff fraction for each PFT, Vivek
           !> We only consider the first layer litter
           if (biomass(i,j) > 0. .and. fsnow(i) == 0.) then
-            !FLAG COMBAK perLayC: Consider all layers of litrmass for now.
-            !duff_frac_veg(i,j) = (bleafmas(i,j)+litrmass(i,j,1)) / biomass(i,j)
-            duff_frac_veg(i,j) = (bleafmas(i,j) + sum(litrmass(i,j,:))) / biomass(i,j)
+          duff_frac_veg(i,j) = (bleafmas(i,j)+litrmass(i,j,1)) / biomass(i,j)
           end if
 
           !> \f$drgtstrs(i,j)\f$ is \f$\phi_{root}\f$ in Melton and Arora GMDD (2015) paper
@@ -714,8 +705,8 @@ contains
           if (fire_veg(i,j) ) then
 
             !> soil moisture dependence on fire spread rate
-            betmsprd_veg = (1.0 - min(1.0, (drgtstrs(i,j)/extnmois_veg) )) ** 2.0
-            betmsprd_duff = (1.0 - min(1.0, (betadrgt(i,1)/extnmois_duff) )) ** 2.0
+            betmsprd_veg = (1.0 - min(1.0, (drgtstrs(i,j)/extnmois_veg) )) ** 2
+            betmsprd_duff = (1.0 - min(1.0, (betadrgt(i,1)/extnmois_duff) )) ** 2
             smfunc_veg(i,j) = betmsprd_veg * (1.0 - duff_frac_veg(i,j)) + betmsprd_duff * duff_frac_veg(i,j)
 
             !> wind speed, which is gridcell specific
@@ -782,7 +773,7 @@ contains
             end if
 
             !> area burned in 1 day for that PFT
-            arbn1day_veg(i,j) = (pi * 24.0 * 24.0 * sprdrate_veg(i,j) ** 2.0)/(4.0 * lbratio(i)) * (1.0 + 1.0 / hbratio(i)) ** 2.0
+            arbn1day_veg(i,j) = (pi * 24.0 * 24.0 * sprdrate_veg(i,j) ** 2)/(4.0 * lbratio(i)) * (1.0 + 1.0 / hbratio(i)) ** 2
 
             !> fire extinguishing probability as a function of grid-cell averaged population density
             if(fireSubmodule == 'FWI') then
@@ -800,7 +791,7 @@ contains
             extnprob(i) = 0.5 + extnprob(i)/2.0
 
             !> area multipler to calculate area burned over the duration of the fire
-            areamult(i) = ((1.0 - extnprob(i)) * (2.0 - extnprob(i)))/ extnprob(i) ** 2.0
+            areamult(i) = ((1.0 - extnprob(i)) * (2.0 - extnprob(i)))/ extnprob(i) ** 2
 
             !> per PFT area burned, \f$km^2\f$
             burnarea_veg(i,j) = arbn1day_veg(i,j) * areamult(i) * (grclarea(i) * fcancmx(i,j) * probfire_veg(i,j))/reparea
@@ -964,50 +955,10 @@ contains
 
             ! The burned litter is placed on the top litter layer except for the root litter which
             ! goes into litter layers according to the root distribution.
-
-            !ltrcemls is now distributed across the layers based on the fraction of the total
-            !per-pft and per-tile litter fraction in each layer rather than using rmatctem
-            litterTemp(i,j) = sum(litrmass(i,j,:))
-            if(litterTemp(i,j) > 0.0) then
               litrmass(i,j,1) = litrmass(i,j,1) + glfltrdt(i,j) + blfltrdt(i,j) + stemltdt(i,j) &
-                              + rootltdt(i,j) * rmatctem(i,j,1) - ltrcemls(i,j) * (litrmass(i,j,1)/litterTemp(i,j))
-            else
-              litrmass(i,j,1) = litrmass(i,j,1) + glfltrdt(i,j) + blfltrdt(i,j) + stemltdt(i,j) &
-                              + rootltdt(i,j) * rmatctem(i,j,1)
-            end if
-
-            if (useTracer /= 'None') then
-              tracerlitterTemp = sum(tracerLitrMass(i,j,:))
-              if (tracerlitterTemp(i,j) > 0.) then
-            
-                tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_glfltrdt(i,j) + &
-                                        tracer_blfltrdt(i,j) + tracer_stemltdt(i,j) + &
-                                        tracer_rootltdt(i,j) * rmatctem(i,j,1) - &
-                                        tracer_ltrcemls(i,j) * (tracerLitrMass(i,j,1)/tracerlitterTemp(i,j))
-
-              else 
-                tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_glfltrdt(i,j) + &
-                                        tracer_blfltrdt(i,j) + tracer_stemltdt(i,j) + &
-                                        tracer_rootltdt(i,j) * rmatctem(i,j,1) 
-              end if 
-            end if 
-
+                            + rootltdt(i,j) * rmatctem(i,j,1) - ltrcemls(i,j)
             do k = 2,ignd
-              if(litterTemp(i,j) > 0.0) then
-                litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k) - &
-                                    ltrcemls(i,j) * (litrmass(i,j,k)/litterTemp(i,j))
-              else
                 litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k)
-              end if
-              if (useTracer /= 'None') then
-                if (tracerlitterTemp(i,j) > 0.) then
-                  tracerLitrMass(i,j,k) = tracerLitrMass(i,j,k) + tracer_rootltdt(i,j) * rmatctem(i,j,k) - &
-                                        tracer_ltrcemls(i,j) * (tracerLitrMass(i,j,k)/tracerlitterTemp(i,j))
-                else 
-                  tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_rootltdt(i,j) * rmatctem(i,j,k) 
-                end if 
-              end if 
-
             end do
             
             ! end FLAG
@@ -1145,10 +1096,6 @@ contains
       end do ! loop 630
     end do ! loop 620
 
-    ! FLAG for the optimization of popd effect on fire I am taking the lterm out as the 'temp' var. So I have made tmp be dimension
-    ! ilg and I overwrite the lterm (which is written to an output file) here in its place.
-
-    !lterm = temp
 
     !this alters tile age based upon the area burned
     if(trackTileAge .or. dynamicTilingOn) tileAgegat(:) = tileAgegat(:)*(1-prsfireareagat(:))
