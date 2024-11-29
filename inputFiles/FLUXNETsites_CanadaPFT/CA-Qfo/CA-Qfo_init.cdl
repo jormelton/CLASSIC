@@ -425,10 +425,10 @@ variables:
 		stddevTopography:_FillValue = -999. ;
 		stddevTopography:long_name = "Standard deviation of elevation" ;
 		stddevTopography:units = "m" ;
-	double maxSNO3(tile, lat, lon) ;
-		maxSNO3:_FillValue = -999. ;
-		maxSNO3:long_name = "Effective maximum SWE used to reconcile accumulation and ablation curves" ;
-		maxSNO3:units = "kg/m2" ;
+	double maxSNO(tile, lat, lon) ;
+		maxSNO:_FillValue = -999. ;
+		maxSNO:long_name = "Effective maximum SWE used to reconcile accumulation and ablation curves" ;
+		maxSNO:units = "kg/m2" ;
 	int imoss(tile, lat, lon) ;
 		imoss:_FillValue = -999 ;
 		imoss:long_name = "Flag indicating moss presence: 0 = None, 1 = Sphagnum, 2 = Feather" ;
@@ -890,7 +890,7 @@ FSNO = 0.0 ;
 stddevTopography = 0.0 ;
 
 // Effective maximum SWE used to reconcile accumulation and ablation curves
-maxSNO3 = 0.0 ;
+maxSNO = 0.0 ;
 
 // Flag indicating moss presence: 0 = None, 1 = Sphagnum, 2 = Feather
 imoss = 0 ;

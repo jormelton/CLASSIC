@@ -1,0 +1,106 @@
+Name,Full Name,lon,lat,biome,start,end,peatland,landscape_state,doi,collection
+AU-Tum,Tumbarumba,148.1516,-35.6566,EBF,2001,2014,false,undisturbed,10.18140/FLX/1440126,FLUXNETsites_12PFT
+BR-Sa1,Santarem-Km67-Primary Forest,-54.958,-2.856,EBF,2002,2011,false,undisturbed,10.18140/FLX/1440032,FLUXNETsites_12PFT
+CA-CF1,Manitoba - Churchill Fen Site 1,-93.83,58.6658,WET,2007,2008,true,undisturbed,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-CF2,Manitoba - Churchill Fen Site 2,-93.83,58.6658,WET,2008,2011,true,undisturbed,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-Ca1,British Columbia - 1949 Douglas-fir stand,-125.3336,49.8673,ENF,1996,2010,false,harvested,10.17190/AMF/1480300,FLUXNETsites_12PFT
+CA-Ca1,British Columbia - 1949 Douglas-fir stand,-125.3336,49.8673,ENF,1996,2010,false,harvested,10.17190/AMF/1480300,FLUXNETsites_CanadaPFT
+CA-Ca2,British Columbia - Clearcut Douglas-fir stand (harvested winter 1999/2000),-125.2909,49.8705,ENF,1999,2010,false,harvested,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-Ca3,British Columbia - Pole sapling Douglas-fir stand,-124.9004,49.5346,ENF,2001,2010,false,harvested,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-Cbo,"Ontario - Mixed Deciduous, Borden Forest Site",-79.9333,44.3167,DBF,1994,2014,false,undisturbed,10.17190/AMF/1854365,FLUXNETsites_12PFT
+CA-Cbo,"Ontario - Mixed Deciduous, Borden Forest Site",-79.9333,44.3167,DBF,1994,2014,false,undisturbed,10.17190/AMF/1854365,FLUXNETsites_CanadaPFT
+CA-Cha,New Brunswick - Charlie Lake site 01,-67.3569,45.8847,MF,2004,2005,false,harvested,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-DB2,British Columbia - Delta Burns Bog 2,-122.9951,49.119,WET,2019,2020,true,disturbed,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-DBB,British Columbia - Delta Burns Bog,-122.9849,49.1293,WET,2014,2020,true,disturbed,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-DL1,Daring Lake mixed tundra,-111.57,64.87,OSH,2004,2017,false,undisturbed,10.5281/zenodo.4301133,FLUXNETsites_12PFT
+CA-ER1,Ontario - Elora Research Station,-80.4123,43.6405,CRO,2015,2021,false,agriculture,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-Gro,"Ontario - Groundhog River, Boreal Mixedwood Forest",-82.1556,48.2167,MF,2003,2014,false,undisturbed,10.17190/AMF/1245996,FLUXNETsites_12PFT
+CA-Gro,"Ontario - Groundhog River, Boreal Mixedwood Forest",-82.1556,48.2167,MF,2003,2014,false,undisturbed,10.17190/AMF/1245996,FLUXNETsites_CanadaPFT
+CA-HPC,Havikpak Creek,-133.5188,68.3203,ENF,2016,2018,false,undisturbed,10.17190/AMF/1773392,FLUXNETsites_12PFT
+CA-LP1,British Columbia - Mountain pine beetle-attacked lodgepole pine stand,-122.8414,55.1119,ENF,2007,2020,false,disturbed,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-Let,Alberta - Mixed Grass Prairie,-112.9402,49.7093,GRA,1998,2008,false,undisturbed,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-MA1,Manitoba Agricultural Site 1,-97.8762,50.1645,CRO,2009,2011,false,agriculture,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-MA2,Manitoba Agricultural Site 2,-97.8762,50.171,CRO,2009,2011,false,agriculture,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-MA3,Manitoba Agricultural Site 3,-97.8686,50.1774,CRO,2009,2011,false,agriculture,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-MR3,Alberta - Mattheis Ranch E3 South,-111.9045,50.8671,GRA,2012,2016,false,disturbed,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-MR5,Alberta - Mattheis Ranch E5 North,-111.8823,50.9056,GRA,2012,2016,false,disturbed,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-Man,Manitoba-Northern Old Black Spruce,-98.4808,55.8796,ENF,1994,2008,false,undisturbed,10.17190/AMF/1245997,FLUXNETsites_12PFT
+CA-Man,Manitoba-Northern Old Black Spruce,-98.4808,55.8796,ENF,1994,2008,false,undisturbed,10.17190/AMF/1245997,FLUXNETsites_CanadaPFT
+CA-Mer,"Ontario - Eastern Peatland, Mer Bleue",-75.5186,45.4094,WET,1999,2018,true,undisturbed,No DOIs available for CA-Mer,FLUXNETsites_12PFT
+CA-NS1,Manitoba - UCI-1850 burn site,-98.4839,55.8792,ENF,2001,2005,false,fire,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-NS2,Manitoba - UCI-1930 burn site,-98.5247,55.9058,ENF,2001,2005,false,fire,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-NS3,Manitoba - UCI-1964 burn site,-98.3822,55.9117,ENF,2001,2005,false,fire,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-NS4,Manitoba - UCI-1964 burn site wet,-98.3806,55.9144,ENF,2002,2005,false,fire,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-NS5,Manitoba - UCI-1981 burn site,-98.485,55.8631,ENF,2001,2005,false,fire,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-NS6,Manitoba - UCI-1989 burn site,-98.9644,55.9167,ENF,2001,2005,false,fire,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-NS7,Manitoba - UCI-1998 burn site,-98.9483,55.6358,ENF,2002,2005,false,fire,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-NS8,Manitoba - UCI-2003 burn site,-98.2161,55.8981,ENF,2001,2005,false,fire,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-Na1,New Brunswick - 1967 Balsam Fir - Nashwaak Lake Site 01,-67.1,45.4722,ENF,2003,2005,false,harvested,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-Oas,"Saskatchewan - Western Boreal, Mature Aspen",-106.1978,53.6289,DBF,1996,2010,false,undisturbed,10.17190/AMF/1375197,FLUXNETsites_12PFT
+CA-Oas,"Saskatchewan - Western Boreal, Mature Aspen",-106.1978,53.6289,DBF,1996,2010,false,undisturbed,10.17190/AMF/1375197,FLUXNETsites_CanadaPFT
+CA-Obs,"Saskatchewan-Western Boreal, Mature Black Spruce",-105.1178,53.9872,ENF,1997,2010,false,undisturbed,10.17190/AMF/1375198,FLUXNETsites_12PFT
+CA-Obs,"Saskatchewan-Western Boreal, Mature Black Spruce",-105.1178,53.9872,ENF,1997,2010,false,undisturbed,10.17190/AMF/1375198,FLUXNETsites_CanadaPFT
+CA-Qc2,Quebec - 1975 Harvested Black Spruce,-74.5711,49.7598,MF,2007,2010,false,harvest,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-Qcu,"Quebec - Eastern Boreal, Black Spruce/Jack Pine Cutover",-74.0365,49.2671,MF,2001,2010,false,harvested,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-Qfo,"Quebec - E. Boreal, Mature Black Spruce",-74.342,49.6925,ENF,2003,2010,false,undisturbed,10.17190/AMF/1246829,FLUXNETsites_12PFT
+CA-Qfo,"Quebec - E. Boreal, Mature Black Spruce",-74.342,49.6925,ENF,2003,2010,false,undisturbed,10.17190/AMF/1246829,FLUXNETsites_CanadaPFT
+CA-SF1,"Saskatchewan - Western Boreal, forest burned in 1977",-105.8176,54.485,ENF,2003,2006,false,fire,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-SF2,"Saskatchewan - Western Boreal, forest burned in 1989",-105.8775,54.2539,ENF,2001,2006,false,fire,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-SF3,"Saskatchewan - Western Boreal, forest burned in 1998",-106.0063,54.0916,ENF,2001,2006,false,fire,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-SJ1,"Saskatchewan - Western Boreal, Jack Pine forest harvested in 1994",-104.656,53.908,ENF,2000,2010,false,harvested,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-SJ2,"Saskatchewan - Western Boreal, Jack Pine forest harvested in 2002",-104.649,53.945,ENF,2002,2010,false,harvested,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-SJ3,"Saskatchewan - Western Boreal, Jack Pine forest harvested in 1976",-104.645,53.876,ENF,2000,2010,false,harvested,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-SMC,Smith Creek,-123.2522,63.1534,ENF,2017,2018,false,undisturbed,10.17190/AMF/1767830,FLUXNETsites_12PFT
+CA-TP1,Ontario - Turkey Point 2002 Plantation White Pine,-80.5595,42.6609,ENF,2002,2017,false,harvested,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-TP2,Ontario - Turkey Point 1989 Plantation White Pine,-80.4588,42.7744,ENF,2002,2008,false,harvested,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-TP3,Ontario - Turkey Point 1974 Plantation White Pine,-80.3483,42.7068,ENF,2002,2017,false,harvested,10.3334/ORNLDAAC/1335,FLUXNETsites_CanadaPFT
+CA-TP4,Ontario - Turkey Point 1939 Plantation White Pine,-80.3574,42.7102,ENF,2002,2017,false,harvested,10.18140/FLX/1440053,FLUXNETsites_12PFT
+CA-TP4,Ontario - Turkey Point 1939 Plantation White Pine,-80.3574,42.7102,ENF,2002,2017,false,harvested,10.18140/FLX/1440053,FLUXNETsites_CanadaPFT
+CA-TPD,Ontario - Turkey Point Mature Deciduous,-80.5576,42.6353,DBF,2012,2014,false,undisturbed,10.18140/FLX/1440112,FLUXNETsites_12PFT
+CA-TPD,Ontario - Turkey Point Mature Deciduous,-80.5576,42.6353,DBF,2012,2014,false,undisturbed,	10.18140/FLX/1440112,FLUXNETsites_CanadaPFT
+CA-TVC,Trail Valley Creek,-133.50171,68.74617,OSH,2013,2019,false,undisturbed,,FLUXNETsites_12PFT
+CA-WP1,"Alberta - Western Peatland - LaBiche River,Black Spruce/Larch Fen",-112.467,54.954,WET,2004,2008,true,undisturbed,10.17190/AMF/1436323,FLUXNETsites_12PFT
+CA-WP2,Alberta - Western Peatland - Poor Fen (Sphagnum moss),-112.3343,55.5375,WET,2004,2006,true,undisturbed,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CA-WP3,CA-WP3: Alberta - Western Peatland - Rich Fen (Carex),-113.32,54.47,WET,2004,2006,true,undisturbed,10.3334/ORNLDAAC/1335,FLUXNETsites_in_progress
+CG-Tch,Tchizalamou,11.65,-4.29,SAV,2006,2009,false,undisturbed,10.18140/FLX/1440142,FLUXNETsites_12PFT
+CN-Dan,Dangxiong,91.08,30.85,GRA,2004,2005,false,undisturbed,10.18140/FLX/1440138,FLUXNETsites_12PFT
+CZ-BK1,Bily Kriz forest,18.5369,49.5021,ENF,2004,2014,false,harvested,10.18140/FLX/1440143,FLUXNETsites_12PFT
+DE-Hai,Hainich,10.453,51.0792,DBF,2000,2012,false,undisturbed,10.18140/FLX/1440148,FLUXNETsites_12PFT
+DE-Kli,Klingenberg,13.5225,50.8929,CRO,2004,2014,false,agriculture,10.18140/FLX/1440149,FLUXNETsites_12PFT
+DE-Tha,Tharandt,13.566944,50.963611,ENF,1996,2014,false,undisturbed,10.18140/FLX/1440152,FLUXNETsites_12PFT
+DK-Sor,Soroe,11.6446,55.4849,DBF,1996,2014,false,undisturbed,10.18140/FLX/1440155,FLUXNETsites_12PFT
+ES-Amo,Las Amoladeras,-2.25232,36.83361,OSH,2007,2012,false,disturbed,10.18140/FLX/1440156,FLUXNETsites_12PFT
+ES-LJu,Llano de los Juanes,-2.75212,36.92659,OSH,2004,2013,false,undisturbed,10.18140/FLX/1440157,FLUXNETsites_12PFT
+ES-LgS,Laguna Seca,-2.97,37.1,OSH,2007,2009,false,undisturbed,10.18140/FLX/1440225,FLUXNETsites_12PFT
+FI-Hyy,Hyytiala,24.295,61.8475,ENF,1996,2014,false,harvested,10.18140/FLX/1440158,FLUXNETsites_12PFT
+FR-Fon,Fontainebleau-Barbeau,2.78,48.4764,DBF,2005,2014,false,disturbed,10.18140/FLX/1440161,FLUXNETsites_12PFT
+FR-Pue,Puechabon,3.5958,43.7414,EBF,2000,2014,false,disturbed,10.18140/FLX/1440164,FLUXNETsites_12PFT
+GF-Guy,Guyaflux (French Guiana),-52.92,5.27,EBF,2004,2014,false,undisturbed,10.18140/FLX/1440165,FLUXNETsites_12PFT
+GH-Ank,Ankasa,-2.69,5.26,EBF,2011,2014,false,undisturbed,10.18140/FLX/1440229,FLUXNETsites_12PFT
+GL-ZaH,Zackenberg Heath,-20.5503,74.47328,GRA,2000,2014,false,undisturbed,10.18140/FLX/1440224,FLUXNETsites_12PFT
+IT-Lav,Lavarone,11.2813,45.9562,ENF,2003,2014,false,undisturbed,10.18140/FLX/1440169,FLUXNETsites_12PFT
+IT-Noe,Arca di Noe - Le Prigionette,8.15169,40.60618,CSH,2004,2014,false,disturbed,10.18140/FLX/1440171,FLUXNETsites_12PFT
+IT-SRo,San Rossore,10.2844,43.7279,ENF,1999,2012,false,fire,10.18140/FLX/1440176,FLUXNETsites_12PFT
+IT-Tor,Torgnon,7.58,45.84,GRA,2008,2013,false,undisturbed,10.18140/FLX/1440237,FLUXNETsites_12PFT
+MY-PSO,Pasoh Forest Reserve,102.3062,2.973,EBF,2003,2009,false,undisturbed,10.18140/FLX/1440240,FLUXNETsites_12PFT
+NL-Loo,Loobos,5.743556,52.166581,ENF,1996,2014,false,disturbed,10.18140/FLX/1440178,FLUXNETsites_12PFT
+PA-SPs,Sardinilla-Pasture,-79.63,9.31,GRA,2007,2009,false,disturbed,10.18140/FLX/1440179,FLUXNETsites_12PFT
+RU-Che,Cherski,161.3414,68.613,WET,2002,2005,false,undisturbed,10.18140/FLX/1440181,FLUXNETsites_12PFT
+RU-Fyo,Fyodorovskoye,32.9220833,56.4615278,ENF,1998,2014,false,disturbed,10.18140/FLX/1440183,FLUXNETsites_12PFT
+RU-Ha1,Hakasia steppe,90.0022,54.7252,GRA,2002,2004,false,undisturbed,10.18140/FLX/1440184,FLUXNETsites_12PFT
+RU-Sam,Samoylov (Lena River Delta),126.4958,72.3738,GRA,2002,2014,false,undisturbed,?,FLUXNETsites_12PFT
+RU-SkP,Yakutsk Spasskaya Pad larch,129.24138889,62.255,DNF,2012,2014,false,undisturbed,10.18140/FLX/1440243,FLUXNETsites_12PFT
+SD-Dem,Demokeya,30.5,13.3,SAV,2005,2009,false,undisturbed,10.18140/FLX/1440186,FLUXNETsites_12PFT
+US-BZS,Bonanza Creek Black Spruce,-148.3235,64.6963,ENF,2014,2018,false,undisturbed,10.17190/AMF/1756434,FLUXNETsites_12PFT
+US-Ha1,Harvard Forest,-72.1715,42.5378,DBF,1992,2012,false,undisturbed,10.17190/AMF/1246059,FLUXNETsites_12PFT
+US-MMS,Morgan–Monroe State Forest,-86.4131,39.3232,DBF,1999,2014,false,undisturbed,"10.17190/AMF/1246080 (2021), 10.17190/AMF/1854369 (2022)",FLUXNETsites_12PFT
+US-Prr,Poker Flat Research Range Black Spruce Forest,-147.4876,65.1237,ENF,2010,2014,false,undisturbed,10.17190/AMF/1246153,FLUXNETsites_12PFT
+US-SRC,Santa Rita Creosote,-110.8395,31.9083,OSH,2008,2014,false,undisturbed,10.17190/AMF/1246127,FLUXNETsites_12PFT
+US-Sta,Saratoga,-106.8024,41.3966,OSH,2005,2009,false,undisturbed,10.17190/AMF/1246831,FLUXNETsites_12PFT
+US-UMB,University of Michigan Biological Station,-84.7138,45.5598,DBF,2000,2014,false,undisturbed,10.17190/AMF/1246107,FLUXNETsites_12PFT
+US-Uaf,"University of Alaska, Fairbanks",-147.8555,64.8663,ENF,2003,2018,false,undisturbed,10.17190/AMF/1480322,FLUXNETsites_12PFT
+US-WCr,Willow Creek,-90.0799,45.8059,DBF,1999,2014,false,undisturbed,10.18140/FLX/1440095,FLUXNETsites_12PFT
+US-Whs,Walnut Gulch Lucky Hills Shrub,-110.0522,31.7438,OSH,2007,2014,false,undisturbed,10.17190/AMF/1246113,FLUXNETsites_12PFT
+US-Wkg,Walnut Gulch Kendall Grasslands,-109.9419,31.7365,GRA,2004,2014,false,disturbed,10.18140/FLX/1440096,FLUXNETsites_12PFT
+ZA-Kru,Skukuza,31.4969,-25.0197,SAV,2000,2013,false,undisturbed,10.18140/FLX/1440188,FLUXNETsites_12PFT
+ZM-Mon,Mongu,23.25,-15.437,DBF,2007,2009,false,disturbed,10.18140/FLX/1440189,FLUXNETsites_12PFT

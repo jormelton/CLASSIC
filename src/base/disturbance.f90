@@ -905,9 +905,10 @@ contains
             if (useTracer /= 'None') tracer_rtcaemls(i,j) = frco2rt(n)  * tracerRootMass(i,j) * fractionPFTburned
             rtcaemls_ns(i,j) = frco2rt(n)  * rootmass_ns(i,j) * fractionPFTburned
             rtcaemls_s(i,j)  = frco2rt(n)  * rootmass_s(i,j)  * fractionPFTburned
-            ltrcemls(i,j)= frltrbrn(n) * sum(litrmass(i,j,:)) * fractionPFTburned
+            ! Litter losses are only from the first layer
+            ltrcemls(i,j)= frltrbrn(n) * litrmass(i,j,1) * fractionPFTburned
             if (useTracer /= 'None') tracer_ltrcemls(i,j)= frltrbrn(n) * &
-                                            sum(tracerLitrMass(i,j,:)) * fractionPFTburned
+                                            tracerLitrMass(i,j,1) * fractionPFTburned
           
             if (Ncycle_on) then
                 nglfltrdt(i,j)   = frltrglf(n) * ngleafmas(i,j)   * fractionPFTburned
@@ -955,10 +956,15 @@ contains
 
             ! The burned litter is placed on the top litter layer except for the root litter which
             ! goes into litter layers according to the root distribution.
-              litrmass(i,j,1) = litrmass(i,j,1) + glfltrdt(i,j) + blfltrdt(i,j) + stemltdt(i,j) &
-                            + rootltdt(i,j) * rmatctem(i,j,1) - ltrcemls(i,j)
+            litrmass(i,j,1) = litrmass(i,j,1) + glfltrdt(i,j) + blfltrdt(i,j) + stemltdt(i,j) &
+                              + rootltdt(i,j) * rmatctem(i,j,1) - ltrcemls(i,j)
+            if (useTracer /= 'None') tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_glfltrdt(i,j) + &
+                                        tracer_blfltrdt(i,j) + tracer_stemltdt(i,j) + &
+                                        tracer_rootltdt(i,j) * rmatctem(i,j,1) - &
+                                        tracer_ltrcemls(i,j)
             do k = 2,ignd
-                litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k)
+              litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k)
+              if (useTracer /= 'None') tracerLitrMass(i,j,k) = tracerLitrMass(i,j,k) + tracer_rootltdt(i,j) * rmatctem(i,j,k)
             end do
             
             ! end FLAG
