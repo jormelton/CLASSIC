@@ -798,38 +798,15 @@ subroutine energyBudgetPrep (THLIQC, THLIQG, THICEC, THICEG, TBARC, TBARG, & ! F
   !!
   do J = IG,1, - 1 ! loop 500
     do I = IL1,IL2
-      if    (ISAND(I,1) == - 4) then
+      if    (ISAND(I,1) == -4) then ! glacier
         TCTOPG(I,J) = TCGLAC
         TCBOTG(I,J) = TCGLAC
-      else if (ISAND(I,J) == - 3) then  !bedrock
+      else if (ISAND(I,J) == -3) then  !bedrock
         TCTOPC(I,J) = TCSAND
         TCTOPG(I,J) = TCSAND
         TCBOTC(I,J) = TCSAND
         TCBOTG(I,J) = TCSAND
-      else if (ISAND(I,J) == - 2) then ! peat
-        !             FLAG - Needs to be reviewed.   EC Feb 032017.
-        !                    For some peatland cases, thliqg+thiceg > thpor-0.01 at bottom layer
-        !                    and wtable remains 9999, causing wrong values of socres_peat
-        !                    to be computed in hetresPeat, leading to crash in ctem loop 1020
-        !                    during calculation of peatdep.
-        !                    Testing shows that commenting out the following IF condition
-        !                    produces the same WTABLE as YW's original code, except that the
-        !                    crash is avoided.
-        !                    Removing the check for WTABLE<9000 also doesn't change the result.
-        !                    This ensures that the water table is at least in the last layer.
-        !             IF (J==IG .AND. (THLIQG(I,J)+THICEG(I,J))<
-        !    1            (THPOR(I,J)-0.01)) IWTABL(I)=1
-        ! if (IWTABL(I) == 0) then ! YW
-        !   if ((THLIQG(I,J) + THICEG(I,J)) > (THPOR(I,J) - 0.01)) then
-        !     WTABLE(I) = ZBOTW(I,J) - DELZW(I,J)
-        !     ! ELSEIF (WTABLE(I)<9000.0)             THEN
-        !   else
-        !     WTABLE(I) = ZBOTW(I,J) - DELZW(I,J) * MIN(1.0, &
-        !                 (THLIQG(I,J) + THICEG(I,J) - THLRET(I,J)) / &
-        !                 (THPOR(I,J) - THLRET(I,J)))
-        !     IWTABL(I) = 1
-        !   end if
-        ! end if
+      else if (ISAND(I,J) == -2) then ! peat
         if (THLIQG(I,J) > (THLRET(I,J) + 0.0001)) then
           SATRAT = MIN((THLRET(I,J) + THICEG(I,J)) / &
                    THPOR(I,J),1.0)

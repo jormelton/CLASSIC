@@ -14,7 +14,7 @@ for folder in "$directory"/*; do
                 # Use sed to replace 'float' with 'double'
                 sed -i 's/float/double/g' "$cdfile"
                 sed -i 's/double ipeatland/int ipeatland/g' "$cdfile"
-                sed -i 's/SNMX/maxSNO3/g' "$cdfile"
+                sed -i 's/SNMX/maxSNO/g' "$cdfile"
                 sed -i 's/int64/int/g' "$cdfile"
                 sed -i 's/ipeatland = 0.0/ipeatland = 0/g' "$cdfile"
                 sed -i 's/imoss = 0.0/imoss = 0/g' "$cdfile" 

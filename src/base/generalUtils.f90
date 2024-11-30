@@ -168,7 +168,7 @@ contains
     real, intent(in) :: thliq(:)  !< Liquid water content of soil layers in bare areas \f$[m^3 m^{-3}]\f$
     real, intent(in) :: thice(:)  !< Frozen water content of soil layers in bare areas \f$[m^3 m^{-3}]\f$
     real, intent(in) :: thpor(:)  !< Pore volume in soil layer \f$[m^3 m^{-3}] (\theta_p)\f$
-    real, intent(in) :: thlret(:) !< Liquid water retention capacity for organic soil \f$[m^3 m^{-3}] (\theta_{ret})\f$
+    real, intent(in) :: thlret(:) !< Liquid water retention capacity for soil \f$[m^3 m^{-3}] (\theta_{ret})\f$
     real, intent(in) :: delzw(:)  !< Permeable thickness of soil layer \f$[m] (\Delta z_w)\f$
     real, intent(in) :: zbotw(:)  !< Depth to permeable bottom of soil layer \f$[m] (z_{b,w})\f$
     
