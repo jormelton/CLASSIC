@@ -37,10 +37,6 @@ variables:
 		iccp2:standard_name = "biogeochemical (CTEM) PFTs plus bareground and land use change product pools" ;
 	int slope(slope) ;
 		slope:standard_name = "wetland slope fractions for 0.025, 0.05, 0.1, 0.15, 0.20, 0.25, 0.3 and 0.35 percent slope threshold" ;
-	double GC(lat, lon) ;
-		GC:_FillValue = -999. ;
-		GC:units = "-" ;
-		GC:long_name = "GCM surface descriptor - land surfaces (inc. inland water) is -1" ;
 	double nmtest(lat, lon) ;
 		nmtest:_FillValue = -999. ;
 		nmtest:units = "-" ;
@@ -113,10 +109,7 @@ variables:
 		FARE:_FillValue = -999. ;
 		FARE:units = "fraction" ;
 		FARE:long_name = "Tile fractional area of gridcell" ;
-	double MID(tile, lat, lon) ;
-		MID:_FillValue = -999. ;
-		MID:units = "-" ;
-		MID:long_name = "Mosaic tile type identifier (1 for land surface, 0 for inland lake)" ;
+
 	double SDEP(tile, lat, lon) ;
 		SDEP:_FillValue = -999. ;
 		SDEP:units = "m" ;
@@ -495,8 +488,6 @@ iccp2 =
 slope = 
 1, 2, 3, 4, 5, 6, 7, 8 ;
 
-// GCM surface descriptor - land surfaces (inc. inland water) is -1
-GC = -1.0 ;
 
 // Number of tiles in each grid cell
 nmtest = 1.0 ;
@@ -567,8 +558,6 @@ DRN = 0.3 ;
 // Tile fractional area of gridcell
 FARE = 1.0 ;
 
-// Mosaic tile type identifier (1 for land surface, 0 for inland lake)
-MID = 1.0 ;
 
 // Soil permeable depth
 SDEP = 36.0 ;

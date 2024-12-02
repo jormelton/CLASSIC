@@ -69,10 +69,6 @@ variables:
 		FCAN:_FillValue = -999. ;
 		FCAN:units = "-" ;
 		FCAN:long_name = "Annual maximum fractional coverage of modelled area (read in for CLASS only runs)" ;
-	double GC(lat, lon) ;
-		GC:_FillValue = -999. ;
-		GC:units = "-" ;
-		GC:long_name = "GCM surface descriptor - land surfaces (inc. inland water) is -1" ;
 	double GRO(tile, lat, lon) ;
 		GRO:_FillValue = -999. ;
 		GRO:units = "-" ;
@@ -81,10 +77,6 @@ variables:
 		LNZ0:_FillValue = -999. ;
 		LNZ0:units = "-" ;
 		LNZ0:long_name = "Natural logarithm of maximum vegetation roughness length" ;
-	double MID(lat, lon) ;
-		MID:_FillValue = -999. ;
-		MID:units = "-" ;
-		MID:long_name = "Mosaic tile type identifier (1 for land surface, 0 for inland lake)" ;
 	double ORGM(tile, layer, lat, lon) ;
 		ORGM:_FillValue = NaN ;
 		ORGM:units = "%" ;
@@ -518,8 +510,6 @@ FARE = 1.0 ;
 FCAN = 
 0.0, 0.1, 0.0, 0.6, 0.0, 0.0 ;
 
-// GCM surface descriptor - land surfaces (inc. inland water) is -1
-GC = -1.0 ;
 
 // Vegetation growth index
 GRO = 0.0 ;
@@ -528,8 +518,6 @@ GRO = 0.0 ;
 LNZ0 = 
 0.0, 2.0, 0.0, 0.02, 0.0, 0.0 ;
 
-// Mosaic tile type identifier (1 for land surface, 0 for inland lake)
-MID = 1.0 ;
 
 // Percentage organic matter content (layer)
 ORGM = 
@@ -737,8 +725,7 @@ lygleafmasmax =
 nbleafmas = 
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
-// Green leaf nitrogen mass (icc)
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+
 
 // non-structural green leaf nitrogen mass (icc)
 ngleafmas_ns = 
