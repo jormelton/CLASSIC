@@ -651,9 +651,6 @@ flhrloss_s =
 // growing degree days above 5 C (running averages in an e-folding sense)
 gdd5 = 0 ;
 
-// Green leaf mass (icc)
-0.35, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, 0.0 ;
-
 // Non-structural green leaf mass (icc)
 gleafmas_ns = 
 0.023542863269240908, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4.0168616516226404e-08, 0.0021955988603033195, 3.501892098599068e-19 ;
@@ -801,9 +798,6 @@ pandays =
 
 // Peat soil C for peatland tiles
 peatSoilC = 0.0 ;
-
-// Root mass (icc)
-1.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0 ;
 
 // Non-structural root mass (icc)
 rootmass_ns = 
