@@ -869,9 +869,6 @@ soilpH = 5.233333110809326 ;
 // number of months in a year with surplus water i.e. precipitation more than potential evaporation(running averages in an e-folding sense)
 srplsmon = -99.0 ;
 
-// Stem mass (icc)
-8.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.4 ;
-
 // Non-structural stem mass (icc)
 stemmass_ns = 
 0.7487663231880362, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.04521593563594677, 0.015186536110186215 ;

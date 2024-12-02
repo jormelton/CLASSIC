@@ -664,8 +664,6 @@ flhrloss_s =
 // Growing degree days above 5 C (PFTCompetition variable)
 gdd5 = 0 ;
 
-// Green leaf mass (icc)
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Non-structural green leaf mass (icc)
 gleafmas_ns = 
@@ -818,8 +816,6 @@ pandays =
 // Peat soil C for peatland tiles
 peatSoilC = 0.0 ;
 
-// Root mass (icc)
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Non-structural root mass (icc)
 rootmass_ns = 
@@ -873,9 +869,6 @@ soilpH = 5.177800178527832 ;
 
 // Number of months in a year with surplus water i.e. precipitation more than potential evaporation (PFTCompetition variable)
 srplsmon = -99.0 ;
-
-// Stem mass (icc)
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Non-structural stem mass (icc)
 stemmass_ns = 
