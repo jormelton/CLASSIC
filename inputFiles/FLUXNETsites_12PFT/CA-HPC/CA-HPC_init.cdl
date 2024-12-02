@@ -55,10 +55,6 @@ variables:
 		FLND:_FillValue = -999.f ;
 		FLND:long_name = "Fractional land cover. Excludes lakes, glaciers, and icesheets" ;
 		FLND:units = "-" ;
-	double GC(lat, lon) ;
-		GC:_FillValue = -999. ;
-		GC:units = "-" ;
-		GC:long_name = "GCM surface descriptor - land surfaces (inc. inland water) is -1" ;
 	double GRO(tile, lat, lon) ;
 		GRO:_FillValue = -999. ;
 		GRO:units = "-" ;
@@ -67,10 +63,7 @@ variables:
 		LNZ0:_FillValue = -999. ;
 		LNZ0:units = "-" ;
 		LNZ0:long_name = "Natural logarithm of maximum vegetation roughness length" ;
-	double MID(tile, lat, lon) ;
-		MID:_FillValue = -999. ;
-		MID:units = "-" ;
-		MID:long_name = "Mosaic tile type identifier (1 for land surface, 0 for inland lake)" ;
+
 	double ORGM(tile, layer, lat, lon) ;
 		ORGM:_FillValue = -999. ;
 		ORGM:units = "%" ;
@@ -508,8 +501,6 @@ FCAN =
 // Fractional land cover. Excludes lakes, glaciers, and icesheets
 FLND = 1.0 ;
 
-// GCM surface descriptor - land surfaces (inc. inland water) is -1
-GC = -1.0 ;
 
 // Vegetation growth index
 GRO = 0.0 ;
@@ -518,8 +509,6 @@ GRO = 0.0 ;
 LNZ0 = 
 -1.43, 0.0, 0.0, -3.51, -3.9, 0.0 ;
 
-// Mosaic tile type identifier (1 for land surface, 0 for inland lake)
-MID = 1.0 ;
 
 // Percentage organic matter content (layer)
 ORGM = 
@@ -661,9 +650,6 @@ flhrloss_s =
 
 // growing degree days above 5 C (running averages in an e-folding sense)
 gdd5 = 0 ;
-
-// Green leaf mass (icc)
-0.38, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, 0.0 ;
 
 // Non-structural green leaf mass (icc)
 gleafmas_ns = 
@@ -813,9 +799,6 @@ pandays =
 // Peat soil C for peatland tiles
 peatSoilC = 0.0 ;
 
-// Root mass (icc)
-1.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.5, 0.5 ;
-
 // Non-structural root mass (icc)
 rootmass_ns = 
 0.09599268629162765, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.054360214384349834, 0.0, 0.0, 0.06927995046941789, 0.017502690212519496 ;
@@ -868,9 +851,6 @@ soilpH = 4.925000190734863 ;
 
 // number of months in a year with surplus water i.e. precipitation more than potential evaporation(running averages in an e-folding sense)
 srplsmon = -99.0 ;
-
-// Stem mass (icc)
-8.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.5 ;
 
 // Non-structural stem mass (icc)
 stemmass_ns = 
