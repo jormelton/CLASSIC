@@ -759,9 +759,6 @@ maxAnnualActLyr = 61.399999999999935 ;
 nbleafmas = 
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
-// Green leaf nitrogen mass (icc)
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
-
 // non-structural green leaf nitrogen mass (icc)
 ngleafmas_ns = 
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
