@@ -565,12 +565,8 @@ if CanESM_run:
     section_2 = namelist.read()
     namelist.seek(0)
     with open(CanESM_section1_settings, 'r') as file:
-        # Read lines until you find the line containing '#End Section 1'
-        for line in file:
-            if 'End Section 1' in line:
-                namelist.write(section_2)
-                file.close()
-                break
-            namelist.write(line)
-        # Read the rest of the file as JSON content
+        section_1 = file.read()
+        namelist.write(section_1)
+        namelist.write(section_2)
+        file.close()
     namelist.close()
