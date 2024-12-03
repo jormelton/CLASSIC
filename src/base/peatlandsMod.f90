@@ -30,7 +30,7 @@ contains
     integer, intent(in) :: il2 
 
     real, dimension(ilg),      intent(in) :: peatdep        !< Depth of peat column [m]
-    real, dimension(ilg),      intent(in) :: zbot           !< Bottom of soil layers (m)
+    real, dimension(ignd),     intent(in) :: zbot           !< Bottom of soil layers (m)
     real, dimension(ilg,ignd), intent(inout) :: delzw       !< Permeable thickness of soil layer [m]
     real, dimension(ilg),      intent(inout) :: soildpth    !< soil depth (m)
 
