@@ -41,8 +41,8 @@ contains
                           VPDGAT, TADPGAT, RHOAGAT, RPCPGAT, TRPCGAT, &
                           SPCPGAT, TSPCGAT, RHSIGAT, FCLOGAT, DLONGAT, &
                           GGEOGAT, GUSTGAT, REFGAT, BCSNGAT, DEPBGAT, &
-                          DLATGAT, maxAnnualActLyrGAT, FSNOGAT, SNMXGAT, & 
-                          SDTPGAT, ILMOS, JLMOS, NML, NL, NT, NM, &
+                          DLATGAT, maxAnnualActLyrGAT, FSNOGAT, maxSNOGAT, & 
+                          stddevTopographyGAT, ILMOS, JLMOS, NML, NL, NT, NM, &
                           ILG, IG, IC, ICP1, NBS, &
                           TBARROT, THLQROT, THICROT, TPNDROT, ZPNDROT, &
                           TBASROT, ALBSROT, TSNOROT, RHOSROT, SNOROT, &
@@ -66,8 +66,8 @@ contains
                           VPDROW, TADPROW, RHOAROW, RPCPROW, TRPCROW, &
                           SPCPROW, TSPCROW, RHSIROW, FCLOROW, DLONROW, &
                           GGEOROW, GUSTROL, REFROT, BCSNROW, DEPBROW, &
-                          DLATROW, maxAnnualActLyrROT, FSNOROT, SNMXROT, &
-                          SDTPROT)
+                          DLATROW, maxAnnualActLyrROT, FSNOROT, maxSNOROT, &
+                          stddevTopographyROT)
 
     !
     !     * DEC 23/16 - M.LAZARE.  PROMOTE DIMENSIONS OF WSNOROT, ASVDROT,
@@ -151,7 +151,7 @@ contains
     real, intent(in) :: REFROT(NL,NM)    !< Snow grain size (for snoAlbedoParam='4-band' option)
     real, intent(in) :: maxAnnualActLyrROT(NL,NT)  !< Active layer depth maximum over the e-folding period specified by parameter eftime (m)
 	  real, intent(in) :: FSNOROT(NL,NM)   !< Fractional snow cover
-	  real, intent(in) :: SNMXROT(NL,NM)   !< Effective maximum SWE used to reconcile accumulation and ablation curves \f$[kg m^{-2}]\f$.
+	  real, intent(in) :: maxSNOROT(NL,NM)   !< Effective maximum SWE used to reconcile accumulation and ablation curves \f$[kg m^{-2}]\f$.
     !
     real(r8), intent(out)   :: TBARGAT(ILG,IG)
 
@@ -163,7 +163,7 @@ contains
                            TSFSGAT(ILG,4), TACGAT(ILG), QACGAT(ILG), &
                            WSNOGAT(ILG), REFGAT(ILG), BCSNGAT(ILG), &
                            maxAnnualActLyrGAT(ILG), FSNOGAT(ILG), &
-                           SNMXGAT(ILG)
+                           maxSNOGAT(ILG)
     !
     !     * GATHER-SCATTER INDEX ARRAYS.
     !
@@ -280,7 +280,7 @@ contains
     !! calculated value [ ]
     real, intent(in) :: ZSNLROT(NL,NT)       !< Limiting snow depth below which
     !! coverage is < 100% [m]
-    real, intent(in) :: SDTPROT(NL,NT)       !< Standard deviation of elevation [m]
+    real, intent(in) :: stddevTopographyROT(NL,NT)       !< Standard deviation of elevation [m]
     real, intent(in) :: ZPLGROT(NL,NT)       !< Maximum water ponding depth for snow-
     !! free subareas (user-specified when
     !! running MESH code) [m]
@@ -299,7 +299,7 @@ contains
                          ALGWNGAT(ILG), ALGDVGAT(ILG), ALGDNGAT(ILG), &
                          ASVDGAT(ILG), ASIDGAT(ILG), &
                          AGVDGAT(ILG), AGIDGAT(ILG), ZSNLGAT(ILG), &
-                         SDTPGAT(ILG), ZPLGGAT(ILG), ZPLSGAT(ILG)
+                         stddevTopographyGAT(ILG), ZPLGGAT(ILG), ZPLSGAT(ILG)
     !
     integer, intent(in)  :: ISNDROT(NL,NT,IG)
     integer, intent(out) :: ISNDGAT(ILG,IG) !< Sand content flag
@@ -390,7 +390,7 @@ contains
       REFGAT (K) = REFROT (ILMOS(K),JLMOS(K))
       maxAnnualActLyrGAT(k) = maxAnnualActLyrROT(ILMOS(K),JLMOS(K))
       FSNOGAT(K) = FSNOROT(ILMOS(K),JLMOS(K))
-      SNMXGAT(K) = SNMXROT(ILMOS(K),JLMOS(K))
+      maxSNOGAT(K) = maxSNOROT(ILMOS(K),JLMOS(K))
       WSNOGAT(K) = WSNOROT(ILMOS(K),JLMOS(K))
       TCANGAT(K) = TCANROT(ILMOS(K),JLMOS(K))
       RCANGAT(K) = RCANROT(ILMOS(K),JLMOS(K))
@@ -411,7 +411,7 @@ contains
       AGVDGAT(K) = AGVDROT(ILMOS(K),JLMOS(K))
       AGIDGAT(K) = AGIDROT(ILMOS(K),JLMOS(K))
       ZSNLGAT(K) = ZSNLROT(ILMOS(K),JLMOS(K))
-      SDTPGAT(K) = SDTPROT(ILMOS(K),JLMOS(K))
+      stddevTopographyGAT(K) = stddevTopographyROT(ILMOS(K),JLMOS(K))
       ZPLGGAT(K) = ZPLGROT(ILMOS(K),JLMOS(K))
       ZPLSGAT(K) = ZPLSROT(ILMOS(K),JLMOS(K))
       TACGAT (K) = TACROT (ILMOS(K),JLMOS(K))
@@ -610,7 +610,7 @@ contains
   !> @author D. Verseghy, M. Lazare
   subroutine classScatter (TBARROT, THLQROT, THICROT, TSFSROT, TPNDROT, & ! Formerly CLASSS
                            ZPNDROT, TBASROT, ALBSROT, TSNOROT, RHOSROT, &
-                           SNOROT, FSNOROT, SNMXROT, GTROT, TCANROT, & 
+                           SNOROT, FSNOROT, maxSNOROT, GTROT, TCANROT, & 
                            RCANROT, SCANROT, GROROT, CMAIROT, TACROT, &
                            QACROT, WSNOROT, REFROT, BCSNROW, &
                            EMISROT, SALBROT, CSALROT, &
@@ -618,7 +618,7 @@ contains
                            NML, NL, NT, NM, ILG, IG, IC, ICP1, NBS, &
                            TBARGAT, THLQGAT, THICGAT, TSFSGAT, TPNDGAT, &
                            ZPNDGAT, TBASGAT, ALBSGAT, TSNOGAT, RHOSGAT, &
-                           SNOGAT, FSNOGAT, SNMXGAT, GTGAT, TCANGAT, &
+                           SNOGAT, FSNOGAT, maxSNOGAT, GTGAT, TCANGAT, &
                            RCANGAT, SCANGAT, GROGAT, CMAIGAT, TACGAT, &
                            QACGAT, WSNOGAT, REFGAT, BCSNGAT, &
                            EMISGAT, SALBGAT, CSALGAT, groundHeatFlux)
@@ -700,7 +700,7 @@ contains
     real, intent(out)    :: REFROT (NL,NM) !< Snow grain size  [m]
     real, intent(out)    :: EMISROT(NL,NM) !< Surface emissivity  [  ]
     real, intent(out)    :: groundHeatFluxROT(NL, NM) !< Heat flux at soil surface \f$[W m^{-2} ]\f$
-    real, intent(out)    :: SNMXROT(NL,NM)   !< Effective maximum SWE used to reconcile accumulation and ablation curves \f$[kg m^{-2}]\f$.	
+    real, intent(out)    :: maxSNOROT(NL,NM)   !< Effective maximum SWE used to reconcile accumulation and ablation curves \f$[kg m^{-2}]\f$.	
     real, intent(out)    :: BCSNROW(NL)      !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$
 
 	
@@ -734,7 +734,7 @@ contains
     real, intent(in)     :: BCSNGAT(ILG) !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$
     real, intent(in)     :: EMISGAT(ILG) !< Surface emissivity  [  ]
     real, intent(in)     :: groundHeatFlux(ILG) !< Heat flux at soil surface \f$[W m^{-2} ]\f$
-    real, intent(in)     :: SNMXGAT(ILG) !< Effective maximum SWE used to reconcile accumulation and ablation curves \f$[kg m^{-2}]\f$.	
+    real, intent(in)     :: maxSNOGAT(ILG) !< Effective maximum SWE used to reconcile accumulation and ablation curves \f$[kg m^{-2}]\f$.	
 	
 
     !
@@ -764,7 +764,7 @@ contains
       EMISROT(ILMOS(K),JLMOS(K)) = EMISGAT(K)
       groundHeatFluxROT(ILMOS(K),JLMOS(K)) = groundHeatFlux(K)
       FSNOROT(ILMOS(K),JLMOS(K)) = FSNOGAT(K)
-      SNMXROT(ILMOS(K),JLMOS(K)) = SNMXGAT(K)
+      maxSNOROT(ILMOS(K),JLMOS(K)) = maxSNOGAT(K)
 
       !>
       !! The prognostic variables are scattered from the long, gathered arrays (collapsing the latitude and mosaic

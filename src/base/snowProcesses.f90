@@ -189,11 +189,17 @@ contains
     !
     return
   end subroutine snowAging
- !! @}
- !> \ingroup fsnoDefault  
+!! @}
+ !> \ingroup fsnoDefault
  !! @{
  !> \file
- !! FLAG lbw please add a bit of info about the param here 
+ !!
+ !! In CLASSIC, the thicknesses of layers are recommended to be greater than 0.1 m to avoid numerical 
+ !! instability problems. The local snow depth over the snow-covered portion of a grid cell is not 
+ !! allowed to decrease below a threshold value of 0.1 m, instead, the fractional snow cover decreases
+ !! to conserve snow mass. Snow cover is considered complete when SD reaches 0.1 m; 
+ !! when SD < 0.1 m, SCF is computed as SCF = SD/0.1, and SD is reset to 0.1 m.  
+
  subroutine fsnowDefault(SNO, FSNOW, ZSNOW, WSNOW, RHOSNO, SNOLIM, ILG, IL1, IL2)
 
   implicit none
@@ -205,16 +211,16 @@ contains
 
   !     * INPUT/OUTPUT ARRAYS.
 
-  real, intent(in) :: SNO      (ILG)  !< Mass of snow pack \f$[kg m^{-2}]\f$
+  real, intent(in) :: SNO   (ILG)  !< Mass of snow pack \f$[kg m^{-2}]\f$
   real, intent(in) :: SNOLIM(ILG)  !< Limiting snow depth below which coverage is < 100% \f$[m] (z_{s,lim})\f$
-  real, intent(out) :: FSNOW (ILG)  !< Fraction of entire grid-cell covered by snow [ ]
+  real, intent(out) :: FSNOW(ILG)  !< Fraction of entire grid-cell covered by snow [ ]
   real, intent(in) :: RHOSNO(ILG)  !< Density of snow pack \f$[kg m^{-3}] (\rho_s)\f$
-  real, intent(out) :: ZSNOW (ILG)  !< Depth of snow pack \f$[m] (z_s)\f$
-  real, intent(out) :: WSNOW (ILG)  !< Liquid water content of snow pack \f$[kg m^{-2}]\f$
+  real, intent(out) :: ZSNOW(ILG)  !< Depth of snow pack \f$[m] (z_s)\f$
+  real, intent(out) :: WSNOW(ILG)  !< Liquid water content of snow pack \f$[kg m^{-2}]\f$
  
    do I = IL1,IL2
      if (SNO(I) > 0.0) then
-      ZSNOW(I) = SNO(I) / RHOSNO(I)
+       ZSNOW(I) = SNO(I) / RHOSNO(I)
        if (ZSNOW(I) >= (SNOLIM(I) - 0.00001)) then
          FSNOW(I) = 1.0
        else
@@ -234,20 +240,26 @@ contains
  !> \ingroup fsnowSL12
  !! @{
  !> \file
-!! Fsnow scheme from Swenson & Lawrence (2012) {FLAG lbw please add citation and put in the bib file}, used in CLM5.The accumulation curve
-!! employs a hyperbolic tangent function of the amount of new snow, while the 
-!! recession curve is a cosine function of the ratio of snow water equivalent (SNO)        
-!! to an effective maximum value SNOMAX.FSNOW is now a prognostic variable, as is the 
-!! new variable SNOMAX (equation 11 in SL12) which attempts to reconcile the accumulation
-!! and recession curves.
-
- ! If SNO has increased during the time step, employ the accumulation curve for FSNOW
- ! and update SNOMAX. If SNO has decreased during the time step apply the recession
- ! curve using SNOMAX calculated the last time SNO increased. Both SNOMAX and the 
- ! recession curve employ TOPOIND, a topographic index based on stddevTopography, the standard
- ! deviation of elevation in the grid-cell.
-
- subroutine fsnowSL12(SNO, FSNOW, ZSNOW, WSNOW, RHOSNO, SNOLIM, SNOMAX, SNOPRE, FSNOPRE, stddevTopography, ILG, IL1, IL2, N)
+ !! Fsnow scheme from Swenson & Lawrence (2012), used in CLM5.The accumulation curve
+ !! employs a hyperbolic tangent function of the amount of new snow, while the 
+ !! recession curve is a cosine function of the ratio of snow water equivalent (SNO)        
+ !! to an effective maximum value maxSNO.FSNOW is now a prognostic variable, as is the 
+ !! new variable maxSNO (equation 11 in SL12) which attempts to reconcile the accumulation
+ !! and recession curves.
+ !! If SNO has increased during the time step, employ the accumulation curve for FSNOW
+ !! and update maxSNO. If SNO has decreased during the time step apply the recession
+ !! curve using maxSNO calculated the last time SNO increased. Both maxSNO and the 
+ !! recession curve employ TOPOIND, a topographic index based on stddevTopography, the 
+ !! standard deviation of elevation in the grid-cell.
+ !! SL12 scheme is found to simulate too little FSNOW on land ice (ISAND=-4), thus the 
+ !! default scheme is used for grid cells where ISAND flag equals to -4.
+ !! To avoid numerical instability issues as mentioned above, the SL12 parameterization is 
+ !! used when the local SD over the snow-covered portion of a grid cell is greater than 0.1m. 
+ !! When SD < 0.1m, SCF is computed in the same way as in the current default parameterization
+ !! in CLASSIC. This part of the code is in the beginning of radiationDriver 
+ !! (L. Wang and P. Bartlett, Dec. 2024). 
+ !! 
+ subroutine fsnowSL12(SNO, FSNOW, RHOSNO, SNOLIM, maxSNO, SNOPRE, FSNOPRE, stddevTopography, ISAND, ILG, IG, IL1, IL2)
 
   use classicParams, only : PI, DELT
   
@@ -255,68 +267,78 @@ contains
 
   ! * INTEGER CONSTANTS.
   !
-  integer, intent(in) :: ILG, IL1, IL2, N
+  integer, intent(in) :: ILG, IG, IL1, IL2
   integer :: I
 
   !     * INPUT/OUTPUT ARRAYS.
 
   real, intent(in) :: stddevTopography(ILG)  !< Standard deviation of elevation in grid-cell [m]
-  real, intent(in) :: SNO      (ILG)  !< Mass of snow pack \f$[kg m^{-2}]\f$
-  real, intent(in) :: SNOLIM(ILG)  !< Limiting snow depth below which coverage is < 100% \f$[m] (z_{s,lim})\f$
-  real, intent(out) :: SNOPRE  (ILG)  !< Mass of snow pack in previous time step \f$[kg m^{-2}]\f$
-  real, intent(out) :: FSNOPRE (ILG)  !< Previous time step Fraction of entire grid-cell covered by snow [ ]
-  real, intent(out) :: SNOMAX(ILG)  !< Effective maximum snow mass used in recession curve \f$[kg m^{-2}]\f$
+  real, intent(in) :: SNO   (ILG)   !< Mass of snow pack \f$[kg m^{-2}]\f$
+  real, intent(in) :: SNOLIM(ILG)   !< Limiting snow depth below which coverage is < 100% \f$[m] (z_{s,lim})\f$
+  real, intent(in) :: SNOPRE(ILG)   !< Mass of snow pack in previous time step \f$[kg m^{-2}]\f$
+  real, intent(in) :: FSNOPRE(ILG)  !< Previous time step Fraction of entire grid-cell covered by snow [ ]
+  real, intent(inout) :: maxSNO(ILG) !< Effective maximum snow mass used in recession curve \f$[kg m^{-2}]\f$
   real, intent(out) :: FSNOW (ILG)  !< Fraction of entire grid-cell covered by snow [ ]
-  real, intent(in) :: RHOSNO(ILG)  !< Density of snow pack \f$[kg m^{-3}] (\rho_s)\f$
-  real, intent(out) :: ZSNOW (ILG)  !< Depth of snow pack \f$[m] (z_s)\f$
-  real, intent(out) :: WSNOW (ILG)  !< Liquid water content of snow pack \f$[kg m^{-2}]\f$
-  
-  ! * TEMPORARY VARIABLE FOR TOPOGRAPHIC INDEX
-  real :: TOPOIND!
+  real, intent(in) :: RHOSNO(ILG)   !< Density of snow pack \f$[kg m^{-3}] (\rho_s)\f$
+  integer, intent(in) :: ISAND (ILG,IG) !< Sand content flag
+!
+! * TEMPORARY VARIABLE FOR TOPOGRAPHIC INDEX
+  real :: TOPOIND, ZSNOW(ILG)
 
   do I = IL1,IL2
-     TOPOIND = 3.0E2 / MAX(10., stddevTopography(I))
-     
-     if (N == 1) then
-       SNOPRE(I) = MAX(0., SNO(I))
-       FSNOPRE(I) = MAX(0., FSNOW(I))
-     endif
-     
-     if (SNO(I) > 0.0) then
-        if (SNO(I) > SNOPRE(I)) then !Use accumulation curve
-           FSNOW(I) = MAX(0.,MIN(1.,1. - ((1.0 - TANH(0.1 * &
-                    (SNO(I) - SNOPRE(I)))) * (1. - FSNOPRE(I)))))
-           SNOMAX(I) = MAX(0.,SNO(I) / (0.5 * (COS(PI * (1. - &
-                     MAX(FSNOW(I),1.E-6))** (1. / TOPOIND)) + 1.)))
-        else if (SNO(I) < SNOPRE(I)) then
-        FSNOW(I) = MAX(0.,MIN(1.,1. - ((1./PI) * ACOS(2. * SNO(I) / &
-                   SNOMAX(I) - 1.)) ** TOPOIND))
-       else if (SNO(I) == SNOPRE(I)) then
-       FSNOW(I)=FSNOPRE(I)
-       SNOMAX(I) = MAX(0.,SNO(I) / (0.5 * (COS(PI * (1. - &
-                     MAX(FSNOW(I),1.E-6))** (1. / TOPOIND)) + 1.)))     
-       endif
+     TOPOIND = 2.0E2 / MAX(10., stddevTopography(I))
 
-       ZSNOW(I) = SNO(I) / RHOSNO(I) / FSNOW(I)
-        if (ZSNOW(I) < (SNOLIM(I) - 0.00001)) then
-          FSNOW(I) = MAX(0.,MIN(1.,SNO(I) / RHOSNO(I) / SNOLIM(I)))
+     if (SNO(I) > 0.0) then
+       if (ISAND(I,1) /= -4) then      
+          if (SNO(I) > SNOPRE(I)) then !Use accumulation curve
+            FSNOW(I) = MAX(0.,MIN(1.,1. - ((1.0 - TANH(0.1 * &
+                    (SNO(I) - SNOPRE(I)))) * (1. - FSNOPRE(I)))))
+            maxSNO(I) = MAX(0.,SNO(I) / (0.5 * (COS(PI * (1. - &
+                     MAX(FSNOW(I),1.E-5))** (1. / TOPOIND)) + 1.)))
+          else if (SNO(I) < SNOPRE(I)) then
+            if (SNO(I) > 0. .and. maxSNO(I) < 1.E-5) then 
+               maxSNO(I) = MAX(0.,SNOPRE(I) / (0.5 * (COS(PI * (1. - &
+                      MAX(FSNOW(I),1.E-5)) ** (1. / TOPOIND)) + 1.)))
+            end if
+            if (SNO(I) > maxSNO(I)) then 
+               FSNOW(I) = MAX(0.,MIN(1.,1. - ((1.0 - TANH(0.1 * &
+                   (SNO(I) - maxSNO(I)))) * (1. - FSNOPRE(I)))))
+               maxSNO(I) = MAX(0.,SNO(I) / (0.5 * (COS(PI * (1. - &
+                      MAX(FSNOW(I),1.E-5)) ** (1. / TOPOIND)) + 1.)))
+            endif
+                
+        !Use recession curve        
+          FSNOW(I) = MAX(0.,MIN(1.,1. - ((1./PI) * ACOS(2. * SNO(I) / &
+                   maxSNO(I) - 1.)) ** TOPOIND))
+          else 
+          FSNOW(I) = FSNOPRE(I)
+          maxSNO(I) = MAX(0.,SNO(I) / (0.5 * (COS(PI * (1. - &
+                     MAX(FSNOW(I),1.E-5))** (1. / TOPOIND)) + 1.)))
+          endif
+       FSNOW(I)=MAX(FSNOW(I),1.E-5)
+       maxSNO(I) = MAX(0.,MIN(maxSNO(I),1.E+6))
+       else !(ISAND == -4)
+          ZSNOW(I) = SNO(I) / RHOSNO(I)
+          if (ZSNOW(I) >= (SNOLIM(I) - 0.00001)) then
+          FSNOW(I) = 1.0
+          else
+          FSNOW(I) = ZSNOW(I) / SNOLIM(I)
           ZSNOW(I) = SNOLIM(I)
-        end if
-      WSNOW(I) = WSNOW(I) / MAX(FSNOW(I),1.E-6)
-     else   
-     FSNOW(I) = 0.0
-     ZSNOW(I) = 0.0
-     end if
-     
-     SNOPRE(I) = MAX(0., SNO(I))
-     FSNOPRE(I) = MAX(0., FSNOW(I))
+          end if   
+       end if   
+       FSNOW(I)=MAX(FSNOW(I),1.E-5)
+    else
+       ZSNOW(I) = 0.0
+       FSNOW(I) = 0.0   
+    end if
+
   end do
 
   return
-end subroutine fsnowSL12             
- !! @}
- !> \ingroup snowProcesses_snowProcessesDriver
- !! @{
+end subroutine fsnowSL12
+  !! @}
+  !> \ingroup snowProcesses_snowProcessesDriver
+  !! @{
   subroutine snowProcessesDriver (NML, SNOGAT, TSNOGAT, DEPBGAT, ROFNGAT, & ! in
                              ZSNOW, TCSNOW, GSNOW, PCSNGAT, WSNOGAT, blackCdepon, & ! in
                              ALBSGAT, RHOSGAT, BCSNGAT, & ! in/out
@@ -340,7 +362,7 @@ end subroutine fsnowSL12
 
     real, intent(inout) :: ALBSGAT(:)  !< Snow albedo \f$[ ]\f$
     real, intent(inout) :: RHOSGAT(:)  !< Density of snow \f$[kg m^{-3} ]\f$
-    real, intent(inout) :: BCSNGAT(:)  !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$
+    real, intent(inout) :: BCSNGAT(:)  !< Black carbon mixing ratio in snow \f$[kg m^{-3} ]\f$
 
     real, intent(inout) :: REFGAT(:)   !< Snow grain size (for snoAlbedoParam='4-band' option)  \f$[m]\f$
     real, intent(out)   :: TZSGAT(:)   !< Vertical temperature gradient in a snow pack \f$[ K m^{-1} ]\f$

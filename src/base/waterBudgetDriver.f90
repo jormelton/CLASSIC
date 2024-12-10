@@ -31,9 +31,9 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
                               JL, IG, IGP1, IGP2, &
                               NLANDCS, NLANDGS, NLANDC, NLANDG, NLANDI, &
                               RB, RC, RCS, FRAINC, FSNOWC, FRAICS, FSNOCS, & 
-                              LAIPAIRatio, LAISPAISRatio) 
+                              LAIPAIRatio, LAISPAISRatio, FSNOW, maxSNO, &
+                              SNOLIM, stddevTopography, fracSnowParam) 
   !
-  !     * SEP 08/21 - P.BARTLETT. ADD NEW FRACTIONAL SNOW PARAMETERIZATION.
   !     * AUG 04/15 - M.LAZARE.   SPLIT FROOT INTO TWO ARRAYS, FOR CANOPY
   !     *                         AREAS WITH AND WITHOUT SNOW.
   !     * OCT 03/14 - D.VERSEGHY. CHANGE LIMITING VALUE OF SNOW PACK
@@ -124,7 +124,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !     * APR 11/89 - D.VERSEGHY. LAND SURFACE WATER BUDGET CALCULATIONS.
   !
   use classicParams, only : DELT, TFREZ, HCPW, HCPSND, SPHW, SPHICE, RHOW, PI, c_switch
-  use snowProcesses, only : snowAging
+  use snowProcesses, only : snowAging, fsnowSL12
 
   use, intrinsic :: iso_fortran_env, only: r8=>real64
 
@@ -132,6 +132,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
 
   !     * INTEGER CONSTANTS.
   !
+  character(7), intent(in) :: fracSnowParam  !< Switch to model snow cover fraction using the default or SL12 scheme
   integer, intent(in) :: IWF   !< Flag governing lateral soil water flow calculations
   integer, intent(in) :: ILG, IL1, IL2, JL, N
   integer, intent(in) :: IG        !< Number of soil layers, set in the code
@@ -166,6 +167,10 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   real, intent(inout) :: TBASE (ILG)  !< Temperature of bedrock in third soil layer [K]
   real, intent(inout) :: TRUNOF(ILG)  !< Temperature of total runoff [K]
   real, intent(inout) :: WSNOW (ILG)  !< Liquid water content of snow pack \f$[kg m^{-2}]\f$
+  real, intent(inout) :: FSNOW(ILG)  !< Simulated fractional snow coverage [ ]
+  real, intent(inout) :: maxSNO(ILG) !< Effective maximum snow mass used in recession curve \f$[kg m^{-2}]\f$
+  real, intent(in) :: stddevTopography(ILG)  !< Standard deviation of elevation in grid-cell [m]
+  real, intent(in) :: SNOLIM(ILG)  !< Limiting snow depth below which coverage is < 100% \f$[m] (z_{s,lim})\f$
   !
   !     * DIAGNOSTIC ARRAYS.
   !
@@ -356,7 +361,8 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
           HCPSC (ILG), HCPSG (ILG), HCPSCS(ILG), HCPSGS(ILG), &
           RUNFC (ILG), RUNFG (ILG), RUNFCS(ILG), RUNFGS(ILG), &
           TRUNFC(ILG), TRUNFG(ILG), TRNFCS(ILG), TRNFGS(ILG), &
-          TBASC (ILG), TBASG (ILG), TBASCS(ILG), TBASGS(ILG)
+          TBASC (ILG), TBASG (ILG), TBASCS(ILG), TBASGS(ILG), &
+          SNOPRE(ILG), FSNOPRE(ILG)
   !
   real :: SUBLC (ILG), SUBLCS(ILG), WLOSTC(ILG), WLOSTG(ILG), &
           WLSTCS(ILG), WLSTGS(ILG), RAC   (ILG), RACS  (ILG), &
@@ -974,6 +980,8 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
       ZSNOW(I) = FCS(I) * ZSNOCS(I) + FGS(I) * ZSNOGS(I) + &
                  FC (I) * ZSNOWC(I) + FG (I) * ZSNOWG(I)
       WSNOW(I) = FCS(I) * WSNOCS(I) + FGS(I) * WSNOGS(I)
+      SNOPRE(I) = MAX(0., SNO(I))
+      FSNOPRE(I) = MAX(0., FSNOW(I))
       SNO(I) = ZSNOW(I) * RHOSNO(I)
       if (SNO(I) < 0.0) SNO(I) = 0.0
       !
@@ -1115,9 +1123,13 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   end do ! loop 700
   !
   !> Finally, subroutine classGrowthIndex is called to update the vegetation
-  !! growth index.
-  !!
+  !! growth index, and fsnowSL12 is called to update FSNOW !!
   call classGrowthIndex(GROWTH, TBAR, TA, FC, FCS, ILG, IG, IL1, IL2, JL) ! Formerly CGROW
+  !
+  if (fracSnowParam == 'SL12') &
+     ! when the SL12 scheme is active call it here, because it requires SNO/FSNOW from 
+     ! the previous time step, which are assigned to SNOPRE/FSNOPRE before they are updated above
+     call fsnowSL12(SNO, FSNOW,  RHOSNO, SNOLIM, maxSNO, SNOPRE, FSNOPRE, stddevTopography, ISAND, ILG, IG, IL1, IL2)
   !
   return
 

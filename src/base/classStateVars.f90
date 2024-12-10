@@ -10,7 +10,7 @@ module classStateVars
 
   ! G. Meyer  Aug 2022   - Include variables for the dry surface layer (DSL) parameterization
   ! S.R.C.    April 2022 - This module was modified to statically allocate these variables thus removing allocClassVars
-  ! P. Bartlett Sep 2021 - Declare variables (SNMXROT/SNMXGAT, SDTPROT/SDTPGAT) for new fractional snow
+  ! P. Bartlett Sep 2021 - Declare variables (maxSNOROT/maxSNOGAT, stddevTopographyROT/stddevTopographyGAT) for new fractional snow
   !                        parameterization based on CLM.  
   ! E. Chan   Nov 2020   - Declare soil temperature variables (TBARROT/TBARGAT, TBARC/G/CS/GS) with a precision 
   ! R. Harvey Nov 2018     of 64-bits to ensure proper accuracy in simulations of deep soil beyond ~10-20 m.
@@ -145,8 +145,8 @@ module classStateVars
     real, dimension(ilg) :: FSGSGAT !< Diagnosed net shortwave radiation at snow surface \f$[W m^{-2} ]\f$
     real, dimension(ilg) :: FSGVGAT !< Diagnosed net shortwave radiation on vegetation canopy \f$[W m^{-2} ]\f$
     real, dimension(ilg) :: FSNOGAT !< Fractional snow coverage [ ]
-    real, dimension(ilg) :: SNMXGAT !< Effective maximum SWE to reconcile accumulation and recession curves [kg m^{-2} ]\f$
-    real, dimension(ilg) :: SDTPGAT !< Standard deviation of elevation [m]
+    real, dimension(ilg) :: maxSNOGAT !< Effective maximum SWE to reconcile accumulation and recession curves [kg m^{-2} ]\f$
+    real, dimension(ilg) :: stddevTopographyGAT !< Standard deviation of elevation [m]
     real, dimension(ilg) :: GAGAT   !< Diagnosed product of drag coefficient and wind speed over modelled area \f$[m s^{-1} ]\f$
     real, dimension(ilg) :: GTGAT   !< Diagnosed effective surface black-body temperature [K]
     real, dimension(ilg) :: HBLGAT  !< Height of the atmospheric boundary layer [m]
@@ -475,7 +475,7 @@ module classStateVars
     real, dimension(nlat) :: FSGSROW !<
     real, dimension(nlat) :: FSGVROW !<
     real, dimension(nlat) :: FSNOROW !< Fractional snow coverage
-    real, dimension(nlat) :: SNMXROW !< Effective maximim SWE to reconcile accumulation and recession curves [kg m^{-2} ]\f$
+    real, dimension(nlat) :: maxSNOROW !< Effective maximim SWE to reconcile accumulation and recession curves [kg m^{-2} ]\f$
     real, dimension(nlat) :: GAROW   !<
     real, dimension(nlat) :: GTROW   !<
     real, dimension(nlat) :: HBLROW  !<
@@ -590,8 +590,8 @@ module classStateVars
     real, dimension(nlat,nmos) :: FSGSROT !<
     real, dimension(nlat,nmos) :: FSGVROT !<
     real, dimension(nlat,nmos) :: FSNOROT !< Fractional snow coverage
-    real, dimension(nlat,nmos) :: SNMXROT !< Effective maximum SWE to reconcile accumulation and recession curves
-    real, dimension(nlat,nmos) :: SDTPROT !< Standard deviation of elevation [m]
+    real, dimension(nlat,nmos) :: maxSNOROT !< Effective maximum SWE to reconcile accumulation and recession curves
+    real, dimension(nlat,nmos) :: stddevTopographyROT !< Standard deviation of elevation [m]
     real, dimension(nlat,nmos) :: GAROT   !<
     real, dimension(nlat,nmos) :: GTROT   !<
     real, dimension(nlat,nmos) :: HBLROT  !<
