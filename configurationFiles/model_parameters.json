@@ -6322,7 +6322,7 @@ the value will not be included for all models unless a value is defined for each
                     "Default" : 0.0900
                 },
                 "NdlDcdTr" : {
-                    "Default" : 0.0900
+                    "Default" : 0.0550
                 },
                 "CNEvgTr" : {
                     "Canada" : 0.0900
