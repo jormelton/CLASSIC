@@ -433,10 +433,10 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   !     * FSNOW; INITIALIZATION OF COMPUTATIONAL ARRAYS.
   !
 
-  if (fracSnowParam == 'Default') &
-    ! use the standard scheme
+  select case (fracSnowParam)
+  case ('Default') ! use the standard scheme
     call fsnowDefault(SNO, FSNOW, ZSNOW, WSNOW, RHOSNO, SNOLIM, ILG, IL1, IL2)
-  if (fracSnowParam == 'SL12') then
+  case ('SL12') 
     ! the sl12 scheme is called at the end of waterbudgetdriver. here fsnow is adjusted 
     ! to keep zsnow in the snow covered fraction greater than or equal to 0.1 m.
     ! 
@@ -453,7 +453,9 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
        FSNOW(I) = 0.0
       end if
     end do  
-  end if
+  case default
+     print * , 'Unknown fracSnowParam ', fracSnowParam
+  end select     
     
   do I = IL1,IL2
     ALVSCN(I) = 0.0
