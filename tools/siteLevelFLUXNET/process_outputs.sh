@@ -27,7 +27,7 @@ vars_to_plot=('Latent_Heat' 'Sensible_Heat' 'Gross_Primary_Productivity' 'Ecosys
 obs_path="'/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/benchmark_classic/CBC/sites/daily_observations/FLUXNET2015_daily_obs_all_sites', '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/benchmark_classic/CBC/sites/daily_observations/AmeriFlux_beta_May2022_daily_obs', '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/benchmark_classic/CBC/sites/daily_observations/Collaborator_sites_daily_obs'"
 
 # Path to conda init
-ssmuse=". ssmuse-sh -x /fs/ssm/eccc/crd/ccrp/ssm/miniconda3_22.9.0_all"
+ssmuse=". ssmuse-sh -x /fs/ssm/eccc/cmd/cmds/apps/mamba/master/mamba_2024.11.12_all"
 
 # Conda environment to use
 condaenv="edifice_core"
