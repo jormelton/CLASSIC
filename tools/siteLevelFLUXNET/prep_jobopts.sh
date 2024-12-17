@@ -78,7 +78,7 @@ inputs=$rootdir/inputFiles/FLUXNETsites_12PFT
 yaml_reader=$script_location/yaml_reader.py
 
 # We also need to make the model parameters nml file. So make it so we can use conda:
-. ssmuse-sh --verbose -x /fs/ssm/eccc/crd/ccrp/ssm/miniconda3_latest
+. ssmuse-sh --verbose -x /fs/ssm/eccc/cmd/cmds/apps/mamba/master/mamba_2024.11.12_all
 # load the CLASSIC conda environment
 conda activate classic_env
 # finally make the nml file:
