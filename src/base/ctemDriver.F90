@@ -688,7 +688,6 @@ contains
     real :: bl2ltr_grass_cflux(ilg,icc)       !< litter carbon flux from bleafmas to litrmass, to be used in nitrogen cycle (\f$kg C/m^2 day\f$)
     real :: barefrac(ilg)                     !< bare fraction of each grid cell
     real :: dstcemls2(ilg)                    !< grid ave. carbon emission losses due to disturbance, total,  \f$\mu mol CO_2 m^{-2} s^{-1}\f$
-    real :: diff1, diff2, diff3, t1, t2, t3, t4
     real :: pcproduct_before_luc(ilg)         !< grid averaged previous cProduct pool, Kg C/m2
     real :: pool_based_nbp(ilg)               !< grid averaged pool based NBP -u mol CO2-C/m2.s
     real :: pool_based_npp(ilg)               !< grid averaged pool based NPP -u mol CO2-C/m2.s
@@ -698,7 +697,7 @@ contains
     real :: scaled_nppleaf, scaled_npproot, scaled_nppstem
 
 #if !defined without_agcm_
-    real :: diff1, diff2, diff3, t1, t2, t3, t4
+    real :: diff1, t1, t2, t3, t4
 #endif
 
     !> initialize required arrays to zero

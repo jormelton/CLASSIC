@@ -77,12 +77,12 @@
   
        ! Fertilizer:
           fertilizeron = .true. ,
-          transientFER = .false. ,  ! Read in time varying N fertilizer or if set to false then use only the year of fixedYearFER.
+          transientFER = .true. ,  ! Read in time varying N fertilizer or if set to false then use only the year of fixedYearFER.
           fixedYearFER = 1850 ,
        
        ! Deposition:
           depositionon = .true. ,
-          transientDEP = .false. ,  ! Read in time varying N deposition or if set to false then use only the year of fixedYearDEP.
+          transientDEP = .true. ,  ! Read in time varying N deposition or if set to false then use only the year of fixedYearDEP.
           fixedYearDEP = 1850 ,
 
 ! Physics switches:
@@ -152,3 +152,7 @@
 
 ! End Section 1
 !===============================================================================================
+
+!===============================================================================================
+! Section 2 (Parameters)
+
