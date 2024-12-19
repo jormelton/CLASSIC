@@ -1126,15 +1126,10 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !! growth index, and fsnowSL12 is called to update FSNOW !!
   call classGrowthIndex(GROWTH, TBAR, TA, FC, FCS, ILG, IG, IL1, IL2, JL) ! Formerly CGROW
   !
-  if (fracSnowParam == 'SL12') then
+  if (fracSnowParam == 'SL12') $
      ! when the SL12 scheme is active call it here, because it requires SNO/FSNOW from 
      ! the previous time step, which are assigned to SNOPRE/FSNOPRE before they are updated above
      call fsnowSL12(SNO, FSNOW,  RHOSNO, SNOLIM, maxSNO, SNOPRE, FSNOPRE, stddevTopography, ISAND, ILG, IG, IL1, IL2)
-  else if (fracSnowParam == 'Default') then   
-     print * , 'Use Default snow cover scheme'
-  else
-     print * , 'Unknown snow cover scheme', fracSnowParam     
-  end if   
   !
   return
 

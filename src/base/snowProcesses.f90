@@ -197,8 +197,8 @@ contains
  !! In CLASSIC, the thicknesses of layers are recommended to be greater than 0.1 m to avoid numerical 
  !! instability problems. The local snow depth over the snow-covered portion of a grid cell is not 
  !! allowed to decrease below a threshold value of 0.1 m, instead, the fractional snow cover decreases
- !! to conserve snow mass. Snow cover is considered complete when SD reaches 0.1 m; 
- !! when SD < 0.1 m, SCF is computed as SCF = SD/0.1, and SD is reset to 0.1 m.  
+ !! to conserve snow mass. Snow cover is considered complete when ZSN reaches 0.1 m; 
+ !! when ZSN < 0.1 m, SCF is computed as SCF = ZSN/0.1, and ZSN is reset to 0.1 m.  
 
  subroutine fsnowDefault(SNO, FSNOW, ZSNOW, WSNOW, RHOSNO, SNOLIM, ILG, IL1, IL2)
 
@@ -240,22 +240,35 @@ contains
  !> \ingroup fsnowSL12
  !! @{
  !> \file
- !! Fsnow scheme from Swenson & Lawrence (2012), used in CLM5.The accumulation curve
- !! employs a hyperbolic tangent function of the amount of new snow, while the 
- !! recession curve is a cosine function of the ratio of snow water equivalent (SNO)        
- !! to an effective maximum value maxSNO.FSNOW is now a prognostic variable, as is the 
- !! new variable maxSNO (equation 11 in SL12) which attempts to reconcile the accumulation
- !! and recession curves.
+ !! Snow cover fraction scheme from Swenson and Lawrence (2012)\cite Swenson2012-pd, used in CLM5. During 
+ !! snow accumulation, snow cover fraction \f$\FSNOW(t) is calculated based on the amount of new snowfall
+ !! \f$\Delta SNO\f$ and snow cover fraction from previous time step \f$\FSNOW(t-1)\f$:
+ 
+ !! \f$\FSNOW(t) = 1 - [[1 - tanh [Kacc \Delta SNO]] [1 - \FSNOW(t-1)]]\f$
+ !!
+ !! During snow melt, the following equations (EQ 4, 5, 11) from Swenson and Lawrence (2012)\cite Swenson2012-pd 
+ !! are used to calculate \f$\FSNOW(t)\f$:
+ !! 
+ !! \f$\FSNOW(t) = 1 - [[1/pi acos[2 \SNO / \maxSNO -1]]^topoInd\f$
+
+ !! \f$\topoInd = 200 / max[10, /stddevTopography]\f$
+
+ !! \f$\maxSNO = \SNO / 0.5 [cos[ pi [1 - \FSNOW(t)]^(1/topoInd)] + 1]\f$
+
+ !! topoInd is a a topographic index based on \f$\stddevTopography\f$, the standard deviation of elevation in 
+ !! the grid-cell. \f$\maxSNO\f$ is the effective maximum snow mass used to reconcile the relationship during 
+ !! periods of mixed accumulation and melt.FSNOW is now a prognostic variable,as well as the new variable maxSNO. 
+
  !! If SNO has increased during the time step, employ the accumulation curve for FSNOW
  !! and update maxSNO. If SNO has decreased during the time step apply the recession
- !! curve using maxSNO calculated the last time SNO increased. Both maxSNO and the 
- !! recession curve employ TOPOIND, a topographic index based on stddevTopography, the 
- !! standard deviation of elevation in the grid-cell.
+ !! curve using maxSNO calculated the last time SNO increased.
+
  !! SL12 scheme is found to simulate too little FSNOW on land ice (ISAND=-4), thus the 
  !! default scheme is used for grid cells where ISAND flag equals to -4.
+ 
  !! To avoid numerical instability issues as mentioned above, the SL12 parameterization is 
- !! used when the local SD over the snow-covered portion of a grid cell is greater than 0.1m. 
- !! When SD < 0.1m, SCF is computed in the same way as in the current default parameterization
+ !! used when the local ZSN over the snow-covered portion of a grid cell is greater than 0.1m. 
+ !! When ZSN < 0.1m, FSNOW is computed in the same way as in the current default parameterization
  !! in CLASSIC. This part of the code is in the beginning of radiationDriver 
  !! (L. Wang and P. Bartlett, Dec. 2024). 
  !! 
