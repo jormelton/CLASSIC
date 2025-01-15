@@ -7,6 +7,7 @@ module modelStateDrivers
 
   use fileIOModule
   use generalUtils, only : closeEnough, fndloc
+  use classicParams,     only : DELT
 
   use, intrinsic :: iso_fortran_env, only: r8=>real64
 
@@ -815,7 +816,7 @@ contains
     SCANROT           => class_rot%SCANROT,             & !< real, dimension(:,:)   : 
     SNOROT            => class_rot%SNOROT,              & !< real, dimension(:,:)   : 
     FSNOROT           => class_rot%FSNOROT,             & !< real, dimension(:,:)   : 
-    SNMXROT           => class_rot%SNMXROT,             & !< real, dimension(:,:)   : 
+    maxSNOROT         => class_rot%maxSNOROT,           & !< real, dimension(:,:)   : 
     ALBSROT           => class_rot%ALBSROT,             & !< real, dimension(:,:)   : 
     RHOSROT           => class_rot%RHOSROT,             & !< real, dimension(:,:)   : 
     GROROT            => class_rot%GROROT,              & !< real, dimension(:,:)   : 
@@ -841,7 +842,7 @@ contains
     QACROT            => class_rot%QACROT,              & !< real, dimension(:,:)   : Specific humidity of air within vegetation canopy space \f$[kg kg^{-1} ] (q_{ac} )\f$ 
     ITCTROT           => class_rot%ITCTROT,             & !< integer, dimension(:,:,:,:) : Counter of number of iterations required to solve surface energy balance for the elements of the four subareas 
     maxAnnualActLyr   => class_rot%maxAnnualActLyrROT,  & !< real, dimension(:,:)   : Active layer depth maximum over the e-folding period specified by parameter eftime (m).
-    SDTPROT           => class_rot%SDTPROT              & !< real, dimension(:,:)   : Standard Deviation of elevation [m]
+    stddevTopographyROT           => class_rot%stddevTopographyROT & !< real, dimension(:,:)   : Standard Deviation of elevation [m]
     )
 
     ! ----------------------------
@@ -897,9 +898,9 @@ contains
     RCANROT = ncGet2DVar(initid, 'RCAN', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
     SCANROT = ncGet2DVar(initid, 'SCAN', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
     SNOROT = ncGet2DVar(initid, 'SNO', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
-    FSNOROT = 0 !ncGet2DVar(initid, 'FSNO', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])  ! FLAG temporary so I can get testing!! JM Jul 19
-    SNMXROT = 0 !ncGet2DVar(initid, 'SNMX', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])! FLAG temporary so I can get testing!! JM Jul 19
-    SDTPROT = 0 !ncGet2DVar(initid, 'SDTP', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])! FLAG temporary so I can get testing!! JM Jul 19
+    FSNOROT = ncGet2DVar(initid, 'FSNO', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])  
+    maxSNOROT = ncGet2DVar(initid, 'maxSNO', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
+    stddevTopographyROT = ncGet2DVar(initid, 'stddevTopography', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
     ALBSROT = ncGet2DVar(initid, 'ALBS', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
     RHOSROT = ncGet2DVar(initid, 'RHOS', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
     GROROT = ncGet2DVar(initid, 'GRO', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
@@ -932,6 +933,8 @@ contains
         VPDBROT(i,m,1:size(VPDB)) = VPDB(:)
         PSGAROT(i,m,1:size(PSGA)) = PSGA(:)
         PSGBROT(i,m,1:size(PSGB)) = PSGB(:)
+        if (SNOROT(i,m) > 0.0 .and. FSNOROT(i,m) < 1.E-5) &
+            FSNOROT(i,m) = MAX(0.,MIN(1.,TANH(0.1 * SNOROT(i,m) / DELT)))
       end do
     end do
 
@@ -1427,8 +1430,8 @@ contains
     RCANROT           => class_rot%RCANROT,             & !< real, dimension(:,:)   : 
     SCANROT           => class_rot%SCANROT,             & !< real, dimension(:,:)   : 
     SNOROT            => class_rot%SNOROT,              & !< real, dimension(:,:)   : 
-    FSNOROT           => class_rot%FSNOROT,            & !< real, dimension(:,:)   : 
-    SNMXROT           => class_rot%SNMXROT,             & !< real, dimension(:,:)   : 
+    FSNOROT           => class_rot%FSNOROT,             & !< real, dimension(:,:)   : 
+    maxSNOROT         => class_rot%maxSNOROT,           & !< real, dimension(:,:)   : 
     ALBSROT           => class_rot%ALBSROT,             & !< real, dimension(:,:)   : 
     RHOSROT           => class_rot%RHOSROT,             & !< real, dimension(:,:)   : 
     GROROT            => class_rot%GROROT,              & !< real, dimension(:,:)   : 
@@ -1455,7 +1458,7 @@ contains
     call ncPut2DVar(rsid, 'SCAN', SCANROT,start = [lonIndex,latIndex,1], count = [1,1,nmos])
     call ncPut2DVar(rsid, 'SNO', SNOROT,start = [lonIndex,latIndex,1], count = [1,1,nmos])
     call ncPut2DVar(rsid, 'FSNO', FSNOROT,start = [lonIndex,latIndex,1], count = [1,1,nmos]) 
-    call ncPut2DVar(rsid, 'SNMX', SNMXROT,start = [lonIndex,latIndex,1], count = [1,1,nmos]) 
+    call ncPut2DVar(rsid, 'maxSNO', maxSNOROT,start = [lonIndex,latIndex,1], count = [1,1,nmos]) 
     call ncPut2DVar(rsid, 'ALBS', ALBSROT,start = [lonIndex,latIndex,1], count = [1,1,nmos])
     call ncPut2DVar(rsid, 'RHOS', RHOSROT,start = [lonIndex,latIndex,1], count = [1,1,nmos])
     call ncPut2DVar(rsid, 'GRO', GROROT,start = [lonIndex,latIndex,1], count = [1,1,nmos])
