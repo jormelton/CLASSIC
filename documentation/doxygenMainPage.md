@@ -3,7 +3,7 @@ CLASSIC main page {#mainpage}
 
 # The Canadian Land Surface Scheme Including biogeochemical Cycles (CLASSIC) {#main}
 
-The Canadian Land Surface Scheme Including biogeochemical Cycles (CLASSIC) simulates the exchanges of energy, water, carbon, and momentum at the earth's surface. CLASSIC is formed by the coupling of the Canadian Land Surface Scheme (CLASS) and the Canadian Terrestrial Ecosystem Model (CTEM). CLASS handles the model physics including fluxes of energy, water and momentum. CTEM simulates biogeochemical cycles including fluxes of carbon and nitrogen.
+The Canadian Land Surface Scheme Including biogeochemical Cycles (CLASSIC) simulates the exchanges of energy, water, carbon, nitrogen, and momentum at the earth's surface. CLASSIC is formed by the coupling of the Canadian Land Surface Scheme (CLASS) and the Canadian Terrestrial Ecosystem Model (CTEM). CLASS handles the model physics including fluxes of energy, water and momentum. CTEM simulates biogeochemical cycles including fluxes of carbon and nitrogen.
 
 # [Link to the CLASSIC webpage](https://cccma.gitlab.io/classic_pages)
 
@@ -15,13 +15,14 @@ The Canadian Land Surface Scheme Including biogeochemical Cycles (CLASSIC) simul
    - @subpage overviewCLASS "Historical overview of the Canadian Land Surface Scheme (CLASS)"
      - @subpage devHistory
    - @subpage overviewCTEM "Historical overview of the Canadian Terrestrial Ecosystem Model (CTEM)"
-2. @subpage tiles "Tiling for sub-grid heterogeneity"
+2. @subpage codingConventions "CLASSIC code philosophy and conventions"
+3. @subpage tiles "Tiling for sub-grid heterogeneity"
   - @subpage compvsmosaic
   - @subpage dyntiling
     - @subpage dyntilingoverview
     - @subpage dyntilingoverview
     - @subpage scriptstohelp
-3. @subpage basicInputs "The five basic types of data that are required to run CLASSIC"
+4. @subpage basicInputs "The five basic types of data that are required to run CLASSIC"
   - @subpage modelParams
   - @subpage forcingData
   - @subpage vegetationData
@@ -31,7 +32,7 @@ The Canadian Land Surface Scheme Including biogeochemical Cycles (CLASSIC) simul
   - @subpage initProgVar
     - @subpage initPhysProgVar
     - @subpage initCTEMProgVar
-4. @subpage CTEMaddInputs
+5. @subpage CTEMaddInputs
   - Greenhouse gases
     - @subpage initCO2
     - @subpage initCH4
@@ -46,22 +47,22 @@ The Canadian Land Surface Scheme Including biogeochemical Cycles (CLASSIC) simul
   - @subpage inputLUC
   - @subpage tracers "Carbon tracers"
   - @subpage nitroData "Nitrogen cycle"
-5. @subpage makeInputFiles
+6. @subpage makeInputFiles
   - @subpage makeMet "Meteorological inputs"
   - @subpage makeInit "The model initialization and restart files"
   - @subpage ghgfiles "Greenhouse gas inputs"
   - @subpage makeOther "Other inputs"
-6. @subpage runPrep "Preparing a CLASSIC run"
+7. @subpage runPrep "Preparing a CLASSIC run"
   - @subpage Environ
       - @subpage Containers
   - @subpage compilingMod
   - @subpage setupJobOpts
   - @subpage xmlSystem "Configuring the model outputs"
-7. @subpage runCLASSIC "Running CLASSIC"
+8. @subpage runCLASSIC "Running CLASSIC"
   - @subpage runStandAloneMode "Running CLASSIC for a point location"
   - @subpage runGrid "Running CLASSIC over a grid (regional,global)"
-8. @subpage benchAmber
-9. Tools available   
+9. @subpage benchAmber
+10. Tools available   
   - @subpage makeGHGfiles
   - @subpage xmlSystem
   - @subpage asciiMet
@@ -69,6 +70,5 @@ The Canadian Land Surface Scheme Including biogeochemical Cycles (CLASSIC) simul
   - @subpage modifyRS
   - @subpage convertToCSV
   - @subpage regTest
-10. @subpage howDoI
-11. @subpage legacyFileNames
-12. [CLASSIC Code Conventions](http://cccma.gitlab.io/classic_pages/info/conventions/)
+11. @subpage howDoI
+12. @subpage legacyFileNames
