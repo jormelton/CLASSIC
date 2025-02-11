@@ -154,6 +154,7 @@ contains
               tot_rmat(i,j) = tot_rmat(i,j) + rmatctem(i,j,k)
             end if
           end do
+          if (tot_rmat(i,j) == 0.0) cycle
           roottemp(i,j) = roottemp(i,j) / tot_rmat(i,j)
         end if
       end do

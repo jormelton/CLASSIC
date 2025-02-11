@@ -168,6 +168,7 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
   real :: lwrtemp                !< temp var. to set two different lwrthrsh before and after summer solstice.
   real :: stemns2t, rootns2t     !< temp ratios for nonstructural to total pools
   real :: ns_s2sr,ns_r2sr        !< temp ratios for nonstructural pools: stem/(stem+root) & root/(stem+root)
+  real :: rootnstem              !< temp addition of nonstructural (stem+root)
   real :: tracerroottoleaf       !< root tracer that is transferred to leaves, 14C: ng 14C/m2
   real :: tracerstemtoleaf       !< stem tracer that is transferred to leaves, 14C: ng 14C/m2
   real :: oldstem                !< temp variables to store the total C pool values for the tracer calculations. (kg C/m2)
@@ -994,9 +995,10 @@ subroutine phenology (il1, il2, ilg, leapnow, tbar, thice, & ! In
           stemns2t = stemmass_ns(i,j) / stemmass(i,j)
           rootns2t = rootmass_ns(i,j) / rootmass(i,j)
 
-          if (stemns2t < 1.0 .and. rootns2t < 1.0) then
-            ns_s2sr = stemmass_ns(i,j) / (stemmass_ns(i,j) + rootmass_ns(i,j))
-            ns_r2sr = rootmass_ns(i,j) / (stemmass_ns(i,j) + rootmass_ns(i,j))
+          rootnstem = stemmass_ns(i,j) + rootmass_ns(i,j)
+          if (stemns2t < 1.0 .and. rootns2t < 1.0 .and. rootnstem > 0.0) then
+            ns_s2sr = stemmass_ns(i,j) / rootnstem
+            ns_r2sr = rootmass_ns(i,j) / rootnstem
             re_alloc_sr2l(i,j) = re_alloc(sort(j)) * lfthrs(i,j) &
                                 * 1000. / (sla(j)*15.)
 

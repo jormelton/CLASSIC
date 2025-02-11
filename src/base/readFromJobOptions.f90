@@ -232,6 +232,8 @@ contains
     logical, pointer :: doHhOutput      !< Switch for making half hourly output files
     logical, pointer :: doChecksums
     character(:), pointer :: Comment    !< Comment about the run that will be written to the output netcdfs
+    logical, pointer :: turbationON
+    logical, pointer :: perlayerfireON
 
     ! Order of the namelist and order in the file don't have to match.
 
@@ -347,11 +349,14 @@ contains
         JMOSTY, &
         doAnnualOutput, &
         doChecksums, &
-        Comment
+        Comment, &
+        perlayerfireON, &
+        turbationON
 
     ! Point pointers:
     projectedGrid   => c_switch%projectedGrid
     metLoop         => c_switch%metLoop
+    EcTResistancePart => c_switch%EcTResistancePart
     readMetStartYear=> c_switch%readMetStartYear
     readMetEndYear  => c_switch%readMetEndYear
     ctem_on         => c_switch%ctem_on
@@ -459,6 +464,8 @@ contains
     doHhOutput      => c_switch%doHhOutput
     doChecksums     => c_switch%doChecksums
     Comment         => c_switch%Comment
+    turbationON     => c_switch%turbationON
+    perlayerfireON  => c_switch%perlayerfireON
 
     ! Set defaults (i.e. for CanESM). Overridden when set via job options file.
     lnduseon = .true.
@@ -475,7 +482,12 @@ contains
       if (metFilefracFsf == '') then
         print*,'4-band albedo cannot be run without a metFilefracFsf file. Run aborting.'
         stop
-      end if 
+      end if
+    end if
+      
+    if(fracSnowParam /= 'SL12' .and. fracSnowParam /= 'Default') then
+      write(6,*)'Unknown fracSnowParam: ',fracSnowParam
+      call errorHandler('readFromJobOptions',-1)
     end if
 
     ! Assign some vars that are passed out

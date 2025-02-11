@@ -61,8 +61,12 @@
                                          ! 'FWI' - Canada-specific fire weather index based fire model. Presently NOT set up for global
                                          ! runs. 
 
-            transientPOPD = .false. ,    ! Read in time varying population density or if set to false then use only the year of fixedYearPOPD.
-            fixedYearPOPD = 1850 ,       ! If transientPOPD = .true., this is ignored.
+            transientPOPD = .true. ,    ! Read in time varying population density or if set to false then use only the year of fixedYearPOPD.
+            fixedYearPOPD = 1850 ,      ! If transientPOPD = .true., this is ignored.
+
+    ! Turbation and per-layer litter fire-related switches:
+        turbationON = .false. ,     ! Switch to use cryo-/bio-turbation (note that several model parameters need to be changed if this switch is turned)
+        perlayerfireON = .false. , ! This switch makes it so fire only burns the top layer (note the model parameters may need to be changed after you turn on this switch)
 
     ! Competition switches:
         PFTCompetition = .false. ,      ! If true, competition between PFTs for space on a grid cell is implimented
@@ -121,7 +125,7 @@
 
     ! Fractional snow cover switches:
     fracSnowParam = 'Default', ! Two options: 'Default' uses the original default CLASS scheme, SCF=SD/0.1.
-                                ! while 'SL12" uses the SL12 scheme (Swenson and Lawrence, 2012). 
+                                ! while 'SL12' uses the SL12 scheme (Swenson and Lawrence, 2012). 
 
     ! Switch for partitioning into canopy evaporation (Ec) and transpiration (T)
         EcTResistancePart = .false. ,  ! Switch determining whether to use the leaf boundary layer and stomatal resistances to determine the partitioning 

@@ -6,18 +6,19 @@
 !! in the gcm physics.
 !! @author M. Lazare, V. Fortin
 !
-subroutine screenRelativeHumidity (SRH, ST, SQ, PRESSG, FMASK, ILG, IL1, IL2) ! Formerly SCREENRH
+subroutine screenRelativeHumidity (SRH, STDA, ST, SQ, PRESSG, FMASK, ILG, IL1, IL2) ! Formerly SCREENRH
   !
   !     * DEC 16, 2014 - V.FORTIN.  REMOVE MERGE IN CALCULATION OF FRACW.
   !     * APR 30, 2009 - M.LAZARE.
   !
-  use classicParams, only : EPS1, EPS2, T1S, RW1, RW2, RW3, RI1, RI2, RI3
+  use classicParams, only : EPS1, EPS2, T1S, RW1, RW2, RW3, RI1, RI2, RI3, TFREZ
 
   implicit none
   !
   !     * OUTPUT FIELD:
   !
   real, intent(out)   :: SRH(ILG)
+  real, intent(out)   :: STDA(ILG)  ! screen level dew point temperatres (K)
   !
   !     * INPUT FIELDS.
   !
@@ -27,6 +28,13 @@ subroutine screenRelativeHumidity (SRH, ST, SQ, PRESSG, FMASK, ILG, IL1, IL2) ! 
   !      REAL A, B, EPS1, EPS2, T1S, T2S, AI, BI, AW, BW, SLP
   !      REAL RW1, RW2, RW3, RI1, RI2, RI3
   real :: ESW, ESI, ESTEFF, TTT, UUU
+
+  real, parameter :: a = 237.7 !< parameter for dew point temperature calculation
+  real, parameter :: b = 17.27 !< parameter for dew point temperature calculation
+  real :: fac_A  !< surrogate factor for dew point temperature calculation  
+  real :: temp_C !< temperature in Celcius as need for dew point temperature calculation
+  real :: SDP    !< Surface dew point temperature   
+
   !
   integer, intent(in) :: ILG, IL1, IL2
   integer             :: IL
@@ -64,7 +72,13 @@ subroutine screenRelativeHumidity (SRH, ST, SQ, PRESSG, FMASK, ILG, IL1, IL2) ! 
       !
       QSW = EPS1 * ESAT / (0.01 * PRESSG(IL) - EPS2 * ESAT)
       SRH(IL) = MIN(MAX((SQ(IL) * (1. + QSW * FACTE)) &
-                / (QSW * (1. + SQ(IL) * FACTE)),0.),1.)
+                / (QSW * (1. + SQ(IL) * FACTE)),0.001),1.)
+
+      temp_C = ST(IL) - TFREZ
+      fac_A = log(SRH(IL)) + (b * temp_C) / (a + temp_C)
+      SDP = TFREZ + a * fac_A / (b - fac_A)
+      STDA(IL) = min(SDP, ST(IL))
+
     end if
   end do
   !
