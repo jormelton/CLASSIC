@@ -196,7 +196,7 @@ contains
  !!
  !! In CLASSIC, the thicknesses of layers are recommended to be greater than 0.1 m to avoid numerical 
  !! instability problems. The local snow depth over the snow-covered portion of a grid cell is not 
- !! allowed to decrease below a threshold value of 0.1 m, instead, the fractional snow cover decreases
+ !! allowed to decrease below a threshold value of 0.1 m. Instead, the fractional snow cover decreases
  !! to conserve snow mass. Snow cover is considered complete when ZSN reaches 0.1 m; 
  !! when ZSN < 0.1 m, SCF is computed as SCF = ZSN/0.1, and ZSN is reset to 0.1 m.  
 
@@ -241,8 +241,8 @@ contains
  !! @{
  !> \file
  !! Snow cover fraction scheme from Swenson and Lawrence (2012)\cite Swenson2012-pd, used in CLM5. During 
- !! snow accumulation, snow cover fraction \f$\FSNOW(t) is calculated based on the amount of new snowfall
- !! \f$\Delta SNO\f$ and snow cover fraction from previous time step \f$\FSNOW(t-1)\f$:
+ !! snow accumulation, the snow cover fraction \f$\FSNOW(t) is calculated based on the amount of new snowfall
+ !! \f$\Delta SNO\f$ and the snow cover fraction from the previous time step \f$\FSNOW(t-1)\f$:
  
  !! \f$\FSNOW(t) = 1 - [[1 - tanh [Kacc \Delta SNO]] [1 - \FSNOW(t-1)]]\f$
  !!
@@ -257,18 +257,18 @@ contains
 
  !! topoInd is a a topographic index based on \f$\stddevTopography\f$, the standard deviation of elevation in 
  !! the grid-cell. \f$\maxSNO\f$ is the effective maximum snow mass used to reconcile the relationship during 
- !! periods of mixed accumulation and melt.FSNOW is now a prognostic variable,as well as the new variable maxSNO. 
+ !! periods of mixed accumulation and melt. FSNOW is now a prognostic variable, as well as the new variable maxSNO. 
 
  !! If SNO has increased during the time step, employ the accumulation curve for FSNOW
  !! and update maxSNO. If SNO has decreased during the time step apply the recession
  !! curve using maxSNO calculated the last time SNO increased.
 
- !! SL12 scheme is found to simulate too little FSNOW on land ice (ISAND=-4), thus the 
- !! default scheme is used for grid cells where ISAND flag equals to -4.
+ !! The SL12 scheme is found to simulate too little FSNOW on land ice (ISAND = -4), thus the 
+ !! default scheme is used for grid cells where the ISAND flag equals -4.
  
  !! To avoid numerical instability issues as mentioned above, the SL12 parameterization is 
- !! used when the local ZSN over the snow-covered portion of a grid cell is greater than 0.1m. 
- !! When ZSN < 0.1m, FSNOW is computed in the same way as in the current default parameterization
+ !! used when the local ZSN over the snow-covered portion of a grid cell is greater than 0.1 m. 
+ !! When ZSN < 0.1 m, FSNOW is computed in the same way as in the current default parameterization
  !! in CLASSIC. This part of the code is in the beginning of radiationDriver 
  !! (L. Wang and P. Bartlett, Dec. 2024). 
  !! 
@@ -307,17 +307,17 @@ contains
             FSNOW(I) = MAX(0.,MIN(1.,1. - ((1.0 - TANH(0.1 * &
                     (SNO(I) - SNOPRE(I)))) * (1. - FSNOPRE(I)))))
             maxSNO(I) = MAX(0.,SNO(I) / (0.5 * (COS(PI * (1. - &
-                     MAX(FSNOW(I),1.E-5))** (1. / TOPOIND)) + 1.)))
+                     MAX(FSNOW(I),2.0E-3))** (1. / TOPOIND)) + 1.)))
           else if (SNO(I) < SNOPRE(I)) then
             if (SNO(I) > 0. .and. maxSNO(I) < 1.E-5) then 
                maxSNO(I) = MAX(0.,SNOPRE(I) / (0.5 * (COS(PI * (1. - &
-                      MAX(FSNOW(I),1.E-5)) ** (1. / TOPOIND)) + 1.)))
+                      MAX(FSNOW(I),2.E-3)) ** (1. / TOPOIND)) + 1.)))
             end if
             if (SNO(I) > maxSNO(I)) then 
                FSNOW(I) = MAX(0.,MIN(1.,1. - ((1.0 - TANH(0.1 * &
                    (SNO(I) - maxSNO(I)))) * (1. - FSNOPRE(I)))))
                maxSNO(I) = MAX(0.,SNO(I) / (0.5 * (COS(PI * (1. - &
-                      MAX(FSNOW(I),1.E-5)) ** (1. / TOPOIND)) + 1.)))
+                      MAX(FSNOW(I),2.E-3)) ** (1. / TOPOIND)) + 1.)))
             endif
                 
         !Use recession curve        
@@ -326,17 +326,16 @@ contains
           else 
           FSNOW(I) = FSNOPRE(I)
           maxSNO(I) = MAX(0.,SNO(I) / (0.5 * (COS(PI * (1. - &
-                     MAX(FSNOW(I),1.E-5))** (1. / TOPOIND)) + 1.)))
+                      MAX(FSNOW(I),2.E-3))** (1. / TOPOIND)) + 1.)))
           endif
-       FSNOW(I)=MAX(FSNOW(I),1.E-5)
        maxSNO(I) = MAX(0.,MIN(maxSNO(I),1.E+6))
        else !(ISAND == -4)
           ZSNOW(I) = SNO(I) / RHOSNO(I)
           if (ZSNOW(I) >= (SNOLIM(I) - 0.00001)) then
-          FSNOW(I) = 1.0
+            FSNOW(I) = 1.0
           else
-          FSNOW(I) = ZSNOW(I) / SNOLIM(I)
-          ZSNOW(I) = SNOLIM(I)
+            FSNOW(I) = ZSNOW(I) / SNOLIM(I)
+            ZSNOW(I) = SNOLIM(I)
           end if   
        end if   
        FSNOW(I)=MAX(FSNOW(I),1.E-5)

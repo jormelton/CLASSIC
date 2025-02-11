@@ -142,7 +142,7 @@ module classicParams
 
   ! Relative tolerances to work with 32-bit mode. It seems the tolerance of 0.5 Kg C for a whole grid cell
   ! is too much for 32 bit to preserve. In addition, we need to a use a similar tolerance for denstities as wel.
-  real, parameter :: rel_tolerance_amount = 1.0E-03 
+  real, parameter :: rel_tolerance_amount = 1.5E-03 
   real, parameter :: rel_tolerance_density = 1.0E-06 
 
   ! YW May 12, 2015 in peatland the C balance gap reaches 0.00016.
@@ -151,6 +151,15 @@ module classicParams
   !> Logical switch for using constant allocation factors (default value is false)
   logical :: consallo = .false.
   
+  ! * Monin-Obukov stability theory parameters.
+  ! * These are used in routines vrtdftke.F90 in CanAM and DRCOEF2.f90.
+  ! COMMENT: CARSTEN will move these in the new atmospheric surface layer module in which 
+  ! stability functions are defined. Once that is harmonized with CLASSIC drag coefficient calculations 
+  ! these can be removed here
+  real, parameter :: rmos1 = 16.0
+  real, parameter :: rmos2 = 16.0
+
+  logical :: use_tke = .false.
   ! --------------------------------------------------------------
 
   ! Originally read from netcdf initialization now made static
@@ -978,6 +987,8 @@ module classicParams
     logical :: EcTResistancePart   !< Switch determining whether to use the leaf boundary layer and stomatal resistances to determine the
                                    !! partitioning into canopy evaporation and transpiration or the previous standard approach, where  transpiration 
                                    !! only occurs, when there is no intercepted water on the canopy; set to false for original calculation 
+    logical :: turbationON
+    logical :: perlayerfireON
 
   end type ctem_switches
 

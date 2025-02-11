@@ -701,9 +701,7 @@ contains
     real, intent(out)    :: EMISROT(NL,NM) !< Surface emissivity  [  ]
     real, intent(out)    :: groundHeatFluxROT(NL, NM) !< Heat flux at soil surface \f$[W m^{-2} ]\f$
     real, intent(out)    :: maxSNOROT(NL,NM)   !< Effective maximum SWE used to reconcile accumulation and ablation curves \f$[kg m^{-2}]\f$.	
-    real, intent(out)    :: BCSNROW(NL)      !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$
-
-	
+    real, intent(out)    :: BCSNROW(NL)      !< Black carbon mixing ratio in snow \f$[kg m^{-2} s^{-1}]\f$	
     !
     real, intent(in)     :: SALBGAT(ILG,NBS) !< All-sky albedo  [  ]
     real, intent(in)     :: CSALGAT(ILG,NBS) !< Clear-sky albedo  [  ]
@@ -765,7 +763,6 @@ contains
       groundHeatFluxROT(ILMOS(K),JLMOS(K)) = groundHeatFlux(K)
       FSNOROT(ILMOS(K),JLMOS(K)) = FSNOGAT(K)
       maxSNOROT(ILMOS(K),JLMOS(K)) = maxSNOGAT(K)
-
       !>
       !! The prognostic variables are scattered from the long, gathered arrays (collapsing the latitude and mosaic
       !! dimensions into one) back onto the original arrays using the pointer vectors generated in classGatherPrep.

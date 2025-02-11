@@ -123,7 +123,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !                               CLASS VERSION 2.0 (WITH CANOPY).
   !     * APR 11/89 - D.VERSEGHY. LAND SURFACE WATER BUDGET CALCULATIONS.
   !
-  use classicParams, only : DELT, TFREZ, HCPW, HCPSND, SPHW, SPHICE, RHOW, PI, c_switch
+  use classicParams, only : DELT, TFREZ, HCPW, HCPSND, SPHW, SPHICE, RHOW
   use snowProcesses, only : snowAging, fsnowSL12
 
   use, intrinsic :: iso_fortran_env, only: r8=>real64
@@ -436,8 +436,6 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   !     * INTERNAL SCALARS.
   !
   real :: SNOROF, WSNROF
-
-  associate(EcTResistancePart => c_switch%EcTResistancePart)
   !
   !-----------------------------------------------------------------------
 
@@ -521,7 +519,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
                            HTCC, HTCS, HTC, FCS, CMASCS, TSNOCS, HCPSCS, RHOSCS, &
                            FROOTS, THPOR, THLMIN, DELZW, EVLOST, RLOST, IROOT, &
                            IG, ILG, IL1, IL2, JL, N, &
-                           RB, RCS, FRAICS, FSNOCS, LAISPAISRatio, EcTResistancePart)
+                           RB, RCS, FRAICS, FSNOCS, LAISPAISRatio)
     call canopyInterception(2, RPCCS, TRPCCS, SPCCS, TSPCCS, RAICNS, SNOCNS, & ! Formerly CANADD
                             TCANS, CHCAPS, HTCC, ROFC, ROVG, PCPN, PCPG, &
                             FCS, FSVFS, CWLCPS, CWFCPS, CMASCS, RHOSNI, &
@@ -662,7 +660,7 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
                            HTCC, HTCS, HTC, FC, CMASSC, TSNOWC, HCPSC, RHOSC, &
                            FROOT, THPOR, THLMIN, DELZW, EVLOST, RLOST, IROOT, &
                            IG, ILG, IL1, IL2, JL, N, &
-                           RB, RC, FRAINC, FSNOWC, LAIPAIRatio, EcTResistancePart)
+                           RB, RC, FRAINC, FSNOWC, LAIPAIRatio)
     call canopyInterception(1, RPCC, TRPCC, SPCC, TSPCC, RAICAN, SNOCAN, & ! Formerly CANADD
                             TCANO, CHCAP, HTCC, ROFC, ROVG, PCPN, PCPG, &
                             FC, FSVF, CWLCAP, CWFCAP, CMASSC, RHOSNI, &
@@ -1133,7 +1131,4 @@ subroutine waterBudgetDriver (THLIQ, THICE, TBAR, TCAN, RCAN, SNCAN, & ! Formerl
   end if   
   !
   return
-
-  end associate
-  
 end subroutine waterBudgetDriver
