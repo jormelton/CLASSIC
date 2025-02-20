@@ -6,8 +6,8 @@
                             ! running a sub-region
 
 ! Meteorological options:
-    readMetStartYear = 1850  ! First year of meteorological forcing to read in from the met file
-    readMetEndYear = 1870    ! Last year of meteorological forcing to read in from the met file
+    readMetStartYear = 1701  ! First year of meteorological forcing to read in from the met file
+    readMetEndYear = 1720    ! Last year of meteorological forcing to read in from the met file
     metLoop = 8 ,            ! no. of times to cycle over the read-in meteorology
     leap = .false. ,         ! True if your meteorological forcing includes leap years. Note: If you intend to turn on 
                              ! fire and leap is true, you need to ensure your lightning file (LGHTFile) has leap days.
@@ -15,28 +15,28 @@
     allLocalTime = .false.,  !< If your gridded meteorology is relative to Greenwich then set this 
                              !! to false. If the meteorology is all in local time set it to true. To
                              !! determine which, look at your shortwave radiation. As you move through time 
-                             !! do you see the sun move across longitudes (allLocalTime = .false.) or across 
-                             !! latitudes (allLocalTime = .true.). It seems reanalysis (e.g. CRU-based or MERRA)
+                             !! do you see the sun move across longitudes (allLocalTime -> .false.) or across 
+                             !! latitudes (allLocalTime -> .true.). It seems reanalysis (e.g. CRU-based or MERRA)
                              !! will generally be false while climate model outputs (e.g. those from ISIMIP3 or 
                              !! GSWP3) are generally true. This won't be used for site-level simulations 
-                             !! since your met will be coming into the model on a 30 min timestep.
+                             !! if your met will be coming into the model on a 30-min timestep.
 
     ! Meteorological forcing files. 
     ! For site-level simulations as long as you provide meteorology on the same timestep as the model physics (typically 
     ! 30 minutes) your meteorology will be used as is. 
-      metFileFss = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.4.5d/tswrf_crujra_v2.4.5d_T63_1700_2022.nc',        !< location of the incoming total shortwave radiation meteorology file
+      metFileFss = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.5.5d/tswrf_crujra_v2.5.5d_t63_1700_2023.nc',     !< location of the incoming total shortwave radiation meteorology file
       metFilefracFsf = '',        !< location of the incoming diffuse fraction of total shortwave radiation meteorology file (if none set empty like '')
-      metFileFdl = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.4.5d/dlwrf_crujra_v2.4.5d_T63_1700_2022.nc',        !< location of the incoming longwave radiation meteorology file
-      metFilePre = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.4.5d/pre_crujra_v2.4.5d_T63_1700_2022.nc',        !< location of the precipitation meteorology file
+      metFileFdl = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.5.5d/dlwrf_crujra_v2.5.5d_t63_1700_2023.nc',     !< location of the incoming longwave radiation meteorology file
+      metFilePre = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.5.5d/pre_crujra_v2.5.5d_t63_1700_2023.nc',       !< location of the precipitation meteorology file
       metFileSnow = '',        !< location of the snow meteorology file (if none set empty like '')
-      metFileTa = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.4.5d/tmp_crujra_v2.4.5d_T63_1700_2022.nc'         !< location of the air temperature meteorology file
-      metFileQa = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.4.5d/spfh_crujra_v2.4.5d_T63_1700_2022.nc',         !< location of the specific humidity meteorology file
-      metFileUv = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.4.5d/wind_crujra_v2.4.5d_T63_1700_2022.nc',         !< location of the wind speed meteorology file
-      metFilePres = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.4.5d/pres_crujra_v2.4.5d_T63_1700_2022.nc',       !< location of the atmospheric pressure meteorology file
+      metFileTa = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.5.5d/tmp_crujra_v2.5.5d_t63_1700_2023.nc'         !< location of the air temperature meteorology file
+      metFileQa = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.5.5d/spfh_crujra_v2.5.5d_t63_1700_2023.nc',       !< location of the specific humidity meteorology file
+      metFileUv = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.5.5d/wind_crujra_v2.5.5d_t63_1700_2023.nc',       !< location of the wind speed meteorology file
+      metFilePres = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.5.5d/pres_crujra_v2.5.5d_t63_1700_2023.nc',     !< location of the atmospheric pressure meteorology file
 
 
 ! Initialization and restart files
-    init_file = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/initfiles/global/T63/initFile_CLASSIC_v1.0.nc' ,     !< location of the model initialization file
+    init_file = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/initfiles/global/T63/initFile_T63_9PFTs_e3091d0ed735fa1b7e10.nc' ,     !< location of the model initialization file
     rs_file_to_overwrite = 'rsFile.nc' ,      ! location of the existing netcdf file that will be 
                                               ! **overwritten** for the restart file typically here you
                                               !  will just copy the init_file and rename it so it can be
@@ -45,8 +45,8 @@
     runparams_file = 'configurationFiles/default_run_parameters.txt' ,    ! location of the namelist file containing the model parameters
 
 ! CTEM (biogeochemistry) switches:
- ctem_on = .true. ,     ! set this to true for using ctem simulated dynamic lai and canopy mass, else class simulated specified
-                        ! lai and canopy mass are used. with this switch on, all the main ctem subroutines are run.
+ ctem_on = .true. ,     ! Set this to true for using ctem simulated dynamic lai and canopy mass, else class simulated specified
+                        ! lai and canopy mass are used. With this switch on, all the main ctem subroutines are run.
     spinfast = 1 ,      ! Set this to a higher number up to 10 to spin up soil carbon pool faster. Set to 1 for final
                         ! round of spin up and transient runs. Setting to 1 also causes the calling of the balcar subroutine.
                         ! Balcar checks for conservation of carbon.
@@ -56,32 +56,32 @@
                                 ! model calculations. These only occur if a tile has ipeatland > 0! So if you want to 
                                 ! run with peatlands, you need to set up the model init file for them, and then turn this on.
     useStaticPeatDep = .true. , ! Only used if ipeatland is 1 or 2 for any gridcell. Ignored if no peatlands in simulation.
-                                !True will keep the peat depth set to the sdep value. This can be used for spinup to ensure
+                                ! True will keep the peat depth set to the sdep value. This can be used for spinup to ensure
                                 ! that the disequilibrium between the peatland and the driving climate, time period 
                                 ! since the peatland initiation, or sub-grid heterogeneity impacts don't adversely impact the ability 
-                                ! of the model to spinup. This should .false. for transient simulations. Keep in mind you need 
-                                ! to do a difference between a run with transient climate and one without to determine impact of 
+                                ! of the model to spinup. This should be set to .false. for transient simulations. Keep in mind that you  
+                                ! need to do a difference between a run with transient climate and one without to determine the impact of 
                                 ! the model responding to the newly dynamic peat depth.
                                 
     ! Model tracer 
         useTracer = 'None' ,! Options:
-                            ! useTracer = 'None', the tracer code is not used. 
-                            ! useTracer = 'Simple' turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the 
+                            ! useTracer -> 'None', the tracer code is not used. 
+                            ! useTracer -> 'Simple' turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the 
                             !               tracer values in the init_file and the tracerCO2file are set to meaningful values for the experiment being run.                         
-                            ! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme. 
-                            ! useTracer = '13C' [Not implemented yet] means the tracer is 13C and will then call a 13C fractionation scheme. 
-        tracerCO2file = '/space/hall5/sitestore/eccc/crd/ccrp/users/rjm001/projects/permafrostC/newInputs/processedDelta14CO2inAir.nc'  ! Tracer CO2 file, this file needs to be correctly chosen for the useTracer option. It uses the transientCO2 
-                            ! and fixedYearCO2 switches to determine how it is read in.
+                            ! useTracer -> '14C' means the tracer is 14C and will then call a 14C decay scheme. 
+                            ! useTracer -> '13C' [Not implemented yet] means the tracer is 13C and will then call a 13C fractionation scheme. 
+        tracerCO2file = '/space/hall5/sitestore/eccc/crd/ccrp/users/rjm001/projects/permafrostC/newInputs/processedDelta14CO2inAir.nc'  ! Tracer CO2 file, this file needs to be 
+                            ! correctly chosen for the useTracer option. It uses the transientCO2 and fixedYearCO2 switches to determine how it is read in.
         tracertimeAdjust = 0 ,! This adjusts the read in year for the tracer. E.g. if you start your run in year 1900 for readMetStartYear
-                            ! and tracertimeAdjust = -1000 then it will read in year 900 from the tracerCO2file. Default is 0.
+                            ! and tracertimeAdjust -> -1000 then it will read in year 900 from the tracerCO2file. Default is 0.
 
     !CO2 switches:
         transientCO2 = .true. , ! Read in time varying CO2 concentration from CO2File or if set to false then use only the year of fixedYearCO2 value
-        CO2File = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/CO2/TRENDY_v12_CO2_1700-2022_GCP2023.nc' ,
-        fixedYearCO2 = 1850 ,   ! If transientCO2 = .true., this is ignored.
+        CO2File = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/CO2/TRENDY_v13_CO2_1700-2023_GCP2024.nc' ,
+        fixedYearCO2 = 1700 ,   ! If transientCO2 -> .true., this is ignored.
         co2timeAdjust = 0 ,     ! This adjusts the read in year for the CO2. It only works if transientCO2 is true. Default is 0.
                                 ! E.g. if you start your run in year 1900 for readMetStartYear
-                                ! and co2timeAdjust = -500 then it will read in year 1400 from the CO2file.
+                                ! and co2timeAdjust -> -500 then it will read in year 1400 from the CO2file.
 
     !CH4 switches:
     
@@ -90,7 +90,7 @@
           ! Read in of atmospheric methane concentration for soil CH4 uptake. 
           transientCH4 = .false. , ! Read in time varying CH4 concentration from CH4File or if set to false then use only the year of fixedYearCH4 value
           CH4File = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/CH4/CH4_1700_2020_for_GCP_2021.nc',
-          fixedYearCH4 = 1850 ,   !If transientCH4 = .true., this is ignored.
+          fixedYearCH4 = 1700 ,   !If transientCH4 -> .true., this is ignored.
 
           ! Wetland switches:
               ! If you wish to read in and use observed wetland fractions, there are two options. If you wish time
@@ -100,7 +100,7 @@
               ! to false and set fixedYearOBSWETF to -9999. The slope fractions in the init_file will then be used to
               ! dynamically determine wetland extent.
               transientOBSWETF = .false. ,  ! use observed wetland fraction time series, otherwise use fixedYearOBSWETF
-              OBSWETFFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/wetland/global/T63/gcp-ch4_wetlands_1838-2017_t63_final_daily.nc',             ! Location of the netcdf file containing observed wetland fraction
+              OBSWETFFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/wetland/global/T63/gcp-ch4_wetlands_1838-2017_t63_final_daily.nc', ! Location of the netcdf file containing observed wetland fraction
               fixedYearOBSWETF = -9999 ,    ! set the year to use for observed wetland fraction if transientOBSWETF is false.
 
     !Fire switches
@@ -108,7 +108,7 @@
         ! This switch controls the prognostic fire scheme (src/disturb.f90), CLASSIC can also do prescribed fire, see `prescribedFire` in the dynamic
         ! tiling switches below.
 
-        dofire = .false. ,               ! If true the fire disturbance parameterization is turned on.
+        dofire = .true. ,               ! If true the fire disturbance parameterization is turned on.
 
             fireSubmodule = 'Default',   ! This selects the fire submodule. The options here are:
                                          ! 'Default' - this is the present global fire model (e.g. Arora and Melton 2018 Nat. Commm.)
@@ -119,22 +119,22 @@
                                          ! the FWI values from the init (.false. resets them to the default values)
 
             transientPOPD = .false. ,    ! Read in time varying population density from POPDFile or if set to false then use only the year of fixedYearPOPD.
-            POPDFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/population/global/T63/popd_trendy_v12_1700_2023_t63.nc' ,
-            fixedYearPOPD = 1700 ,      ! If transientPOPD = .true., this is ignored.
+            POPDFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/population/global/T63/popd_trendy_v13_1700_2024_t63.nc' ,
+            fixedYearPOPD = 1700 ,       ! If transientPOPD -> .true., this is ignored.
 
-            transientLGHT= .false.      !use lightning strike time series, otherwise use fixedYearLGHT
+            transientLGHT = .false.      ! Use lightning strike time series, otherwise use fixedYearLGHT
             LGHTFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/lightning/global/T63/lightning_noLeapDays_16010101-21001231.nc' , ! Location of the netcdf file containing lightning strike values
-            fixedYearLGHT = 2010 ,    ! set the year to use for lightning strikes if transientLGHT is false.
+            fixedYearLGHT = 2010 ,       ! Set the year to use for lightning strikes if transientLGHT is false.
 
     ! Turbation and per-layer litter fire-related switches:
     turbationON = .true. ,     ! Switch to use cryo-/bio-turbation (note that several model parameters need to be changed if this switch is turned)
     perlayerfireON = .false. , ! This switch makes it so fire only burns the top layer (note the model parameters may need to be changed after you turn on this switch)
 
     ! Competition switches:
-        PFTCompetition = .false. ,      ! If true, competition between PFTs for space on a grid cell is implimented
-            inibioclim = .false. ,      ! set this to true if competition between pfts is to be implimented and you have the mean climate values
+        PFTCompetition = .false. ,      ! If true, competition between PFTs for space on a grid cell is implemented
+            inibioclim = .false. ,      ! Set this to true if competition between pfts is to be implemented and you have the mean climate values
                                         ! in the init netcdf file.
-            start_bare = .false.,       ! Set this to true if competition is true, and if you wish to start from bare ground. if this is set to false, the
+            start_bare = .false.,       ! Set this to true if competition is true, and if you wish to start from bare ground. If this is set to false, the
                                         ! init netcdf file info will be used to set up the run. NOTE: This still keeps the crop fractions
                                         ! (while setting all pools to zero)
 
@@ -145,8 +145,8 @@
         ! not updated beyond the initial read in of landcover for fixedYearLUC, or if -9999 then the LUCFile is
         ! not used at all.
         lnduseon = .false. ,
-        LUCFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/landcover/global/T63/ESA_CCI_land_cover_with_LUH_TRENDY_v12_crops_9_PFTs_T63_1700_2022.nc'
-        fixedYearLUC = 1850 ,
+        LUCFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/landcover/global/T63/ESA_CCI_land_cover_with_LUH_TRENDY_v13_crops_9_PFTs_T63_1700_2023.nc'
+        fixedYearLUC = 1700 ,
 
     ! Nitrogen cycle switches:
         Ncycle_on = .false. ,  !< set this to true to run all the subroutines associated with nitrogen cycle.
@@ -154,14 +154,14 @@
        ! Fertilizer:
           fertilizeron = .false. ,
           transientFER = .false. ,  ! Read in time varying N fertilizer from FERFile or if set to false then use only the year of fixedYearFER.
-          FERFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/nitrogen/global/T63/nfer_TRENDYv12_t63.nc',
-          fixedYearFER = 1850 ,
+          FERFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/nitrogen/global/T63/nfer_TRENDYv13_t63.nc',
+          fixedYearFER = 1700 ,
        
        ! Deposition:
           depositionon = .false. ,
           transientDEP = .false. ,  ! Read in time varying N deposition from DEPFile or if set to false then use only the year of fixedYearDEP.
-          DEPFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/nitrogen/global/T63/ndep_TRENDYv12_t63.nc',
-          fixedYearDEP = 1850 ,
+          DEPFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/nitrogen/global/T63/ndep_TRENDYv13_t63.nc',
+          fixedYearDEP = 1700 ,
     
     !Dynamic tiling switches:
         dynamicTilingOn = .false. !< set this to true to have access to dynamic tiling and tiling enabled disturbance
@@ -184,11 +184,11 @@
 ! Physics switches:
 
     IDISP = 0 ,   !  This switch controls the calculation of the vegetation displacement height. In most
-                  !atmospheric models a “terrain-following” coordinate system is used, in which the vegetation
-                  !displacement height is considered to be part of the “terrain”, and is therefore neglected. 
+                  ! atmospheric models a “terrain-following” coordinate system is used, in which the vegetation
+                  ! displacement height is considered to be part of the “terrain”, and is therefore neglected. 
                   ! For such applications IDISP is set to 0. For studies making use of field data, it should be set to 1.
-    IZREF = 2 ,   !This switch indicates where the bottom of the atmosphere is conceptually located. In
-                  !most atmospheric models the bottom is assumed to lie at the local surface roughness length, 
+    IZREF = 2 ,   ! This switch indicates where the bottom of the atmosphere is conceptually located. In
+                  ! most atmospheric models the bottom is assumed to lie at the local surface roughness length, 
                   ! i.e. where the horizontal wind speed is zero; for such simulations IZREF is set to 2. For 
                   ! all other cases, including sites using field data, it should be set to 1.
     ZRFH = 40.0,  ! The reference heights at which the energy variables (air temperature and specific humidity) are provided. When 
@@ -198,27 +198,27 @@
                   ! patches of roughness elements on the land surface, but this is difficult to ascertain.  Usually it is assigned a value of 50 m.
     ISLFD = 0 ,   ! This switch indicates which surface layer flux stability
                   ! correction and screen-level diagnostic subroutines are to be
-                  ! used. If ISLFD=0, the CCCma stability correction subroutine
+                  ! used. If ISLFD->0, the CCCma stability correction subroutine
                   ! DRCOEF is used with simple similarity-based screen-level
-                  ! diagnostic calculations. If ISLFD=1, DRCOEF is used for the
+                  ! diagnostic calculations. If ISLFD->1, DRCOEF is used for the
                   ! stability corrections and the RPN subroutine SLDIAG is used
-                  ! for the screen level diagnostic calculations. If ISLFD=2, the
+                  ! for the screen level diagnostic calculations. If ISLFD->2, the
                   ! RPN stability correction subroutine FLXSURFZ is used with the
                   ! companion RPN subroutine DIASURFZ for the screen level
                   ! diagnostics. (When running CLASS coupled to an atmospheric 
                   ! model with staggered vertical thermodynamic and momentum
                   ! levels, ISLFD must be set to 2, since FLXSURFZ allows inputs
                   ! on staggered levels and DRCOEF does not.)
-    IPCP = 1 ,    ! If a metFileSnow is supplied, this option is *IGNORED*. if ipcp=1, the rainfall-snowfall cutoff is taken 
-                  ! to lie at 0 C. if ipcp=2, a linear partitioning of precipitation between
-                  ! rainfall and snowfall is done between 0 C and 2 C. if ipcp=3, rainfall and snowfall are partitioned according to
+    IPCP = 1 ,    ! If a metFileSnow is supplied, this option is *IGNORED*. If ipcp->1, the rainfall-snowfall cutoff is taken 
+                  ! to lie at 0 C. If ipcp->2, a linear partitioning of precipitation between rainfall and snowfall is done 
+                  ! between 0 C and 2 C. if ipcp->3, rainfall and snowfall are partitioned according to
                   ! a polynomial curve between 0 C and 6 C. 
-    IWF = 0 ,     ! if iwf=0, only overland flow and baseflow are modelled, and the ground surface slope is not modelled. if iwf=n (0<n<4),
+    IWF = 0 ,     ! If iwf->0, only overland flow and baseflow are modelled, and the ground surface slope is not modelled. if iwf->n (0<n<4),
                   ! the watflood calculations of overland flow and interflow are performed; interflow is drawn from the top n soil layers.
 
     ! Fractional snow cover switch:
-    fracSnowParam = 'Default', ! Two options: 'Default' uses the original default CLASS scheme, SCF=SD/0.1.
-                                ! while 'SL12" uses the SL12 scheme (Swenson and Lawrence, 2012). 
+    fracSnowParam = 'Default', ! Two options: 'Default' uses the original default CLASS scheme, SCF->SD/0.1.
+                               ! while 'SL12' uses the SL12 scheme (Swenson and Lawrence, 2012). 
 
     ! Albedo scheme switches:
     snoAlbedoParam = '2-band' , ! Options: '2-band' - the original CLASS two-band snow albedo algorithms OR 
@@ -227,13 +227,15 @@
                                 ! considered by setting blackCdepon to true.
                                 ! At present, the four band algorithm is NOT recommended to be used offline.
         
-        alb4BandParamsFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/albedo_lookup/classic4BandAlbedoLookUpFile.nc',  ! Look up table file for the 4-band albedo parameterization (if isnoalb = 0 set empty like '')
+        alb4BandParamsFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/albedo_lookup/classic4BandAlbedoLookUpFile.nc',  
+            ! Look up table file for the '4-band' albedo parameterization (if snoAlbedoParam -> '2-band' set empty like '')
     
         ! Black carbon deposition
             blackCdepon = .true. ,  ! If true, include consideration of black carbon deposition in snow processes (4-band scheme)
             blackCtransientDep = .false. ,  ! Read in time varying black carbon deposition from DEPblackCarbonFileFile or if set to false then use only the year of fixedYearBCDep.
-            blackCarbonFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/lbw001/data/bc_CanESM5/', ! Black carbon deposition flux file. If isnoalb = 0, this can be left empty.
-            fixedYearBCDep = 1850 ,  ! set the year to use for black carbon deposition flux if blackCtransientDep is false.
+            blackCarbonFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/lbw001/data/bc_CanESM5/', ! Black carbon deposition flux file. If snoAlbedoParam -> '2-band', this  
+                                                                                                    ! can be left empty.
+            fixedYearBCDep = 1850 ,  ! Set the year to use for black carbon deposition flux if blackCtransientDep is false.
 
     ! Saturated soil hydraulic conductivity (Ksat) scalar for reduction with depth
         KsatScalaron = .false. ,  ! If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT) in soilProperties.f90
@@ -269,27 +271,27 @@
     xmlFile = 'configurationFiles/outputVariableDescriptors.xml' ,  !< location of the xml file that outlines the possible netcdf output files
 
     doperpftoutput = .false. ,   ! Switch for making extra output files that are at the per PFT level 
-    dopertileoutput = .false. , ! Switch for making extra output files that are at the per tile level [half hourly pertile output not implemented yet]
+    dopertileoutput = .false. ,  ! Switch for making extra output files that are at the per tile level [half-hourly per-tile output not implemented yet]
 
     ! NOTE: the half hourly and daily output files will work for leap years OR metloop > 1 but not both of those
     ! options. The monthly and annual output files can handle both. 
     
-    dohhoutput = .false. ,      ! Switch for making half hourly output files [half hourly pertile output not implemented yet]
-    JHHSTD = 166 ,                ! day of the year to start writing the half-hourly output
+    dohhoutput = .false. ,      ! Switch for making half-hourly output files [half-hourly per-tile output not implemented yet]
+    JHHSTD = 166 ,              ! day of the year to start writing the half-hourly output
     JHHENDD = 185 ,             ! day of the year to stop writing the half-hourly output
     JHHSTY = 1901 ,             ! simulation year (iyear) to start writing the half-hourly output
                                 ! **If metLoop > 1, this must equal readMetStartYear**
-                                ! **If leap = true, this must equal readMetStartYear (for metLoop = 1 as well)**
+                                ! **If leap -> true, this must equal readMetStartYear (for metLoop -> 1 as well)**
     JHHENDY = 1901 ,            ! simulation year (iyear) to stop writing the half-hourly output
 
     dodayoutput = .false. ,     ! Switch for making daily output files 
-    JDSTD = 1 ,                ! day of the year to start writing the daily output
-    JDENDD = 366 ,               ! day of the year to stop writing the daily output (NOTE: if you have leap = .true.,
+    JDSTD = 1 ,                 ! day of the year to start writing the daily output
+    JDENDD = 366 ,              ! day of the year to stop writing the daily output (NOTE: if you have leap -> .true.,
                                 ! and you want all days written, this needs to be 366 to get the final day of the year written!)
-    JDSTY = 1902 ,              ! simulation year (iyear) to start writing the daily output
+    JDSTY = 1980 ,              ! simulation year (iyear) to start writing the daily output
                                 ! **If metLoop > 1, this must equal readMetStartYear**
-                                ! **If leap = true, this must equal readMetStartYear (for metLoop = 1 as well)**
-    JDENDY = 1903 ,             ! simulation year (iyear) to stop writing the daily output
+                                ! **If leap -> true, this must equal readMetStartYear (for metLoop -> 1 as well)**
+    JDENDY = 2023 ,             ! simulation year (iyear) to stop writing the daily output
 
     domonthoutput = .true. ,    ! Switch for making monthly output files 
     JMOSTY = 1860 ,             ! Year to start writing out the monthly output files. 
