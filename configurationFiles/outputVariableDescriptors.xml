@@ -3431,7 +3431,7 @@
                 <units>-</units>
             </variant>
         </variable>
-        <variable id="122" includeBareGround="false" dormant="false">
+        <variable id="122" includeBareGround="false" dormant="true">
             <standardName>lterm</standardName>
             <longName>lightning fire probability term</longName>
             <shortName>lterm</shortName>
