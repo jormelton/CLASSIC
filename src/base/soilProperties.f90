@@ -66,10 +66,10 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
   !
   !     * TEMPORARY VARIABLES.
   !
-  integer :: I, J, M, k
+  integer :: I, J, M, k, ISOCI
   real :: VSAND, VORG, VFINE, VTOT, AEXP, ABC, THSAND, THFINE, THORG
   real :: SCALAR
-
+  !
   !---------------------------------------------------------------------
   !
   !>
@@ -138,10 +138,13 @@ subroutine soilProperties (THPOR, THLRET, THLMIN, BI, PSISAT, GRKSAT, & ! Former
         end if
       end do ! loop 150
       if (SAND(I,M,1) >= - 3.5) then
-        ALGWV(I,M) = ALWV(NINT(SOCI(I,M)))
-        ALGWN(I,M) = ALWN(NINT(SOCI(I,M)))
-        ALGDV(I,M) = ALDV(NINT(SOCI(I,M)))
-        ALGDN(I,M) = ALDN(NINT(SOCI(I,M)))
+        ISOCI = NINT(SOCI(I,M))
+        ! This sets the soil colour index of uninitialized land cells with surface bedrock to 16, which was chosen for rocks.
+        if (ISAND(I,M,1) == -3 .and. ISOCI == 0) ISOCI = 16
+        ALGWV(I,M) = ALWV(ISOCI)
+        ALGWN(I,M) = ALWN(ISOCI)
+        ALGDV(I,M) = ALDV(ISOCI)
+        ALGDN(I,M) = ALDN(ISOCI)
       else
         ALGWV(I,M) = 0.0
         ALGWN(I,M) = 0.0

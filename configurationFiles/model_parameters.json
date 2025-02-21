@@ -855,13 +855,13 @@ the value will not be included for all models unless a value is defined for each
         "_" : "Parameters for computing the exponential distribution scalar for saturated hydraulic conductivity (GRKSAT).",
         "_" : "Note: Only used when the switch KsatScalaron switch is set to .true. in the job options.",
         "MIN_KSAT_FRAC" : {
-            "CanESM_9PFT" : 0.02
+            "Default" : 0.02
         },
         "ADD_2_DEPTH" : {
-            "CanESM_9PFT" : 0.231
+            "Default" : 0.231
         },
         "EXP_DECAY_PARM" : { 
-            "CanESM_9PFT" : 3.0
+            "Default" : 3.0
         },
 
         "_": "SNINFL parameters:----------------------------------------------------------------------",
@@ -2828,10 +2828,12 @@ the value will not be included for all models unless a value is defined for each
         "_": "humicfac: Humification factor - used for transferring carbon from litter into soil c pool",
             "humicfac" : {
                 "NdlEvgTr" : {
-                    "Default" : 0.58
+                    "Default" : 0.58,
+                    "CanESM_9PFT": 0.42
                 },
                 "NdlDcdTr" : {
-                    "Default" : 0.47
+                    "Default" : 0.47,
+                    "CanESM_9PFT": 0.42
                 },
                 "CNEvgTr" : {
                     "Canada" : 0.42
@@ -2840,13 +2842,16 @@ the value will not be included for all models unless a value is defined for each
                     "Canada" : 0.42
                 },
                 "BdlEvgTr" : {
-                    "Default" : 0.44
+                    "Default" : 0.44,
+                    "CanESM_9PFT": 0.53
                 },
                 "BdlDCoTr" : {
-                    "Default" : 0.33
+                    "Default" : 0.33,
+                    "CanESM_9PFT": 0.48
                 },
                 "BdlDDrTr" : {
-                    "Default" : 0.68
+                    "Default" : 0.68,
+                    "CanESM_9PFT": 0.48
                 },
                 "BdlDCoTr-Canada-phold3" : {
                     "Canada" : 0.48
@@ -2858,10 +2863,12 @@ the value will not be included for all models unless a value is defined for each
                     "Default" : 0.10
                 },
                 "GrassC3"  : {
-                    "Default" : 0.26
+                    "Default" : 0.26,
+                    "CanESM_9PFT": 0.42
                 },
                 "GrassC4"  : {
-                    "Default" : 0.55
+                    "Default" : 0.55,
+                    "CanESM_9PFT": 0.42
                 },
                 "Sedge" : {
                     "12PFT" : 0.42,
@@ -4378,10 +4385,12 @@ the value will not be included for all models unless a value is defined for each
         "_": "coeff_a: coeff. for active nitrogen uptake, (\f$g N/g rootC day\f$)",
             "coeff_a" : {
                 "NdlEvgTr" : {
-                    "Default" : 0.25
+                    "Default" : 0.25,
+                    "CanESM_9PFT": 0.425
                 },
                 "NdlDcdTr" : {
-                    "Default" : 0.25
+                    "Default" : 0.25,
+                    "CanESM_9PFT": 0.425
                 },
                 "CNEvgTr" : {
                     "Canada" : 0.25
@@ -4390,28 +4399,35 @@ the value will not be included for all models unless a value is defined for each
                     "Canada" : 0.25
                 },
                 "BdlEvgTr" : {
-                    "Default" : 0.25
+                    "Default" : 0.25,
+                    "CanESM_9PFT": 0.425
                 },
                 "BdlDCoTr" : {
-                    "Default" : 0.25
+                    "Default" : 0.25,
+                    "CanESM_9PFT": 0.425
                 },
                 "BdlDDrTr" : {
-                    "Default" : 0.25
+                    "Default" : 0.25,
+                    "CanESM_9PFT": 0.425
                 },
                 "BdlDCoTr-Canada-phold3" : {
                     "Canada" : 0.25
                 },
                 "CropC3"   : {
-                    "Default" : 0.05
+                    "Default" : 0.05,
+                    "CanESM_9PFT": 0.0875
                 },
                 "CropC4"   : {
-                    "Default" : 0.05
+                    "Default" : 0.05,
+                    "CanESM_9PFT": 0.0875
                 },
                 "GrassC3"  : {
-                    "Default" : 0.05
+                    "Default" : 0.05,
+                    "CanESM_9PFT": 0.0875
                 },
                 "GrassC4"  : {
-                    "Default" : 0.05
+                    "Default" : 0.05,
+                    "CanESM_9PFT": 0.0875
                 },
                 "Sedge" : {
                     "12PFT" : 0.05,
@@ -4547,12 +4563,14 @@ the value will not be included for all models unless a value is defined for each
 
         "_": "coeff_p_nh4: coeff. to control how much of the NH4+ is accessible for passive nitrogen uptake",
             "coeff_p_nh4" : {
-                "Default" : 0.1
+                "Default" : 0.1,
+                "CanESM_9PFT": 0.188
             },    
 
         "_": "coeff_p_no3: coeff. to control how much of the NO3- is accessible for passive nitrogen uptake",
             "coeff_p_no3" : {
-                "Default" : 0.1
+                "Default" : 0.1,
+                "CanESM_9PFT": 0.188
             },     
 
         "_": "b_nh4: sorption/desorption buffer factor for NH4+, following Wania et al. (2012)",
@@ -6046,10 +6064,12 @@ the value will not be included for all models unless a value is defined for each
         "_": "bsratelt: litter respiration rates at 15 c in in kg c/kg c.year",
             "bsratelt" : {
                 "NdlEvgTr" : {
-                    "Default" : 0.3597
+                    "Default" : 0.3597,
+                    "CanESM_9PFT": 0.4453
                 },
                 "NdlDcdTr" : {
-                    "Default" : 0.3084
+                    "Default" : 0.3084,
+                    "CanESM_9PFT": 0.5986
                 },
                 "CNEvgTr" : {
                     "Canada" : 0.4453
@@ -6058,13 +6078,16 @@ the value will not be included for all models unless a value is defined for each
                     "Canada" : 0.4453
                 },
                 "BdlEvgTr" : {
-                    "Default" : 0.7322
+                    "Default" : 0.7322,
+                    "CanESM_9PFT": 0.6339
                 },
                 "BdlDCoTr" : {
-                    "Default" : 0.9489
+                    "Default" : 0.9489,
+                    "CanESM_9PFT": 0.7576
                 },
                 "BdlDDrTr" : {
-                    "Default" : 0.8000
+                    "Default" : 0.8000,
+                    "CanESM_9PFT": 0.6957
                 },
                 "BdlDCoTr-Canada-phold3" : {
                     "Canada" : 0.7576
@@ -6076,10 +6099,12 @@ the value will not be included for all models unless a value is defined for each
                     "Default" : 0.6000
                 },
                 "GrassC3"  : {
-                    "Default" : 0.3481
+                    "Default" : 0.3481,
+                    "CanESM_9PFT": 0.5260
                 },
                 "GrassC4"  : {
-                    "Default" : 0.6701
+                    "Default" : 0.6701,
+                    "CanESM_9PFT": 0.5260
                 },
                 "Sedge" : {
                     "12PFT" : 0.5260,
@@ -6098,10 +6123,12 @@ the value will not be included for all models unless a value is defined for each
         "_": "bsratesc: soil carbon respiration rates at 15 c in kg c/kg c.year",
             "bsratesc" : {
                 "NdlEvgTr" : {
-                    "Default" : 0.0281
+                    "Default" : 0.0281,
+                    "CanESM_9PFT": 0.02002
                 },
                 "NdlDcdTr" : {
-                    "Default" : 0.0135
+                    "Default" : 0.0135,
+                    "CanESM_9PFT": 0.02002
                 },
                 "CNEvgTr" : {
                     "Canada" : 0.0260
@@ -6110,28 +6137,35 @@ the value will not be included for all models unless a value is defined for each
                     "Canada" : 0.0260
                 },
                 "BdlEvgTr" : {
-                    "Default" : 0.0205
+                    "Default" : 0.0205,
+                    "CanESM_9PFT": 0.016016
                 },
                 "BdlDCoTr" : {
-                    "Default" : 0.0120
+                    "Default" : 0.0120,
+                    "CanESM_9PFT": 0.016016
                 },
                 "BdlDDrTr" : {
-                    "Default" : 0.0137
+                    "Default" : 0.0137,
+                    "CanESM_9PFT": 0.016016
                 },
                 "BdlDCoTr-Canada-phold3" : {
                     "Canada" : 0.0208
                 },
                 "CropC3"   : {
-                    "Default" : 0.0350
+                    "Default" : 0.0350,
+                    "CanESM_9PFT": 0.02695
                 },
                 "CropC4"   : {
-                    "Default" : 0.0350
+                    "Default" : 0.0350,
+                    "CanESM_9PFT": 0.02695
                 },
                 "GrassC3"  : {
-                    "Default" : 0.0155
+                    "Default" : 0.0155,
+                    "CanESM_9PFT": 0.009625
                 },
                 "GrassC4"  : {
-                    "Default" : 0.0076
+                    "Default" : 0.0076,
+                    "CanESM_9PFT": 0.009625
                 },
                 "Sedge" : {
                     "12PFT" : 0.0125,
@@ -6211,16 +6245,19 @@ the value will not be included for all models unless a value is defined for each
         "_": "tanhq10: Constants used in tanh formulation of respiration Q10 determination",
             "tanhq10" : {
                 "Param1"  : {
-                    "Default" : 2.16
+                    "Default" : 2.16,
+                    "CanESM_9PFT": 1.44
                 },
                 "Param2"  : {
-                    "Default" : 0.67
+                    "Default" : 0.67,
+                    "CanESM_9PFT": 0.56
                 },
                 "Param3"  : {
                     "Default" : 0.075
                 },
                 "Param4"  : {
-                    "Default" : 28.1
+                    "Default" : 28.1,
+                    "CanESM_9PFT": 46.0
                 }
             },
 
@@ -7903,10 +7940,12 @@ the value will not be included for all models unless a value is defined for each
         "_": "shrub values < trees in ctem2.0 was 45 for pft4 and 5 was used in v6.",
             "stemlife" : {
                 "NdlEvgTr" : {
-                    "Default" : 86.3
+                    "Default" : 86.3,
+                    "CanESM_9PFT": 114.0
                 },
                 "NdlDcdTr" : {
-                    "Default" : 86.3
+                    "Default" : 86.3,
+                    "CanESM_9PFT": 114.0
                 },
                 "CNEvgTr" : {
                     "Canada" : 86.3
@@ -7915,22 +7954,27 @@ the value will not be included for all models unless a value is defined for each
                     "Canada" : 86.3
                 },
                 "BdlEvgTr" : {
-                    "Default" : 80.5
+                    "Default" : 80.5,
+                    "CanESM_9PFT": 107.0
                 },
                 "BdlDCoTr" : {
-                    "Default" : 80.5
+                    "Default" : 80.5,
+                    "CanESM_9PFT": 107.5
                 },
                 "BdlDDrTr" : {
-                    "Default" : 75.8
+                    "Default" : 75.8,
+                    "CanESM_9PFT": 101.0
                 },
                 "BdlDCoTr-Canada-phold3" : {
                     "Canada" : 80.5
                 },
                 "CropC3"   : {
-                    "Default" : 20.0
+                    "Default" : 20.0,
+                    "CanESM_9PFT": 26.0
                 },
                 "CropC4"   : {
-                    "Default" : 20.0
+                    "Default" : 20.0,
+                    "CanESM_9PFT": 26.0
                 },
                 "GrassC3"  : {
                     "Default" : 0.00
@@ -7957,10 +8001,12 @@ the value will not be included for all models unless a value is defined for each
         "_": "shrubs values <trees, in ctem 2.0 was 5.5 for pft 4 and 5 and was used and shrubs in v6.",
             "rootlife" : {
                 "NdlEvgTr" : {
-                    "Default" : 13.8
+                    "Default" : 13.8,
+                    "CanESM_9PFT": 18.0
                 },
                 "NdlDcdTr" : {
-                    "Default" : 13.2
+                    "Default" : 13.2,
+                    "CanESM_9PFT": 17.6
                 },
                 "CNEvgTr" : {
                     "Canada" : 13.8
@@ -7969,28 +8015,35 @@ the value will not be included for all models unless a value is defined for each
                     "Canada" : 13.8
                 },
                 "BdlEvgTr" : {
-                    "Default" : 12.7
+                    "Default" : 12.7,
+                    "CanESM_9PFT": 17.0
                 },
                 "BdlDCoTr" : {
-                    "Default" : 10.9
+                    "Default" : 10.9,
+                    "CanESM_9PFT": 14.5
                 },
                 "BdlDDrTr" : {
-                    "Default" : 9.8
+                    "Default" : 9.8,
+                    "CanESM_9PFT": 13.0
                 },
                 "BdlDCoTr-Canada-phold3" : {
                     "Canada" : 10.9
                 },
                 "CropC3"   : {
-                    "Default" : 3.0
+                    "Default" : 3.0,
+                    "CanESM_9PFT": 4.0
                 },
                 "CropC4"   : {
-                    "Default" : 3.0
+                    "Default" : 3.0,
+                    "CanESM_9PFT": 4.0
                 },
                 "GrassC3"  : {
-                    "Default" : 3.0
+                    "Default" : 3.0,
+                    "CanESM_9PFT": 4.0
                 },
                 "GrassC4"  : {
-                    "Default" : 3.0
+                    "Default" : 3.0,
+                    "CanESM_9PFT": 4.0
                 },
                 "Sedge" : {
                     "12PFT" : 3.0,
@@ -8854,7 +8907,8 @@ the value will not be included for all models unless a value is defined for each
 
         "_": "gamma_w: photosynthesis down regulation parameters equivalent co2 fertilization effect that we want model to yield",
             "gamma_w" : {
-                "Default" : 0.35
+                "Default" : 0.35,
+                "CanESM_9PFT": 0.5
             },
 
         "_": "gamma_m: equivalent co2 fertilization effect that model actually gives without any photosynthesis down-regulation",

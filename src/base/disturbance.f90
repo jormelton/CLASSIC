@@ -325,7 +325,8 @@ contains
     real :: v_in  !< Exponent term of Canada specific supression function
  
     associate( &
-    Ncycle_on => c_switch%Ncycle_on                     & !< logical: true if nitrogen cycle is on. 
+    Ncycle_on => c_switch%Ncycle_on,                     & !< logical: true if nitrogen cycle is on. 
+    perlayerfireON => c_switch%perlayerfireON                 & !< logical: true if per-layer fire is on. 
     )
     !
     !> initialize required arrays to zero, or assign value
@@ -491,8 +492,12 @@ contains
             !> Here we ignore the LUC litrmass on iccp2 and the litter on the bare ground
             !> (iccp1). We only consider the litrmass on layer 1 as the rest are buried.
 
-            biomass(i,j) = gleafmas(i,j) + bleafmas(i,j) + stemmass(i,j) &
-                          + litrmass(i,j,1)       
+            if (perlayerfireON) then
+            !! If per layer fire is on consider litter from the top layer only
+              biomass(i,j) = gleafmas(i,j) + bleafmas(i,j) + stemmass(i,j) + litrmass(i,j,1)
+            else
+              biomass(i,j) = gleafmas(i,j) + bleafmas(i,j) + stemmass(i,j) + sum(litrmass(i,j,:))
+            end if              
             
             !> Find average biomass over the vegetated fraction
             avgbmass(i) = avgbmass(i) + biomass(i,j) * fcancmx(i,j)
@@ -576,9 +581,14 @@ contains
       do j = 1,icc
         do i = il1,il2
           !> duff fraction for each PFT, Vivek
-          !> We only consider the first layer litter
           if (biomass(i,j) > 0. .and. fsnow(i) == 0.) then
-          duff_frac_veg(i,j) = (bleafmas(i,j)+litrmass(i,j,1)) / biomass(i,j)
+            if (perlayerfireON) then
+              !! If per layer fire is on consider only the first layer of litter mass
+              duff_frac_veg(i,j) = (bleafmas(i,j)+litrmass(i,j,1)) / biomass(i,j)
+            else
+              !! If not consider all layers
+              duff_frac_veg(i,j) = (bleafmas(i,j) + sum(litrmass(i,j,:))) / biomass(i,j)
+            end if
           end if
 
           !> \f$drgtstrs(i,j)\f$ is \f$\phi_{root}\f$ in Melton and Arora GMDD (2015) paper
@@ -905,10 +915,19 @@ contains
             if (useTracer /= 'None') tracer_rtcaemls(i,j) = frco2rt(n)  * tracerRootMass(i,j) * fractionPFTburned
             rtcaemls_ns(i,j) = frco2rt(n)  * rootmass_ns(i,j) * fractionPFTburned
             rtcaemls_s(i,j)  = frco2rt(n)  * rootmass_s(i,j)  * fractionPFTburned
-            ! Litter losses are only from the first layer
+            ! Burned litter
+          if (perlayerfireON) then
+            !! If per layer fire is on burn litter from the top layer only
             ltrcemls(i,j)= frltrbrn(n) * litrmass(i,j,1) * fractionPFTburned
             if (useTracer /= 'None') tracer_ltrcemls(i,j)= frltrbrn(n) * &
                                             tracerLitrMass(i,j,1) * fractionPFTburned
+          else
+            !! If not consider the bulk pool across all layers
+            ltrcemls(i,j)= frltrbrn(n) * sum(litrmass(i,j,:)) * fractionPFTburned
+            if (useTracer /= 'None') tracer_ltrcemls(i,j)= frltrbrn(n) * &
+                                            sum(tracerLitrMass(i,j,:)) * fractionPFTburned
+          end if
+          ! end FLAG 
           
             if (Ncycle_on) then
                 nglfltrdt(i,j)   = frltrglf(n) * ngleafmas(i,j)   * fractionPFTburned
@@ -956,18 +975,62 @@ contains
 
             ! The burned litter is placed on the top litter layer except for the root litter which
             ! goes into litter layers according to the root distribution.
-            litrmass(i,j,1) = litrmass(i,j,1) + glfltrdt(i,j) + blfltrdt(i,j) + stemltdt(i,j) &
-                              + rootltdt(i,j) * rmatctem(i,j,1) - ltrcemls(i,j)
-            if (useTracer /= 'None') tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_glfltrdt(i,j) + &
+            if (perlayerfireON) then
+              ! With per layer fire the burned litter is generated and then placed on the top litter layer only
+              litrmass(i,j,1) = litrmass(i,j,1) + glfltrdt(i,j) + blfltrdt(i,j) + stemltdt(i,j) &
+                            + rootltdt(i,j) * rmatctem(i,j,1) - ltrcemls(i,j)
+              if (useTracer /= 'None') tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_glfltrdt(i,j) + &
                                         tracer_blfltrdt(i,j) + tracer_stemltdt(i,j) + &
                                         tracer_rootltdt(i,j) * rmatctem(i,j,1) - &
                                         tracer_ltrcemls(i,j)
-            do k = 2,ignd
-              litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k)
-              if (useTracer /= 'None') tracerLitrMass(i,j,k) = tracerLitrMass(i,j,k) + tracer_rootltdt(i,j) * rmatctem(i,j,k)
-            end do
-            
+              do k = 2,ignd
+                litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k)
+                if (useTracer /= 'None') tracerLitrMass(i,j,k) = tracerLitrMass(i,j,k) + tracer_rootltdt(i,j) * rmatctem(i,j,k)
+              end do
+            else
+              !ltrcemls is now distributed across the layers based on the fraction of the total
+              !per-pft and per-tile litter fraction in each layer rather than using rmatctem
+              litterTemp(i,j) = sum(litrmass(i,j,:))
+              if (litterTemp(i,j) > 0.0) then
+                litrmass(i,j,1) = litrmass(i,j,1) + glfltrdt(i,j) + blfltrdt(i,j) + stemltdt(i,j) &
+                                + rootltdt(i,j) * rmatctem(i,j,1) - ltrcemls(i,j) * (litrmass(i,j,1)/litterTemp(i,j))
+              else
+                litrmass(i,j,1) = litrmass(i,j,1) + glfltrdt(i,j) + blfltrdt(i,j) + stemltdt(i,j) &
+                                + rootltdt(i,j) * rmatctem(i,j,1)
+              end if
+              if (useTracer /= 'None') then
+                tracerlitterTemp = sum(tracerLitrMass(i,j,:))
+                if (tracerlitterTemp(i,j) > 0.) then
+              
+                  tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_glfltrdt(i,j) + &
+                                          tracer_blfltrdt(i,j) + tracer_stemltdt(i,j) + &
+                                          tracer_rootltdt(i,j) * rmatctem(i,j,1) - &
+                                          tracer_ltrcemls(i,j) * (tracerLitrMass(i,j,1)/tracerlitterTemp(i,j))
+                else 
+                  tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_glfltrdt(i,j) + &
+                                          tracer_blfltrdt(i,j) + tracer_stemltdt(i,j) + &
+                                          tracer_rootltdt(i,j) * rmatctem(i,j,1) 
+                end if 
+              end if 
+              do k = 2,ignd
+                if (litterTemp(i,j) > 0.0) then
+                  litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k) - &
+                                      ltrcemls(i,j) * (litrmass(i,j,k)/litterTemp(i,j))
+                else
+                  litrmass(i,j,k) = litrmass(i,j,k) + rootltdt(i,j) * rmatctem(i,j,k)
+                end if
+                if (useTracer /= 'None') then
+                  if (tracerlitterTemp(i,j) > 0.) then
+                    tracerLitrMass(i,j,k) = tracerLitrMass(i,j,k) + tracer_rootltdt(i,j) * rmatctem(i,j,k) - &
+                                          tracer_ltrcemls(i,j) * (tracerLitrMass(i,j,k)/tracerlitterTemp(i,j))
+                  else 
+                    tracerLitrMass(i,j,1) = tracerLitrMass(i,j,1) + tracer_rootltdt(i,j) * rmatctem(i,j,k) 
+                  end if 
+                end if 
+              end do
+            end if
             ! end FLAG
+
             if (Ncycle_on) then
               ngleafmas(i,j)   = ngleafmas(i,j)   - nglfltrdt(i,j)   - glniemls(i,j)
               ngleafmas_ns(i,j)= ngleafmas_ns(i,j)- nglfltrdt_ns(i,j)- glniemls_ns(i,j)

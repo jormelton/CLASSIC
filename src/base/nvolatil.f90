@@ -36,14 +36,6 @@ subroutine volatilnh3(il1, il2, tbar, CFLUX_GA, USTARBS_GA, & ! In
   !
   temp = 0.0
 
-  !> check over soil ph
-  do i = il1,il2
-      if (soilpH(i) < 4.0 .or. soilpH(i) > 8.5) then
-          write(6,*)'warning: soil ph=',soilpH(i),' and is outside normal range at i=',i,' setting to 6.3'
-          soilpH(i) = 6.3
-      end if
-  end do
-
   !> **A.** Calculate K_H, K_NH4 and the denominator 1+ K_H + [H^+]*(K_H/K_NH4)
   !! (see equation 29, 30 in Asaadi and Arora (2021); https://doi.org/10.5194/bg-2020-147)
   !! \f$ \chi = 0.26 \frac{N_{NH_4}}{1+K_H+K_H[H^+] / K_{NH_4}} \f$

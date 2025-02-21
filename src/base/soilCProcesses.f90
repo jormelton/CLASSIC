@@ -167,7 +167,6 @@ contains
               end if
 
               !! Because soil C can have spinfast applied, but litter won't, we need to treat them differently here.
-
               if (actlyr(i) <= 1.) then ! Cryoturbation is dominant
                 do l = 1,botlyr
                   if (depthinter(l) <= actlyr(i)) then ! shallow so vigorous cryoturb.
@@ -215,10 +214,9 @@ contains
               avect(botlyr) = 0.
               bvect(botlyr) = 1.
               cvect(botlyr) = 0. ! not defined in this element
-              rvect(botlyr) = 0
+              rvect(botlyr) = 0.
 
               !> First treat the soil C:
-
               ! soil layers
               do l = 2,botlyr - 1
 
@@ -240,9 +238,7 @@ contains
 
               ! litter layers
               do l = 2,botlyr - 1
-
                 dzm = depthinter(l) - depthinter(l - 1)
-
                 termr = effectiveD_lt(l) * deltat / dzm ** 2
                 avect(l) = -termr
                 bvect(l) = 2. * (1. + termr)
@@ -254,7 +250,6 @@ contains
 
               !> Next call tridiagonal solver for the litter mass:
               call tridiag(avect, bvect, cvect, rvect, littinter)
-
               !> Lastly, put the soil C/litter back into their arrays
               soilC(i,j,1:botlyr - 2) = soilcinter(2:botlyr - 1)
               litter(i,j,1:botlyr - 2) = littinter(2:botlyr - 1)

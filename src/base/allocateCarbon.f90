@@ -121,6 +121,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
               tot_rmat_ctem(i,j) = tot_rmat_ctem(i,j) + rmatctem(i,j,n)
             end if
           end do ! loop 215
+          if (tot_rmat_ctem(i,j) == 0.0) cycle
           avTHLW(i,j) = avTHLW(i,j) / tot_rmat_ctem(i,j)
           aTHFC(i,j) = aTHFC(i,j) / tot_rmat_ctem(i,j)
           avthliq(i,j)  = avthliq(i,j) / tot_rmat_ctem(i,j)
@@ -665,7 +666,6 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
             end if
 
           end if
-          
         else  !> i.e. if lfstatus == 4 (no leaves)
         
           !> And since we do not have any real leaves on then we do not take into
@@ -715,8 +715,6 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
         select case (pftkind)
         case ('NdlEvgTr' ,'CNEvgTr','INEvgTr', 'NdlDcdTr', 'BdlEvgTr','BdlDCoTr', 'BdlDDrTr', &
               'CropC3  ','CropC4  ', 'BdlEvgSh', 'BdlDCoSh') ! trees and crops
-
-              
               if (lystemmassmax(i,j) > zero) then
                 ns2t_s_ratio = stemmass_ns(i,j) / lystemmassmax(i,j)
               else
@@ -954,7 +952,7 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
               stemmass_ns(i,j) = stemmass_ns(i,j) + ((min_ns2t_s(sort(j)) * stemmass(i,j)) - stemmass_ns(i,j))
               stemns2s_stp(i,j) = 0.0
             else if(ntchsveg(i,j) > 0.0) then
-              write(6,*)'min_ns2t_s(sort(j)) not satisfied at i = ',i,' for pft = ',j,' ntchsveg is positive ... continuing'
+              !write(6,*)'min_ns2t_s(sort(j)) not satisfied at i = ',i,' for pft = ',j,' ntchsveg is positive ... continuing'
               stemns2s_stp(i,j) = 0.0
             else
               !> case 1b-3 there's not enough ns stem mass and we can't revise so warn
