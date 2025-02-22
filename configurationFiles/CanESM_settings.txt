@@ -39,11 +39,11 @@
                                 
     ! Model tracer 
         useTracer = 'None' ,! Options:
-                            ! useTracer = 'None', the tracer code is not used. 
-                            ! useTracer = 'Simple' turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the 
+                            ! useTracer -> 'None', the tracer code is not used. 
+                            ! useTracer -> 'Simple' turns on a simple tracer that tracks pools and fluxes. The simple tracer then requires that the 
                             !               tracer values in the init_file and the tracerCO2file are set to meaningful values for the experiment being run.                         
-                            ! useTracer = '14C' means the tracer is 14C and will then call a 14C decay scheme. 
-                            ! useTracer = '13C' [Not implemented yet] means the tracer is 13C and will then call a 13C fractionation scheme. 
+                            ! useTracer -> '14C' means the tracer is 14C and will then call a 14C decay scheme. 
+                            ! useTracer -> '13C' [Not implemented yet] means the tracer is 13C and will then call a 13C fractionation scheme. 
 
     !CH4 switches:
     
@@ -61,8 +61,12 @@
                                          ! 'FWI' - Canada-specific fire weather index based fire model. Presently NOT set up for global
                                          ! runs. 
 
-            transientPOPD = .false. ,    ! Read in time varying population density or if set to false then use only the year of fixedYearPOPD.
-            fixedYearPOPD = 1850 ,       ! If transientPOPD = .true., this is ignored.
+            transientPOPD = .true. ,    ! Read in time varying population density or if set to false then use only the year of fixedYearPOPD.
+            fixedYearPOPD = 1850 ,      ! If transientPOPD -> .true., this is ignored.
+
+    ! Turbation and per-layer litter fire-related switches:
+        turbationON = .false. ,     ! Switch to use cryo-/bio-turbation (note that several model parameters need to be changed if this switch is turned)
+        perlayerfireON = .false. , ! This switch makes it so fire only burns the top layer (note the model parameters may need to be changed after you turn on this switch)
 
     ! Competition switches:
         PFTCompetition = .false. ,      ! If true, competition between PFTs for space on a grid cell is implimented
@@ -88,11 +92,11 @@
 ! Physics switches:
 
     IDISP = 0 ,   !  This switch controls the calculation of the vegetation displacement height. In most
-                  !atmospheric models a “terrain-following” coordinate system is used, in which the vegetation
-                  !displacement height is considered to be part of the “terrain”, and is therefore neglected. 
+                  ! atmospheric models a “terrain-following” coordinate system is used, in which the vegetation
+                  ! displacement height is considered to be part of the “terrain”, and is therefore neglected. 
                   ! For such applications IDISP is set to 0. For studies making use of field data, it should be set to 1.
-    IZREF = 2 ,   !This switch indicates where the bottom of the atmosphere is conceptually located. In
-                  !most atmospheric models the bottom is assumed to lie at the local surface roughness length, 
+    IZREF = 2 ,   ! This switch indicates where the bottom of the atmosphere is conceptually located. In
+                  ! most atmospheric models the bottom is assumed to lie at the local surface roughness length, 
                   ! i.e. where the horizontal wind speed is zero; for such simulations IZREF is set to 2. For 
                   ! all other cases, including sites using field data, it should be set to 1.
    !ZRFH = 40.0,  ! The reference heights at which the energy variables (air temperature and specific humidity) are provided. When 
@@ -102,26 +106,26 @@
                   ! patches of roughness elements on the land surface, but this is difficult to ascertain.  Usually it is assigned a value of 50 m.
     ISLFD = 0 ,   ! This switch indicates which surface layer flux stability
                   ! correction and screen-level diagnostic subroutines are to be
-                  ! used. If ISLFD=0, the CCCma stability correction subroutine
+                  ! used. If ISLFD->0, the CCCma stability correction subroutine
                   ! DRCOEF is used with simple similarity-based screen-level
-                  ! diagnostic calculations. If ISLFD=1, DRCOEF is used for the
+                  ! diagnostic calculations. If ISLFD->1, DRCOEF is used for the
                   ! stability corrections and the RPN subroutine SLDIAG is used
-                  ! for the screen level diagnostic calculations. If ISLFD=2, the
+                  ! for the screen level diagnostic calculations. If ISLFD->2, the
                   ! RPN stability correction subroutine FLXSURFZ is used with the
                   ! companion RPN subroutine DIASURFZ for the screen level
                   ! diagnostics. (When running CLASS coupled to an atmospheric 
                   ! model with staggered vertical thermodynamic and momentum
                   ! levels, ISLFD must be set to 2, since FLXSURFZ allows inputs
                   ! on staggered levels and DRCOEF does not.)
-   !IPCP = 4 ,    ! if ipcp=1, the rainfall-snowfall cutoff is taken to lie at 0 C. if ipcp=2, a linear partitioning of precipitation between
-                  ! rainfall and snowfall is done between 0 C and 2 C. if ipcp=3, rainfall and snowfall are partitioned according to
+   !IPCP = 4 ,    ! if ipcp->1, the rainfall-snowfall cutoff is taken to lie at 0 C. if ipcp->2, a linear partitioning of precipitation between
+                  ! rainfall and snowfall is done between 0 C and 2 C. if ipcp->3, rainfall and snowfall are partitioned according to
                   ! a polynomial curve between 0 C and 6 C.
-    IWF = 0 ,     ! if iwf=0, only overland flow and baseflow are modelled, and the ground surface slope is not modelled. if iwf=n (0<n<4),
+    IWF = 0 ,     ! if iwf->0, only overland flow and baseflow are modelled, and the ground surface slope is not modelled. if iwf->n (0<n<4),
                   ! the watflood calculations of overland flow and interflow are performed; interflow is drawn from the top n soil layers.
 
     ! Fractional snow cover switches:
-    fracSnowParam = 'Default', ! Two options: 'Default' uses the original default CLASS scheme, SCF=SD/0.1.
-                                ! while 'SL12" uses the SL12 scheme (Swenson and Lawrence, 2012). 
+    fracSnowParam = 'Default', ! Two options: 'Default' uses the original default CLASS scheme, SCF->SD/0.1.
+                               ! while 'SL12' uses the SL12 scheme (Swenson and Lawrence, 2012). 
 
     ! Switch for partitioning into canopy evaporation (Ec) and transpiration (T)
         EcTResistancePart = .false. ,  ! Switch determining whether to use the leaf boundary layer and stomatal resistances to determine the partitioning 

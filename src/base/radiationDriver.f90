@@ -437,7 +437,7 @@ subroutine radiationDriver (FC, FG, FCS, FGS, ALVSCN, ALIRCN, & ! Formerly CLASS
   case ('Default') ! use the standard scheme
     call fsnowDefault(SNO, FSNOW, ZSNOW, WSNOW, RHOSNO, SNOLIM, ILG, IL1, IL2)
   case ('SL12') 
-    ! the sl12 scheme is called at the end of waterbudgetdriver. here fsnow is adjusted 
+    ! The SL12 scheme is called at the end of waterbudgetdriver. Here, fsnow is adjusted 
     ! to keep zsnow in the snow covered fraction greater than or equal to 0.1 m.
     ! 
     do I = IL1,IL2

@@ -9,7 +9,7 @@ subroutine canopyWaterUpdate (EVAP, SUBL, RAICAN, SNOCAN, TCAN, THLIQ, TBAR, ZSN
                               FI, CMASS, TSNOW, HCPSNO, RHOSNO, FROOT, THPOR, &
                               THLMIN, DELZW, EVLOST, RLOST, IROOT, &
                               IG, ILG, IL1, IL2, JL, N, &
-                              RB, RC, FRAINC, FSNOWC, LAIPAIRatio, EcTResistancePart) 
+                              RB, RC, FRAINC, FSNOWC, LAIPAIRatio) 
 
   !     * APR 08/22 - G.MEYER.    Make canopy evaporation - transpiration partitioning
   !     *                         dependent on wet and dry canopy fractions and the 
@@ -43,7 +43,7 @@ subroutine canopyWaterUpdate (EVAP, SUBL, RAICAN, SNOCAN, TCAN, THLIQ, TBAR, ZSN
   !     *                         VEGETATION CANOPY.
   !
   use classicParams,       only : DELT, TFREZ, HCPW, SPHW, SPHICE, SPHVEG, &
-                                  RHOW, CLHMLT, CLHVAP
+                                  RHOW, CLHMLT, CLHVAP, c_switch
 
   use, intrinsic :: iso_fortran_env, only: r8=>real64
 
@@ -104,10 +104,6 @@ subroutine canopyWaterUpdate (EVAP, SUBL, RAICAN, SNOCAN, TCAN, THLIQ, TBAR, ZSN
   real, intent(in) :: FSNOWC(ILG) !< Fractional coverage of canopy by frozen water over snow-free subarea [ ]
   real, intent(in) :: LAIPAIRatio(ILG)  !< LAI to PAI ratio for canopy over bare ground or snow [] 
   !
-  logical, intent(in) :: EcTResistancePart   !< Switch determining whether to use the leaf boundary layer and stomatal resistances to determine the
-                                             !! partitioning into canopy evaporation and transpiration or the previous standard approach, where  transpiration 
-                                             !! only occurs, when there is no intercepted water on the canopy; set to false for original calculation 
-  !
   !     * WORK ARRAYS.
   !
   real, intent(inout)    :: EVLOST(ILG), RLOST(ILG)
@@ -120,6 +116,13 @@ subroutine canopyWaterUpdate (EVAP, SUBL, RAICAN, SNOCAN, TCAN, THLIQ, TBAR, ZSN
   ! fWet determines the contribution of the fraction of the canopy that is wet (covered by liquid or frozen water); used to
   ! determine the contributions of canopy evaporation and transpiration; RBRCperc determines the contribution of the leaf 
   ! boundary layer resistance to the leaf boundary and stomatal resistance
+
+  associate( &
+  EcTResistancePart => c_switch%EcTResistancePart                 & !< Switch determining whether to use the leaf boundary layer and stomatal resistances to determine the
+                                                                    !! partitioning into canopy evaporation and transpiration or the previous standard approach, where  
+                                                                    !! transpiration only occurs, when there is no intercepted water on the canopy; set to false for original 
+                                                                    !! calculation 
+  )
 
   ! C-----------------------------------------------------------------------
   !>
@@ -420,5 +423,6 @@ subroutine canopyWaterUpdate (EVAP, SUBL, RAICAN, SNOCAN, TCAN, THLIQ, TBAR, ZSN
     end do
   end do ! loop 550
   !
+    end associate
   return
 end subroutine canopyWaterUpdate
