@@ -337,6 +337,16 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
       !
     end do ! loop 370
   end do ! loop 360
+  !
+  do I = IL1,IL2
+    VPD(I) = 0.0
+    RH(I) = 0.0
+    EASAT  = calcEsat(TCAN(I))
+    EA     = MIN(QA(I) * PRESSG(I) / (0.622 + 0.378 * QA(I)),EASAT)
+    RH(I)  = EA / EASAT
+    VPD(I) = EASAT - EA
+    VPD(I) = MAX(0.0,VPD(I))
+  end do ! loop 420
   !>
   !! IF WE ARE USING LEUNING TYPE PHOTOSYNTHESIS-STOMATAL CONDUCTANCE COUPLING WE NEED VAPOR PRESSURE DEFICIT
   !! AS WELL. CALCULATE THIS FROM THE RH AND AIR TEMPERATURE WE HAVE. WE FIND E_SAT, E, AND VPD IN PASCALS.
@@ -347,16 +357,6 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
         VPD_TERM(I,J) = 0.0
       end do ! loop 400
     end do ! loop 390
-    !
-    do I = IL1,IL2
-      VPD(I) = 0.0
-      EASAT  = calcEsat(TCAN(I))
-      EA     = MIN(QA(I) * PRESSG(I) / (0.622 + 0.378 * QA(I)),EASAT)
-      RH(I)  = EA / EASAT
-      VPD(I) = EASAT - EA
-      VPD(I) = MAX(0.0,VPD(I))
-
-    end do ! loop 420
     !
     K1 = 0
     do J = 1,IC

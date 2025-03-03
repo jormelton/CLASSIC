@@ -42,7 +42,7 @@
                                               !  will just copy the init_file and rename it so it can be
                                               ! overwritten.
 ! Namelist of model parameters
-    runparams_file = 'configurationFiles/default_run_parameters.txt' ,    ! location of the namelist file containing the model parameters
+    runparams_file = 'configurationFiles/run_parameters.nml' ,    ! location of the namelist file containing the model parameters
 
 ! CTEM (biogeochemistry) switches:
  ctem_on = .true. ,     ! Set this to true for using ctem simulated dynamic lai and canopy mass, else class simulated specified
@@ -52,7 +52,7 @@
                         ! Balcar checks for conservation of carbon.
 
     ! Peatland switch:
-    doPeatOutputs = .true. ,    ! This signals that peat specific output files should be made. This DOES NOT control the 
+    doPeatOutputs = .false. ,    ! This signals that peat specific output files should be made. This DOES NOT control the 
                                 ! model calculations. These only occur if a tile has ipeatland > 0! So if you want to 
                                 ! run with peatlands, you need to set up the model init file for them, and then turn this on.
     useStaticPeatDep = .true. , ! Only used if ipeatland is 1 or 2 for any gridcell. Ignored if no peatlands in simulation.
@@ -70,13 +70,13 @@
                             !               tracer values in the init_file and the tracerCO2file are set to meaningful values for the experiment being run.                         
                             ! useTracer -> '14C' means the tracer is 14C and will then call a 14C decay scheme. 
                             ! useTracer -> '13C' [Not implemented yet] means the tracer is 13C and will then call a 13C fractionation scheme. 
-        tracerCO2file = '/space/hall5/sitestore/eccc/crd/ccrp/users/rjm001/projects/permafrostC/newInputs/processedDelta14CO2inAir.nc'  ! Tracer CO2 file, this file needs to be 
+        tracerCO2file = ''  ! Tracer CO2 file, this file needs to be 
                             ! correctly chosen for the useTracer option. It uses the transientCO2 and fixedYearCO2 switches to determine how it is read in.
         tracertimeAdjust = 0 ,! This adjusts the read in year for the tracer. E.g. if you start your run in year 1900 for readMetStartYear
                             ! and tracertimeAdjust -> -1000 then it will read in year 900 from the tracerCO2file. Default is 0.
 
     !CO2 switches:
-        transientCO2 = .true. , ! Read in time varying CO2 concentration from CO2File or if set to false then use only the year of fixedYearCO2 value
+        transientCO2 = .false. , ! Read in time varying CO2 concentration from CO2File or if set to false then use only the year of fixedYearCO2 value
         CO2File = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/CO2/TRENDY_v13_CO2_1700-2023_GCP2024.nc' ,
         fixedYearCO2 = 1700 ,   ! If transientCO2 -> .true., this is ignored.
         co2timeAdjust = 0 ,     ! This adjusts the read in year for the CO2. It only works if transientCO2 is true. Default is 0.
@@ -172,12 +172,12 @@
         
         !timber harvest forcing switches (can be used with or without dynamic tiling):
             timberHarvest = .false. , !< Simulate timber harvest
-            timberHarvestFile = "/space/hall5/sitestore/eccc/crd/ccrp/users/rsc001/sc_site_files/experimental_run_files/timber_harvest_file/harvest_constant.nc", !< Path to a file detailing the annual gridcell fraction harvested
+            timberHarvestFile = "", !< Path to a file detailing the annual gridcell fraction harvested
             
         !fire forcing switches (can be used with or without dynamic tiling):
             ! If using prescribed fire, set dofire to false above.
             prescribedFire = .false. , !< Simulate fire with a forcing
-            prescribedFireFile = "/space/hall5/sitestore/eccc/crd/ccrp/users/rsc001/sc_site_files/experimental_run_files/prescribed_fire_file/fire_constant.nc", !< Path to a file detailing the annual or monthly gridcell fraction burned
+            prescribedFireFile = "", !< Path to a file detailing the annual or monthly gridcell fraction burned
             prescribedFireTimestep = 'Annual',   ! This selects the time step of the prescribedFireFile. The options here are: 'Annual' or 'Monthly'.
                                                  ! Presently the 'Monthly' option is NOT set up for dynamicTilingOn. Use an 'Annual' prescribed fire file in that case.
 
@@ -209,7 +209,7 @@
                   ! model with staggered vertical thermodynamic and momentum
                   ! levels, ISLFD must be set to 2, since FLXSURFZ allows inputs
                   ! on staggered levels and DRCOEF does not.)
-    IPCP = 1 ,    ! If a metFileSnow is supplied, this option is *IGNORED*. If ipcp->1, the rainfall-snowfall cutoff is taken 
+    IPCP = 2 ,    ! If a metFileSnow is supplied, this option is *IGNORED*. If ipcp->1, the rainfall-snowfall cutoff is taken 
                   ! to lie at 0 C. If ipcp->2, a linear partitioning of precipitation between rainfall and snowfall is done 
                   ! between 0 C and 2 C. if ipcp->3, rainfall and snowfall are partitioned according to
                   ! a polynomial curve between 0 C and 6 C. 
@@ -217,7 +217,7 @@
                   ! the watflood calculations of overland flow and interflow are performed; interflow is drawn from the top n soil layers.
 
     ! Fractional snow cover switch:
-    fracSnowParam = 'Default', ! Two options: 'Default' uses the original default CLASS scheme, SCF->SD/0.1.
+    fracSnowParam = 'SL12', ! Two options: 'Default' uses the original default CLASS scheme, SCF->SD/0.1.
                                ! while 'SL12' uses the SL12 scheme (Swenson and Lawrence, 2012). 
 
     ! Albedo scheme switches:
@@ -233,12 +233,11 @@
         ! Black carbon deposition
             blackCdepon = .true. ,  ! If true, include consideration of black carbon deposition in snow processes (4-band scheme)
             blackCtransientDep = .false. ,  ! Read in time varying black carbon deposition from DEPblackCarbonFileFile or if set to false then use only the year of fixedYearBCDep.
-            blackCarbonFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/lbw001/data/bc_CanESM5/', ! Black carbon deposition flux file. If snoAlbedoParam -> '2-band', this  
-                                                                                                    ! can be left empty.
+            blackCarbonFile = '', ! Black carbon deposition flux file. If snoAlbedoParam -> '2-band', this can be left empty.
             fixedYearBCDep = 1850 ,  ! Set the year to use for black carbon deposition flux if blackCtransientDep is false.
 
     ! Saturated soil hydraulic conductivity (Ksat) scalar for reduction with depth
-        KsatScalaron = .false. ,  ! If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT) in soilProperties.f90
+        KsatScalaron = .true. ,  ! If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT) in soilProperties.f90
 
     ! Switch for partitioning into canopy evaporation (Ec) and transpiration (T)
         EcTResistancePart = .true. ,  ! Switch determining whether to use the leaf boundary layer and stomatal resistances to determine the partitioning 
