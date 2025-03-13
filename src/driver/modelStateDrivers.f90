@@ -1299,6 +1299,18 @@ contains
         end do
       end if
 
+      if (Ncycle_on) then
+        !> check over soil pH
+        do i = 1,nlat
+          do j = 1,nmos  
+             if (soilpHrow(i,j) < 3.5 .or. soilpHrow(i,j) > 9.0) then
+                 write(6,*)'warning: soil pH=',soilpHrow(i,j),' and is outside the normal range at latIndex=',latIndex,' and lonIndex=',lonIndex,'; setting to 6.3'
+                 soilpHrow(i,j) = 6.3
+             end if
+            end do   
+        end do
+      end if
+
     end if ! ctem_on
 
     end associate

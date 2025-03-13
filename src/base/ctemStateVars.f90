@@ -208,6 +208,8 @@ module ctemStateVars
 
     ! allocated with nlat,nmos:
     real, dimension(nlat,nmos) :: redcoeff_vcmaxMoss    !< Reduction coeff. for moss passed to the Photosynthesis subroutine
+    real, dimension(nlat,nmos) :: fNleach               !< grid averaged total N leaching \f$(kg N m^{-2} s^{-1}\f$
+    real, dimension(nlat,nmos) :: fNvol                 !< grid averaged total N volatilization from ammonium pool (\f$g N/m^2 day\f$)
     real, dimension(nlat,nmos) :: gavglai               !< grid averaged green leaf area index
     real, dimension(nlat,nmos) :: co2conc               !< ATMOS. CO2 CONC. IN PPM
     real, dimension(nlat,nmos) :: ch4conc               !<
@@ -564,6 +566,8 @@ module ctemStateVars
     !< and wetfdyn, (\f$\mu mol CH_4 m^{-2} s^{-1}\f$)
     real, dimension(ilg)   :: ch4_soills    !< Methane uptake into the soil column (\f$mg CH_4 m^{-2} s^{-1}\f$)
 
+    real, dimension(ilg) :: fNleach               !< grid averaged total N leaching \f$(kg N m^{-2} s^{-1}\f$
+    real, dimension(ilg) :: fNvol                 !< grid averaged total N volatilization from ammonium pool (\f$g N/m^2 day\f$)
     real, dimension(ilg)   :: lucemcom   !< land use change (luc) related combustion emission losses, (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
     real, dimension(ilg)   :: lucltrin   !< luc related inputs to litter pool, (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
     real, dimension(ilg)   :: lucsocin   !< luc related inputs to soil c pool, (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
@@ -906,6 +910,8 @@ contains
     integer, intent(in) :: ignd
     class(veg_rot(nlat, nmos, ignd)), intent(inout) :: vrot
 
+    vrot%fNleach = 0.0
+    vrot%fNvol = 0.0
     vrot%co2conc = 0.0
     vrot%npp = 0.0
     vrot%nep = 0.0
