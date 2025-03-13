@@ -969,12 +969,16 @@ module classicParams
                                   !! fracSnowParam = 'SL12' means using the SL12 scheme (developed by Swenson and Lawrence, 2012).
     character(7) :: snoAlbedoParam !< Choose the snow albedo parameterization: '2-band' = the original CLASS two-band snow albedo algorithms are used.
                                    !< '4-band' is the four-band routines from Can-ESM.
-    character(350) :: alb4BandParamsFile ! Look up table file for the 4-band albedo parameterization
-    character(350) :: blackCarbonFile    ! Black carbon concentration file for the 4-band albedo scheme BC parameterization.
-    logical :: blackCdepon          ! If true, include consideration of black carbon deposition in snow processes (4-band scheme)
-    logical :: blackCtransientDep   ! If true, allow time-varying black carbon deposition flux in snow processes (4-band scheme)
-    integer :: fixedYearBCDep       ! set the year to use for black carbon deposition flux if blackCtransientDep is false.
-    logical :: KsatScalaron         ! If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT)
+    character(350) :: alb4BandParamsFile !< Look up table file for the 4-band albedo parameterization
+    character(350) :: blackCarbonFile    !< Black carbon concentration file for the 4-band albedo scheme BC parameterization.
+    logical :: blackCdepon          !< If true, include consideration of black carbon deposition in snow processes (4-band scheme)
+    logical :: blackCtransientDep   !< If true, allow time-varying black carbon deposition flux in snow processes (4-band scheme)
+    integer :: fixedYearBCDep       !< set the year to use for black carbon deposition flux if blackCtransientDep is false.
+    logical :: KsatScalaron         !< If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT)
+    real    :: specifiedSoilPermDepth !< If set to a positive value, the soil permeable depth read in from 
+                                      !! the initialization is overwritten and the SDEP value is set to be the minimum of 
+                                      !! of the value in the initfile or the specifiedSoilPermDepth value. So specifiedSoilPermDepth
+                                      !! is the maximum possible SDEP. 
     logical :: EcTResistancePart   !< Switch determining whether to use the leaf boundary layer and stomatal resistances to determine the
                                    !! partitioning into canopy evaporation and transpiration or the previous standard approach, where  transpiration 
                                    !! only occurs, when there is no intercepted water on the canopy; set to false for original calculation 

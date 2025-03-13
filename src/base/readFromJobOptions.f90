@@ -210,6 +210,7 @@ contains
     logical, pointer :: blackCtransientDep
     integer, pointer :: fixedYearBCDep
     logical, pointer :: KsatScalaron
+    real, pointer    :: specifiedSoilPermDepth 
     logical, pointer :: EcTResistancePart
 
     ! -------------
@@ -328,6 +329,7 @@ contains
         blackCarbonFile, &
         fixedYearBCDep, &
         KsatScalaron, &
+        specifiedSoilPermDepth, &
         EcTResistancePart, &
         output_directory, &
         xmlFile, &
@@ -440,6 +442,7 @@ contains
     blackCtransientDep => c_switch%blackCtransientDep
     fixedYearBCDep => c_switch%fixedYearBCDep
     KsatScalaron    => c_switch%KsatScalaron
+    specifiedSoilPermDepth => c_switch%specifiedSoilPermDepth
     EcTResistancePart => c_switch%EcTResistancePart
     leap            => c_switch%leap
     jhhstd          => c_switch%jhhstd
@@ -466,6 +469,7 @@ contains
     metFilefracFsf = 'blank' ! FLAG: CanESM doesn't use a metFilefracFsf file, see sanity check below.
     blackCdepon = .true.
     KsatScalaron = .true.
+    specifiedSoilPermDepth = 4.0 ! CanESM presently uses 4 m SDEP
 
     ! Read the job options.
     read(input_unit,nml = joboptions)

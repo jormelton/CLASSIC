@@ -690,6 +690,10 @@ contains
     timberHarvest     => c_switch%timberHarvest,        & !< logical:
     tileAgeReset      => c_switch%tileAgeReset,         & !< logical
     trackTileAge      => c_switch%trackTileAge,         & !< logical:
+    specifiedSoilPermDepth => c_switch%specifiedSoilPermDepth, & !< If set to a positive value, the soil permeable depth read in from 
+                                                          !! the initialization is overwritten and the SDEP value is set to be the minimum of 
+                                                          !! of the value in the initfile or the specifiedSoilPermDepth value. So specifiedSoilPermDepth
+                                                          !! is the maximum possible SDEP. 
     fcancmxrow        => vrot%fcancmx,                  & !< real, dimension(:,:,:) :! 
     gleafmasrow       => vrot%gleafmas,                 & !< real, dimension(:,:,:) : Green leaf mass for each of the CTEM pfts, \f$kg c/m^2\f$ 
     gleafmas_NSrow     => vrot%gleafmas_ns,             & !< real, dimension(:,:,:) :! 
@@ -996,6 +1000,12 @@ contains
     ! Set the counter for the number of iterations required to solve surface energy balance for the elements of the four subareas to zero.
     ITCTROT = 0
 
+
+    ! If specifiedSoilPermDepth is positive, we need to overwrite the SDEP value so that it is the 
+    ! minimum of the read in value and the specifiedSoilPermDepth value. We rely upon the check below
+    ! to properly adjust the THIC, THLQ, CLAY, SAND and ORGM for this change.
+    if (specifiedSoilPermDepth > 0.) SDEPROT = min(SDEPROT, specifiedSoilPermDepth)
+    
     ! Check that the THIC and THLQ values are set to zero for soil layers
     ! that are non-permeable (bedrock).
      do i = 1,nlat
@@ -1007,11 +1017,13 @@ contains
                 if (any(SANDROT(i,j,m+2:ignd) > 0.) .or. any(CLAYROT(i,j,m+2:ignd) > 0.) .or. &
                     any(ORGMROT(i,j,m+2:ignd) > 0.) .or. any(THLQROT(i,j,m+2:ignd) > zero) .or. &
                     any(THICROT(i,j,m+2:ignd) > zero)) then
-                    write(*,*)' '
-                    write(*,*)'For ground layer ',m+2,' in tile ',j,' and onwards ...'
-                    write(*,*)'setting SAND, CLAY, & ORGM to -3, and setting THIC and THLQ to zero,'
-                    write(*,*)'since soil permeable depth SDEP ',SDEPROT(i,j),' lies in layer ',m+1
-                    write(*,*)' '
+                    if (specifiedSoilPermDepth < 0.) then ! this change is perhaps not intentional so warn!
+                      write(*,*)' '
+                      write(*,*)'For ground layer ',m+2,' in tile ',j,' and onwards ...'
+                      write(*,*)'setting SAND, CLAY, & ORGM to -3, and setting THIC and THLQ to zero,'
+                      write(*,*)'since soil permeable depth SDEP ',SDEPROT(i,j),' lies in layer ',m+1
+                      write(*,*)' '
+                    end if 
                     SANDROT(i,j,m+2:ignd) = -3.0
                     CLAYROT(i,j,m+2:ignd) = -3.0
                     ORGMROT(i,j,m+2:ignd) = -3.0
