@@ -199,6 +199,10 @@ subroutine DRCOEF2(CDM, CDH, RIB, CFLUX, QG, QA, ZOMIN, ZOHIN, &
         rib(i)=rib0*va(i)**2/wspeed**2
         au1=1.+5.0*(zoln-zmln)*rib(i)*(zoh(i)/zom(i))**0.25
         ols=-rib(i)*zmln**2/(cpr*zoln)*(1.0+au1/(1.0-rib(i)/(zom(i)*zoh(i))**0.25))
+        if (ols > 0.066) then
+          print * ,'Warning: OLS in DRCOEF2.f90 is > 1/15, which should cause a crash in the psim1 calculation. It might not crash, when using the intel compiler, &
+          but results might still be unreasonable. If this happens, check for example whether the ZRFM and ZRFH values are reasonable.'
+        end if  
         psim1=log(((1.00+(1.00-rmos1*ols)**0.250)/2.00)**2* &
              (1.0+(1.00-rmos1*ols)**0.5)/2.0)-2.0*atan(    &
              (1.00-rmos1*ols)**0.250)+atan(1.00)*2.00
@@ -218,6 +222,10 @@ subroutine DRCOEF2(CDM, CDH, RIB, CFLUX, QG, QA, ZOMIN, ZOHIN, &
         rib(i)=rib0*va(i)**2/wspeed**2
         au1=1.+5.0*(zoln-zmln)*rib(i)*(zoh(i)/zom(i))**0.25
         ols=-rib(i)*zmln**2/(cpr*zoln)*(1.0+au1/(1.0-rib(i)/(zom(i)*zoh(i))**0.25))
+        if (ols > 0.066) then
+          print * ,'Warning: OLS in DRCOEF2.f90 is > 1/15, which should cause a crash in the psim1 calculation. It might not crash, when using the intel compiler, &
+          but results might still be unreasonable. If this happens, check for example whether the ZRFM and ZRFH values are reasonable.'
+        end if  
         psim1=log(((1.00+(1.00-rmos1*ols)**0.250)/2.00)**2* &
              (1.0+(1.00-rmos1*ols)**0.5)/2.0)-2.0*atan( &
              (1.00-rmos1*ols)**0.250)+atan(1.00)*2.00
@@ -317,6 +325,10 @@ subroutine DRCOEF2(CDM, CDH, RIB, CFLUX, QG, QA, ZOMIN, ZOHIN, &
           au1=1.+5.0*(zoln-zmln)*rib(i)*(zoh(i)/zom(i))**0.25
           ols=-rib(i)*zmln**2/(cpr*zoln)*(1.0+au1/ &
               (1.0-rib(i)/(zom(i)*zoh(i))**0.25))
+          if (ols > 0.066) then
+            print * ,'Warning: OLS in DRCOEF2.f90 is > 1/15, which should cause a crash in the psim1 calculation. It might not crash, when using the intel compiler, &
+          but results might still be unreasonable. If this happens, check for example whether the ZRFM and ZRFH values are reasonable.'
+          end if  
           psim1=log(((1.00+(1.00-15.0*ols)**0.250)/2.00)**2* &
                (1.0+(1.00-15.0*ols)**0.5)/2.0)-2.0*atan( &
                (1.00-15.0*ols)**0.250)+atan(1.00)*2.00
@@ -337,6 +349,10 @@ subroutine DRCOEF2(CDM, CDH, RIB, CFLUX, QG, QA, ZOMIN, ZOHIN, &
           au1=1.+5.0*(zoln-zmln)*rib(i)*(zoh(i)/zom(i))**0.25
           ols=-rib(i)*zmln**2/(cpr*zoln)*(1.0+au1/ &
               (1.0-rib(i)/(zom(i)*zoh(i))**0.25))
+          if (ols > 0.066) then
+            print * ,'Warning: OLS in DRCOEF2.f90 is > 1/15, which should cause a crash in the psim1 calculation. It might not crash, when using the intel compiler, &
+          but results might still be unreasonable. If this happens, check for example whether the ZRFM and ZRFH values are reasonable.'
+          end if      
           psim1=log(((1.00+(1.00-15.0*ols)**0.250)/2.00)**2* &
                (1.0+(1.00-15.0*ols)**0.5)/2.0)-2.0*atan( &
                (1.00-15.0*ols)**0.250)+atan(1.00)*2.00

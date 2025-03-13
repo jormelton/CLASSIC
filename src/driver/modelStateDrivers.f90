@@ -29,7 +29,7 @@ module modelStateDrivers
   integer, dimension(:), allocatable :: CO2Time           !< The time (years) from the CO2File
   real, dimension(:), allocatable :: CO2FromFile          !< The array of CO2 values (ppm) from the CO2File
   integer, dimension(:), allocatable :: tracerCO2Time     !< The time (years) from the tracerCO2File
-  real, dimension(:), allocatable :: tracerCO2FromFile    !< The array of tracerCO2 values ($f\Delta ^{14}C\$f) from the tracerCO2File
+  real, dimension(:), allocatable :: tracerCO2FromFile    !< The array of tracerCO2 values ($f &Delta; ^{14}C\$f) from the tracerCO2File
   integer, dimension(:), allocatable :: CH4Time           !< The time (years) from the CH4File
   real, dimension(:), allocatable :: CH4FromFile          !< The array of CH4 values (ppm) from the CH4File
   integer, dimension(:), allocatable :: POPDTime          !< The time (years) from the population density file

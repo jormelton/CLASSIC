@@ -144,8 +144,8 @@ module classStateVars
     real, dimension(ilg) :: FSGGGAT !< Diagnosed net shortwave radiation at soil surface \f$[W m^{-2} ]\f$
     real, dimension(ilg) :: FSGSGAT !< Diagnosed net shortwave radiation at snow surface \f$[W m^{-2} ]\f$
     real, dimension(ilg) :: FSGVGAT !< Diagnosed net shortwave radiation on vegetation canopy \f$[W m^{-2} ]\f$
-    real, dimension(ilg) :: FSNOGAT !< Diagnosed fractional snow coverage [ ]
-    real, dimension(ilg) :: maxSNOGAT !< Effective maximum SWE to reconcile accumulation and recession curves [kg m^{-2} ]\f$
+    real, dimension(ilg) :: FSNOGAT !< Fractional snow coverage [ ]
+    real, dimension(ilg) :: maxSNOGAT !< Effective maximum SWE to reconcile accumulation and recession curves \f$[kg m^{-2} ]\f$
     real, dimension(ilg) :: stddevTopographyGAT !< Standard deviation of elevation [m]
     real, dimension(ilg) :: GAGAT   !< Diagnosed product of drag coefficient and wind speed over modelled area \f$[m s^{-1} ]\f$
     real, dimension(ilg) :: GTGAT   !< Diagnosed effective surface black-body temperature [K]
@@ -211,8 +211,8 @@ module classStateVars
     real, dimension(ilg) :: ZSNOW   !<
     real, dimension(ilg) :: FSNOW   !<
     real, dimension(ilg) :: SNWMAX  !<
-    real, dimension(ilg) :: SNOPRE  !< Effective maximum SWE used to reconcile snow accumulation and recession curves [kg m^{-2} ]\f$
-    real, dimension(ilg) :: FSNOPRE !< Effective maximum SWE used to reconcile snow accumulation and recession curves [kg m^{-2} ]\f$
+    real, dimension(ilg) :: SNOPRE  !< Effective maximum SWE used to reconcile snow accumulation and recession curves \f$[kg m^{-2} ]\f$
+    real, dimension(ilg) :: FSNOPRE !< Effective maximum SWE used to reconcile snow accumulation and recession curves \f$[kg m^{-2} ]\f$
     real, dimension(ilg) :: stddevTopography  !< standadrd deviation of elevation \f$[m]\f$ 
     real, dimension(ilg) :: FSVF    !<
     real, dimension(ilg) :: FSVFS   !<
@@ -476,7 +476,7 @@ module classStateVars
     real, dimension(nlat) :: FSGSROW !<
     real, dimension(nlat) :: FSGVROW !<
     real, dimension(nlat) :: FSNOROW !< Fractional snow coverage
-    real, dimension(nlat) :: maxSNOROW !< Effective maximim SWE to reconcile accumulation and recession curves [kg m^{-2} ]\f$
+    real, dimension(nlat) :: maxSNOROW !< Effective maximim SWE to reconcile accumulation and recession curves \f$[kg m^{-2} ]\f$
     real, dimension(nlat) :: GAROW   !<
     real, dimension(nlat) :: GTROW   !<
     real, dimension(nlat) :: HBLROW  !<
