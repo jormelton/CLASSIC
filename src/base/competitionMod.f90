@@ -474,7 +474,7 @@ contains
   !! @{
   !> Calculates the competition between PFTs based on Lotka-Volterra eqns. ot its modified
   !! forms. either option may be used.
-  !! @author V. Arora, J. Melton, Y. Peng
+  !> @author V. Arora, J. Melton, Y. Peng
   subroutine competition (iday, il1, il2, nilg, nppveg, dofire, leapnow, useTracer, &! In
                           pftexist, geremort, intrmort, pgleafmass, rmatctem, &! In
                           grclarea, ailcg, lfstatus, burnvegf, sort, pstemmass, &! In
@@ -543,11 +543,11 @@ contains
 
     integer, intent(in) :: iday                             !< day of the year
     integer, intent(in) :: nilg                             !< no. of grid cells in latitude circle
-    !< (this is passed in as either ilg or nlat depending on mos/comp)
+                                                            !< (this is passed in as either ilg or nlat depending on mos/comp)
     integer, intent(in) :: il1                              !< il1=1
     integer, intent(in) :: il2                              !< il2=nilg
     logical, intent(in) :: dofire                           !< if true then we have disturbance on.
-    real, dimension(nilg), intent(in) :: grclarea         !< grid cell area, km^2
+    real, dimension(nilg), intent(in) :: grclarea           !< grid cell area, km^2
     integer, dimension(icc), intent(in) :: sort             !< index for correspondence between 9 ctem pfts and
     !< size 12 of parameter vectors
     logical, dimension(nilg,icc), intent(in) :: pftexist    !< indicating pfts exist (T) or not (F)
@@ -906,6 +906,11 @@ contains
       ownnh4(i,iccp1) = 0.0
       ownno3(i,iccp1) = 0.0
     end do ! loop 150
+
+    befrmass = 0.0
+    aftrmass = 0.0
+    nbefrmass = 0.0
+    naftrmass = 0.0
 
     !> initial rank/superiority order for simulating competition. since crops
     !! are not in competition their rank doesn't matter and
@@ -1868,7 +1873,7 @@ contains
         write(6, * )'barefrac(',i,')=',barefrac(i)
         write(6, * )' '
         write(6, * )'abs(nbefrmass-naftrmass)=',abs(nbefrmass-naftrmass)
-        !call errorHandler('competition', - 11)
+        call errorHandler('competition', - 11)
       end if
  
     end do ! loop 851

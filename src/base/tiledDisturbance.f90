@@ -1,8 +1,7 @@
 !> \file
 !> Module paired with dynamic tiling to simulate disturbance
+!> @author S. Curasi
 module tiledDisturbance
-
-  ! S.R. Curasi May, 2022
 
   use classicParams,  only : nlat, nmos, ilg, ican, ignd, icp1, icc, iccp2, iccp1, convertg2kg, dynTilingTolrance, paper, furniture, combust
 
