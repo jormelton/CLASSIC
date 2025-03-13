@@ -690,6 +690,7 @@ contains
     timberHarvest     => c_switch%timberHarvest,        & !< logical:
     tileAgeReset      => c_switch%tileAgeReset,         & !< logical
     trackTileAge      => c_switch%trackTileAge,         & !< logical:
+    KsatScalaron      => c_switch%KsatScalaron,         & !< logical: If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT)
     specifiedSoilPermDepth => c_switch%specifiedSoilPermDepth, & !< If set to a positive value, the soil permeable depth read in from 
                                                           !! the initialization is overwritten and the SDEP value is set to be the minimum of 
                                                           !! of the value in the initfile or the specifiedSoilPermDepth value. So specifiedSoilPermDepth
@@ -887,6 +888,12 @@ contains
     end if
 
     DRNROT = ncGet2DVar(initid, 'DRN', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
+
+    ! The Ksat scalar formulation depends on a DRN value of 1.0. If it is turned on, then overwrite the read in
+    ! DRN value.
+    if (KsatScalaron) DRNROT = 1.0 
+
+
     SDEPROT = ncGet2DVar(initid, 'SDEP', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
     SOCIROT = ncGet2DVar(initid, 'SOCI', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
     FAREROT = ncGet2DVar(initid, 'FARE', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])

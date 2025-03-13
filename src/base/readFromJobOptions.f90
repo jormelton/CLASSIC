@@ -489,6 +489,20 @@ contains
     zrfhJobOpt = ZRFH
     zrfmJobOpt = ZRFM
 
+    ! Print a warning about possible overwriting of what is in the init file due to 
+    ! switches chosen. Putting here so it only prints once per run, rather than where 
+    ! the actual changes are invoked 
+    if (specifiedSoilPermDepth > 0.) then ! this overwrite occurs in modelStateDrivers:read_initialstate
+      print*,'Note: specifiedSoilPermDepth is > 0 so the code will OVERWRITE the SDEP in'
+      print*,'your initial conditions file to be SDEP=min(SDEP,specifiedSoilPermDepth)!'
+    end if 
+
+    if (KsatScalaron) then ! this overwrite occurs in modelStateDrivers:read_initialstate
+      print*,'Note: KsatScalaron is true so the code will OVERWRITE the DRN value in'
+      print*,'your initial conditions file to be DRN = 1.0!'
+    end if       
+
+
   end subroutine readOptions
   !! @}
   ! ----------------------------------------------------------------------------------
@@ -520,7 +534,7 @@ contains
     end do
 
     cval(part) = coordstring(lasti:i - 1)
-
+ 
     read(cval, * )val
 
     if (part < 4) then
