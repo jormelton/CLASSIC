@@ -887,12 +887,10 @@ contains
       end if
     end if
 
+    ! Read in DRN, note that this value could be overwritten later in this subroutine due to the KsatScalarOn being
+    ! true. If that happens, a note will be printed, i.e. it won't be done silently. This overwrite can only occur
+    ! in uplands.
     DRNROT = ncGet2DVar(initid, 'DRN', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
-
-    ! The Ksat scalar formulation depends on a DRN value of 1.0. If it is turned on, then overwrite the read in
-    ! DRN value. The user is notified of this when the switch is read in by CLASSIC, i.e this is not a silent overwrite.
-    if (KsatScalaron) DRNROT = 1.0 
-
     SDEPROT = ncGet2DVar(initid, 'SDEP', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
     SOCIROT = ncGet2DVar(initid, 'SOCI', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
     FAREROT = ncGet2DVar(initid, 'FARE', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
@@ -1315,6 +1313,12 @@ contains
           print*,'Unknown peatland type: ',ipeatland(i,j)
           call errorHandler('read_initialstate', - 3)
         end if
+
+        ! The Ksat scalar formulation depends on a DRN value of 1.0. If it is turned on, then overwrite the read in
+        ! DRN value. The user is notified of this when the switch is read in by CLASSIC, i.e this is not a silent overwrite.
+        ! It only affects upland soils.
+        if (KsatScalaron .and. peatlandTyperow(i,j) == 'None') DRNROT(i,j) = 1.0 
+        
       end do
      end do
 
