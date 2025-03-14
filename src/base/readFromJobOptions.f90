@@ -210,6 +210,7 @@ contains
     logical, pointer :: blackCtransientDep
     integer, pointer :: fixedYearBCDep
     logical, pointer :: KsatScalaron
+    real, pointer    :: specifiedSoilPermDepth 
     logical, pointer :: EcTResistancePart
 
     ! -------------
@@ -330,6 +331,7 @@ contains
         blackCarbonFile, &
         fixedYearBCDep, &
         KsatScalaron, &
+        specifiedSoilPermDepth, &
         EcTResistancePart, &
         output_directory, &
         xmlFile, &
@@ -445,6 +447,7 @@ contains
     blackCtransientDep => c_switch%blackCtransientDep
     fixedYearBCDep => c_switch%fixedYearBCDep
     KsatScalaron    => c_switch%KsatScalaron
+    specifiedSoilPermDepth => c_switch%specifiedSoilPermDepth
     EcTResistancePart => c_switch%EcTResistancePart
     leap            => c_switch%leap
     jhhstd          => c_switch%jhhstd
@@ -473,6 +476,7 @@ contains
     metFilefracFsf = 'blank' ! FLAG: CanESM doesn't use a metFilefracFsf file, see sanity check below.
     blackCdepon = .true.
     KsatScalaron = .true.
+    specifiedSoilPermDepth = 4.0 ! CanESM presently uses 4 m SDEP
 
     ! Read the job options.
     read(input_unit,nml = joboptions)
@@ -496,6 +500,20 @@ contains
     zbldJobOpt = ZBLD
     zrfhJobOpt = ZRFH
     zrfmJobOpt = ZRFM
+
+    ! Print a warning about possible overwriting of what is in the init file due to 
+    ! switches chosen. Putting here so it only prints once per run, rather than where 
+    ! the actual changes are invoked 
+    if (specifiedSoilPermDepth > 0.) then ! this overwrite occurs in modelStateDrivers:read_initialstate
+      print*,'Note: specifiedSoilPermDepth is > 0 so the code will OVERWRITE the SDEP in'
+      print*,'your initial conditions file to be SDEP=min(SDEP,specifiedSoilPermDepth)!'
+    end if 
+
+    if (KsatScalaron) then ! this overwrite occurs in modelStateDrivers:read_initialstate
+      print*,'Note: KsatScalaron is true so the code will OVERWRITE the DRN value in'
+      print*,'your initial conditions file to be DRN = 1.0!'
+    end if       
+
 
   end subroutine readOptions
   !! @}
@@ -528,7 +546,7 @@ contains
     end do
 
     cval(part) = coordstring(lasti:i - 1)
-
+ 
     read(cval, * )val
 
     if (part < 4) then

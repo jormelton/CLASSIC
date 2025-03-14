@@ -1325,6 +1325,7 @@ contains
     print *, 'snoAlbedoParam ', c_switch%snoAlbedoParam
     print *, 'alb4BandParamsFile ', c_switch%alb4BandParamsFile
     print *, 'KsatScalaron ', c_switch%KsatScalaron
+    print *, 'specifiedSoilPermDepth', c_switch%specifiedSoilPermDepth
     print *, 'EcTResistancePart ', c_switch%EcTResistancePart
 
     print *, 'pftexist ', vrot%pftexist
