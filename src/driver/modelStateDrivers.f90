@@ -890,9 +890,8 @@ contains
     DRNROT = ncGet2DVar(initid, 'DRN', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
 
     ! The Ksat scalar formulation depends on a DRN value of 1.0. If it is turned on, then overwrite the read in
-    ! DRN value.
+    ! DRN value. The user is notified of this when the switch is read in by CLASSIC, i.e this is not a silent overwrite.
     if (KsatScalaron) DRNROT = 1.0 
-
 
     SDEPROT = ncGet2DVar(initid, 'SDEP', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
     SOCIROT = ncGet2DVar(initid, 'SOCI', start = [lonIndex,latIndex,1], count = [1,1,nmos], format = [nlat,nmos])
@@ -1007,81 +1006,6 @@ contains
     ! Set the counter for the number of iterations required to solve surface energy balance for the elements of the four subareas to zero.
     ITCTROT = 0
 
-
-    ! If specifiedSoilPermDepth is positive, we need to overwrite the SDEP value so that it is the 
-    ! minimum of the read in value and the specifiedSoilPermDepth value. We rely upon the check below
-    ! to properly adjust the THIC, THLQ, CLAY, SAND and ORGM for this change.
-    if (specifiedSoilPermDepth > 0.) SDEPROT = min(SDEPROT, specifiedSoilPermDepth)
-    
-    ! Check that the THIC and THLQ values are set to zero for soil layers
-    ! that are non-permeable (bedrock).
-     do i = 1,nlat
-      do j = 1,nmos
-        if (FAREROT(i,j) > zero) then !  only operate on tiles in use.
-          do m = 1,ignd - 1
-            if (zbot(m) < SDEPROT(i,j) .and. zbot(m + 1) >= SDEPROT(i,j)) then ! if soil permeable depth lies in layer m+1
-              if ( (m+2).le.ignd ) then ! and m+2, i.e. the next layer is not past the last layer
-                if (any(SANDROT(i,j,m+2:ignd) > 0.) .or. any(CLAYROT(i,j,m+2:ignd) > 0.) .or. &
-                    any(ORGMROT(i,j,m+2:ignd) > 0.) .or. any(THLQROT(i,j,m+2:ignd) > zero) .or. &
-                    any(THICROT(i,j,m+2:ignd) > zero)) then
-                    if (specifiedSoilPermDepth < 0.) then ! this change is perhaps not intentional so warn!
-                      write(*,*)' '
-                      write(*,*)'For ground layer ',m+2,' in tile ',j,' and onwards ...'
-                      write(*,*)'setting SAND, CLAY, & ORGM to -3, and setting THIC and THLQ to zero,'
-                      write(*,*)'since soil permeable depth SDEP ',SDEPROT(i,j),' lies in layer ',m+1
-                      write(*,*)' '
-                    end if 
-                    SANDROT(i,j,m+2:ignd) = -3.0
-                    CLAYROT(i,j,m+2:ignd) = -3.0
-                    ORGMROT(i,j,m+2:ignd) = -3.0
-                    THLQROT(i,j,m+2:ignd) = 0.
-                    THICROT(i,j,m+2:ignd) = 0.
-                end if 
-              end if 
-              exit
-            end if
-          end do
-        else ! this tile is not in use, set the values to 0 so that the model won't do an NAN operations in soilProperties.
-             ! the model will otherwise ignore this tile in other operations. 
-          SANDROT(i,j,:) = 0.
-          CLAYROT(i,j,:) = 0.
-          ORGMROT(i,j,:) = 0.
-          THLQROT(i,j,:) = 0.
-          THICROT(i,j,:) = 0.
-        end if 
-
-        ! Assign the character mossPresent from the temporary integer read in
-        if (imoss(i,j) == 0) then
-          mossPresentrow(i,j) = 'None'
-        else if (imoss(i,j) == 1) then
-          mossPresentrow(i,j) = 'Sphagnum'
-        else if (imoss(i,j) == 2) then
-          mossPresentrow(i,j) = 'Feather'
-        else 
-          print*,'Unknown moss type: ',imoss(i,j)
-          call errorHandler('read_initialstate', - 2)
-        end if 
-
-        ! Check if there is any issue with moss and tracer options
-        if (mossPresentrow(i,j) /= 'None' .and. useTracer /= 'None') then
-          print*,'Not set up yet for moss and tracer! Aborting'
-          call errorHandler('read_initialstate', - 3)
-        end if 
-
-        ! Assign the character peatlandType from the temporary integer read in
-        if (ipeatland(i,j) == 0) then
-          peatlandTyperow(i,j) = 'None'
-        else if (ipeatland(i,j) == 1) then
-          peatlandTyperow(i,j) = 'Bog'
-        else if (ipeatland(i,j) == 2) then
-          peatlandTyperow(i,j) = 'Fen'
-        else 
-          print*,'Unknown peatland type: ',ipeatland(i,j)
-          call errorHandler('read_initialstate', - 3)
-        end if
-      end do
-     end do
-
     if (ctem_on) then
 
       grclarearow = ncGet1DVar(initid, 'grclarea', start = [lonIndex,latIndex], count = [1,1])
@@ -1147,14 +1071,11 @@ contains
       pandaysrow = ncGet3DVar(initid, 'pandays', start = [lonIndex,latIndex,1,1], count = [1,1,icc,nmos], format = [nlat,nmos,icc])
 
       if (Ncycle_on) then
-          !ngleafmasrow   = ncGet3DVar(initid, 'ngleafmas', start = [lonIndex, latIndex, 1, 1], count = [1, 1, icc, nmos], format = [nlat, nmos,icc])
           ngleafmas_NSrow = ncGet3DVar(initid, 'ngleafmas_ns', start = [lonIndex, latIndex, 1, 1], count = [1, 1, icc, nmos], format = [nlat, nmos,icc])
           ngleafmassrow  = ncGet3DVar(initid, 'ngleafmas_s', start = [lonIndex, latIndex, 1, 1], count = [1, 1, icc, nmos], format = [nlat, nmos,icc])
           nbleafmasrow   = ncGet3DVar(initid, 'nbleafmas', start = [lonIndex, latIndex, 1, 1], count = [1, 1, icc, nmos], format = [nlat, nmos,icc])
-          !nstemmassrow   = ncGet3DVar(initid, 'nstemmass', start = [lonIndex, latIndex, 1, 1], count = [1, 1, icc, nmos], format = [nlat, nmos,icc])
           nstemmass_NSrow = ncGet3DVar(initid, 'nstemmass_ns', start = [lonIndex, latIndex, 1, 1], count = [1, 1, icc, nmos], format = [nlat, nmos,icc])
           nstemmasssrow  = ncGet3DVar(initid, 'nstemmass_s', start = [lonIndex, latIndex, 1, 1], count = [1, 1, icc, nmos], format = [nlat, nmos,icc])
-          !nrootmassrow   = ncGet3DVar(initid, 'nrootmass', start = [lonIndex, latIndex, 1, 1], count = [1, 1, icc, nmos], format = [nlat, nmos,icc])
           nrootmass_NSrow = ncGet3DVar(initid, 'nrootmass_ns', start = [lonIndex, latIndex, 1, 1], count = [1, 1, icc, nmos], format = [nlat, nmos,icc])
           nrootmasssrow  = ncGet3DVar(initid, 'nrootmass_s', start = [lonIndex, latIndex, 1, 1], count = [1, 1, icc, nmos], format = [nlat, nmos,icc])
           bnf_natrow    = ncGet3DVar(initid, 'bnf_nat', start = [lonIndex, latIndex, 1, 1, 1], count = [1, 1, icc, nmos], format = [nlat, nmos,icc])
@@ -1312,6 +1233,90 @@ contains
       end if
 
     end if ! ctem_on
+
+    ! Make some adjustments to the physics if needed.
+
+    ! If specifiedSoilPermDepth is positive, we need to overwrite the SDEP value so that it is the 
+    ! minimum of the read in value and the specifiedSoilPermDepth value. We rely upon the check below
+    ! to properly adjust the THIC, THLQ, CLAY, SAND and ORGM for this change.
+    ! The user is notified of this when the switch is read in by CLASSIC, i.e this is not a silent overwrite.
+    if (specifiedSoilPermDepth > 0.) SDEPROT = min(SDEPROT, specifiedSoilPermDepth)
+    
+    ! Check that the THIC and THLQ values are set to zero for soil layers
+    ! that are non-permeable (bedrock).
+     do i = 1,nlat
+      do j = 1,nmos
+        if (FAREROT(i,j) > zero) then !  only operate on tiles in use.
+          do m = 1,ignd - 1
+            if (zbot(m) < SDEPROT(i,j) .and. zbot(m + 1) >= SDEPROT(i,j)) then ! if soil permeable depth lies in layer m+1
+              if ( (m+2).le.ignd ) then ! and m+2, i.e. the next layer is not past the last layer
+                if (any(SANDROT(i,j,m+2:ignd) > 0.) .or. any(CLAYROT(i,j,m+2:ignd) > 0.) .or. &
+                    any(ORGMROT(i,j,m+2:ignd) > 0.) .or. any(THLQROT(i,j,m+2:ignd) > zero) .or. &
+                    any(THICROT(i,j,m+2:ignd) > zero)) then
+                    if (specifiedSoilPermDepth < 0.) then ! this change is perhaps not intentional so warn!
+                      write(*,*)' '
+                      write(*,*)'For ground layer ',m+2,' in tile ',j,' and onwards ...'
+                      write(*,*)'setting SAND, CLAY, & ORGM to -3, and setting THIC and THLQ to zero,'
+                      write(*,*)'since soil permeable depth SDEP ',SDEPROT(i,j),' lies in layer ',m+1
+                      write(*,*)' '
+                    end if 
+                    SANDROT(i,j,m+2:ignd) = -3.0
+                    CLAYROT(i,j,m+2:ignd) = -3.0
+                    ORGMROT(i,j,m+2:ignd) = -3.0
+                    THLQROT(i,j,m+2:ignd) = 0.
+                    THICROT(i,j,m+2:ignd) = 0.
+                    ! Also zero out the biogeochemical pools that have ground layers
+                    soilcmasrow(i,j,1:iccp2,m+2:ignd) = 0.
+                    litrmassrow(i,j,1:iccp2,m+2:ignd) = 0.
+                    tracerLitrMass(i,j,1:iccp2,m+2:ignd) = 0.
+                    tracerSoilCMass(i,j,1:iccp2,m+2:ignd) = 0.
+                    upMossSoilC(i,j,m+2:ignd) = 0.
+                    litrmsmoss(i,j,m+2:ignd) = 0.
+                end if 
+              end if 
+              exit
+            end if
+          end do
+        else ! this tile is not in use, set the values to 0 so that the model won't do an NAN operations in soilProperties.
+             ! the model will otherwise ignore this tile in other operations. 
+          SANDROT(i,j,:) = 0.
+          CLAYROT(i,j,:) = 0.
+          ORGMROT(i,j,:) = 0.
+          THLQROT(i,j,:) = 0.
+          THICROT(i,j,:) = 0.
+        end if 
+
+        ! Assign the character mossPresent from the temporary integer read in
+        if (imoss(i,j) == 0) then
+          mossPresentrow(i,j) = 'None'
+        else if (imoss(i,j) == 1) then
+          mossPresentrow(i,j) = 'Sphagnum'
+        else if (imoss(i,j) == 2) then
+          mossPresentrow(i,j) = 'Feather'
+        else 
+          print*,'Unknown moss type: ',imoss(i,j)
+          call errorHandler('read_initialstate', - 2)
+        end if 
+
+        ! Check if there is any issue with moss and tracer options
+        if (mossPresentrow(i,j) /= 'None' .and. useTracer /= 'None') then
+          print*,'Not set up yet for moss and tracer! Aborting'
+          call errorHandler('read_initialstate', - 3)
+        end if 
+
+        ! Assign the character peatlandType from the temporary integer read in
+        if (ipeatland(i,j) == 0) then
+          peatlandTyperow(i,j) = 'None'
+        else if (ipeatland(i,j) == 1) then
+          peatlandTyperow(i,j) = 'Bog'
+        else if (ipeatland(i,j) == 2) then
+          peatlandTyperow(i,j) = 'Fen'
+        else 
+          print*,'Unknown peatland type: ',ipeatland(i,j)
+          call errorHandler('read_initialstate', - 3)
+        end if
+      end do
+     end do
 
     end associate
   end subroutine read_initialstate
