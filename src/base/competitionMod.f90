@@ -907,6 +907,11 @@ contains
       ownno3(i,iccp1) = 0.0
     end do ! loop 150
 
+    befrmass = 0.0
+    aftrmass = 0.0
+    nbefrmass = 0.0
+    naftrmass = 0.0
+
     !> initial rank/superiority order for simulating competition. since crops
     !! are not in competition their rank doesn't matter and
     !! therefore we only have icc-2 ranks corresponding to the remaining pfts.
@@ -1868,7 +1873,7 @@ contains
         write(6, * )'barefrac(',i,')=',barefrac(i)
         write(6, * )' '
         write(6, * )'abs(nbefrmass-naftrmass)=',abs(nbefrmass-naftrmass)
-        !call errorHandler('competition', - 11)
+        call errorHandler('competition', - 11)
       end if
  
     end do ! loop 851

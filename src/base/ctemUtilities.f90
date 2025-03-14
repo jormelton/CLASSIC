@@ -361,7 +361,8 @@ contains
 
     associate( &
     peatlandTyperow   => vrot%peatlandType,             & !< character(8), dimension(:,:) :
-    mossPresentrow    => vrot%mossPresent,              & !< character(8), dimension(:,:) : 
+    mossPresentrow    => vrot%mossPresent,              & !< character(8), dimension(:,:) :
+    upMossSoilCrow    => vrot%upMossSoilC,              & !< real, dimension(:,:,:) : Moss soil C mass (non-peat), \f$kg C/m^2\f$ 
     ccrow             => vrot%cc,                       & !< real, dimension(:,:,:) : 
     mmrow             => vrot%mm,                       & !< real, dimension(:,:,:) : 
     slairow           => vrot%slai,                     & !< real, dimension(:,:,:) : 
@@ -496,10 +497,14 @@ contains
               ! Add the moss litter mass.
               do k = 1, ignd
                 gavgltmsrow(i,m) = gavgltmsrow(i,m) + litrmsmossrow(i,m,k)
+
+                ! Add the moss derived upland soil C
+                gavgscmsrow(i,m) = gavgscmsrow(i,m) + upMossSoilCrow(i,m,k)
               end do 
 
               ! Add the moss C mass 
               vgbiomasrow(i,m) = vgbiomasrow(i,m) + Cmossmasrow(i,m)
+
             end if   
 
           end if 

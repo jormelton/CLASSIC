@@ -245,6 +245,7 @@ contains
     ROVGGAT => class_gat%ROVGGAT,                       & !< real, dimension(:) : Diagnosed liquid/frozen water runoff from vegetation to ground surface \f$[kg m^{-2} s^{-1} ]\f$
     SFCQGAT => class_gat%SFCQGAT,                       & !< real, dimension(:) : Diagnosed screen-level specific humidity \f$[kg kg^{-1} ]\f$
     SFCTGAT => class_gat%SFCTGAT,                       & !< real, dimension(:) : Diagnosed screen-level air temperature [K]
+    SFCTDGAT => class_gat%SFCTDGAT,                     & !< real, dimension(:) : Diagnosed screen-level dew point temperature [K]
     SFCUGAT => class_gat%SFCUGAT,                       & !< real, dimension(:) : Diagnosed anemometer-level zonal wind \f$[m s^{-1} ]\f$
     SFCVGAT => class_gat%SFCVGAT,                       & !< real, dimension(:) : Diagnosed anemometer-level meridional wind \f$[m s^{-1} ]\f$
     TFXGAT  => class_gat%TFXGAT,                        & !< real, dimension(:) : Product of surface drag coefficient, wind speed and surface-air temperature difference \f$[K m s^{-1} ]\f$
@@ -596,6 +597,7 @@ contains
     ROVGROT => class_rot%ROVGROT,                       & !< real, dimension(:,:) : 
     SFCQROT => class_rot%SFCQROT,                       & !< real, dimension(:,:) : 
     SFCTROT => class_rot%SFCTROT,                       & !< real, dimension(:,:) : 
+    SFCTDROT => class_rot%SFCTDROT,                     & !< real, dimension(:,:) : Diagnosed screen-level dew point temperature [K]
     SFCUROT => class_rot%SFCUROT,                       & !< real, dimension(:,:) : 
     SFCVROT => class_rot%SFCVROT,                       & !< real, dimension(:,:) : 
     TFXROT  => class_rot%TFXROT,                        & !< real, dimension(:,:) : 
@@ -761,7 +763,7 @@ contains
     fracSnowParam     => c_switch%fracSnowParam,        & !< character: if fracSnowParam = 'Default', the original default snow cover scheme is used. 
                                                           !!            if fracSnowParam= 'SL12', the SL12 snow cover scheme is used.
     snoAlbedoParam    => c_switch%snoAlbedoParam,       & !< character: chooses the snow albedo parameterization: '2-band' = the original CLASS two-band snow albedo algorithms are used.
-                                                          !< '4-band' is the four-band routines from Can-ESM.
+                                                          !< '4-band' uses the four-band routines from CanESM.
     blackCdepon       => c_switch%blackCdepon,          & !< logical: If true, include consideration of black carbon deposition in snow processes (4-band scheme)  
     KsatScalaron      => c_switch%KsatScalaron,         & !< logical: If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT)
     EcTResistancePart => c_switch%EcTResistancePart,    & !< Switch determining whether to use the leaf boundary layer and stomatal resistances to determine the
@@ -887,6 +889,8 @@ contains
     prsfirearearow    => vrot%prsfirearearow,           & !< real(nlat,nmos)
     prsfirerow        => vrot%prsfirerow,               & !< real(nlat,nmos)
     tileAgerow        => vrot%tileAgerow,               & !< real(nlat,nmos)
+    fNleachrow        => vrot%fNleach,                  & !< real, dimension(:,:) :
+    fNVolrow          => vrot%fNVol,                    & !< real, dimension(:,:) :
 
     ! >>>>>>>>>>>>>>>>>>>>>>>>>>
 
@@ -954,6 +958,8 @@ contains
     Nmossmasgat      => vgat%Nmossmas,                  & !< real, dimension(:) : Moss N mass, \f$g N/m^2\f$
     dmossgat         => vgat%dmoss,                     & !< real, dimension(:) : 
     pddgat           => vgat%pdd,                       & !< real, dimension(:) : 
+    fNleachgat       => vgat%fNleach,                   & !< real, dimension(:) :
+    fNVolgat         => vgat%fNVol,                     & !< real, dimension(:) :
     ancsmoss         => vgat%ancsmoss,                  & !< real, dimension(:) : 
     angsmoss         => vgat%angsmoss,                  & !< real, dimension(:) : 
     ancmoss          => vgat%ancmoss,                   & !< real, dimension(:) : 
@@ -1269,7 +1275,7 @@ contains
                             TPNDCS, TPNDGS, TSNOCS, TSNOGS, WSNOCS, WSNOGS, RHOSCS, RHOSGS, &
                             ITCTGAT, CDHGAT, CDMGAT, HFSGAT, TFXGAT, QEVPGAT, QFSGAT, &
                             PETGAT, GAGAT, EFGAT, GTGAT, QGGAT, &
-                            SFCTGAT, SFCUGAT, SFCVGAT, SFCQGAT, SFRHGAT, &
+                            SFCTGAT, SFCTDGAT, SFCUGAT, SFCVGAT, SFCQGAT, SFRHGAT, &
                             GTBS, SFCUBS, SFCVBS, USTARBS, USTARBS_GA, &
                             FSGVGAT, FSGSGAT, FSGGGAT, FLGVGAT, FLGSGAT, FLGGGAT, &
                             HFSCGAT, HFSSGAT, HFSGGAT, HEVCGAT, HEVSGAT, HEVGGAT, HMFCGAT, HMFNGAT, &
@@ -1563,9 +1569,9 @@ contains
       nstemns2svegrow     => vrot%nstemns2sveg,           & !< real, dimension(:,:,:) :
       nrootns2svegrow     => vrot%nrootns2sveg,           & !< real, dimension(:,:,:) :
 
-      nlitrveg_lrow      => vrot%nlitrveg_l,              & !< real, dimension(:,:,:) :
-      nlitrveg_srow      => vrot%nlitrveg_s,              & !< real, dimension(:,:,:) :
-      nlitrveg_rrow      => vrot%nlitrveg_r,              & !< real, dimension(:,:,:) :
+      nlitrveg_lrow       => vrot%nlitrveg_l,             & !< real, dimension(:,:,:) :
+      nlitrveg_srow       => vrot%nlitrveg_s,             & !< real, dimension(:,:,:) :
+      nlitrveg_rrow       => vrot%nlitrveg_r,             & !< real, dimension(:,:,:) :
       nlitrvegrow         => vrot%nlitrveg,               & !< real, dimension(:,:,:) :
       gl2bl_grass_nfluxrow=> vrot%gl2bl_grass_nflux,      & !< real, dimension(:,:,:) :
       c2nveg_lrow         => vrot%c2nveg_l,               & !< real, dimension(:,:,:) :
@@ -1632,7 +1638,6 @@ contains
       humiftrsveggat    => vgat%humiftrsveg,              & !< real, dimension(:,:,:) : 
       nh4_massgat       => vgat%nh4_mass,                 & !< real, dimension(:,:) : 
       no3_massgat       => vgat%no3_mass,                 & !< real, dimension(:,:) : 
-
       ngleafmasgat_ns   => vgat%ngleafmas_ns,             & !< real, dimension(:,:) : 
       ngleafmasgat_s    => vgat%ngleafmas_s,              & !< real, dimension(:,:) : 
       nbleafmasgat      => vgat%nbleafmas,                & !< real, dimension(:,:) : 
@@ -1644,7 +1649,6 @@ contains
       nrootmassgat_s    => vgat%nrootmass_s,              & !< real, dimension(:,:) : 
       nlitrmassgat      => vgat%nlitrmass,                & !< real, dimension(:,:) : 
       soilnmasgat       => vgat%soilnmas,                 & !< real, dimension(:,:) : 
-
       nvgbiomas_veggat  => vgat%nvgbiomas_veg,            & !< real, dimension(:,:) : 
       nfertilgat        => vgat%nfertil,                  & !< real, dimension(:) : 
       ndepositgat       => vgat%ndeposit,                 & !< real, dimension(:) : 
@@ -1684,6 +1688,7 @@ contains
       ntchlveg          => vgat%ntchlveg,                 & !< real, dimension(:,:) : fluxes for each pft: Net change in leaf biomass, u-mol CO2/m2.sec 
       ntchsveg          => vgat%ntchsveg,                 & !< real, dimension(:,:) : fluxes for each pft: Net change in stem biomass, u-mol CO2/m2.sec 
       ntchrveg          => vgat%ntchrveg,                 & !< real, dimension(:,:) : fluxes for each pft: Net change in root biomass,
+                                                            !!                        the net change is the difference between allocation and
                                                             !!                        autotrophic respiratory fluxes, u-mol CO2/m2.sec 
       extnprobgat       => vgat%extnprob,                 & !< real, dimension(:) : 
       prbfrhucgat       => vgat%prbfrhuc,                 & !< real, dimension(:) : 
@@ -1764,7 +1769,6 @@ contains
       re_alloc_s2lgat   => vgat%re_alloc_s2l,             & !< real, dimension(:,:) :
       re_alloc_r2lgat   => vgat%re_alloc_r2l,             & !< real, dimension(:,:) :
       re_alloc_sr2lgat  => vgat%re_alloc_sr2l,            & !< real, dimension(:,:) :
-
       nepveggat         => vgat%nepveg,                   & !< real, dimension(:,:) : 
       nbpveggat         => vgat%nbpveg,                   & !< real, dimension(:,:) : 
       nppveggat         => vgat%nppveg,                   & !< real, dimension(:,:) : 
@@ -1775,10 +1779,8 @@ contains
       rmrveggat         => vgat%rmrveg,                   & !< real, dimension(:,:) : 
       rgveggat          => vgat%rgveg,                    & !< real, dimension(:,:) : 
       litrfallveggat    => vgat%litrfallveg,              & !< real, dimension(:,:) : 
-
       reprocost         => vgat%reprocost,                & !< real, dimension(:,:) : Cost of making reproductive tissues, only non-zero when NPP is positive (\f$\mu mol CO_2 m^{-2} s^{-1}\f$) 
       rothrlosgat       => vgat%rothrlos,                 & !< real, dimension(:,:) : 
-
       pfcancmxgat       => vgat%pfcancmx,                 & !< real, dimension(:,:) : 
       nfcancmxgat       => vgat%nfcancmx,                 & !< real, dimension(:,:) : 
       dstcemls3gat      => vgat%dstcemls3,                & !< real, dimension(:) : 
@@ -1845,11 +1847,9 @@ contains
       nleafns2sveggat     => vgat%nleafns2sveg,           & !< real, dimension(:,:) : 
       nstemns2sveggat     => vgat%nstemns2sveg,           & !< real, dimension(:,:) : 
       nrootns2sveggat     => vgat%nrootns2sveg,           & !< real, dimension(:,:) : 
-
       nlitrveg_lgat       => vgat%nlitrveg_l,             & !< real, dimension(:,:) : 
       nlitrveg_sgat       => vgat%nlitrveg_s,             & !< real, dimension(:,:) : 
       nlitrveg_rgat       => vgat%nlitrveg_r,             & !< real, dimension(:,:) : 
-
       nlitrveggat         => vgat%nlitrveg,               & !< real, dimension(:,:) : 
       gl2bl_grass_nfluxgat=> vgat%gl2bl_grass_nflux,      & !< real, dimension(:,:) : 
       c2nveg_lgat         => vgat%c2nveg_l,               & !< real, dimension(:,:) : 
@@ -1858,7 +1858,6 @@ contains
       c2nveg_wpgat        => vgat%c2nveg_wp,              & !< real, dimension(:,:) : 
       c2nveg_litrgat      => vgat%c2nveg_litr,            & !< real, dimension(:,:) : 
       c2nveg_humusgat     => vgat%c2nveg_humus,           & !< real, dimension(:,:) : 
-
       nhumtrsveggat       => vgat%nhumtrsveg,             & !< real, dimension(:,:) : 
       nmineralveg_litrgat => vgat%nmineralveg_litr,       & !< real, dimension(:,:) : 
       nmineralveg_humusgat=> vgat%nmineralveg_humus,      & !< real, dimension(:,:) : 
@@ -1999,7 +1998,7 @@ contains
                   n2o_nitveggat, n2o_denitveggat, &
                   n2o_nitdenitveggat, &
                   n2_denitveggat, nvolveggat, &
-                  nleachveggat, appl_fertgat, ndep_nh4gat, ndep_no3gat, &
+                  nleachveggat, appl_fertgat, ndep_nh4gat, ndep_no3gat, fNleachgat, fNvolgat, &
                   ngleafmasgat_ns, ngleafmasgat_s, &
                   nbleafmasgat, nstemmassgat, nstemmassgat_ns, &
                   nstemmassgat_s, nrootmassgat, nrootmassgat_ns, &
@@ -2081,7 +2080,7 @@ contains
                   n2o_nitvegrow, n2o_denitvegrow, &
                   n2o_nitdenitvegrow, &
                   n2_denitvegrow, nvolvegrow, &
-                  nleachvegrow, appl_fertrow, ndep_nh4row, ndep_no3row, &
+                  nleachvegrow, appl_fertrow, ndep_nh4row, ndep_no3row, fNleachrow, fNvolrow, &
                   ngleafmas_NSrow, ngleafmassrow, &
                   nbleafmasrow, nstemmassrow, nstemmass_NSrow, nstemmasssrow, &
                   nrootmassrow, nrootmass_NSrow, nrootmasssrow, nlitrmassrow, &
@@ -2211,7 +2210,7 @@ contains
                   nrootmassgat_s, nlitrmassgat, soilnmasgat, &! Out
                   bnffreegat, bnftotgat, &! Out
                   nh4_massgat, no3_massgat, &! Out
-                  nvolveggat, nleachveggat, &! Out
+                  nvolveggat, nleachveggat, fNleachgat, fNvolgat, &! Out
                   nitrifveggat, no_nitveggat, &! Out
                   no_denitveggat, no_nitdenitveggat, &! Out
                   n2o_nitveggat, n2o_denitveggat, &! Out
@@ -2324,7 +2323,7 @@ contains
                 n2o_nitvegrow, &
                 n2o_denitvegrow, n2o_nitdenitvegrow, &
                 n2_denitvegrow, &
-                nvolvegrow, nleachvegrow, &
+                nvolvegrow, nleachvegrow, fNleachrow, fNvolrow, &
                 appl_fertrow, ndep_nh4row, ndep_no3row, &
                 ngleafmasrow, ngleafmas_NSrow, ngleafmassrow, &
                 nbleafmasrow, nstemmassrow, nstemmass_NSrow, &
@@ -2357,7 +2356,6 @@ contains
                 nimmobilveg_no3row, &
                 tileAgerow, timharvarearow, & 
                 fNnetlandvegrow, redcoeff_vcmaxrow, drgtstrsrow, betadrgtrow, &
-                !    ----
                 ilmos, jlmos, &
                 nml, fcancmxgat, rmatcgat, zolncgat, paicgat, &
                 ailcgat, ailcggat, cmasvegcgat, slaicgat, &
@@ -2426,7 +2424,7 @@ contains
                 n2o_denitveggat, n2o_nitdenitveggat, &
                 n2_denitveggat, &
                 nvolveggat, nleachveggat, &
-                appl_fertgat, ndep_nh4gat, ndep_no3gat, &
+                appl_fertgat, ndep_nh4gat, ndep_no3gat, fNleachgat, fNvolgat, &
                 ngleafmasgat, ngleafmasgat_ns, ngleafmasgat_s, &
                 nbleafmasgat, nstemmassgat, nstemmassgat_ns, &
                 nstemmassgat_s, nrootmassgat, nrootmassgat_ns, &
@@ -2509,6 +2507,7 @@ contains
       ALVSROT(ILMOS(K),JLMOS(K)) = ALVSGAT(K)
       ALIRROT(ILMOS(K),JLMOS(K)) = ALIRGAT(K)
       SFCTROT(ILMOS(K),JLMOS(K)) = SFCTGAT(K)
+      SFCTDROT(ILMOS(K),JLMOS(K)) = SFCTDGAT(K)
       SFCUROT(ILMOS(K),JLMOS(K)) = SFCUGAT(K)
       SFCVROT(ILMOS(K),JLMOS(K)) = SFCVGAT(K)
       SFCQROT(ILMOS(K),JLMOS(K)) = SFCQGAT(K)

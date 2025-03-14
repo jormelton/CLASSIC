@@ -200,7 +200,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
 
   ! local variables
 
-  integer :: i, j
+  integer :: i, j, k
   character(8) :: pftkind
   real :: temp, temp1, temp2, temp3
   real :: ldoy  !< Last day of the year
@@ -357,21 +357,24 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
   end if 
 
   ! Convert litrmass and soilcmas from layered to bulk for use in N cycling:
-  soilcmas_bulk(:,:)=0.0
-  soilcmas_bulk=sum(soilcmas,dim=3)  ! add over all ignd soil layers
+  soilcmas_bulk(:,:) = 0.0
+  litrmass_bulk(:,:) = 0.0
+  humtrsvg_bulk(:,:) = 0.0
+  ltresveg_bulk(:,:) = 0.0
+  scresveg_bulk(:,:) = 0.0
 
-  litrmass_bulk(:,:)=0.0 
-  litrmass_bulk=sum(litrmass,dim=3)  ! add over all ignd soil layers
-
-  humtrsvg_bulk(:,:)=0.0 
-  humtrsvg_bulk=sum(humtrsvg,dim=3)  ! sum over all soil layers
-
-  ltresveg_bulk(:,:)=0.0 
-  ltresveg_bulk=sum(ltresveg,dim=3)  ! sum over all soil layers
-
-  scresveg_bulk(:,:)=0.0 
-  scresveg_bulk=sum(scresveg,dim=3)  ! sum over all soil layers
-
+   do k = 1,ignd
+     do j = 1,iccp2
+        do i = il1,il2
+           soilcmas_bulk(i,j) = soilcmas_bulk(i,j) + soilcmas(i,j,k)
+           litrmass_bulk(i,j) = litrmass_bulk(i,j) + litrmass(i,j,k)
+           humtrsvg_bulk(i,j) = humtrsvg_bulk(i,j) + humtrsvg(i,j,k)
+           ltresveg_bulk(i,j) = ltresveg_bulk(i,j) + ltresveg(i,j,k)
+           scresveg_bulk(i,j) = scresveg_bulk(i,j) + scresveg(i,j,k)
+        end do
+     end do
+   end do
+ 
   ! if moss present, do the same for its pools
   litrmsmoss_bulk = 0.0
   upMossSoilC_bulk = 0.0
@@ -379,11 +382,15 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
   ltrestepmoss_bulk = 0.0 
   socres_moss_bulk = 0.0
   if (any(mossPresent /= 'None')) then
-      litrmsmoss_bulk = sum(litrmsmoss, dim=2)
-      upMossSoilC_bulk = sum(upMossSoilC, dim=2)
-      humstepmoss_bulk = sum(humstepmoss, dim=2)
-      ltrestepmoss_bulk = sum(ltrestepmoss, dim=2)
-      socres_moss_bulk = sum(socres_moss, dim=2)
+    do j = 1,ignd
+       do i = il1,il2
+          litrmsmoss_bulk(i) = litrmsmoss_bulk(i) + litrmsmoss(i,j)
+          upMossSoilC_bulk(i) = upMossSoilC_bulk(i) + upMossSoilC(i,j)
+          humstepmoss_bulk(i) = humstepmoss_bulk(i) + humstepmoss(i,j)
+          ltrestepmoss_bulk(i) = ltrestepmoss_bulk(i) + ltrestepmoss(i,j)
+          socres_moss_bulk(i) = socres_moss_bulk(i) + socres_moss(i,j)
+       end do
+    end do
   end if
 
   !> **A.** Initialize all variables 
@@ -1219,7 +1226,7 @@ subroutine n_processes(il1, il2, spinfast, thliq, thice, thpor, zbotw, tbar, isa
   !> **S.** Check if all N pools and fluxes are in balance and we are conserving N to within some specified tolerance
   !> The pools are leaf, stem, root, litter, soil, ammonium, and nitrate (and moss if present)
   if (spinfast == 1) then
-     call balnit(il1, il2, iday, leapnow, radj, appl_fert, appl_fert_g, fcancmx,                         &
+     call balnit(il1, il2, iday, leapnow, radj, appl_fert, appl_fert_g, fcancmx,                          &
          ndeposit, bnf_free, bnf_free_g,                                                                  &
          nh4_mass, pnh4_mass, nh4_mass_g, pnh4_mass_g, no3_mass, pno3_mass, no3_mass_g, pno3_mass_g,      &
          ngleafmas, pngleafmas, ngleafmas_g, pngleafmas_g, ngleafmas_ns, pngleafmas_ns, ngleafmas_ns_g,   &
