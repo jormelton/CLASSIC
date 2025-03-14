@@ -912,22 +912,32 @@ contains
             litrmsmoss(i,k) = litrmsmoss(i,k) - ltrestepmoss(i,k) - humstepmoss(i,k)     ! kg/m2
           end if 
         
-          ! update the upMossSoilC for the C lost to respiration and gained from humification
-          upMossSoilC(i,k) = upMossSoilC(i,k) - socres_moss(i,k) + humstepmoss(i,k)
         end do 
       end if
 
-      ! Update the peatSoilC pool due to humification and respiration. Presently, peatlands
-      ! need to have Sphagnum moss, so specify that and fail is user tries invalid combo.
+      ! Update the pools for soil moss-derived C stocks.
+      ! The peatSoilC pool gains C due to humification and respiration. Presently, peatlands
+      ! need to have Sphagnum moss and uplands (if moss covered) need to have Feather, so
+      ! specify that and fail if user tries invalid combo.
       if (mossPresent(i) == 'Sphagnum' .and. peatlandType(i) /= 'None') then
          
         ! change the units of socres_peat so it is in kgC/m2/timestep.
         peatSoilC(i)  = peatSoilC(i)  + real(spinfast) * (sum(humstepmoss(i,:)) &
                                                        - socres_peat(i) * (1.0 / 963.62) * deltat)
 
+      else if (mossPresent(i) == 'Feather' .and. peatlandType(i) == 'None') then ! feather moss covered uplands
+
+        do k = 1,ignd 
+          ! update the upMossSoilC for the C lost to respiration and gained from humification
+          upMossSoilC(i,k) = upMossSoilC(i,k) + real(spinfast) * (humstepmoss(i,k) - socres_moss(i,k)) 
+        end do 
+
       else if (mossPresent(i) /= 'Sphagnum' .and. peatlandType(i) /= 'None') then
         print*,'Peatland without sphagnum moss is not allowed at present'
         call errorHandler('updatePoolsHetResp',-1)
+      else if (mossPresent(i) == 'Sphagnum' .and. peatlandType(i) == 'None') then
+        print*,'Upland with moss has to be feather at present'
+        call errorHandler('updatePoolsHetResp',-2)        
       end if
        
     end do 
