@@ -370,9 +370,7 @@ contains
     !
     CTVSTP => class_gat%CTVSTP,                         & !< real, dimension(:) : 
     CTSSTP => class_gat%CTSSTP,                         & !< real, dimension(:) : 
-    CT1STP => class_gat%CT1STP,                         & !< real, dimension(:) : 
-    CT2STP => class_gat%CT2STP,                         & !< real, dimension(:) : 
-    CT3STP => class_gat%CT3STP,                         & !< real, dimension(:) : 
+    CTsoilLayersSTP => class_gat%CTsoilLayersSTP,       & !< real, dimension(:) : 
     WTVSTP => class_gat%WTVSTP,                         & !< real, dimension(:) : 
     WTSSTP => class_gat%WTSSTP,                         & !< real, dimension(:) : 
     WTGSTP => class_gat%WTGSTP,                         & !< real, dimension(:) : 
@@ -1195,7 +1193,7 @@ contains
 #if defined without_agcm_
     !> energyWaterBalanceCheck does the initial calculations for the energy and water balance checks
 
-    call energyWaterBalanceCheck(0, CTVSTP, CTSSTP, CT1STP, CT2STP, CT3STP, & ! Formerly CLASSZ
+    call energyWaterBalanceCheck(0, CTVSTP, CTSSTP, CTsoilLayersSTP, & ! Formerly CLASSZ
                                  WTVSTP, WTSSTP, WTGSTP, &
                                  FSGVGAT, FLGVGAT, HFSCGAT, HEVCGAT, HMFCGAT, HTCCGAT, &
                                  FSGSGAT, FLGSGAT, HFSSGAT, HEVSGAT, HMFNGAT, HTCSGAT, &
@@ -1345,7 +1343,7 @@ contains
 #if defined without_agcm_
     !> energyWaterBalanceCheck completes the energy and water balance checks for the current time step
 
-    call energyWaterBalanceCheck(1, CTVSTP, CTSSTP, CT1STP, CT2STP, CT3STP, & ! Formerly CLASSZ
+    call energyWaterBalanceCheck(1, CTVSTP, CTSSTP, CTsoilLayersSTP, & ! Formerly CLASSZ
                                  WTVSTP, WTSSTP, WTGSTP, &
                                  FSGVGAT, FLGVGAT, HFSCGAT, HEVCGAT, HMFCGAT, HTCCGAT, &
                                  FSGSGAT, FLGSGAT, HFSSGAT, HEVSGAT, HMFNGAT, HTCSGAT, &
