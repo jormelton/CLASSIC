@@ -99,7 +99,7 @@ contains
   subroutine readOptions(input_unit)
 
     use classicParams, only : runParamsFile, PFTCompetitionSwitch, &
-                              zbldJobOpt, zrfhJobOpt, zrfmJobOpt, c_switch
+                              zbldJobOpt, zrfhJobOpt, zrfmJobOpt, c_switch, rank
     implicit none
 
     integer :: input_unit 
@@ -504,12 +504,12 @@ contains
     ! Print a warning about possible overwriting of what is in the init file due to 
     ! switches chosen. Putting here so it only prints once per run, rather than where 
     ! the actual changes are invoked 
-    if (specifiedSoilPermDepth > 0.) then ! this overwrite occurs in modelStateDrivers:read_initialstate
+    if (specifiedSoilPermDepth > 0. .and. rank == 0) then ! this overwrite occurs in modelStateDrivers:read_initialstate
       print*,'Note: specifiedSoilPermDepth is > 0 so the code will OVERWRITE the SDEP in'
       print*,'your initial conditions file to be SDEP=min(SDEP,specifiedSoilPermDepth)!'
     end if 
 
-    if (KsatScalaron) then ! this overwrite occurs in modelStateDrivers:read_initialstate
+    if (KsatScalaron .and. rank == 0) then ! this overwrite occurs in modelStateDrivers:read_initialstate
       print*,'Note: KsatScalaron is true so the code will OVERWRITE the DRN value in'
       print*,'your initial conditions file to be DRN = 1.0!'
     end if       

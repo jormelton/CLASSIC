@@ -1221,7 +1221,7 @@ contains
     call calcNBP(il1, il2, ilg, nepveg, fcancmx, & ! In
                  lucemcom, ltresveg, scresveg, nep, & ! In
                  glcaemls, blcaemls, stcaemls, rtcaemls, ltrcemls, & ! In/Out
-                 nbpveg, dstcemls1, dstcemls3, nbp, nepCMIP) ! Out
+                 nbpveg, dstcemls1, dstcemls3, nbp, dstcemls2,  nepCMIP) ! Out
 
     if (turbationON) then
       !> Allow cryoturbation and bioturbation to move the soil C between
@@ -1893,7 +1893,7 @@ contains
   subroutine calcNBP (il1, il2, ilg, nepveg, fcancmx, & ! In
                       lucemcom, ltresveg, scresveg, nep, & ! In
                       glcaemls, blcaemls, stcaemls, rtcaemls, ltrcemls, & ! In/Out
-                      nbpveg, dstcemls1, dstcemls3, nbp, nepCMIP) ! Out
+                      nbpveg, dstcemls1, dstcemls3, nbp, dstcemls2, nepCMIP) ! Out
 
     use classicParams, only : icc, iccp1, iccp2, deltat
 
@@ -1922,13 +1922,13 @@ contains
     real, intent(out) :: dstcemls1(ilg)    !< grid ave. carbon emission losses due to disturbance, vegetation,  \f$\mu mol CO_2 m^{-2} s^{-1}\f$
     real, intent(out) :: dstcemls3(ilg)    !< grid ave. carbon emission losses due to disturbance, litter,  \f$\mu mol CO_2 m^{-2} s^{-1}\f$
     real, intent(out) :: nbp(ilg)          !< Net biome productivity, tile average, \f$\mu mol CO_2 m^{-2} s^{-1}\f$
+    real, intent(out) :: dstcemls2(ilg)     !yy< grid ave. carbon emission losses due to disturbance, total,  \f$\mu mol CO_2 m^{-2} s^{-1}\f$
     real, intent(out) :: nepCMIP(ilg)      !< FLAG rsc please add in description
 
     ! Local vars
     integer :: i, j
     real :: dscemlv1(ilg,icc)  !< Disturbance emission losses from plants, \f$(kg C/m^2)\f$
     real :: dscemlv2(ilg,icc)  !< Disturbance emission losses from plants and litter, \f$(kg C/m^2)\f$
-    real :: dstcemls2(ilg)     !< grid ave. carbon emission losses due to disturbance, total,  \f$\mu mol CO_2 m^{-2} s^{-1}\f$
 
     !--
 

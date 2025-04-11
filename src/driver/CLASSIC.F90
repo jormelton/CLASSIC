@@ -16,12 +16,12 @@ program CLASSIC
   use outputManager,        only : generateOutputFiles, closeNCFiles
   use readJobOpts,          only : readFromJobOptions
   use main,                 only : main_driver
-  use classicParams,        only : prepareGlobalParams
+  use classicParams,        only : prepareGlobalParams, rank
 
   implicit none
 
   double precision  :: time
-  integer           :: ierr, rank, size, i, cell, blocks, remainder
+  integer           :: ierr, size, i, cell, blocks, remainder
 
   ! MAIN PROGRAM
 
