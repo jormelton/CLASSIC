@@ -1063,6 +1063,13 @@ contains
 
     end if ! if (N == 0)
     
+    ! Ensure that all elements of the gat arrays dimensioned ilg are initialized to None or else statements
+    ! like the following could fail even when all elements of the associated rot arrays are set to None: 
+    !   if (any(peatlandTypegat /= 'None')) 
+    ! This is because the gather operates from 1 to nml and ilg can be > nml, which is the case for CanESM.
+    peatlandTypegat = 'None'
+    mossPresentgat = 'None'
+    
     ! ctemg1 converts variables from the 'row' format (nlat, nmos, ...)
     ! to the 'gat' format (ilg, ...) which is what the model calculations
     ! are performed on. The ctemg1 subroutine is used to transform the

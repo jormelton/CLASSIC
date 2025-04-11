@@ -177,6 +177,9 @@ module classicParams
   integer :: nbs       !< Number of modelled shortwave radiation wavelength bands
 #endif
 
+  ! Provides a way to restrict execution of code to a particular MPI rank (e.g. execute write statements only when rank==0).
+  integer :: rank      !< rank (identifier) of MPI process associated with communicator MPI_COMM_WORLD
+
   ! Originally read in from the run parameters file now made static
 #if defined without_agcm_  
   ! Presently the offline benchmarking suite (CBC) is set up with 12 PFTs. If you wish to 
