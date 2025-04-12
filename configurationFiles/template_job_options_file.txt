@@ -246,7 +246,7 @@
                                         ! the specifiedSoilPermDepth value (so specifiedSoilPermDepth becomes the maximum possible). Do not 
                                         ! confuse this with the maximum ground depth (both permeable soil and bedrock) - that is determined by
                                         ! the number and thickness of ground layers the run is set up with! If you wish to use the SDEP value 
-                                        ! in the initial conditions file, set this to -9999. (or any positive real number).
+                                        ! in the initial conditions file, set this to -9999. (or any negative real number).
 
     ! Switch for partitioning into canopy evaporation (Ec) and transpiration (T)
         EcTResistancePart = .true. ,  ! Switch determining whether to use the leaf boundary layer and stomatal resistances to determine the partitioning 
