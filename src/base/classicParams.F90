@@ -1,28 +1,12 @@
 !> \file
 !! Contains CLASSIC globally accessible parameters, and
 !! c_switch (ctem_switches) - Switches for running the model, read from the joboptions file
-!! @author J. Melton
+!! @author J. Melton, E. Chan, G. Meyer
 !!
 module classicParams
 
   !> \ingroup classicparams_main
   !! @{
-
-  ! J. Melton
-  ! Jun 23 2013
-
-  ! Change History:
-
-  ! April 2021 - GM - Add in new parameters for dry surface layer (DSL) parameterization (DSLinit, DELTAZ, PSIAIR)
-  ! Sep 2018 - EC - Relocate variables defined in "readInParams" to the main module and allocate them
-  !                 in "allocateParamsCTEM". Cray compiler doesn't currently support namelists using
-  !                 dynamic arrays dimensioned by a parameter specified in the main module.
-  ! Jun 2017 - JM - Change to using namelist.
-  ! Jun 11 2015 - JM - Add in new disturb params (extnmois_duff and extnmois_veg) replacing duff_dry and extnmois.
-  ! Mar 12 2014 - JM - Allow for two sets of paramters (competition and prescribed PFT fractions).
-  !                    all ctem subroutines except photosynCanopyConduct keep their parameters here.
-  !
-  ! Jan 17 2014 - JM - Add in more parameters from ctem.f, phenology.f, and allocate.f.
 
   implicit none
 
@@ -61,13 +45,6 @@ module classicParams
   real, parameter :: STD_PRESS = 101325.0 !< Standard atmospheric pressure (Pa)
 
   real, parameter :: lambda14C = 8267.  !< radioactive decay rate for 14C, corresponds to a half life of 5730 years. (\f$yr^{-1}\f$)
-
-  ! FLAG below not used anywhere.
-  ! AI=2.88053E+6/1004.5
-  ! BI=0.167E+3/1004.5
-  ! AW=3.15213E+6/1004.5
-  ! BW=2.38E+3/1004.5
-  ! SLP=1.0/(T1S-T2S)
 
   ! These month arrays can be overwritten during leap years.
   integer, dimension(12) :: monthdays !< days in each month
@@ -765,6 +742,7 @@ module classicParams
     !! regions referenced by the indexes, not coordinates, when running a sub-region
     logical :: ctem_on          !< True if this run includes the biogeochemistry parameterizations (CTEM)
     logical :: Ncycle_on        !< True if this run includes Nitrogen Cycle processes
+    logical :: NcycleConnect_on !< When set false and Ncycle_on is true, N limitation will not impact Vcmax
     integer :: metLoop          !< no. of times the meteorological data is to be looped over. this
     !< option is useful to equilibrate CTEM's C pools
     logical :: leap             !< set to true if the meteorological file includes leap years

@@ -45,7 +45,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                                rmlcsmoss, rmlgsmoss, rmlcmoss, rmlgmoss, Cmossmas, dmoss, &
                                iday, pdd, REDCOEFF_VCMAX, &
                                redcoeff_vcmaxMoss, Nmossmas, &
-                               GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_GA, &
+                               GLEAFMAS, NGLEAFMAS, Ncycle_on, NcycleConnect_on, VCMAX0_GA, &
                                PSISAT, BI, DSL, DSLC, RB, AVE_SM_FUNC)  
 
   !
@@ -559,6 +559,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
   real, intent(in) :: REDCOEFF_VCMAX(ILG,ICTEM) !< Reduction coefficient of the VCMAX0
   real, intent(in) :: redcoeff_vcmaxMoss(ILG)   !< Reduction coefficient of the VCMAX0 for moss
   logical, intent(in) :: Ncycle_on              !< True if simulation includes Nitrogen Cycle processes
+  logical, intent(in) :: NcycleConnect_on       !< When set false and Ncycle_on is true, N limitation will not impact Vcmax
   real,intent(in) :: Nmossmas(ilg)              !< moss biomass N pool, \f$g N/m^2\f$
   !
   !     * TEMPORARY VARIABLES.
@@ -999,7 +1000,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                           DAYL, DAYL_MAX, peatlandType, mossPresent, Cmossmas, dmoss, &
                           ancsmoss, rmlcsmoss, iday, pdd, &
                           REDCOEFF_VCMAX, redcoeff_vcmaxMoss, Nmossmas, &
-                          GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_CS, &
+                          GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_CS, NcycleConnect_on, &
                           CEVAPC, RSOILC, AVE_SM_FUNC_CS)	
 
     call snowTempUpdate(GSNOWC, TSNOCS, WSNOCS, RHOSCS, QMELTC, & ! Formerly TSPOST
@@ -1364,7 +1365,7 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
                           DAYL, DAYL_MAX, peatlandType, mossPresent, Cmossmas, dmoss, &
                           ancmoss, rmlcmoss, iday, pdd, &
                           REDCOEFF_VCMAX, redcoeff_vcmaxMoss, Nmossmas, &
-                          GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_CG, &
+                          GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0_CG, NcycleConnect_on, &
                           CEVAPC, RSOILC, AVE_SM_FUNC_CG)
 
     !
