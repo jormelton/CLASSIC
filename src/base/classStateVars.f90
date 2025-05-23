@@ -312,7 +312,7 @@ module classStateVars
     !
     real, dimension(ilg) :: CTVSTP !<
     real, dimension(ilg) :: CTSSTP !<
-    real, dimension(ilg) :: CTsoilLayersSTP !<
+    real, dimension(ilg,ignd) :: CTsoilLayersSTP !<
     real, dimension(ilg) :: WTVSTP !<
     real, dimension(ilg) :: WTSSTP !<
     real, dimension(ilg) :: WTGSTP !<
