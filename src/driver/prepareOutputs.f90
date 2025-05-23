@@ -2565,7 +2565,7 @@ contains
     c2n_wp_g(:) = 0.0 ; c2n_litr_g(:) = 0.0 ; c2n_humus_g(:) = 0.0
     nhumtrs_g(:) = 0.0 ; nmineral_litr_g(:) = 0.0 ; nmineral_humus_g(:) = 0.0
     nimmobil_nh4_g(:) = 0.0 ; nimmobil_no3_g(:) = 0.0 ; nvgbiomas_g(:) = 0.0
-    fNnetland_g(:) = 0.0 ; netnmineral_g(:) = 0.0 
+    nProduct_g(:) = 0.0 ; fNnetland_g(:) = 0.0 ; netnmineral_g(:) = 0.0 
     nh4_mass_t(:,:) = 0.0 ; no3_mass_t(:,:) = 0.0
     ngleafmas_t(:,:) = 0.0 ; ngleafmas_ns_t(:,:) = 0.0 ; ngleafmas_s_t(:,:) = 0.0
     nbleafmas_t(:,:) = 0.0 ; nstemmass_t(:,:) = 0.0 ; nstemmass_ns_t(:,:) = 0.0
