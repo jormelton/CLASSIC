@@ -150,6 +150,12 @@
 
     ! Nitrogen cycle switches:
         Ncycle_on = .false. ,  !< set this to true to run all the subroutines associated with nitrogen cycle.
+
+        NcycleConnect_on = .true.,  !< When set false and Ncycle_on is true, N limitation will not impact Vcmax. This 
+                                    ! switch can be used to ensure the model doesn't get stuck in a low N state during 
+                                    ! spinup. To do that, you can spinup with NcycleConnect_on = false until the C pools are 
+                                    ! equilibrated, then set it to true and continue spinup until both the C and N pools
+                                    ! are equilibrated.
   
        ! Fertilizer:
           fertilizeron = .false. ,
