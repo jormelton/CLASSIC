@@ -39,7 +39,7 @@ subroutine energyWaterBalanceCheck (ISTEP, CTVSTP, CTSSTP, CTsoilLayersSTP, & ! 
   real, intent(inout) :: WTSSTP(ILG)  !< Change in snow mass over current time step \f$[kg m^{-2}]\f$
   real, intent(inout) :: WTGSTP(ILG)  !< Change in soil water storage over current time step \f$[kg m^{-2}]\f$
   !
-  real :: QSUMV, QSUMS, QSUMsoilLayers, WSUMV, WSUMS, WSUMG  ! Temporary variables
+  real :: QSUMV, QSUMS, QSUMsoilLayers(IG), WSUMV, WSUMS, WSUMG  ! Temporary variables
   !
   !     * INPUT ARRAYS.
   !
@@ -185,7 +185,7 @@ subroutine energyWaterBalanceCheck (ISTEP, CTVSTP, CTSSTP, CTsoilLayersSTP, & ! 
                   SCAN(I) * SPHICE) * TCAN(I)
       CTSSTP(I) = - TSNOW(I) * (HCPICE * SNO(I) / RHOICE + &
                   HCPW * WSNOW(I) / RHOW)
-      do j = 1, ig
+      do j = 1,ig 
         CTsoilLayersSTP(i,j) = -((HCPW * THLIQ(I,j) + HCPICE * THICE(I,j) &
                                 + HCPS(I,j) * (1.0 - THPOR(I,j))) * DELZW(I,j) + &
                                 HCPSND * (DELZ(j) - DELZW(I,j))) * TBAR(I,j) 
@@ -211,7 +211,7 @@ subroutine energyWaterBalanceCheck (ISTEP, CTVSTP, CTSSTP, CTsoilLayersSTP, & ! 
                   SCAN(I) * SPHICE) * TCAN(I)
       CTSSTP(I) = CTSSTP(I) + TSNOW(I) * (HCPICE * SNO(I) / RHOICE + &
                   HCPW * WSNOW(I) / RHOW)
-      do j = 1, ig
+      do j = 1,ig
         CTsoilLayersSTP(i,j) = CTsoilLayersSTP(i,j) + ((HCPW * THLIQ(I,j) + HCPICE * THICE(I,j) &
                                 + HCPS(I,j) * (1.0 - THPOR(I,j))) * DELZW(I,j) + &
                                 HCPSND * (DELZ(j) - DELZW(I,j))) * TBAR(I,j) 
@@ -235,6 +235,13 @@ subroutine energyWaterBalanceCheck (ISTEP, CTVSTP, CTSSTP, CTsoilLayersSTP, & ! 
     do I = IL1,IL2
       QSUMV = FSGV(I) + FLGV(I) - HFSC(I) - HEVC(I) - HMFC(I) + HTCC(I)
       QSUMS = FSGS(I) + FLGS(I) - HFSS(I) - HEVS(I) - HMFN(I) + HTCS(I)
+      WSUMV = (PCFC(I) + PCLC(I) - &
+              QFCF(I) - QFCL(I) - ROFC(I) + &
+              WTRC(I)) * DELT
+      WSUMS = (PCPN(I) - QFN(I) - &
+              ROFN(I) + WTRS(I)) * DELT
+      WSUMG = (PCPG(I) - QFG(I) - &
+              ROF(I) + WTRG(I)) * DELT
       do j = 1,ig 
         if (j == 1) then 
           QSUMsoilLayers(j) = FSGG(I) + FLGG(I) - HFSG(I) - HEVG(I) - &
@@ -244,14 +251,6 @@ subroutine energyWaterBalanceCheck (ISTEP, CTVSTP, CTSSTP, CTsoilLayersSTP, & ! 
         end if 
         WSUMG = WSUMG - QFC(I,J) * DELT
       end do 
-
-      WSUMV = (PCFC(I) + PCLC(I) - &
-              QFCF(I) - QFCL(I) - ROFC(I) + &
-              WTRC(I)) * DELT
-      WSUMS = (PCPN(I) - QFN(I) - &
-              ROFN(I) + WTRS(I)) * DELT
-      WSUMG = (PCPG(I) - QFG(I) - &
-              ROF(I) + WTRG(I)) * DELT
 
 6441    format(2X,'CANOPY ENERGY BALANCE  ',I8,2F20.8)
       if (ABS(CTVSTP(I) - QSUMV) > 1.0) then
@@ -275,7 +274,7 @@ subroutine energyWaterBalanceCheck (ISTEP, CTVSTP, CTSSTP, CTsoilLayersSTP, & ! 
       end if
 
 6443    format(2X,'LAYER ENERGY BALANCE  ',2I8,2F20.8)      
-      do j = 1, ig
+      do j = 1,ig 
         if (ABS(CTsoilLayersSTP(i,j) - QSUMsoilLayers(j)) > 5.0) then  !FLAG this is a parameter, should be moved to param file.
           write(6,*) 'Longitude, Latitude, layer:', DLON(i), DLAT(i), j
           write(6,6443) N,I,CTsoilLayersSTP(i,j),QSUMsoilLayers(j)
@@ -339,6 +338,7 @@ subroutine energyWaterBalanceCheck (ISTEP, CTVSTP, CTSSTP, CTsoilLayersSTP, & ! 
 6450    format(2X,7F15.6)
         write(6,6451) FCS(I),FGS(I),FC(I),FG(I)
         call errorHandler('energyWaterBalanceCheck', - 8)
+6451    format(2X,'LAYER ENERGY AND WATER BALANCE  ',2I8,2F20.8)
       end if
     end do ! loop 400
 
