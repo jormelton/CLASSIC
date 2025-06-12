@@ -115,6 +115,7 @@ contains
     integer, pointer :: metLoop
     logical, pointer :: ctem_on
     logical, pointer :: Ncycle_on
+    logical, pointer :: NcycleConnect_on
     integer, pointer :: readMetStartYear
     integer, pointer :: readMetEndYear
     logical, pointer :: lnduseon
@@ -246,6 +247,7 @@ contains
         leap, &
         ctem_on, &
         Ncycle_on, &
+        NcycleConnect_on, &
         dynamicTilingOn, &
         tileAgeReset, &
         trackTileAge, &
@@ -363,6 +365,7 @@ contains
     readMetEndYear  => c_switch%readMetEndYear
     ctem_on         => c_switch%ctem_on
     Ncycle_on       => c_switch%Ncycle_on
+    NcycleConnect_on=> c_switch%NcycleConnect_on
     dynamicTilingOn   => c_switch%dynamicTilingOn
     tileAgeReset    => c_switch%tileAgeReset
     trackTileAge    => c_switch%trackTileAge

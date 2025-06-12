@@ -775,6 +775,7 @@ contains
     ! Model switches:
     ctem_on           => c_switch%ctem_on,              & !< logical: 
     Ncycle_on         => c_switch%Ncycle_on,            & !< logical:
+    NcycleConnect_on  => c_switch%NcycleConnect_on,     & !< logical:
     dofire            => c_switch%dofire,               & !< logical: 
     fireSubmodule     => c_switch%fireSubmodule,        & !< character(10):
     PFTCompetition    => c_switch%PFTCompetition,       & !< logical: 
@@ -1312,8 +1313,8 @@ contains
                             rmlcsmoss, rmlgsmoss, rmlcmoss, rmlgmoss, &
                             Cmossmasgat, dmossgat, iday, pddgat, redcoeff_vcmaxgat, &
                             redcoeff_vcmaxMossgat, Nmossmasgat, &
-                            GLEAFMASGAT, NGLEAFMASGAT, Ncycle_on, vcmax0gat, PSISGAT, BIGAT, &
-                            DSL, DSLC, RB, avesmfuncgat)
+                            GLEAFMASGAT, NGLEAFMASGAT, Ncycle_on, NcycleConnect_on, vcmax0gat, &
+                            PSISGAT, BIGAT, DSL, DSLC, RB, avesmfuncgat)
 
     !-----------------------------------------------------------------------
     !          * WATER BUDGET CALCULATIONS.

@@ -807,7 +807,7 @@ contains
 
       end if ! inibioclim
     end if  ! if (PFTCompetition)
-
+   
     do i = il1,il2
        pcproduct_before_luc(i) = litrmass(i,iccp2,1) + soilcmas(i,iccp2,1) !< previous cProduct pool, litrmass(i,iccp2,1) + soilcmas(i,iccp2,1)
                                                                 ! have not been updated by LUC yet 
