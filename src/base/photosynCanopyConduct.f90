@@ -8,7 +8,7 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
                                   IL1, IL2, IG, ICC, ISNOW, SLAI, & !In
                                   THFC, THLW, FCANCMX, L2MAX, NOL2PFTS, & !In
                                   REDCOEFF_VCMAX, GLEAFMAS, NGLEAFMAS, Ncycle_on, & !In
-                                  DAYL, DAYL_MAX, peatlandType, & ! In 
+                                  DAYL, DAYL_MAX, peatlandType, NcycleConnect_on, & ! In 
                                   VCMAX0_OUT, CO2I1, CO2I2, & ! In/Out
                                   RC, AN_VEG, RML_VEG, AVE_SM_FUNC) ! Out
 
@@ -22,6 +22,8 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
   implicit none
   
   logical, intent(in) :: Ncycle_on  !< True if simulation includes Nitrogen Cycle processes
+  logical, intent(in) :: NcycleConnect_on  !< When set false and Ncycle_on is true, N limitation will not impact Vcmax
+
   integer, intent(in) :: ILG      !< NO. OF GRID CELLS IN LATITUDE CIRCLE
   integer, intent(in) :: IC       !< NO. OF CLASS VEGETATION TYPES, 4
   integer, intent(in) :: IL1      !< IL1=1
@@ -116,7 +118,7 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
   !
   real :: DELTA_CO2(ILG)
   real :: N_EFFECT(ILG)
-  logical :: SMOOTH, MIN2, MIN3, NcycleConnect_on
+  logical :: SMOOTH, MIN2, MIN3
   !
   real :: TEMP_PHI1, TEMP_PHI2, EA, EASAT, T_TEMP(ILG)
   !     -----------------------------------------------------------------
@@ -139,16 +141,6 @@ subroutine photosynCanopyConduct (AILCG, FCANC, TCAN, CO2CONC, PRESSG, FC, & !In
   MIN3 = .false.
   !
   !     --------------------------------------------------------------
-  !
-  !     DECIDE IF WE WANT THE NITROGEN CYCLE AND PHOTOYSTHESIS CONNECTED
-  !     FOR DIAGNOSTIC PURPOSES. WHEN SET TO FALSE THE MODEL WILL RUN WITH
-  !     N CYCLING ON BUT NITROGEN LIMITATION WILL NOT IMPACT VCMAX
-  !
-  NcycleConnect_on = .true.
-  !
-  !
-  !     --------------------------------------------------------------
-  !
   !     INITIALIZATION
   !
   if (LEAFOPT == 1) then

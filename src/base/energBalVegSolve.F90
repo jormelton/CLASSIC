@@ -29,7 +29,7 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
                              DAYL, DAYL_MAX, peatlandType, mossPresent, Cmossmas, dmoss, &
                              anmoss, rmlmoss, iday, pdd, &
                              REDCOEFF_VCMAX, redcoeff_vcmaxMoss, Nmossmas, &
-                             GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0, &
+                             GLEAFMAS, NGLEAFMAS, Ncycle_on, VCMAX0, NcycleConnect_on, &
                              CEVAPC, RSOILC, AVE_SM_FUNC)
 
   !     * APR  1/22 - G.Meyer     Include effects of dry surface layer (DSL) parameterization
@@ -368,6 +368,7 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
   real, intent(in) :: redcoeff_vcmaxMoss(ILG)   !< Reduction coefficient of the VCMAX0 for moss
   real,intent(in)  :: Nmossmas(ilg)             !< moss biomass N pool, \f$g N/m^2\f$
   logical, intent(in) :: Ncycle_on              !< True if simulation includes Nitrogen Cycle processes
+  logical, intent(in) :: NcycleConnect_on       !< When set false and Ncycle_on is true, N limitation will not impact Vcmax
   real, intent(out) :: AVE_SM_FUNC(ILG,ICTEM)  !< Soil mositure stress function, (unitless) FOR EACH PFT
 
 
@@ -554,7 +555,7 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
                                IL1, IL2, IG, ICTEM, ISNOW, SLAI, & ! In
                                THFC, THLW, FCANCMX, L2MAX, NOL2PFTS, & ! In
                                REDCOEFF_VCMAX, GLEAFMAS, NGLEAFMAS, Ncycle_on, & ! In
-                               DAYL, DAYL_MAX, peatlandType, & ! In 
+                               DAYL, DAYL_MAX, peatlandType, NcycleConnect_on, & ! In 
                                VCMAX0, CO2I1, CO2I2, & ! In/Out
                                RCPHTSYN, ANVEG, RMLVEG, AVE_SM_FUNC) ! Out
     !
