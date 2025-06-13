@@ -901,10 +901,10 @@ contains
       ! Check if we need to rewind and go from the first year again:
       if ((IDAY == lastDOY) .and. (NCOUNT == NDAY) .and. (iyear == actualMetEndYear)) then
         metTimeIndex = 1
-        iyear = 0
+        iyear = 0  !set iyear back to 0 so updateMet knows it was rewound
       else 
         metTimeIndex = metTimeIndex + 1    !< increment counter used to move through the meteorological input arrays
-                                         !! iyear is updated in updateMet so don't do that here.        
+                                           !! iyear is updated in updateMet so don't do that here.        
       end if 
 
     else if (metOrder == 'random') then
@@ -923,7 +923,6 @@ contains
 
           else ! not the last year so move on to the next one
             nyears = size(metYearOrder)
-            !iyear = metYearOrder(idx+1)
             timestepsPerYear = size(metFss) / nyears
             metTimeIndex = (metYearOrder(idx+1) - actualMetStartYear) * timestepsPerYear + 1
           end if 
@@ -932,7 +931,7 @@ contains
             stop  ! flag -perhaps use another mechanism to fail?
         end if
 
-      else !! not the last day and timestep of a year so just increment
+      else !! not the last day and timestep of a year so just increment metTimeIndex
            !! iyear is updated in updateMet so don't do that here.
         metTimeIndex = metTimeIndex + 1
       end if 

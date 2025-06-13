@@ -344,7 +344,9 @@ contains
 
     mainModelLoop: do while (run_model)
 
-      !> Update the meteorological forcing data for current time step
+      !> Update the meteorological forcing data for current time step. iyear can enter with a value of 0,
+      !! it is used to help distinguish when the meteorology has been looped so that error checking of the 
+      !! met file can be done. The iyear that comes out corresponds to the metYear for this loop.
       !
       call updateMet(metTimeIndex, lastDOY, iyear, iday, ihour, imin, class_rot)
       if (.not. run_model) exit mainModelLoop ! Abandon the grid cell if there was a problem in updateMet. abandonCell can change it so this bails out sooner.
