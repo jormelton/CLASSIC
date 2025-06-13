@@ -234,12 +234,12 @@ contains
   !> Create an array of the number of days in each year for the model run.
   !! @author Joe Melton
   !!
-  subroutine makeDOYArray(readMetStartYear, readMetEndYear, arrayDOYs)
+  subroutine makeDOYArray(actualMetStartYear, actualMetEndYear, arrayDOYs)
 
     implicit none
 
-    integer, intent(in)    :: readMetStartYear  !< First year of met read in
-    integer, intent(in)    :: readMetEndYear    !< Last year of met read in
+    integer, intent(in)    :: actualMetStartYear  !< First year of met read in
+    integer, intent(in)    :: actualMetEndYear    !< Last year of met read in
     integer, intent(inout) :: arrayDOYs(:)      !< Array to fill with last days of year
 
     integer :: i, k
@@ -247,7 +247,7 @@ contains
     integer :: lastDOY
 
     k = 1
-    do i = readMetStartYear,readMetEndYear
+    do i = actualMetStartYear,actualMetEndYear
       call findLeapYears(i,leapnow,lastDOY)
       arrayDOYs(k) = lastDOY
       k = k + 1

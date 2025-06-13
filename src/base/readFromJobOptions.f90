@@ -104,6 +104,7 @@ contains
 
     integer :: input_unit 
     integer :: ioerr = 0
+    integer :: metyrs, runyrs
     real :: ZBLD, ZRFH, ZRFM
 
     ! -------------
@@ -115,12 +116,15 @@ contains
     integer, pointer :: metLoop
     logical, pointer :: ctem_on
     logical, pointer :: Ncycle_on
-    integer, pointer :: readMetStartYear
-    integer, pointer :: readMetEndYear
+    integer, pointer :: runStartYear
+    integer, pointer :: runEndYear
+    integer, pointer :: actualMetStartYear
+    integer, pointer :: actualMetEndYear
     logical, pointer :: lnduseon
     logical, pointer :: fertilizeron
     logical, pointer :: depositionon
     integer, pointer :: spinfast
+    character(:), pointer :: metOrder
     character(:), pointer :: useTracer
     character(:), pointer :: tracerCO2file
     integer, pointer :: tracertimeAdjust
@@ -240,10 +244,12 @@ contains
 
     namelist /joboptions/ &
         projectedGrid, &
-        metLoop, &
-        readMetStartYear, &
-        readMetEndYear, &
+        runStartYear, &
+        runEndYear, &
+        actualMetStartYear, &
+        actualMetEndYear, &
         leap, &
+        metOrder, &
         ctem_on, &
         Ncycle_on, &
         dynamicTilingOn, &
@@ -359,8 +365,11 @@ contains
     projectedGrid   => c_switch%projectedGrid
     metLoop         => c_switch%metLoop
     EcTResistancePart => c_switch%EcTResistancePart
-    readMetStartYear=> c_switch%readMetStartYear
-    readMetEndYear  => c_switch%readMetEndYear
+    actualMetStartYear=> c_switch%actualMetStartYear
+    actualMetEndYear  => c_switch%actualMetEndYear
+    runStartYear    => c_switch%runStartYear
+    runEndYear      => c_switch%runEndYear
+    metOrder        => c_switch%metOrder
     ctem_on         => c_switch%ctem_on
     Ncycle_on       => c_switch%Ncycle_on
     dynamicTilingOn   => c_switch%dynamicTilingOn
@@ -484,14 +493,14 @@ contains
     ! Apply a quick sanity check to the snow albedo options.
     if (snoAlbedoParam == '4-band') then
       if (metFilefracFsf == '') then
-        print*,'4-band albedo cannot be run without a metFilefracFsf file. Run aborting.'
+        print*,'ERROR: 4-band albedo cannot be run without a metFilefracFsf file. Run aborting.'
         stop
       end if
     end if
       
     if(fracSnowParam /= 'SL12' .and. fracSnowParam /= 'Default') then
-      write(6,*)'Unknown fracSnowParam: ',fracSnowParam
-      call errorHandler('readFromJobOptions',-1)
+      write(6,*)'ERROR: Unknown fracSnowParam: ',fracSnowParam
+      stop
     end if
 
     ! Assign some vars that are passed out
@@ -512,8 +521,30 @@ contains
     if (KsatScalaron .and. rank == 0) then ! this overwrite occurs in modelStateDrivers:read_initialstate
       print*,'Note: KsatScalaron is true so the code will OVERWRITE the DRN value in'
       print*,'your initial conditions file to be DRN = 1.0!'
-    end if       
+    end if     
+    
+    ! Metloop is determined by comparing the total run years versus the number of years of met to use.
+    ! the constraint is that this must be an integer
+    metyrs = actualMetEndYear - actualMetStartYear + 1
+    runyrs = runEndYear - runStartYear + 1
+    if (metyrs /= 0) then
+      ! Find metLoop. Round up in case the runyrs is not an integer multiple of metyrs
+      metLoop = ceiling(real(runyrs)/real(metyrs))
+    else
+      print*,'ERROR: Check your actualMetStartYear and actualMetEndYear!'
+      stop
+    end if 
 
+    ! metOrder must be sequential with leap years. This is due to the output files as they 
+    ! are created at run start and thereby won't (at least as coded now) know the placement of 
+    ! the leap days. Also random leap days is likely to cause other plotting problems later. 
+    if (metOrder /= 'sequential' .and. leap) then
+      print*,'ERROR: Leap is true but metOrder is not sequential!'
+      stop
+    else if (metOrder /= 'sequential' .and. metOrder /= 'random') then
+      print*,'ERROR: metOrder is not sequential or random!'
+      stop    
+    end if 
 
   end subroutine readOptions
   !! @}

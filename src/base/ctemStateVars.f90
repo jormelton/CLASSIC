@@ -1242,8 +1242,11 @@ contains
     print *, 'useTracer ', c_switch%useTracer
     print *, 'tracerCO2file ', c_switch%tracerCO2file
     print *, 'tracertimeAdjust', c_switch%tracertimeAdjust
-    print *, 'readMetStartYear ', c_switch%readMetStartYear
-    print *, 'readMetEndYear ', c_switch%readMetEndYear
+    print *, 'actualMetStartYear ', c_switch%actualMetStartYear
+    print *, 'actualMetEndYear ', c_switch%actualMetEndYear
+    print *, 'runStartYear ', c_switch%runStartYear
+    print *, 'runEndYear ', c_switch%runEndYear
+    print *, 'metOrder ', c_switch%metOrder
     print *, 'transientCO2 ', c_switch%transientCO2
     print *, 'CO2File ', c_switch%CO2File
     print *, 'co2timeAdjust', c_switch%co2timeAdjust

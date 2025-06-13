@@ -24,6 +24,8 @@ module metDisaggModule
   public :: distributeDiurnally
   public :: timeZone
   public :: timeShift
+  public :: setMetIndex
+  public :: updateMetIndex
 
   integer :: numberPhysInMet      !< Number of physics timesteps that fit into one MET input file timestep
   integer :: numberMetInputinDay  !< Number of MET input file timesteps that fit into one day
@@ -489,7 +491,7 @@ contains
     logical                                     :: leapnow 
     integer, allocatable                        :: arrayDOYsplustwo(:)
 
-    associate(readMetStartYear  => c_switch%readMetStartYear, &
+    associate(actualMetStartYear  => c_switch%actualMetStartYear, &
               leap              => c_switch%leap)
       
     midday = shortSteps / 2 + 1
@@ -525,7 +527,7 @@ contains
     end do
 
     if (leap) then
-      call findLeapYears(readMetStartYear-1,leapnow,arrayDOYsplustwo(1))  ! We start on the last day of the year before since we have the extra day added on the start
+      call findLeapYears(actualMetStartYear-1,leapnow,arrayDOYsplustwo(1))  ! We start on the last day of the year before since we have the extra day added on the start
     else
       arrayDOYsplustwo(1) = 365
     end if 
@@ -777,6 +779,169 @@ contains
 
     end associate
   end subroutine timeShift
+  !! @}
+  !-----------------------------------------------------------------------------------------------------------------------------------------------------
+  !> \ingroup metdisaggmodule_setMetIndex
+  !! @{
+  !> Sets the metIndex, which is the position in the met files that is read in for each timestep.
+  !! This is determined by the c_switch%metOrder being set to random. If so, a Fisher-Yates shuffle
+  !! of the met years that are going to be run through is performed.
+  !! @author Joe Melton
+  !!
+  subroutine setMetIndex(c_switch,iyear, metTimeIndex)
+
+    use classicParams,  only : ctem_switches
+    use modelStateDrivers, only : metYearOrder, metFss
+
+    implicit none
+
+
+    type(ctem_switches), intent(in) :: c_switch
+    integer, intent(out) :: iyear
+    integer, intent(out) :: metTimeIndex
+
+    integer :: nyears
+    integer :: timestepsPerYear
+    integer, allocatable :: year_order(:)
+    integer :: i, j, tmp, k
+    real :: r
+
+    associate( &
+    metOrder              => c_switch%metOrder,           & !< character 
+    actualMetStartYear    => c_switch%actualMetStartYear, & !< integer 
+    actualMetEndYear      => c_switch%actualMetEndYear    & !< integer 
+    )
+
+    ! metOrder can only be sequential or random (checked for in readOptions)
+
+    if (metOrder == 'sequential') then
+      metTimeIndex = 1    !< Counter used to move through the meteorological input arrays
+      iyear = 0
+    else if (metOrder == 'random') then
+
+      ! Find the number of years
+      nyears = size(metYearOrder)
+
+      allocate(year_order(nyears))
+
+      ! Initialize year_orders
+      k = 1
+      do i = actualMetStartYear, actualMetEndYear
+          year_order(k) = i
+          k = k + 1
+      end do
+
+      ! Perform Fisher-Yates shuffle
+      do i = nyears, 2, -1
+        call random_number(r)       ! r in [0,1]
+        j = int(r * i) + 1          ! j in [1,i]
+        ! Swap year_order(i) and year_order(j)
+        tmp = year_order(i)
+        year_order(i) = year_order(j)
+        year_order(j) = tmp
+      end do
+      
+      ! Now that we have the order of the years for this metloop, we can save the year order so
+      ! this shuffle is only needed once per met loop.
+      metYearOrder = year_order
+
+      ! Also setMetIndex, which is determined by the year in the year order.
+      ! First figure out how many timesteps are in the metFiles now
+      timestepsPerYear = size(metFss) / nyears
+      metTimeIndex = (metYearOrder(lbound(metYearOrder,dim=1)) - actualMetStartYear) * timestepsPerYear + 1
+      iyear = 0
+
+      deallocate(year_order)
+
+    end if 
+  
+    end associate
+
+  end subroutine setMetIndex
+  !! @}
+
+  !> \ingroup metdisaggmodule_updateMetIndex
+  !! @{
+  !> Updates the metIndex, which is the position in the met files that is read in for each timestep.
+  !! This is determined by the c_switch%metOrder being set to random. If so, a Fisher-Yates shuffle
+  !! of the met years that are going to be run through is performed.
+  !! @author Joe Melton
+  !!
+  subroutine updateMetIndex(c_switch, IDAY, lastDOY, NCOUNT, NDAY, iyear, metTimeIndex)
+
+    use classicParams,  only : ctem_switches
+    use modelStateDrivers, only : metYearOrder, metFss
+
+    implicit none
+
+    type(ctem_switches), intent(in) :: c_switch
+    integer, intent(in) :: iday
+    integer, intent(in) :: lastDOY
+    integer, intent(in) :: NCOUNT
+    integer, intent(in) :: NDAY
+    integer, intent(inout) :: iyear
+    integer, intent(inout) :: metTimeIndex
+    !logical, intent(out) :: metDone             !< Switch signalling end of met data
+
+    integer:: nyears
+    integer :: timestepsPerYear
+    integer, allocatable :: year_order(:)
+    integer :: i, j, tmp, idx
+    real :: r
+
+    associate( &
+    metOrder              => c_switch%metOrder,           & !< character 
+    actualMetStartYear    => c_switch%actualMetStartYear, & !< integer 
+    actualMetEndYear      => c_switch%actualMetEndYear    & !< integer 
+    )
+  
+    ! metOrder can only be sequential or random (checked for in readOptions)
+
+    if (metOrder == 'sequential') then
+      ! Check if we need to rewind and go from the first year again:
+      if ((IDAY == lastDOY) .and. (NCOUNT == NDAY) .and. (iyear == actualMetEndYear)) then
+        metTimeIndex = 1
+        iyear = 0
+      else 
+        metTimeIndex = metTimeIndex + 1    !< increment counter used to move through the meteorological input arrays
+                                         !! iyear is updated in updateMet so don't do that here.        
+      end if 
+
+    else if (metOrder == 'random') then
+
+      ! Determine if it should be simply incremented or do we need to switch to a different year
+      if ((IDAY == lastDOY) .and. (NCOUNT == NDAY)) then
+        ! Last day and timestep of the year, so figure out which year to move to.
+        ! check which year you are presently at in the metYearOrder array and choose the next one
+        idx = MAXLOC(metYearOrder, MASK=metYearOrder == iyear, dim=1)
+
+        if (any(metYearOrder == iyear)) then
+          ! Found the iyear in the metYearOrder, now need to ensure it isn't the last value:
+          if (idx == ubound(metYearOrder, dim=1)) then 
+            ! It was already at the last year in the metYearOrder so reshuffle.
+            call setMetIndex(c_switch, iyear, metTimeIndex)  
+
+          else ! not the last year so move on to the next one
+            nyears = size(metYearOrder)
+            !iyear = metYearOrder(idx+1)
+            timestepsPerYear = size(metFss) / nyears
+            metTimeIndex = (metYearOrder(idx+1) - actualMetStartYear) * timestepsPerYear + 1
+          end if 
+        else
+            print *, 'ERROR: iyear is not in metYearOrder!'
+            stop  ! flag -perhaps use another mechanism to fail?
+        end if
+
+      else !! not the last day and timestep of a year so just increment
+           !! iyear is updated in updateMet so don't do that here.
+        metTimeIndex = metTimeIndex + 1
+      end if 
+
+    end if 
+  
+    end associate
+
+  end subroutine updateMetIndex
   !! @}
   !> \namespace metdisaggmodule
   !> Performs disaggregation of input meteorological forcing arrays to the model

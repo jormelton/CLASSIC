@@ -779,9 +779,16 @@ module classicParams
     character(350) :: tracerCO2file !< Tracer CO2 file, this file needs to be correctly chosen for the useTracer option. It uses the transientCO2
     !! and fixedYearCO2 switches to determine how it is read in.
     integer :: tracertimeAdjust !< Number of years to adjust the time sought in the tracerCO2file
-    integer :: readMetStartYear !< First year of meteorological forcing to read in from the met file
-    integer :: readMetEndYear   !< Last year of meteorological forcing to read in from the met file
 
+    integer :: actualMetStartYear!< First year read in from the met files
+    integer :: actualMetEndYear  !< Last year read in from the met files
+    integer :: runStartYear      !< First year of the run, does not need to correspond to the actualMetStartYear
+    integer :: runEndYear        !< Last year of the run, does not need to correspond to the actualMetEndYear
+    character(10) :: metOrder   !< Options are 'sequential' - this runs through the meteorology in year-order, or 'random' - this 
+                                !! takes the years between actualMetStartYear and actualMetEndYear and puts them in random order
+                                !! that will change between loops of the meteorology (intended for spinups). It 
+                                !! does use a set random_seed, so it will reproduce the same year order each run given the same starting conditions.
+    
     logical :: transientCO2     !< use \f$CO_2\f$ time series, if false, fixedYearCO2 is used
     character(350) :: CO2File   !< Location of the netcdf file containing atmospheric \f$CO_2\f$ values
     integer :: fixedYearCO2     !< set the year to use for atmospheric \f$CO_2\f$ if transientCO2 is false. (ppmv)
