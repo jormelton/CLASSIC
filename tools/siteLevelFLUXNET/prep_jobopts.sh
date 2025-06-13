@@ -222,7 +222,7 @@ for f in $inputs/*; do
     sed -i "/IDISP/s|= [0-9\.]*\s*,|= 1 ,| ; /IZREF/s|= [0-9\.]*\s*,|= 1 ,| ; /ZRFH/s|= [0-9\.]*,|= $ZRFH ,| ; /ZRFM/s|= [0-9\.]*,|= $ZRFM ,|" $jof
     
     # Replace Ncycle_on, fertilizeron, and depositionon in accordance with user's Ncycle setting
-    sed -i "/Ncycle_on/s| = \..*\. | = $Ncycle | ; /fertilizeron/s| = \..*\. | = $fertilizer | ; /depositionon/s| = \..*\. | = $deposition |" $jof
+    sed -i "/^[^#]*Ncycle_on[^=]*=/s|=\s*\..*\.\s*,|= $Ncycle ,| ; /fertilizeron/s| = \..*\. | = $fertilizer | ; /depositionon/s| = \..*\. | = $deposition |" $jof
 
     # Set other Ncycle variables as well just in case
     sed -i "/transientDEP/s|=\s*\..*\.\s*,|= \.false\. ,| ; /fixedYearDEP/s|=\s*[0-9]*\s*,|= $start_year ,|" $jof
