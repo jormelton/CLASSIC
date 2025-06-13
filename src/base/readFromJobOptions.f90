@@ -493,13 +493,12 @@ contains
     ! Apply a quick sanity check to the snow albedo options.
     if (snoAlbedoParam == '4-band') then
       if (metFilefracFsf == '') then
-        print*,'ERROR: 4-band albedo cannot be run without a metFilefracFsf file. Run aborting.'
-        stop
+        stop ('ERROR: 4-band albedo cannot be run without a metFilefracFsf file. Run aborting.')
       end if
     end if
       
     if(fracSnowParam /= 'SL12' .and. fracSnowParam /= 'Default') then
-      write(6,*)'ERROR: Unknown fracSnowParam: ',fracSnowParam
+      write(6,*)('ERROR: Unknown fracSnowParam: ',fracSnowParam)
       stop
     end if
 
@@ -531,19 +530,16 @@ contains
       ! Find metLoop. Round up in case the runyrs is not an integer multiple of metyrs
       metLoop = ceiling(real(runyrs)/real(metyrs))
     else
-      print*,'ERROR: Check your actualMetStartYear and actualMetEndYear!'
-      stop
+      stop ('ERROR: Check your actualMetStartYear and actualMetEndYear!')
     end if 
 
     ! metOrder must be sequential with leap years. This is due to the output files as they 
     ! are created at run start and thereby won't (at least as coded now) know the placement of 
     ! the leap days. Also random leap days is likely to cause other plotting problems later. 
     if (metOrder /= 'sequential' .and. leap) then
-      print*,'ERROR: Leap is true but metOrder is not sequential!'
-      stop
+      stop ('ERROR: Leap is true but metOrder is not sequential!')
     else if (metOrder /= 'sequential' .and. metOrder /= 'random') then
-      print*,'ERROR: metOrder is not sequential or random!'
-      stop    
+      stop ('ERROR: metOrder is not sequential or random!')
     end if 
 
   end subroutine readOptions

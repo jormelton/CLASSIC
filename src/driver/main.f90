@@ -57,6 +57,7 @@ contains
     integer :: NCOUNT  !< Counter for daily averaging
     integer :: NDAY    !< Number of short (physics) timesteps in one day. e.g., if physics timestep is 15 min this is 48.
     integer :: IYEAR   !< Year of run
+    integer :: metYear !< Year of the met forcing
     integer :: IMONTH  !< Month of the year simulation is in.
     integer :: IDAY    !< Julian day of the year
     integer :: IHOUR   !< Hour of day
@@ -225,6 +226,7 @@ contains
     DOM = 1             !< Day of month counter
     iyear = 0           !< Year of simulation (based upon incoming meteorology), set to 0 to start.
     lastDOY = 365
+    leapnow = .false.
     wetfrac_presgat = -9999. !< If transientOBSWETF or fixedYearOBSWETF != -9999 this variable will be overwritten with
                               !! real wetland fractions. Otherwise the negative is used as a switch so the dynamic
                               !! wetland extent is used instead of the prescribed.
@@ -333,23 +335,25 @@ contains
     runyr = runStartYear  ! Initialize the runyr as the first year of the run.
     fireYr = runStartYear ! Initialize the fireYr as the first year of the run.
 
-    call setMetIndex(c_switch, iyear, metTimeIndex)  ! Set the metTimeIndex, which is the index of the metfiles to access
-     
+    call setMetIndex(c_switch, metYear, metTimeIndex)  ! Set the metTimeIndex, which is the index of the metfiles to access
+    
+    ! Check if this met year is a leap year, and if so adjust the monthdays, monthend and mmday values.
+    if (leap) call findLeapYears(metYear,leapnow,lastDOY)  
+
     ! start up the main model loop
 
     mainModelLoop: do while (run_model)
-      
-      leapnow = .false.
-      ! Check if this year is a leap year, and if so adjust the monthdays, monthend and mmday values.
-      if (leap) call findLeapYears(iyear,leapnow,lastDOY)  !FLAG this gets a 0 iyear on the first call!
-      !
+
       !> Update the meteorological forcing data for current time step
       !
       call updateMet(metTimeIndex, lastDOY, iyear, iday, ihour, imin, class_rot)
       if (.not. run_model) exit mainModelLoop ! Abandon the grid cell if there was a problem in updateMet. abandonCell can change it so this bails out sooner.
-
-      if ((IDAY == 1) .and. (NCOUNT == 1)) then !update the fireYr
-        fireYr = iyear  ! FLAG check this is OK.
+      
+      if ((IDAY == 1) .and. (NCOUNT == 1)) then !update the fireYr and find the leap years
+        ! Check if this year is a leap year, and if so adjust the monthdays, monthend and mmday values.
+        if (leap) call findLeapYears(iyear,leapnow,lastDOY) 
+ 
+        fireYr = iyear  ! set the fire year to be the same as the year of the met
       end if 
 
       ! Check if we are on the first timestep of the day

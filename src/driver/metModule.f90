@@ -39,7 +39,7 @@ contains
   !! @{
   !> Main subroutine to disaggregate input meteorology to that of the physics timestep
 
-  subroutine disaggMet (longitude, latitude,arrayDOYs) ! longitude, latitude
+  subroutine disaggMet (longitude, latitude, arrayDOYs) ! longitude, latitude
 
     use classicParams, only : delt, c_switch
 
@@ -788,7 +788,7 @@ contains
   !! of the met years that are going to be run through is performed.
   !! @author Joe Melton
   !!
-  subroutine setMetIndex(c_switch,iyear, metTimeIndex)
+  subroutine setMetIndex(c_switch, metYear, metTimeIndex)
 
     use classicParams,  only : ctem_switches
     use modelStateDrivers, only : metYearOrder, metFss
@@ -797,7 +797,7 @@ contains
 
 
     type(ctem_switches), intent(in) :: c_switch
-    integer, intent(out) :: iyear
+    integer, intent(out) :: metYear
     integer, intent(out) :: metTimeIndex
 
     integer :: nyears
@@ -816,7 +816,7 @@ contains
 
     if (metOrder == 'sequential') then
       metTimeIndex = 1    !< Counter used to move through the meteorological input arrays
-      iyear = 0
+      metYear = actualMetStartYear
     else if (metOrder == 'random') then
 
       ! Find the number of years
@@ -848,9 +848,9 @@ contains
       ! Also setMetIndex, which is determined by the year in the year order.
       ! First figure out how many timesteps are in the metFiles now
       timestepsPerYear = size(metFss) / nyears
-      metTimeIndex = (metYearOrder(lbound(metYearOrder,dim=1)) - actualMetStartYear) * timestepsPerYear + 1
-      iyear = 0
-
+      metYear = metYearOrder(lbound(metYearOrder,dim=1))
+      metTimeIndex = (metYear - actualMetStartYear) * timestepsPerYear + 1
+      
       deallocate(year_order)
 
     end if 

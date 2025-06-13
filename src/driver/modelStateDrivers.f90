@@ -2703,8 +2703,8 @@ contains
       ! Find the requested year in the file.
       arrindex = fndloc(LGHTTime,LGHTTimeNow,1)
       if (arrindex == 0) then
-        write (seqstring,'(I0)') LGHTTimeNow
-        call abandonCell(class_rot, 'updateInput says: The LGHT file does not contain requested time: '//seqstring)
+        print*,'requested time (LGHTTimeNow):', LGHTTimeNow
+        call abandonCell(class_rot, 'updateInput says: The LGHT file does not contain requested time')
       else
         lightng(1) = LGHTFromFile(arrindex)
         ! Since lighning is the same for all tiles, and nlat is always 1 offline, then we
