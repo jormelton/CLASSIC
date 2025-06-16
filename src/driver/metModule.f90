@@ -920,6 +920,7 @@ contains
           if (idx == ubound(metYearOrder, dim=1)) then 
             ! It was already at the last year in the metYearOrder so reshuffle.
             call setMetIndex(c_switch, iyear, metTimeIndex)  
+            iyear = 0
 
           else ! not the last year so move on to the next one
             nyears = size(metYearOrder)
