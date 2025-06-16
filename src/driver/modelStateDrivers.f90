@@ -2217,12 +2217,12 @@ contains
         if (arrindex == 0) stop ('getInput says: The FER file does not contain first requested year')
         ! We read in only the suggested year
         i = 1 ! offline nlat is always 1 so just set
-        nfertilrow(:,i) = ncGet1DVar(ferid, trim(ferVarName), start = [lonloc,latloc,arrindex], count = [1,1,1])
+        nfertilrow(i,:) = ncGet1DVar(ferid, trim(ferVarName), start = [lonloc,latloc,arrindex], count = [1,1,1])
         
       else if (.not. fertilizeron) then ! No fertilizer applied.
         
         i = 1 ! offline nlat is always 1 so just set
-        nfertilrow(:,i) = 0.
+        nfertilrow(i,:) = 0.
 
       end if
 
@@ -2277,12 +2277,12 @@ contains
         if (arrindex == 0) stop ('getInput says: The DEP file does not contain first requested year')
         ! We read in only the suggested year
         i = 1 ! offline nlat is always 1 so just set
-        ndepositrow(:,i) = ncGet1DVar(depid, trim(depVarName), start = [lonloc,latloc,arrindex], count = [1,1,1])
+        ndepositrow(i,:) = ncGet1DVar(depid, trim(depVarName), start = [lonloc,latloc,arrindex], count = [1,1,1])
       
       else if (.not. depositionon) then ! deposition is off.
 
         i = 1 ! offline nlat is always 1 so just set
-        ndepositrow(:,i) = 0
+        ndepositrow(i,:) = 0
 
       end if
 
@@ -2682,7 +2682,7 @@ contains
           call abandonCell(class_rot, 'updateInput says: The FER file does not contain requested year: '//seqstring)
         else
           i = 1 ! offline nlat is always 1 so just set
-          nfertilrow(:,i) = FERFromFile(arrindex)
+          nfertilrow(i,:) = FERFromFile(arrindex)
         end if
       end if
     case ('DEP') ! Nitrogen Deposition
@@ -2694,7 +2694,7 @@ contains
           call abandonCell(class_rot, 'updateInput says: The DEP file does not contain requested year: '//seqstring)
         else
           i = 1 ! offline nlat is always 1 so just set
-          ndepositrow(:,i) = DEPFromFile(arrindex)
+          ndepositrow(i,:) = DEPFromFile(arrindex)
         end if
       end if
 

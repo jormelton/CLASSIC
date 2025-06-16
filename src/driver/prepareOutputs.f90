@@ -5896,7 +5896,7 @@ contains
 
       peatdep_yr_t(i,m) = peatdeprow(i,m)      ! YW September 04,2015
       peatSoilC_yr_t(i,m) = peatSoilC(i,m)     !s.r.c added peat carbon output
-      timharvarea_yr_t(i,m) = timharvarea_yr_t(i,m) + timharvarearot(i,m)
+      if (timberHarvest) timharvarea_yr_t(i,m) = timharvarea_yr_t(i,m) + timharvarearot(i,m)
 
       !> Accumulate the variables at the per tile level
       !lterm_yr_t(i,m) = lterm_yr_t(i,m) + ltermrow(i,m) * oneOverDPY
