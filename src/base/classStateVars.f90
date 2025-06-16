@@ -312,9 +312,7 @@ module classStateVars
     !
     real, dimension(ilg) :: CTVSTP !<
     real, dimension(ilg) :: CTSSTP !<
-    real, dimension(ilg) :: CT1STP !<
-    real, dimension(ilg) :: CT2STP !<
-    real, dimension(ilg) :: CT3STP !<
+    real, dimension(ilg,ignd) :: CTsoilLayersSTP !<
     real, dimension(ilg) :: WTVSTP !<
     real, dimension(ilg) :: WTSSTP !<
     real, dimension(ilg) :: WTGSTP !<
@@ -1437,8 +1435,7 @@ contains
     print *, 'ZPLMCS ', class_gat%ZPLMCS
     print *, 'ZPLIMC ', class_gat%ZPLIMC
     print *, 'CTVSTP ', class_gat%CTVSTP
-    print *, 'CT1STP ', class_gat%CT1STP
-    print *, 'CT3STP ', class_gat%CT3STP
+    print *, 'CTsoilLayersSTP ', class_gat%CTsoilLayersSTP
     print *, 'WTSSTP ', class_gat%WTSSTP
     print *, 'DELZ ', class_gat%DELZ
     print *, 'ISNDGAT ', class_gat%ISNDGAT
