@@ -135,6 +135,7 @@ contains
       wc(i)     = 0.0
       anmoss(i) = 0.0
       rmlmoss(i) = 0.0
+      cevapmoss(i) = 0.0
     end do ! loop 100
 
     do i =  il1,il2 ! loop 200
