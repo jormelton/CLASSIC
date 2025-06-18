@@ -788,15 +788,13 @@ contains
   !! of the met years that are going to be run through is performed.
   !! @author Joe Melton
   !!
-  subroutine setMetIndex(c_switch, metYear, metTimeIndex)
+  subroutine setMetIndex(metYear, metTimeIndex)
 
-    use classicParams,  only : ctem_switches
+    use classicParams,  only : c_switch
     use modelStateDrivers, only : metYearOrder, metFss
 
     implicit none
 
-
-    type(ctem_switches), intent(in) :: c_switch
     integer, intent(out) :: metYear
     integer, intent(out) :: metTimeIndex
 
@@ -806,18 +804,12 @@ contains
     integer :: i, j, tmp, k
     real :: r
 
-    associate( &
-    metOrder              => c_switch%metOrder,           & !< character 
-    actualMetStartYear    => c_switch%actualMetStartYear, & !< integer 
-    actualMetEndYear      => c_switch%actualMetEndYear    & !< integer 
-    )
-
     ! metOrder can only be sequential or random (checked for in readOptions)
 
-    if (metOrder == 'sequential') then
+    if (c_switch%metOrder == 'sequential') then
       metTimeIndex = 1    !< Counter used to move through the meteorological input arrays
-      metYear = actualMetStartYear
-    else if (metOrder == 'random') then
+      metYear = c_switch%actualMetStartYear
+    else if (c_switch%metOrder == 'random') then
 
       ! Find the number of years
       nyears = size(metYearOrder)
@@ -826,7 +818,7 @@ contains
 
       ! Initialize year_orders
       k = 1
-      do i = actualMetStartYear, actualMetEndYear
+      do i = c_switch%actualMetStartYear, c_switch%actualMetEndYear
           year_order(k) = i
           k = k + 1
       end do
@@ -849,7 +841,7 @@ contains
       ! First figure out how many timesteps are in the metFiles now
       timestepsPerYear = size(metFss) / nyears
       metYear = metYearOrder(lbound(metYearOrder,dim=1))
-      metTimeIndex = (metYear - actualMetStartYear) * timestepsPerYear + 1
+      metTimeIndex = (metYear - c_switch%actualMetStartYear) * timestepsPerYear + 1
       
       deallocate(year_order)
 
@@ -867,14 +859,13 @@ contains
   !! of the met years that are going to be run through is performed.
   !! @author Joe Melton
   !!
-  subroutine updateMetIndex(c_switch, IDAY, lastDOY, NCOUNT, NDAY, iyear, metTimeIndex)
+  subroutine updateMetIndex(IDAY, lastDOY, NCOUNT, NDAY, iyear, metTimeIndex)
 
     use classicParams,  only : ctem_switches
     use modelStateDrivers, only : metYearOrder, metFss
 
     implicit none
 
-    type(ctem_switches), intent(in) :: c_switch
     integer, intent(in) :: iday
     integer, intent(in) :: lastDOY
     integer, intent(in) :: NCOUNT
@@ -889,17 +880,11 @@ contains
     integer :: i, j, tmp, idx
     real :: r
 
-    associate( &
-    metOrder              => c_switch%metOrder,           & !< character 
-    actualMetStartYear    => c_switch%actualMetStartYear, & !< integer 
-    actualMetEndYear      => c_switch%actualMetEndYear    & !< integer 
-    )
-  
     ! metOrder can only be sequential or random (checked for in readOptions)
 
-    if (metOrder == 'sequential') then
+    if (c_switch%metOrder == 'sequential') then
       ! Check if we need to rewind and go from the first year again:
-      if ((IDAY == lastDOY) .and. (NCOUNT == NDAY) .and. (iyear == actualMetEndYear)) then
+      if ((IDAY == lastDOY) .and. (NCOUNT == NDAY) .and. (iyear == c_switch%actualMetEndYear)) then
         metTimeIndex = 1
         iyear = 0  !set iyear back to 0 so updateMet knows it was rewound
       else 
@@ -907,7 +892,7 @@ contains
                                            !! iyear is updated in updateMet so don't do that here.        
       end if 
 
-    else if (metOrder == 'random') then
+    else if (c_switch%metOrder == 'random') then
 
       ! Determine if it should be simply incremented or do we need to switch to a different year
       if ((IDAY == lastDOY) .and. (NCOUNT == NDAY)) then
@@ -919,13 +904,13 @@ contains
           ! Found the iyear in the metYearOrder, now need to ensure it isn't the last value:
           if (idx == ubound(metYearOrder, dim=1)) then 
             ! It was already at the last year in the metYearOrder so reshuffle.
-            call setMetIndex(c_switch, iyear, metTimeIndex)  
+            call setMetIndex(iyear, metTimeIndex)  
             iyear = 0
 
           else ! not the last year so move on to the next one
             nyears = size(metYearOrder)
             timestepsPerYear = size(metFss) / nyears
-            metTimeIndex = (metYearOrder(idx+1) - actualMetStartYear) * timestepsPerYear + 1
+            metTimeIndex = (metYearOrder(idx+1) - c_switch%actualMetStartYear) * timestepsPerYear + 1
           end if 
         else
             print *, 'ERROR: iyear is not in metYearOrder!'

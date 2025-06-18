@@ -486,7 +486,13 @@ contains
     blackCdepon = .true.
     KsatScalaron = .true.
     specifiedSoilPermDepth = 4.0 ! CanESM presently uses 4 m SDEP
-
+    metOrder = 'sequential' ! Just so CanESM has something filling these with values, they will be ignored by CanESM anyway
+    leap = .false. 
+    actualMetStartYear = 1 
+    actualMetEndYear = 1
+    runEndYear = 1
+    runStartYear = 1
+ 
     ! Read the job options.
     read(input_unit,nml = joboptions)
 

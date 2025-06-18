@@ -335,7 +335,7 @@ contains
     runyr = runStartYear  ! Initialize the runyr as the first year of the run.
     fireYr = runStartYear ! Initialize the fireYr as the first year of the run.
 
-    call setMetIndex(c_switch, metYear, metTimeIndex)  ! Set the metTimeIndex, which is the index of the metfiles to access
+    call setMetIndex(metYear, metTimeIndex)  ! Set the metTimeIndex, which is the index of the metfiles to access
     
     ! Check if this met year is a leap year, and if so adjust the monthdays, monthend and mmday values.
     if (leap) call findLeapYears(metYear,leapnow,lastDOY)  
@@ -570,7 +570,7 @@ contains
       end if ! last day of year check
 
       !> Find the metTimeIndex
-      call updateMetIndex(c_switch, IDAY, lastDOY, NCOUNT, NDAY, iyear, metTimeIndex)
+      call updateMetIndex(IDAY, lastDOY, NCOUNT, NDAY, iyear, metTimeIndex)
 
       ! Increment the counter for timestep of the day, or reset it to 1.
       NCOUNT = NCOUNT + 1
