@@ -846,8 +846,6 @@ contains
       deallocate(year_order)
 
     end if 
-  
-    end associate
 
   end subroutine setMetIndex
   !! @}
@@ -861,7 +859,7 @@ contains
   !!
   subroutine updateMetIndex(IDAY, lastDOY, NCOUNT, NDAY, iyear, metTimeIndex)
 
-    use classicParams,  only : ctem_switches
+    use classicParams,  only : c_switch
     use modelStateDrivers, only : metYearOrder, metFss
 
     implicit none
@@ -872,7 +870,6 @@ contains
     integer, intent(in) :: NDAY
     integer, intent(inout) :: iyear
     integer, intent(inout) :: metTimeIndex
-    !logical, intent(out) :: metDone             !< Switch signalling end of met data
 
     integer:: nyears
     integer :: timestepsPerYear
@@ -923,8 +920,6 @@ contains
       end if 
 
     end if 
-  
-    end associate
 
   end subroutine updateMetIndex
   !! @}
