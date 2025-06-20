@@ -3041,98 +3041,31 @@ contains
     !> The meteorological data is then passed to the instantaneous variables
     !! from the larger variables that store the run's met data read in earlier.
 
+    !> ** Check your meteorological forcing file for unreasonable values prior to 
+    !! a CLASSIC run using /tools/classicInputsQC/met/checkMetQC.py **
+    !! To avoid slowing down model simulations, we don't perform checks within the code.
+
     i = 1 ! always 1 offline
 
     FSSROW(I)   = metFss(metTimeIndex)
-
-    ! FSS sanity check the values read in. This is in W/m2 so > the solar constant or < 0 is unreasonable.
-    if (FSSROW(i) > 1361. .or. FSSROW(i) < 0.) then
-      print*,'FSSROW as read in by updateMet is unreasonable: ',FSSROW(i)
-      call abandonCell(class_rot, 'updateMet says: Check your met file')
-    end if 
-
     if (allocated(metfracFsf)) then 
       fracFSFROW(I)  = metfracFsf(metTimeIndex)
-      ! Sanity check the fracFSF
-      if (fracFSFROW(I) > 1. .or. fracFSFROW(I) < 0.) then
-        ! Note that missing values are typically set to 1E20.
-        print *, 'fracFSFROW is: ',fracFSFROW(I),'for metTimeindex: ',metTimeIndex
-        call abandonCell(class_rot, 'updateMet says: Check your met file')
-      end if
     else
       fracFSFROW(I) = -9999. ! Flag used to denote no real value. 
     end if 
-
     FDLROW(i)   = metFdl(metTimeIndex)
-
-    ! FSS sanity check the values read in. This is in W/m2 so > the solar constant or < 0 is unreasonable.
-    ! Solar constant is obviously too extreme but this is just meant to catch obvious errors.
-    if (FDLROW(i) > 1361. .or. FDLROW(i) < 0.) then
-      print*,'FDLROW as read in by updateMet is unreasonable: ',FDLROW(i)
-      call abandonCell(class_rot, 'updateMet says: Check your met file')
-    end if 
-
      if (.not. allocated(metSnow)) then ! No snow given so just operate on the total P.
       PREROW(i)   = metPre(metTimeIndex)
     else ! We have the snow so find the rain from the total.
       PREROW(i)   = metPre(metTimeIndex)
       SPREROW(i) = metSnow(metTimeIndex) 
-      ! Sanity check the snow read in
-      if (SPREROW(I) < 0.) then
-        ! Note that missing values are typically set to 1E20.
-        print *, 'SPREROW is: ',SPREROW(I),'for metTimeindex: ',metTimeIndex
-        call abandonCell(class_rot, 'updateMet says: Check your met file')
-      end if
       RPREROW(i) = max(0., min(metPre(metTimeIndex), metPre(metTimeIndex) - SPREROW(i)))
     end if 
-
-    ! PRE sanity check the values read in. This is mm/s so > 100 mm/s or a negative value is unreasonable.
-    ! World record is apparently 38mm in 1 min.
-    if (PREROW(i) > 100. .or. PREROW(i) < 0.) then
-      print*,'PREROW as read in by updateMet is unreasonable: ',PREROW(i)
-      call abandonCell(class_rot, 'updateMet says: Check your met file')
-    end if 
-
     TAROW(i)    = metTa(metTimeIndex) ! This is converted from the read-in degree C to K in main_driver !
-
-    ! TA sanity check the values read in. This is in C so > 100 or < -100 is unreasonable.
-    if (TAROW(i) > 100. .or. TAROW(i) < -100.) then
-      print*,'TAROW as read in by updateMet is unreasonable: ',TAROW(i)
-      call abandonCell(class_rot, 'updateMet says: Check your met file')
-    end if 
-
     QAROW(i)    = metQa(metTimeIndex)
-    
-    ! To prevent a divide by zero in atmosphericVarsCalc, we set this lower limit on the specific humidity.
-    if (QAROW(i) == 0.) then
-      QAROW(i) = 1.E-6
-      ! print * ,'Warning, specific humidity of 0 in your input file. metTimeindex = ',metTimeIndex
-      ! print * ,'setting to 1.E-6 g/kg and moving on (updateMet)'
-    end if
-
-    ! QA sanity check the values read in. Make sure not negative.
-    if (QAROW(i) < 0.) then
-      print*,'QAROW as read in by updateMet is unreasonable: ',QAROW(i)
-      call abandonCell(class_rot, 'updateMet says: Check your met file')
-    end if 
-
     UVROW(i)    = metUv(metTimeIndex)
-
-    ! Wind sanity check the values read in. This is m/s so > 100 m/s or a negative value is unreasonable.
-    ! World record is apparently 407 km/h so about 111 m/s
-    if (UVROW(i) > 100. .or. UVROW(i) < 0.) then
-      print*,'UVROW as read in by updateMet is unreasonable: ',UVROW(i)
-      call abandonCell(class_rot, 'updateMet says: Check your met file')
-    end if 
-
     PRESROW(i)  = metPres(metTimeIndex)
 
-    ! Pressure sanity check the values read in. Check if higher or lower than 5% above/below high and
-    ! low world records
-    if (PRESROW(i) > 1.14E5 .or. PRESROW(i) < 8.3E4) then
-      print*,'PRESROW as read in by updateMet is unreasonable: ',PRESROW(i)
-      call abandonCell(class_rot, 'updateMet says: Check your met file')
-    end if 
 
     !> Generally only the total incoming shortwave radiation FSDOWN
     !! is available; so it is partitioned 50:50 between the incoming visible (FSVHROW)

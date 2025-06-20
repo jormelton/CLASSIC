@@ -504,7 +504,7 @@ contains
     end if
       
     if(fracSnowParam /= 'SL12' .and. fracSnowParam /= 'Default') then
-      write(6,*)('ERROR: Unknown fracSnowParam: ',fracSnowParam)
+      write(6,*)'ERROR: Unknown fracSnowParam: ',fracSnowParam
       stop
     end if
 
