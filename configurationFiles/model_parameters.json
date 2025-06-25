@@ -6059,6 +6059,58 @@ the value will not be included for all models unless a value is defined for each
         "_": "                                    0.69, 0.69, 0.00, &",
         "_": "                                    0.37, 0.37, 0.00 ]",  
 
+       "_": "emif_so2: pft-specific emission factors for sulfer dioxide, g species / (kg DOM)",
+            "emif_so2" : {
+                "NdlEvgTr" : {
+                    "Default" : 0.72
+                },
+                "NdlDcdTr" : {
+                    "Default" : 0.72
+                },
+                "CNEvgTr" : {
+                    "Canada" : 0.72
+                }, 
+                "INEvgTr" : {
+                    "Canada" : 0.72
+                },
+                "BdlEvgTr" : {
+                    "Default" : 0.75
+                },
+                "BdlDCoTr" : {
+                    "Default" : 0.72
+                },
+                "BdlDDrTr" : {
+                    "Default" : 0.47
+                },
+                "BdlDCoTr-Canada-phold3" : {
+                    "Canada" : 0.72
+                },
+                "CropC3"   : {
+                    "Default" : 0.72
+                },
+                "CropC4"   : {
+                    "Default" : 0.47
+                },
+                "GrassC3"  : {
+                    "Default" : 0.72
+                },
+                "GrassC4"  : {
+                    "Default" : 0.47
+                },
+                "Sedge" : {
+                    "12PFT" : 0.72,
+                    "Canada" : 0.72
+                },
+                "BdlEvgSh" : {
+                    "12PFT" : 0.72,
+                    "Canada" : 0.72
+                },
+                "BdlDCoSh" : {
+                    "12PFT" : 0.72,
+                    "Canada" : 0.72
+                }
+            },
+
         "_": "hetres parameters: -----------------------------------------------------------------------",
 
         "_": "bsratelt: litter respiration rates at 15 c in in kg c/kg c.year",

@@ -198,6 +198,7 @@ contains
     
     integer :: i, j
     real :: fssgat
+    real :: anmossgat, gppmossgat, rmlmossgat
 
     associate( &
     anmossac_t        => ctem_tile%anmossac_t,          & !< real(:): 
@@ -267,10 +268,7 @@ contains
     ancsveggat        => vgat%ancsveg,                  & !< real(:,:): 
     ancgveggat        => vgat%ancgveg,                  & !< real(:,:): 
     rmlcsveggat       => vgat%rmlcsveg,                 & !< real(:,:): 
-    rmlcgveggat       => vgat%rmlcgveg,                 & !< real(:,:): 
-    anmossgat         => vgat%anmoss,                   & !< real(:): 
-    rmlmossgat        => vgat%rmlmoss,                  & !< real(:): 
-    gppmossgat        => vgat%gppmoss                   & !< real(:): 
+    rmlcgveggat       => vgat%rmlcgveg                  & !< real(:,:): 
     )
 
     do i = 1,nml
@@ -309,13 +307,13 @@ contains
 
       !   Accumulate moss C fluxes to tile level then daily           
       if (mossPresentgat(i) /= 'None') then
-        anmossgat(i) = fcs(i) * ancsmoss(i) + fgs(i) * angsmoss(i) + fc(i) * ancmoss(i) + fg(i) * angmoss(i)
-        rmlmossgat(i) = fcs(i) * rmlcsmoss(i) + fgs(i) * rmlgsmoss(i) + fc(i) * rmlcmoss(i) + fg(i) * rmlgmoss(i)
-        gppmossgat(i) = anmossgat(i) + rmlmossgat(i)
+        anmossgat = fcs(i) * ancsmoss(i) + fgs(i) * angsmoss(i) + fc(i) * ancmoss(i) + fg(i) * angmoss(i)
+        rmlmossgat = fcs(i) * rmlcsmoss(i) + fgs(i) * rmlgsmoss(i) + fc(i) * rmlcmoss(i) + fg(i) * rmlgmoss(i)
+        gppmossgat = anmossgat + rmlmossgat
 
-        anmossac_t(i) = anmossac_t(i)   + anmossgat(i)
-        rmlmossac_t(i) = rmlmossac_t(i)  + rmlmossgat(i)
-        gppmossac_t(i) = gppmossac_t(i)  + gppmossgat(i)
+        anmossac_t(i) = anmossac_t(i)   + anmossgat
+        rmlmossac_t(i) = rmlmossac_t(i)  + rmlmossgat
+        gppmossac_t(i) = gppmossac_t(i)  + gppmossgat
 
       end if
 
@@ -341,12 +339,11 @@ contains
   !> Find mosaic tile (grid) average vegetation biomass, litter mass, and soil c mass.
   !! Also initialize additional variables which are used by CTEM (biogeochemical processes).
   !! @author V.Arora, J. Melton, A. Asaadi
-  subroutine ctemInit (class_rot, vrot, vgat, ctem_tile, nltest, nmtest)
+  subroutine ctemInit (class_rot, vrot, nltest, nmtest)
 
-    use classicParams,  only : icc, ilg, ignd, iccp1, nlat, nmos, nbs
-    use ctemStateVars,  only : veg_rot, ctem_tile_level, veg_gat
+    use classicParams,  only : icc, ignd, iccp1, nlat, nmos, nbs
+    use ctemStateVars,  only : veg_rot
     use classStateVars, only : class_rowtile
-    use generalUtils,   only : findDaylength
     use peatlandsMod,   only : peatStorage, peatDepth
 
     implicit none
@@ -355,109 +352,42 @@ contains
     integer, intent(in) :: nmtest
     type(class_rowtile(nlat, nmos, ignd, nbs)), intent(inout) :: class_rot
     type(veg_rot(nlat, nmos, ignd)),            intent(inout) :: vrot
-    type(veg_gat(ilg, ignd)),                   intent(inout) :: vgat
-    type(ctem_tile_level(ilg, ignd)),           intent(inout) :: ctem_tile
     integer :: i, m, j, k
 
     associate( &
     peatlandTyperow   => vrot%peatlandType,             & !< character(8), dimension(:,:) :
     mossPresentrow    => vrot%mossPresent,              & !< character(8), dimension(:,:) :
     upMossSoilCrow    => vrot%upMossSoilC,              & !< real, dimension(:,:,:) : Moss soil C mass (non-peat), \f$kg C/m^2\f$ 
-    ccrow             => vrot%cc,                       & !< real, dimension(:,:,:) : 
-    mmrow             => vrot%mm,                       & !< real, dimension(:,:,:) : 
     slairow           => vrot%slai,                     & !< real, dimension(:,:,:) : 
-    fsnowacc_t        => ctem_tile%fsnowacc_t,          & !< real, dimension(:) : 
-    CFLUX_GAacc_t     => ctem_tile%CFLUX_GAacc_t,       & !< real, dimension(:) : 
-    USTARBS_GAacc_t   => ctem_tile%USTARBS_GAacc_t,     & !< real, dimension(:) : 
-    ROFBacc_t         => ctem_tile%ROFBacc_t,           & !< real, dimension(:) : 
-    taaccgat_t        => ctem_tile%taaccgat_t,          & !< real, dimension(:) : 
-    ancgvgac_t        => ctem_tile%ancgvgac_t,          & !< real, dimension(:,:) : 
-    rmlcgvga_t        => ctem_tile%rmlcgvga_t,          & !< real, dimension(:,:) : 
-    todfrac           => vgat%todfrac,                  & !< real, dimension(:,:)  : 
-    thliqacc_t        => ctem_tile%thliqacc_t,          & !< real, dimension(:,:) : 
-    thiceacc_t        => ctem_tile%thiceacc_t,          & !< real, dimension(:,:) : 
-    vgbiomasrow       => vrot%vgbiomas,                 & !< real, dimension(:,:) : 
+    vgbiomasrow       => vrot%vgbiomas,                 & !< real, dimension(:,:) :
     gavglairow        => vrot%gavglai,                  & !< real, dimension(:,:) : 
     gavgltmsrow       => vrot%gavgltms,                 & !< real, dimension(:,:) : 
-    gavgscmsrow       => vrot%gavgscms,                 & !< real, dimension(:,:) : 
-    lucemcomrow       => vrot%lucemcom,                 & !< real, dimension(:,:) : 
-    lucltrinrow       => vrot%lucltrin,                 & !< real, dimension(:,:) : 
-    lucsocinrow       => vrot%lucsocin,                 & !< real, dimension(:,:) : 
-    lucemcomnrow      => vrot%lucemcomn,                & !< real, dimension(:,:) : 
-    lucltrinnrow      => vrot%lucltrinn,                & !< real, dimension(:,:) : 
-    lucsocinnrow      => vrot%lucsocinn,                & !< real, dimension(:,:) : 
-    grwtheffrow       => vrot%grwtheff,                 & !< real, dimension(:,:,:) : 
-    lystmmasrow       => vrot%lystmmas,                 & !< real, dimension(:,:,:) : 
-    lyrotmasrow       => vrot%lyrotmas,                 & !< real, dimension(:,:,:) : 
+    gavgscmsrow       => vrot%gavgscms,                 & !< real, dimension(:,:) :
     lmaxtrow          => vrot%lmaxt,                    & !< real, dimension(:,:,:) : 
     smaxtrow          => vrot%smaxt,                    & !< real, dimension(:,:,:) : 
     rmaxtrow          => vrot%rmaxt,                    & !< real, dimension(:,:,:) : 
     fcanrot           => class_rot%fcanrot,             & !< real, dimension(:,:,:) : 
     gleafmasrow       => vrot%gleafmas,                 & !< real, dimension(:,:,:) :! 
-    gleafmas_NSrow    => vrot%gleafmas_ns,              & !< real, dimension(:,:,:) :! 
-    gleafmassrow      => vrot%gleafmas_s,               & !< real, dimension(:,:,:) :! 
     bleafmasrow       => vrot%bleafmas,                 & !< real, dimension(:,:,:) :! 
     stemmassrow       => vrot%stemmass,                 & !< real, dimension(:,:,:) :! 
-    stemmass_NSrow    => vrot%stemmass_ns,              & !< real, dimension(:,:,:) :! 
-    stemmasssrow      => vrot%stemmass_s,               & !< real, dimension(:,:,:) :! 
     rootmassrow       => vrot%rootmass,                 & !< real, dimension(:,:,:) :! 
-    rootmass_NSrow    => vrot%rootmass_ns,              & !< real, dimension(:,:,:) :! 
-    rootmasssrow      => vrot%rootmass_s,               & !< real, dimension(:,:,:) :! 
     litrmassrow       => vrot%litrmass,                 & !< real, dimension(:,:,:,:) : 
     soilcmasrow       => vrot%soilcmas,                 & !< real, dimension(:,:,:,:) : 
-    nh4_massrow       => vrot%nh4_mass,                 & !< real, dimension(:,:,:) : 
-    no3_massrow       => vrot%no3_mass,                 & !< real, dimension(:,:,:) : 
-    ngleafmasrow      => vrot%ngleafmas,                & !< real, dimension(:,:,:) : 
-    ngleafmas_NSrow   => vrot%ngleafmas_ns,             & !< real, dimension(:,:,:) : 
-    ngleafmassrow     => vrot%ngleafmas_s,              & !< real, dimension(:,:,:) : 
-    nbleafmasrow      => vrot%nbleafmas,                & !< real, dimension(:,:,:) : 
-    nstemmassrow      => vrot%nstemmass,                & !< real, dimension(:,:,:) : 
-    nstemmass_NSrow   => vrot%nstemmass_ns,             & !< real, dimension(:,:,:) : 
-    nstemmasssrow     => vrot%nstemmass_s,              & !< real, dimension(:,:,:) : 
-    nrootmassrow      => vrot%nrootmass,                & !< real, dimension(:,:,:) : 
-    nrootmass_NSrow   => vrot%nrootmass_ns,             & !< real, dimension(:,:,:) : 
-    nrootmasssrow     => vrot%nrootmass_s,              & !< real, dimension(:,:,:) : 
-    nlitrmassrow      => vrot%nlitrmass,                & !< real, dimension(:,:,:) : 
-    soilnmasrow       => vrot%soilnmas,                 & !< real, dimension(:,:,:) : 
     fcancmxrow        => vrot%fcancmx,                  & !< real, dimension(:,:,:) : 
     peatdeprow        => vrot%peatdep,                  & !< real, dimension(:,:) : 
-    anmossac_t        => ctem_tile%anmossac_t,          & !< real, dimension(:) : 
-    rmlmossac_t       => ctem_tile%rmlmossac_t,         & !< real, dimension(:) : 
-    gppmossac_t       => ctem_tile%gppmossac_t,         & !< real, dimension(:) : 
     litrmsmossrow     => vrot%litrmsmoss,               & !< real, dimension(:,:,:) : 
     Cmossmasrow       => vrot%Cmossmas,                 & !< real, dimension(:,:) : 
-    peatSoilCrow      => vrot%peatSoilC,                & !< real, dimension(:,:) : Peat soil C pool (kgC/m2) 
-    dayl_maxrow       => vrot%dayl_max,                 & !< real, dimension(:) : 
-    sdeprot           => class_rot%sdeprot,             & !< real, dimension(:,:) : Depth to bedrock in the soil profile 
-    RADJROW           => class_rot%RADJROW              & !< real, dimension(:) : Latitude of grid cell (positive north of equator) [rad] 
+    peatSoilCrow      => vrot%peatSoilC                 & !< real, dimension(:,:) : Peat soil C pool (kgC/m2)
     )
 
     ! ------
 
     ! Initialize to zero:
-    ccrow(:,:,:) = 0.0       ! if competition is not done we need to initialize this to zero
-    mmrow(:,:,:) = 0.0       ! if competition is not done we need to initialize this to zero
     slairow(:,:,:) = 0.0     ! if bio2str is not called we need to initialize this to zero
-    fsnowacc_t(:) = 0.0      ! daily accu. fraction of snow
-    CFLUX_GAacc_t(:) = 0.0   ! daily accu. boundary layer aerodynamic conductance \f$[m day^{-1} ]\f$
-    USTARBS_GAacc_t(:) = 0.0 ! daily accu. friction velocity to be used in nitrogen volatilization  \f$[m day^{-1} ]\f$
-    ROFBacc_t(:) = 0.0       ! daily accu. base flow from bottom of soil column \f$[kg m^{-2} day^{-1} ]\f$
-    taaccgat_t(:) = 0.0
-    ancgvgac_t(:,:) = 0.0    ! daily accu. net photosyn.
-    rmlcgvga_t(:,:) = 0.0    ! daily accu. leaf respiration
-    todfrac(:,:) = 0.0
-    thliqacc_t(:,:) = 0.0
-    thiceacc_t(:,:) = 0.0
     vgbiomasrow(:,:) = 0.0
     gavglairow(:,:) = 0.0
     gavgltmsrow(:,:) = 0.0
     gavgscmsrow(:,:) = 0.0
-    lucemcomrow(:,:) = 0.0   ! land use change combustion emission losses
-    lucltrinrow(:,:) = 0.0   ! land use change inputs to litter pool
-    lucsocinrow(:,:) = 0.0   ! land use change inputs to soil c pool
-    lucemcomnrow(:,:) = 0.0  ! land use change combustion emission losses of N
-    lucltrinnrow(:,:) = 0.0  ! land use change inputs to litter pool of N
-    lucsocinnrow(:,:) = 0.0  ! land use change inputs to soil N pool of N
     lmaxtrow(:,:,:) = 0.0
     smaxtrow(:,:,:) = 0.0
     rmaxtrow(:,:,:) = 0.0
@@ -511,21 +441,6 @@ contains
         end do ! loop 116
       end do
     end do ! loop 115
-
-
-    ! Also initialize the accumulators for moss daily C fluxes.
-    anmossac_t  = 0.0
-    rmlmossac_t = 0.0
-    gppmossac_t = 0.0
-
-    ! Lastly, find the maximum daylength at this location for day 172 = June 21st - summer solstice.
-    do i = 1,nltest
-      if (radjrow(i) > 0.) then
-        dayl_maxrow(i) = findDaylength(172.0,radjrow(i)) ! following rest of code, radjrow is always given index of 1 offline.
-      else ! S. Hemi so do N.Hemi winter solstice Dec 21
-        dayl_maxrow(i) = findDaylength(355.0,radjrow(i)) ! following rest of code, radjrow is always given index of 1 offline.
-      end if
-    end do
 
     end associate
   end subroutine ctemInit

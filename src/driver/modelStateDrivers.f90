@@ -1226,7 +1226,7 @@ contains
                  write(6,*)'warning: soil pH=',soilpHrow(i,j),' and is outside the normal range at latIndex=',latIndex,' and lonIndex=',lonIndex,'; setting to 6.3'
                  soilpHrow(i,j) = 6.3
              end if
-            end do   
+          end do   
         end do
       end if
 

@@ -153,7 +153,7 @@ subroutine pondedWaterFreeze (ZPOND, TPOND, ZSNOW, TSNOW, ALBSNO, RHOSNO, HCPSNO
       else if (HADD <= HCONV) then
         HADD = HADD - HCOOL
         ZFREZ = HADD / (CLHMLT * RHOW)
-        ZPOND(I) = ZPOND(I) - ZFREZ
+        ZPOND(I) = max((ZPOND(I) - ZFREZ), 0.0)
         HTC(I,1) = HTC(I,1) + FI(I) * HCOOL / DELT
         ZFREZ = ZFREZ * RHOW / RHOICE
         if (.not.(ZSNOW(I) > 0.0)) ALBSNO(I) = 0.50

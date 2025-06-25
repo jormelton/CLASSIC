@@ -213,8 +213,8 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
   real, intent(inout) :: QFCL  (ILG) !< Evaporation from liquid water on vegetation \f$[kg m^{-2} s^{-1} ]\f$
   real, intent(inout) :: HTCC  (ILG) !< Internal energy change of canopy due to changes in temperature and/or mass \f$[W m^{-2} ]\f$
   real, intent(inout) :: EVAP  (ILG) !< Diagnosed total surface water vapour flux over modelled area \f$[kg m^{-2} s^{-1} ]\f$
-  real, intent(inout)    :: anmoss(ilg) !<
-  real, intent(inout)    :: rmlmoss(ilg)!<
+  real, intent(out)    :: anmoss(ilg) !<
+  real, intent(out)    :: rmlmoss(ilg)!<
   real   :: cevapmoss(ilg) !< evaporation coefficent for moss surface
   !
   !     * INPUT ARRAYS.
@@ -317,9 +317,9 @@ subroutine energBalVegSolve (ISNOW, FI, & ! Formerly TSOLVC
                       CO2I1(ILG,ICTEM), CO2I2(ILG,ICTEM), COSZS(ILG), &
                       SLAI(ILG,ICTEM), PRESSG(ILG), XDIFFUS(ILG), &
                       RMATCTEM(ILG,ICTEM,IG), FCANCMX(ILG,ICTEM), &
-                      ANVEG(ILG,ICTEM), RMLVEG(ILG,ICTEM), &
                       THFC(ILG,IG), THLW(ILG,IG)
   real, intent(inout) :: CFLUXV(ILG)
+  real, intent(out) :: ANVEG(ILG,ICTEM), RMLVEG(ILG,ICTEM)
   real :: CFLUXV_IN(ILG)
   real, intent(in) :: DAYL_MAX(ILG)      ! MAXIMUM DAYLENGTH FOR THAT LOCATION
   real, intent(in) :: DAYL(ILG)          ! DAYLENGTH FOR THAT LOCATION
