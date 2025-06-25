@@ -23,6 +23,7 @@ make_classic.sh
 *.simg
 .vscode
 .ipynb_checkpoints
+src/base/*.mod
 classic_checksums
 classic_checksums/*
 build*

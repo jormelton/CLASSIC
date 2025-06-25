@@ -37,6 +37,7 @@ contains
                                    findDaylength, findLeapYears, findCloudiness, abandonCell
     use metDisaggModule,    only : disaggMet
     use outputManager,      only : consecDays
+    use ctemUtilities,      only : ctemInit
 
     implicit none
 
@@ -152,7 +153,8 @@ contains
     ! ROW:
     peatlandTyperow     => vrot%peatlandType,                 & !< integer, dimension(:,:) : This is first set in read_from_ctm. 
     daylrow          => vrot%dayl,                      & !< real, dimension(:) : 
-    pfcancmxrow      => vrot%pfcancmx,                  & !< real, dimension(:,:,:) : 
+    dayl_maxrow       => vrot%dayl_max,                 & !< real, dimension(:) :
+    pfcancmxrow      => vrot%pfcancmx,                  & !< real, dimension(:,:,:) :
     nfcancmxrow      => vrot%nfcancmx,                  & !< real, dimension(:,:,:) : 
     pddrow           => vrot%pdd,                       & !< real, dimension(:,:) : 
 
@@ -351,9 +353,19 @@ contains
       ! Check if we are on the first timestep of the day
       if (ihour == 0 .and. imin == 0) then
   
+        !NOTE: following rest of code, radjrow is always given index of 1 offline.
         ! Find the daylength of this day
-        daylrow = findDaylength(real(iday),radjrow(1)) ! following rest of code, radjrow is always given index of 1 offline.
+        daylrow = findDaylength(real(iday),radjrow(1))
         
+        ! Find the maximum daylength at this location for day 172 = June 21st - summer solstice.
+        do i = 1,nlat
+          if (radjrow(1) > 0.) then
+            dayl_maxrow(i) = findDaylength(172.0,radjrow(1))
+          else ! S. Hemi so do N.Hemi winter solstice Dec 21
+            dayl_maxrow(i) = findDaylength(355.0,radjrow(1))
+          end if
+        end do
+
         ! Update the lightning if fire is on and transientLGHT is true
         if (dofire .and. ctem_on) call updateInput(vrot, vgat, tracer, class_rot, 'LGHT', runyr, &
                                                    imonth = imonth, iday = iday,dom = DOM)
@@ -447,6 +459,14 @@ contains
                             NML, 1, NMTEST, NMTEST, NLAT, ILG, 1, NLTEST)
 
       !print*, 'year=', iyear, 'day=', iday, ' hour=', ihour, ' min=', imin
+
+      ! ctem initializations.
+      if (N == 0) then
+      !if (ctem_on) then
+         call ctemInit(class_rot, vrot, nltest, nmtest)
+         call resetMosaicAccum(vgat, ctem_tile, ilg, ignd)
+      !end if   ! if (ctem_on)
+      end if
 
       !> The call to main_core_driver is the same in both CLASSIC and CanAM.
       !> Changes to it and all common routines must be applicable to both models.

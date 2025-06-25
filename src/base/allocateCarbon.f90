@@ -942,12 +942,10 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
           !>if not take what ever there is respecting min_ns2t_s(sort(j)) and reduce the flux 
           if(stemmass_ns(i,j) == 0.0) then
             !> case 1b-1 the ns pool is already empty
-            !write(6,*)'warning stemmass_ns(i,j) = 0.0 at i = ',i,' for pft = ',j,' no ns->s flux can occur'
             stemns2s_stp(i,j) = 0.0
           else if (stemmass_ns(i,j) < (min_ns2t_s(sort(j)) * stemmass(i,j))) then
             if(ntchsveg(i,j) < 0.0 .and. -ntchsveg(i,j) > ((min_ns2t_s(sort(j)) * stemmass(i,j)) - stemmass_ns(i,j))) then
               !> case 1b-2 there's not enough ns green stem mass, but we can revise the way ntchsveg(i,j) was applied
-              !write(6,*)'warning ntchsveg(i,j) revised at i = ',i,' for pft = ',j
               stemmass_s(i,j) = stemmass_s(i,j) -  ((min_ns2t_s(sort(j)) * stemmass(i,j)) - stemmass_ns(i,j))
               stemmass_ns(i,j) = stemmass_ns(i,j) + ((min_ns2t_s(sort(j)) * stemmass(i,j)) - stemmass_ns(i,j))
               stemns2s_stp(i,j) = 0.0
@@ -956,7 +954,6 @@ subroutine allocate (lfstatus, thliq, ailcg, il1, il2, ilg, iday, & ! In
               stemns2s_stp(i,j) = 0.0
             else
               !> case 1b-3 there's not enough ns stem mass and we can't revise so warn
-              !write(6,*)'warning min_ns2t_s(sort(j)) not satisfied at i = ',i,' for pft = ',j
               stemns2s_stp(i,j) = 0.0
             end if
           else

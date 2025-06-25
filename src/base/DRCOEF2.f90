@@ -3,9 +3,9 @@
 !! This work has been described in \cite Abdella1996-em.
 !! @author K. Abdella, N. Macfarlane, M. Lazare, D. Verseghy, E. Chan
 !
-subroutine DRCOEF2(CDM, CDH, RIB, CFLUX, QG, QA, ZOMIN, ZOHIN, &
-                   CRIB, TVIRTG, TVIRTA, VA, FI, ITER, &
-                   ILG, IL1, IL2)
+subroutine DRCOEF2(cdm,cdh,rib,cflux,qg,qa,zomin,zohin, &
+                        crib,tvirtg,tvirta,va,fi,iter, &
+                        ilg,il1,il2)
   !
   !     * NOV 04/04 - D.VERSEGHY. ADD "IMPLICIT NONE" COMMAND.
   !     * SEP 10/02 - K.ABDELLA.  BUGFIX IN CALCULATION OF "OLS" (2 PLACES).

@@ -128,8 +128,8 @@ contains
 
             ! We don't place a lower limit on psi as it is only used here and the
             ! value of psi <= psisat is just used to select a scomotrm value.
-            
-            if (thice(i,j) <= thpor(i,j)) then ! there is some remaining pore space 
+
+            if (thice(i,j) < thpor(i,j)) then ! there is some remaining pore space
               psi(i,j) = psisat(i,j) * (thliq(i,j) / (thpor(i,j) - thice(i,j)))**(-bi(i,j))
             else ! if the whole pore space is ice then suction is assumed to be very high.                
               psi(i,j) = 10000.0

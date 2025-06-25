@@ -101,8 +101,10 @@ module ctemStateVars
     real, dimension(nlat,nmos,icc) :: emit_pm25    !< particulate matter less than 2.5 um in diameter
     real, dimension(nlat,nmos,icc) :: emit_tpm     !< total particulate matter
     real, dimension(nlat,nmos,icc) :: emit_tc      !< total carbon
-    real, dimension(nlat,nmos,icc) :: emit_oc      !< organic carbon
     real, dimension(nlat,nmos,icc) :: emit_bc      !< black carbon
+    real, dimension(nlat,nmos,icc) :: emit_oc      !< organic carbon
+    real, dimension(nlat,nmos,icc) :: emit_so2     !< sulfur dioxide
+    real, dimension(nlat)          :: elcgrow      !< prognostic cloud-to-ground lightning \f$flashes/km^2/year\f$
     real, dimension(nlat,nmos,icc) :: burnvegf     !< per PFT fraction burned of that PFT's area
     real, dimension(nlat,nmos,icc) :: smfuncveg    !<
     real, dimension(nlat,nmos,icc) :: bterm        !< biomass term for fire probabilty calc
@@ -212,7 +214,7 @@ module ctemStateVars
     real, dimension(nlat,nmos) :: fNvol                 !< grid averaged total N volatilization from ammonium pool (\f$g N/m^2 day\f$)
     real, dimension(nlat,nmos) :: gavglai               !< grid averaged green leaf area index
     real, dimension(nlat,nmos) :: co2conc               !< ATMOS. CO2 CONC. IN PPM
-    real, dimension(nlat,nmos) :: ch4conc               !<
+    real, dimension(nlat,nmos) :: ch4conc               !< atmospheric methane concentration \f$kg c/m^2\f$
     real, dimension(nlat,nmos) :: canres                !<
     real, dimension(nlat,nmos) :: vgbiomas              !< grid averaged vegetation biomass, \f$kg c/m^2\f$
     real, dimension(nlat,nmos) :: gavgltms              !< grid averaged litter mass, \f$kg c/m^2\f$
@@ -320,9 +322,6 @@ module ctemStateVars
     
     real, dimension(nlat,nmos) :: dmoss
     real, dimension(nlat,nmos) :: nppmoss
-    real, dimension(nlat,nmos) :: rmlmoss
-    real, dimension(nlat,nmos) :: gppmoss
-    real, dimension(nlat,nmos) :: anmoss
     real, dimension(nlat,nmos) :: armoss
     real, dimension(nlat,nmos) :: pdd
 
@@ -492,9 +491,14 @@ module ctemStateVars
     real, dimension(ilg,icc) :: emit_pm25  !< particulate matter less than 2.5 um in diameter (kg <species> $m^{-2}$$s^{-1}$)
     real, dimension(ilg,icc) :: emit_tpm   !< total particulate matter (kg <species> $m^{-2}$$s^{-1}$)
     real, dimension(ilg,icc) :: emit_tc    !< total carbon (kg <species> $m^{-2}$$s^{-1}$)
-    real, dimension(ilg,icc) :: emit_oc    !< organic carbon (kg <species> $m^{-2}$$s^{-1}$)
     real, dimension(ilg,icc) :: emit_bc    !< black carbon (kg <species> $m^{-2}$$s^{-1}$)
-    real, dimension(ilg)   :: burnfrac   !< areal :: fraction burned due to fire for every grid cell (%)
+    real, dimension(ilg,icc) :: emit_oc    !< organic carbon (kg <species> $m^{-2}$$s^{-1}$)
+    real, dimension(ilg,icc) :: emit_so2   !< sulfur dioxide (kg <species> $m^{-2}$$s^{-1}$)
+    real, dimension(ilg,icc) :: fiengat    !< fire energy per PFT \f$J\f$
+    real, dimension(ilg)     :: fabgat     !< fire area burned \f$km^2\f$
+    real, dimension(ilg)     :: elcggat    !< prognostic cloud-to-ground lightning \f$flashes/km^2/year\f$
+    real, dimension(ilg,icc) :: nmfigat    !< number of fires per grid cell
+    real, dimension(ilg)     :: burnfrac   !< areal :: fraction burned due to fire for every grid cell (%)
     real, dimension(ilg,icc) :: burnvegf   !< per PFT fraction burned of that PFT's area
     real, dimension(ilg,icc) :: smfuncveg  !<
         real, dimension(ilg,icc) :: drgtstrs !< soil dryness factor for pfts
@@ -686,9 +690,6 @@ module ctemStateVars
     real, dimension(ilg) :: peatSoilC  !< peat soil C mass, \f$kg C/m^2\f$
     real, dimension(ilg) :: redcoeff_vcmaxMoss      !< Reduction coeff. for moss passed to the Photosynthesis subroutine
     character(len=8), dimension(ilg) :: mossPresent !< Type of moss present (else 'None') 
-    real, dimension(ilg) :: anmoss     !< net photosynthetic rate of moss (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
-    real, dimension(ilg) :: rmlmoss    !< maintenance respiration rate of moss (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
-    real, dimension(ilg) :: gppmoss    !< gross primaray production of moss (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
     real, dimension(ilg) :: nppmoss    !< net primary production of moss (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
     real, dimension(ilg) :: armoss     !< autotrophic respiration of moss (\f$\mu mol CO2 m^{-2} s^{-1}\f$)
     real, dimension(ilg,ignd) :: litrmsmoss  !< moss litter mass, \f$kg C/m^2\f$
@@ -976,9 +977,6 @@ contains
     vrot%ch4WetDyn = 0.0
     vrot%ch4_soills = 0.0
     vrot%nppmoss = 0.0
-    vrot%rmlmoss = 0.0
-    vrot%gppmoss = 0.0
-    vrot%anmoss = 0.0
     vrot%armoss = 0.0
     vrot%peatdep = 0.0
     vrot%peatSoilC = 0.0
@@ -1070,8 +1068,9 @@ contains
     vrot%emit_pm25 = 0.0
     vrot%emit_tpm = 0.0
     vrot%emit_tc = 0.0
-    vrot%emit_oc = 0.0
     vrot%emit_bc = 0.0
+    vrot%emit_oc = 0.0
+    vrot%emit_so2 = 0.0
     vrot%burnvegf = 0.0
     vrot%leafns2s = 0.0
     vrot%stemns2s = 0.0
@@ -1191,13 +1190,13 @@ contains
     vgat%flinacc_gat(:) = 0.
     vgat%flutacc_gat(:) = 0.
     vgat%preacc_gat(:) = 0.
-    ctem_tile%fsnowacc_t(:) = 0.0
+    ctem_tile%fsnowacc_t(:) = 0.0      ! daily accu. fraction of snow
     ctem_tile%taaccgat_t(:) = 0.0
     ctem_tile%vvaccgat_t(:) = 0.0
     ctem_tile%uvaccgat_t(:) = 0.0
-    ctem_tile%CFLUX_GAacc_t(:) = 0.0
-    ctem_tile%USTARBS_GAacc_t(:) = 0.0
-    ctem_tile%ROFBacc_t(:) = 0.0
+    ctem_tile%CFLUX_GAacc_t(:) = 0.0   ! daily accu. boundary layer aerodynamic conductance \f$[m day^{-1} ]\f$
+    ctem_tile%USTARBS_GAacc_t(:) = 0.0 ! daily accu. friction velocity to be used in nitrogen volatilization  \f$[m day^{-1} ]\f$
+    ctem_tile%ROFBacc_t(:) = 0.0       ! daily accu. base flow from bottom of soil column \f$[kg m^{-2} day^{-1} ]\f$
     vgat%altotacc_gat(:) = 0.0
     vgat%altotcount_ctm(:) = 0
     ctem_tile%QFCacc_t(:,:) = 0.0
@@ -1205,10 +1204,10 @@ contains
     ctem_tile%thliqacc_t(:,:) = 0.0
     ctem_tile%thiceacc_t(:,:) = 0.0
 
-    ctem_tile%ancgvgac_t(:,:) = 0.0
-    ctem_tile%rmlcgvga_t(:,:) = 0.0
+    ctem_tile%ancgvgac_t(:,:) = 0.0    ! daily accu. net photosyn.
+    ctem_tile%rmlcgvga_t(:,:) = 0.0    ! daily accu. leaf respiration
 
-    !-reset peatland accumulators-------------------------------
+    !-reset the accumulators for moss daily C fluxes-------------------------------
     ctem_tile%anmossac_t(:)  = 0.0
     ctem_tile%rmlmossac_t(:) = 0.0
     ctem_tile%gppmossac_t(:) = 0.0
@@ -1393,8 +1392,10 @@ contains
     print *, 'emit_pm25 ', vrot%emit_pm25
     print *, 'emit_tpm ', vrot%emit_tpm
     print *, 'emit_tc ', vrot%emit_tc
-    print *, 'emit_oc ', vrot%emit_oc
     print *, 'emit_bc ', vrot%emit_bc
+    print *, 'emit_oc ', vrot%emit_oc
+    print *, 'emit_so2 ', vrot%emit_so2
+    print *, 'elcg ', vrot%elcgrow
     print *, 'burnvegf ', vrot%burnvegf
     print *, 'smfuncveg ', vrot%smfuncveg
     print *, 'bterm ', vrot%bterm
@@ -1559,9 +1560,6 @@ contains
     print *, 'dmoss ', vrot%dmoss
     print *, 'peatSoilC ', vrot%peatSoilC
     print *, 'nppmoss ', vrot%nppmoss
-    print *, 'rmlmoss ', vrot%rmlmoss
-    print *, 'gppmoss ', vrot%gppmoss
-    print *, 'anmoss ', vrot%anmoss
     print *, 'armoss ', vrot%armoss
     print *, 'peatdep ', vrot%peatdep
     print *, 'pdd ', vrot%pdd
@@ -1680,8 +1678,13 @@ contains
     print *, 'emit_pm25 ', vgat%emit_pm25
     print *, 'emit_tpm ', vgat%emit_tpm
     print *, 'emit_tc ', vgat%emit_tc
-    print *, 'emit_oc ', vgat%emit_oc
     print *, 'emit_bc ', vgat%emit_bc
+    print *, 'emit_oc ', vgat%emit_oc
+    print *, 'emit_so2 ', vgat%emit_so2
+    print *, 'fien ', vgat%fiengat
+    print *, 'fab ', vgat%fabgat
+    print *, 'elcg ', vgat%elcggat
+    print *, 'nmfi ', vgat%nmfigat
     print *, 'burnfrac ', vgat%burnfrac
     print *, 'timharvareagat ', vgat%timharvareagat
     print *, 'tileAgegat ', vgat%tileAgegat
@@ -1815,9 +1818,6 @@ contains
     print *, 'redcoeff_vcmaxMoss ', vgat%redcoeff_vcmaxMoss
     print *, 'peatlandType ', vgat%peatlandType
     print *, 'peatdep ', vgat%peatdep
-    print *, 'anmoss ', vgat%anmoss
-    print *, 'rmlmoss ', vgat%rmlmoss
-    print *, 'gppmoss ', vgat%gppmoss
     print *, 'nppmoss ', vgat%nppmoss
     print *, 'armoss ', vgat%armoss
     print *, 'litrmsmoss ', vgat%litrmsmoss

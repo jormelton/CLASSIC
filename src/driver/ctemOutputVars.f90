@@ -72,8 +72,9 @@ module ctemOutputVars
     real, dimension(nlat,nmos,icc) :: emit_pm25_mo !<
     real, dimension(nlat,nmos,icc) :: emit_tpm_mo  !<
     real, dimension(nlat,nmos,icc) :: emit_tc_mo   !<
-    real, dimension(nlat,nmos,icc) :: emit_oc_mo   !<
     real, dimension(nlat,nmos,icc) :: emit_bc_mo   !<
+    real, dimension(nlat,nmos,icc) :: emit_oc_mo   !<
+    real, dimension(nlat,nmos,icc) :: emit_so2_mo  !<
     real, dimension(nlat,nmos,icc) :: burnfrac_mo  !<
     real, dimension(nlat,nmos) :: timharvarea_mo   !<
     real, dimension(nlat,nmos) :: tileAge_mo   !<
@@ -240,8 +241,9 @@ module ctemOutputVars
     real, dimension(nlat) :: emit_pm25_mo_g !<
     real, dimension(nlat) :: emit_tpm_mo_g !<
     real, dimension(nlat) :: emit_tc_mo_g  !<
-    real, dimension(nlat) :: emit_oc_mo_g  !<
     real, dimension(nlat) :: emit_bc_mo_g  !<
+    real, dimension(nlat) :: emit_oc_mo_g  !<
+    real, dimension(nlat) :: emit_so2_mo_g !<
     real, dimension(nlat) :: smfuncveg_mo_g !<
     real, dimension(nlat) :: drgtstrs_mo_g !<
     real, dimension(nlat) :: betadrgt_mo_g !<
@@ -409,8 +411,9 @@ module ctemOutputVars
     real, dimension(nlat,nmos) :: emit_pm25_mo_t !<
     real, dimension(nlat,nmos) :: emit_tpm_mo_t !<
     real, dimension(nlat,nmos) :: emit_tc_mo_t  !<
-    real, dimension(nlat,nmos) :: emit_oc_mo_t  !<
     real, dimension(nlat,nmos) :: emit_bc_mo_t  !<
+    real, dimension(nlat,nmos) :: emit_oc_mo_t  !<
+    real, dimension(nlat,nmos) :: emit_so2_mo_t  !<
     real, dimension(nlat,nmos) :: burnfrac_mo_t !<
     real, dimension(nlat,nmos) :: timharvarea_mo_t !<
     real, dimension(nlat,nmos) :: tileAge_mo_t !<
@@ -575,8 +578,9 @@ module ctemOutputVars
     real, dimension(nlat,nmos,icc) :: emit_pm25_yr !<
     real, dimension(nlat,nmos,icc) :: emit_tpm_yr  !<
     real, dimension(nlat,nmos,icc) :: emit_tc_yr   !<
-    real, dimension(nlat,nmos,icc) :: emit_oc_yr   !<
     real, dimension(nlat,nmos,icc) :: emit_bc_yr   !<
+    real, dimension(nlat,nmos,icc) :: emit_oc_yr   !<
+    real, dimension(nlat,nmos,icc) :: emit_so2_yr   !<
     real, dimension(nlat,nmos,icc) :: bterm_yr     !<
     real, dimension(nlat,nmos,icc) :: mterm_yr     !<
     real, dimension(nlat,nmos,icc) :: burnfrac_yr  !<
@@ -728,8 +732,9 @@ module ctemOutputVars
     real, dimension(nlat) :: emit_pm25_yr_g !<
     real, dimension(nlat) :: emit_tpm_yr_g !<
     real, dimension(nlat) :: emit_tc_yr_g  !<
-    real, dimension(nlat) :: emit_oc_yr_g  !<
     real, dimension(nlat) :: emit_bc_yr_g  !<
+    real, dimension(nlat) :: emit_oc_yr_g  !<
+    real, dimension(nlat) :: emit_so2_yr_g  !<
     real, dimension(nlat) :: smfuncveg_yr_g !<
     real, dimension(nlat) :: drgtstrs_yr_g !<
     real, dimension(nlat) :: betadrgt_yr_g !<
@@ -894,8 +899,9 @@ module ctemOutputVars
     real, dimension(nlat,nmos) :: emit_pm25_yr_t !<
     real, dimension(nlat,nmos) :: emit_tpm_yr_t !<
     real, dimension(nlat,nmos) :: emit_tc_yr_t  !<
-    real, dimension(nlat,nmos) :: emit_oc_yr_t  !<
     real, dimension(nlat,nmos) :: emit_bc_yr_t  !<
+    real, dimension(nlat,nmos) :: emit_oc_yr_t  !<
+    real, dimension(nlat,nmos) :: emit_so2_yr_t  !<
     real, dimension(nlat,nmos) :: burnfrac_yr_t !<
     real, dimension(nlat,nmos) :: timharvarea_yr_t !<
     real, dimension(nlat,nmos) :: tileAge_yr_t !<
@@ -1212,8 +1218,9 @@ contains
       ctem_grd_mo%emit_pm25_mo_g(i) = 0.0
       ctem_grd_mo%emit_tpm_mo_g(i) = 0.0
       ctem_grd_mo%emit_tc_mo_g(i) = 0.0
-      ctem_grd_mo%emit_oc_mo_g(i) = 0.0
       ctem_grd_mo%emit_bc_mo_g(i) = 0.0
+      ctem_grd_mo%emit_oc_mo_g(i) = 0.0
+      ctem_grd_mo%emit_so2_mo_g(i) = 0.0
       ctem_grd_mo%smfuncveg_mo_g(i) = 0.0
       Ctem_grd_mo%drgtstrs_mo_g(i) = 0.0
       ctem_grd_mo%luc_emc_mo_g(i) = 0.0
@@ -1324,8 +1331,9 @@ contains
         ctem_tile_mo%emit_pm25_mo_t(i,m) = 0.0
         ctem_tile_mo%emit_tpm_mo_t(i,m) = 0.0
         ctem_tile_mo%emit_tc_mo_t(i,m) = 0.0
-        ctem_tile_mo%emit_oc_mo_t(i,m) = 0.0
         ctem_tile_mo%emit_bc_mo_t(i,m) = 0.0
+        ctem_tile_mo%emit_oc_mo_t(i,m) = 0.0
+        ctem_tile_mo%emit_so2_mo_t(i,m) = 0.0
         ctem_tile_mo%smfuncveg_mo_t(i,m) = 0.0
         ctem_tile_mo%drgtstrs_mo_t(i,m) = 0.0
         ctem_tile_mo%luc_emc_mo_t(i,m) = 0.0
@@ -1439,8 +1447,9 @@ contains
           ctem_mo%emit_pm25_mo(i,m,j) = 0.0
           ctem_mo%emit_tpm_mo(i,m,j) = 0.0
           ctem_mo%emit_tc_mo(i,m,j) = 0.0
-          ctem_mo%emit_oc_mo(i,m,j) = 0.0
           ctem_mo%emit_bc_mo(i,m,j) = 0.0
+          ctem_mo%emit_oc_mo(i,m,j) = 0.0
+          ctem_mo%emit_so2_mo(i,m,j) = 0.0
           ctem_mo%burnfrac_mo(i,m,j) = 0.0
           ctem_mo%bterm_mo(i,m,j) = 0.0
           ctem_mo%mterm_mo(i,m,j) = 0.0
@@ -1656,8 +1665,9 @@ contains
       ctem_grd_yr%emit_pm25_yr_g(i) = 0.0
       ctem_grd_yr%emit_tpm_yr_g(i) = 0.0
       ctem_grd_yr%emit_tc_yr_g(i) = 0.0
-      ctem_grd_yr%emit_oc_yr_g(i) = 0.0
       ctem_grd_yr%emit_bc_yr_g(i) = 0.0
+      ctem_grd_yr%emit_oc_yr_g(i) = 0.0
+      ctem_grd_yr%emit_so2_yr_g(i) = 0.0
       ctem_grd_yr%smfuncveg_yr_g(i) = 0.0
       ctem_grd_yr%drgtstrs_yr_g(i) = 0.0
       ctem_grd_yr%luc_emc_yr_g(i) = 0.0
@@ -1801,8 +1811,9 @@ contains
         ctem_tile_yr%emit_pm25_yr_t(i,m) = 0.0
         ctem_tile_yr%emit_tpm_yr_t(i,m) = 0.0
         ctem_tile_yr%emit_tc_yr_t(i,m) = 0.0
-        ctem_tile_yr%emit_oc_yr_t(i,m) = 0.0
         ctem_tile_yr%emit_bc_yr_t(i,m) = 0.0
+        ctem_tile_yr%emit_oc_yr_t(i,m) = 0.0
+        ctem_tile_yr%emit_so2_yr_t(i,m) = 0.0
         ctem_tile_yr%smfuncveg_yr_t(i,m) = 0.0
         ctem_tile_yr%luc_emc_yr_t(i,m) = 0.0
         ctem_tile_yr%lucsocin_yr_t(i,m) = 0.0
@@ -1947,8 +1958,9 @@ contains
           ctem_yr%emit_pm25_yr(i,m,j) = 0.0
           ctem_yr%emit_tpm_yr(i,m,j) = 0.0
           ctem_yr%emit_tc_yr(i,m,j) = 0.0
-          ctem_yr%emit_oc_yr(i,m,j) = 0.0
           ctem_yr%emit_bc_yr(i,m,j) = 0.0
+          ctem_yr%emit_oc_yr(i,m,j) = 0.0
+          ctem_yr%emit_so2_yr(i,m,j) = 0.0
           ctem_yr%bterm_yr(i,m,j) = 0.0
           ctem_yr%mterm_yr(i,m,j) = 0.0
           ctem_yr%burnfrac_yr(i,m,j) = 0.0
@@ -2098,8 +2110,9 @@ contains
     print *, 'emit_pm25_mo ', ctem_mo%emit_pm25_mo
     print *, 'emit_tpm_mo ', ctem_mo%emit_tpm_mo
     print *, 'emit_tc_mo ', ctem_mo%emit_tc_mo
-    print *, 'emit_oc_mo ', ctem_mo%emit_oc_mo
     print *, 'emit_bc_mo ', ctem_mo%emit_bc_mo
+    print *, 'emit_oc_mo ', ctem_mo%emit_oc_mo
+    print *, 'emit_so2_mo ', ctem_mo%emit_so2_mo
     print *, 'burnfrac_mo ', ctem_mo%burnfrac_mo
     print *, 'bterm_mo ', ctem_mo%bterm_mo
     print *, 'mterm_mo ', ctem_mo%mterm_mo
@@ -2232,8 +2245,9 @@ contains
     print *, 'emit_pm25_mo_g ', ctem_grd_mo%emit_pm25_mo_g
     print *, 'emit_tpm_mo_g ', ctem_grd_mo%emit_tpm_mo_g
     print *, 'emit_tc_mo_g ', ctem_grd_mo%emit_tc_mo_g
-    print *, 'emit_oc_mo_g ', ctem_grd_mo%emit_oc_mo_g
     print *, 'emit_bc_mo_g ', ctem_grd_mo%emit_bc_mo_g
+    print *, 'emit_oc_mo_g ', ctem_grd_mo%emit_oc_mo_g
+    print *, 'emit_so2_mo_g ', ctem_grd_mo%emit_so2_mo_g
     print *, 'smfuncveg_mo_g ', ctem_grd_mo%smfuncveg_mo_g
     print *, 'luc_emc_mo_g ', ctem_grd_mo%luc_emc_mo_g
     print *, 'lucltrin_mo_g ', ctem_grd_mo%lucltrin_mo_g
@@ -2363,8 +2377,9 @@ contains
     print *, 'emit_pm25_mo_t ', ctem_tile_mo%emit_pm25_mo_t
     print *, 'emit_tpm_mo_t ', ctem_tile_mo%emit_tpm_mo_t
     print *, 'emit_tc_mo_t ', ctem_tile_mo%emit_tc_mo_t
-    print *, 'emit_oc_mo_t ', ctem_tile_mo%emit_oc_mo_t
     print *, 'emit_bc_mo_t ', ctem_tile_mo%emit_bc_mo_t
+    print *, 'emit_oc_mo_t ', ctem_tile_mo%emit_oc_mo_t
+    print *, 'emit_so2_mo_t ', ctem_tile_mo%emit_so2_mo_t
     print *, 'burnfrac_mo_t ', ctem_tile_mo%burnfrac_mo_t
     print *, 'smfuncveg_mo_t ', ctem_tile_mo%smfuncveg_mo_t
     print *, 'bterm_mo_t ', ctem_tile_mo%bterm_mo_t
@@ -2496,8 +2511,9 @@ contains
     print *, 'emit_pm25_yr ', ctem_yr%emit_pm25_yr
     print *, 'emit_tpm_yr ', ctem_yr%emit_tpm_yr
     print *, 'emit_tc_yr ', ctem_yr%emit_tc_yr
-    print *, 'emit_oc_yr ', ctem_yr%emit_oc_yr
     print *, 'emit_bc_yr ', ctem_yr%emit_bc_yr
+    print *, 'emit_oc_yr ', ctem_yr%emit_oc_yr
+    print *, 'emit_so2_yr ', ctem_yr%emit_so2_yr
     print *, 'bterm_yr ', ctem_yr%bterm_yr
     print *, 'mterm_yr ', ctem_yr%mterm_yr
     print *, 'burnfrac_yr ', ctem_yr%burnfrac_yr
@@ -2655,8 +2671,9 @@ contains
     print *, 'emit_pm25_yr_t ', ctem_tile_yr%emit_pm25_yr_t
     print *, 'emit_tpm_yr_t ', ctem_tile_yr%emit_tpm_yr_t
     print *, 'emit_tc_yr_t ', ctem_tile_yr%emit_tc_yr_t
-    print *, 'emit_oc_yr_t ', ctem_tile_yr%emit_oc_yr_t
     print *, 'emit_bc_yr_t ', ctem_tile_yr%emit_bc_yr_t
+    print *, 'emit_oc_yr_t ', ctem_tile_yr%emit_oc_yr_t
+    print *, 'emit_so2_yr_t ', ctem_tile_yr%emit_so2_yr_t
     print *, 'burnfrac_yr_t ', ctem_tile_yr%burnfrac_yr_t
     print *, 'smfuncveg_yr_t ', ctem_tile_yr%smfuncveg_yr_t
     print *, 'bterm_yr_t ', ctem_tile_yr%bterm_yr_t
