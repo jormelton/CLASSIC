@@ -723,7 +723,7 @@ contains
           ! default:
           ! num_fires(i,j) = num_ignitions(i,j)*(1-fire_supp(i))*bterm_veg(i,j)*mterm_veg(i,j)
           ! suggested to try by Gesa (extnprob instead of fire_supp):
-           num_fires(i,j) = num_ignitions(i,j)*(1-extnprob(i))*bterm_veg(i,j)*mterm_veg(i,j)
+          ! num_fires(i,j) = num_ignitions(i,j)*(1-extnprob(i))*bterm_veg(i,j)*mterm_veg(i,j)
 
           !>
           !> ----------------------- Number of fire calculations ----------------------//

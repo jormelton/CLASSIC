@@ -35,7 +35,7 @@ contains
     use modelStateDrivers,  only : read_initialstate, write_restart, deallocInput, getMet, updateMet, getInput, updateInput
     use generalUtils,       only : run_model, findPermafrostVars, initRandomSeed, checksumCalc, makeDOYArray, &
                                    findDaylength, findLeapYears, findCloudiness, abandonCell
-    use metDisaggModule,    only : disaggMet
+    use metDisaggModule,    only : disaggMet,setMetIndex,updateMetIndex
     use outputManager,      only : consecDays
     use ctemUtilities,      only : ctemInit
 
@@ -51,13 +51,14 @@ contains
     integer :: metTimeIndex        !< Counter used to move through the meteorological input arrays
     logical :: metDone             !< Logical switch when the end of the stored meteorological array is reached.
     logical :: leapnow             !< Leap year flag (if the switch 'leap' is true, this will be used, otherwise it remains false)
-    integer :: runyr               !< Year of the model run (counts up starting with readMetStartYear continously, even if metLoop > 1)
+    integer :: runyr               !< Year of the model run (counts up starting with runStartYear continously, even if metLoop > 1)
     integer :: fireYr              !< Year to use of the prescribed fire forcing (works with metLoop > 1)
 
     integer :: N       !< Timestep counter
     integer :: NCOUNT  !< Counter for daily averaging
     integer :: NDAY    !< Number of short (physics) timesteps in one day. e.g., if physics timestep is 15 min this is 48.
     integer :: IYEAR   !< Year of run
+    integer :: metYear !< Year of the met forcing
     integer :: IMONTH  !< Month of the year simulation is in.
     integer :: IDAY    !< Julian day of the year
     integer :: IHOUR   !< Hour of day
@@ -67,7 +68,7 @@ contains
 
     integer :: NML     !< Counter representing number of mosaic tiles on modelled domain that are land
 
-    integer   :: lopcount, m, i ! xday, month1, month2
+    integer   :: m, i 
 
     integer, allocatable :: arrayDOYs(:) !< Array of the number of days in each year from met start to met end year.
 
@@ -90,9 +91,10 @@ contains
 
     ! Associate names with variables defined in derived types.
 
-    readMetStartYear  => c_switch%readMetStartYear,     & !< integer: First year of meteorological forcing to read in from the met file 
-    readMetEndYear    => c_switch%readMetEndYear,       & !< integer: Last year of meteorological forcing to read in from the met file 
-
+    actualMetStartYear  => c_switch%actualMetStartYear,     & !< integer: First year of meteorological forcing to read in from the met file 
+    actualMetEndYear    => c_switch%actualMetEndYear,       & !< integer: Last year of meteorological forcing to read in from the met file 
+    runEndYear          => c_switch%runEndYear,         & !< integer: Last year of the run
+    runStartYear        => c_switch%runStartYear,       & !< integer: First year of the run
     useTracer         => c_switch%useTracer,            & !< character: Switch for use of a model tracer. If useTracer is 'None' then the
                                                           !! tracer code is not used. useTracer = 'Simple' turns on a simple tracer that tracks
                                                           !! pools and fluxes. The simple tracer then requires that the tracer values in
@@ -220,14 +222,13 @@ contains
     N = 0
     NCOUNT = 1
     NDAY = 86400/NINT(DELT)
-    metTimeIndex = 1    !< Counter used to move through the meteorological input arrays
     metDone = .false.   !< Logical switch when the end of the stored meteorological array is reached.
     run_model = .true.  !< Simple logical switch to either keep run going or finish
     IMONTH = 0          !< Month of the year simulation is in.
     DOM = 1             !< Day of month counter
     iyear = 0           !< Year of simulation (based upon incoming meteorology), set to 0 to start.
-    lopcount = 1
     lastDOY = 365
+    leapnow = .false.
     wetfrac_presgat = -9999. !< If transientOBSWETF or fixedYearOBSWETF != -9999 this variable will be overwritten with
                               !! real wetland fractions. Otherwise the negative is used as a switch so the dynamic
                               !! wetland extent is used instead of the prescribed.
@@ -304,12 +305,12 @@ contains
     call initRandomSeed()
 
     !> Create an array of the year length in days for each year from 
-    !! readMetStartYear to readMetEndYear. First, allocate the size of the array
+    !! actualMetStartYear to actualMetEndYear. First, allocate the size of the array
     !! that will be filled with the last DOY information. If not leap, then just fill the 
     !! array with 365s.
-    allocate(arrayDOYs(readMetEndYear - readMetStartYear + 1))
+    allocate(arrayDOYs(actualMetEndYear - actualMetStartYear + 1))
     if (leap) then
-      call makeDOYArray(readMetStartYear, readMetEndYear,arrayDOYs)
+      call makeDOYArray(actualMetStartYear, actualMetEndYear,arrayDOYs)
     else
       arrayDOYs = 365
     end if 
@@ -326,29 +327,38 @@ contains
       call resetYearEnd(nltest, nmtest)
     end if
 
-    !     **** LAUNCH RUN. **** ! EC - moved here from main_core_driver 
+    !     **** LAUNCH RUN. ****  
 
     !> The do while loop marks the beginning of the time stepping loop
     !! for the actual run.  N is incremented by 1, and the atmospheric forcing
     !! data for the current time step are updated for each grid cell or modelled
     !! area (see the manual section on “Data Requirements”).
 
-    runyr = readMetStartYear  ! Initialize the runyr as the first year of met forcing.
+    runyr = runStartYear  ! Initialize the runyr as the first year of the run.
+    fireYr = runStartYear ! Initialize the fireYr as the first year of the run.
 
-    fireYr = readMetStartYear ! Initialize the fireYr as the first year of met forcing.
-     
+    call setMetIndex(metYear, metTimeIndex)  ! Set the metTimeIndex, which is the index of the metfiles to access
+    
+    ! Check if this met year is a leap year, and if so adjust the monthdays, monthend and mmday values.
+    if (leap) call findLeapYears(metYear,leapnow,lastDOY)  
+
     ! start up the main model loop
 
     mainModelLoop: do while (run_model)
+
+      !> Update the meteorological forcing data for current time step. iyear can enter with a value of 0,
+      !! it is used to help distinguish when the meteorology has been looped so that error checking of the 
+      !! met file can be done. The iyear that comes out corresponds to the metYear for this loop.
+      !
+      call updateMet(metTimeIndex, lastDOY, iyear, iday, ihour, imin, class_rot)
+      if (.not. run_model) exit mainModelLoop ! Abandon the grid cell if there was a problem in updateMet. abandonCell can change it so this bails out sooner.
       
-      leapnow = .false.
-      ! Check if this year is a leap year, and if so adjust the monthdays, monthend and mmday values.
-      if (leap) call findLeapYears(iyear,leapnow,lastDOY)
-      !
-      !> Update the meteorological forcing data for current time step
-      !
-      call updateMet(metTimeIndex, lastDOY, iyear, iday, ihour, imin, metDone, class_rot)
-      if (.not. run_model) exit mainModelLoop ! Abandon the grid cell if there was a problem in updateMet.
+      if ((IDAY == 1) .and. (NCOUNT == 1)) then !update the fireYr and find the leap years
+        ! Check if this year is a leap year, and if so adjust the monthdays, monthend and mmday values.
+        if (leap) call findLeapYears(iyear,leapnow,lastDOY) 
+ 
+        fireYr = iyear  ! set the fire year to be the same as the year of the met
+      end if 
 
       ! Check if we are on the first timestep of the day
       if (ihour == 0 .and. imin == 0) then
@@ -547,14 +557,14 @@ contains
       ! Check if it is the last timestep of the last day of the year
       if ((IDAY == lastDOY) .and. (NCOUNT == NDAY)) then
 
-        write( * , * )'IYEAR = ',IYEAR,'runyr = ',runyr,'Loop count = ',lopcount,'/',metLoop
+        write( * , * )'done: met year = ',IYEAR,' runyr = ',runyr
 
         if (dynamicTilingOn .or. (nmos > 3) .or. tracertimeAdjust /= 0) then
           ! If dynamic tiling is on, or more than 3 tiles are used, or we want a fast
           ! run due to the tracer needing a long run then 
           ! only write to the restart file if it's the last timestep 
           ! as the file is large and computationally expensive to write
-          if (lopcount == metLoop) then
+          if (runyr == runEndYear) then
             call write_restart(lonIndex, latIndex, vrot, tracer, class_rot)
           end if 
         else
@@ -566,41 +576,26 @@ contains
           call write_restart(lonIndex, latIndex, vrot, tracer, class_rot)
         end if
 
+        if (runyr == runEndYear) then
+          !> The run is over
+          run_model = .false.
+        end if 
+
         ! Increment the runyr
         runyr = runyr + 1
-
-        fireYr = fireYr + 1
 
         ! Reset the month
         imonth = 0
 
       end if ! last day of year check
 
+      !> Find the metTimeIndex
+      call updateMetIndex(IDAY, lastDOY, NCOUNT, NDAY, iyear, metTimeIndex)
+
       ! Increment the counter for timestep of the day, or reset it to 1.
       NCOUNT = NCOUNT + 1
       if (NCOUNT > NDAY) then
         NCOUNT = 1
-      end if
-
-      !> Now check if the met file is done, needs to loop more, or just continues to the next timestep
-      if (.not. metDone) then
-        !> Increment the metTimeIndex to advance to the next timestep on the next time around
-        metTimeIndex = metTimeIndex + 1
-      else if (metDone) then
-        !> End of met array read-in reached, decide what to do
-        if (lopcount == metLoop) then
-          !> The lopcount is reached so the run must be over
-          run_model = .false.
-        else
-          if (.not. run_model) then
-             ! The errorHandler has been called to run_model=.false., therefore abort run
-             call abandonCell(class_rot, "ABORT IN MAIN")
-          end if
-          !> Loop again so reset the metTimeIndex
-          lopcount = lopcount + 1
-          metTimeIndex = 1
-          fireYr = readMetStartYear
-        end if
       end if
 
     end do mainModelLoop ! MAIN MODEL LOOP

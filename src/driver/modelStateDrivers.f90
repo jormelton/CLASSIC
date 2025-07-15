@@ -62,6 +62,7 @@ module modelStateDrivers
   real, dimension(:), allocatable :: metQa                !< Specific humidity from metFile
   real, dimension(:), allocatable :: metUv                !< Wind speed from metFile
   real, dimension(:), allocatable :: metPres              !< Atmospheric pressure from metFile
+  integer, dimension(:), allocatable :: metYearOrder      !< Order of the met years in a metLoop when metOrder is set to 'random'
 
   integer :: metFssId                             !> netcdf file id for the incoming total shortwave radiation meteorology file
   character(80) :: metFssVarName                  !> Name of variable in file
@@ -1675,8 +1676,10 @@ contains
     character(len=:), allocatable :: chkVals(:)
 
     associate( &
-    readMetStartYear => c_switch%readMetStartYear,      & !< integer: First year of meteorological forcing to read in from the met file 
-    readMetEndYear   => c_switch%readMetEndYear,        & !< integer: Last year of meteorological forcing to read in from the met file 
+    actualMetStartYear => c_switch%actualMetStartYear,  & !< integer: First year of meteorological forcing to read in from the met file 
+    actualMetEndYear   => c_switch%actualMetEndYear,    & !< integer: Last year of meteorological forcing to read in from the met file 
+    runStartYear    => c_switch%runStartYear,           & !< integer:
+    runEndYear      => c_switch%runEndYear,             & !< integer:
     projectedGrid   => c_switch%projectedGrid,          & !< logical: 
     transientCO2    => c_switch%transientCO2,           & !< logical: 
     tracertimeAdjust=> c_switch%tracertimeAdjust,       & !< integer:
@@ -1736,22 +1739,10 @@ contains
     !! If nothing is given for timeAdjustment, then the usual yearNeeded value is used.
     !! Presently set up for tracerCO2 and CO2.
     if (present(timeAdjustment)) then
-      useyear = readMetStartYear + timeAdjustment
+      useyear = runStartYear + timeAdjustment
     else 
-      useyear = readMetStartYear
+      useyear = runStartYear
     end if 
-
-    ! Add in small check to make sure a projectedGrid input will function correctly. Don't consider all aspatial inputs
-
-    if (projectedGrid .and. &
-     ((.not. present(projLonInd)) .or. (.not. present(projLatInd))) .and. &
-     (trim(inputRequested) /= 'CO2') .and. &
-     (trim(inputRequested) /= 'tracerCO2') .and. &
-     (trim(inputRequested) /= 'CH4') .and. &
-     (trim(inputRequested) /= 'FourBandAlbedo') ) then
-	    print * ,'your getInput statement for ',trim(inputRequested),' may not be setup to handle a projected grid (see: main.f90)'
-	    call errorHandler('getInput', - 2)
-    end if
 
     select case (trim(inputRequested))
 
@@ -1781,7 +1772,7 @@ contains
         ! in this case metloop is >1 but transientCO2 is true. So grab the full length of the CO2 file rather than only
         ! the years requested for the met.
         if (metLoop == 1) then
-          arrindex2 = fndloc(fileTime,real(readMetEndYear,kind=r8),1)
+          arrindex2 = fndloc(fileTime,real(runEndYear,kind=r8),1)
         else
           arrindex2 = lengthOfFile
         end if
@@ -1844,7 +1835,7 @@ contains
 
       else
         ! Find the requested year in the file.
-        arrindex = fndloc(tracerCO2Time,readMetStartYear,1)
+        arrindex = fndloc(tracerCO2Time,runStartYear,1)
         if (arrindex == 0) stop ('getInput says: The tracer CO2 file does not contain requested year')
 
         ! We read in only the suggested year
@@ -1870,13 +1861,13 @@ contains
 
       if (transientCH4) then
         ! Find the requested years in the file.
-        arrindex = fndloc(fileTime,real(readMetStartYear,kind=r8),1)
+        arrindex = fndloc(fileTime,real(runStartYear,kind=r8),1)
         if (arrindex == 0) stop ('getInput says: The CH4 file does not contain first requested year')
         ! Sometimes it is correct to have transient CH4 but otherwise have constant conditiions (recycling MET),
         ! in this case metloop is >1 but transientCH4 is true. So grab the full length of the CH4 file rather than only
         ! the years requested for the met.
         if (metLoop == 1) then
-          arrindex2 = fndloc(fileTime,real(readMetEndYear,kind=r8),1)
+          arrindex2 = fndloc(fileTime,real(runEndYear,kind=r8),1)
         else
           arrindex2 = lengthOfFile
         end if
@@ -1925,13 +1916,13 @@ contains
 
       if (transientPOPD) then
         ! Find the requested years in the file.
-        arrindex = fndloc(fileTime,real(readMetStartYear,kind=r8),1)
+        arrindex = fndloc(fileTime,real(runStartYear,kind=r8),1)
         if (arrindex == 0) stop ('getInput says: The POPD file does not contain first requested year')
         ! Sometimes it is correct to have transient POPD but otherwise have constant conditiions (recycling MET),
         ! in this case metloop is >1 but transientPOPD is true. So grab the full length of the POPD file rather than only
         ! the years requested for the met.
         if (metLoop == 1) then
-          arrindex2 = fndloc(fileTime,real(readMetEndYear,kind=r8),1)
+          arrindex2 = fndloc(fileTime,real(runEndYear,kind=r8),1)
         else
           arrindex2 = lengthOfFile
         end if
@@ -1984,8 +1975,8 @@ contains
         ! Find the beginning and end day in the file.
         ! Assume we are grabbing from first day of start year to last day of last year.
 
-        startTime = real(readMetStartYear,kind=r8) * 10000. + 1. * 100. + 1.
-        endTime = real(readMetEndYear,kind=r8) * 10000. + 12. * 100. + 31.
+        startTime = real(runStartYear,kind=r8) * 10000. + 1. * 100. + 1.
+        endTime = real(runEndYear,kind=r8) * 10000. + 12. * 100. + 31.
 
         arrindex = fndloc(fileTime,startTime,1)
         if (arrindex == 0) stop ('getInput says: The LGHT file does not contain first requested day')
@@ -2058,13 +2049,13 @@ contains
 
       if (lnduseon) then
         ! Find the requested years in the file.
-        arrindex = fndloc(fileTime,real(readMetStartYear,kind=r8),1)
+        arrindex = fndloc(fileTime,real(runStartYear,kind=r8),1)
         if (arrindex == 0) stop ('getInput says: The LUC file does not contain first requested year')
         ! Sometimes it is correct to have transient LUC but otherwise have constant conditiions (recycling MET),
         ! in this case metloop is >1 but lnduseon is true. So grab the full length of the LUC file rather than only
         ! the years requested for the met.
         if (metLoop == 1) then
-          arrindex2 = fndloc(fileTime,real(readMetEndYear,kind=r8),1)
+          arrindex2 = fndloc(fileTime,real(runEndYear,kind=r8),1)
         else
           arrindex2 = lengthOfFile
         end if
@@ -2117,8 +2108,8 @@ contains
         ! Find the beginning and end day in the file.
         ! Assume we are grabbing from first day of start year to last day of last year.
 
-        startTime = real(readMetStartYear,kind=r8) * 10000. + 1. * 100. + 1.
-        endTime = real(readMetEndYear,kind=r8) * 10000. + 12. * 100. + 31.
+        startTime = real(runStartYear,kind=r8) * 10000. + 1. * 100. + 1.
+        endTime = real(runEndYear,kind=r8) * 10000. + 12. * 100. + 31.
 
         arrindex = fndloc(fileTime,startTime,1)
         if (arrindex == 0) stop ('getInput says: The OBSWETF file does not contain first requested day')
@@ -2188,14 +2179,14 @@ contains
       if (fertilizeron .and. transientFER) then ! Get each years value
 
         ! Find the requested years in the file.
-        arrindex = fndloc(fileTime,real(readMetStartYear,kind=r8),1)
+        arrindex = fndloc(fileTime,real(runStartYear,kind=r8),1)
         if (arrindex == 0) stop ('getInput says: The FER file does not contain first requested year')
 
         ! Sometimes it is correct to have transient FER but otherwise have constant conditiions (recycling MET),
         ! in this case metloop is >1 but transientFER is true. So grab the full length of the FER file rather than only
         ! the years requested for the met.
         if (metLoop == 1) then
-          arrindex2 = fndloc(fileTime,real(readMetEndYear,kind=r8),1)
+          arrindex2 = fndloc(fileTime,real(runEndYear,kind=r8),1)
         else
           arrindex2 = lengthOfFile
         end if
@@ -2248,14 +2239,14 @@ contains
       if (depositionon .and. transientDEP) then ! reads in differing values each year
 
         ! Find the requested years in the file.
-        arrindex = fndloc(fileTime,real(readMetStartYear,kind=r8),1)
+        arrindex = fndloc(fileTime,real(runStartYear,kind=r8),1)
         if (arrindex == 0) stop ('getInput says: The DEP file does not contain first requested year')
 
         ! Sometimes it is correct to have transient DEP but otherwise have constant conditiions (recycling MET),
         ! in this case metloop is >1 but transientDEP is true. So grab the full length of the DEP file rather than only
         ! the years requested for the met.
         if (metLoop == 1) then
-          arrindex2 = fndloc(fileTime,real(readMetEndYear,kind=r8),1)
+          arrindex2 = fndloc(fileTime,real(runEndYear,kind=r8),1)
         else
           arrindex2 = lengthOfFile
         end if
@@ -2305,10 +2296,10 @@ contains
 
 
       ! Find the requested years in the file.
-      arrindex = fndloc(fileTime,real(readMetStartYear,kind=r8),1)
+      arrindex = fndloc(fileTime,real(runStartYear,kind=r8),1)
       if (arrindex == 0) stop ('getInput says: The timber harvest file does not contain first requested year')
       if (metLoop > 1) stop ('getInput says: timber harvest with tiling does not make sense when recycling MET years')
-      arrindex2 = fndloc(fileTime,real(readMetEndYear,kind=r8),1)
+      arrindex2 = fndloc(fileTime,real(runEndYear,kind=r8),1)
       if (arrindex2 == 0) stop ('getInput says: The timber harvest file does not contain last requested year')
       ntimes = arrindex2 - arrindex + 1
       ! Read in and keep only the required elements.
@@ -2337,11 +2328,11 @@ contains
       ! Find the beginning and end day in the file.
       ! Assume we are grabbing from first day of start year to last month of last year.
 
-      startTime = real(readMetStartYear,kind=r8) * 10000. + 1. * 100. + 1.
+      startTime = real(runStartYear,kind=r8) * 10000. + 1. * 100. + 1.
       if (prescribedFireTimestep == 'Annual') then
-        endTime = real(readMetEndYear,kind=r8) * 10000. + 1. * 100. + 1.
+        endTime = real(runEndYear,kind=r8) * 10000. + 1. * 100. + 1.
       else if (prescribedFireTimestep == 'Monthly') then
-        endTime = real(readMetEndYear,kind=r8) * 10000. + 12. * 100. + 1.
+        endTime = real(runEndYear,kind=r8) * 10000. + 12. * 100. + 1.
       else
         stop ('getInput says: The prescribedFireTimestep is not Annual or Monthly and thus not set up.')
       end if
@@ -2440,12 +2431,12 @@ contains
         ! Assume we are grabbing from first day of start year to last day of last year.
         ! If metLoop > 1 then just grab the whole file.
 
-        startTime = real(readMetStartYear,kind=r8) * 10000. + 1. * 100. + 1.
+        startTime = real(runStartYear,kind=r8) * 10000. + 1. * 100. + 1.
         arrindex = fndloc(fileTime,startTime,1)
         if (arrindex == 0) stop ('getInput says: The BC dep file does not contain first requested day')
         
         if (metLoop == 1) then
-          endTime = real(readMetEndYear,kind=r8) * 10000. + 12. * 100. + 31.
+          endTime = real(runEndYear,kind=r8) * 10000. + 12. * 100. + 31.
           arrindex2 = fndloc(fileTime,endTime,1)
           if (arrindex2 == 0) stop ('getInput says: The BC dep file does not contain last requested day')
         else 
@@ -2712,8 +2703,8 @@ contains
       ! Find the requested year in the file.
       arrindex = fndloc(LGHTTime,LGHTTimeNow,1)
       if (arrindex == 0) then
-        write (seqstring,'(I0)') LGHTTimeNow
-        call abandonCell(class_rot, 'updateInput says: The LGHT file does not contain requested time: '//seqstring)
+        print*,'requested time (LGHTTimeNow):', LGHTTimeNow
+        call abandonCell(class_rot, 'updateInput says: The LGHT file does not contain requested time')
       else
         lightng(1) = LGHTFromFile(arrindex)
         ! Since lighning is the same for all tiles, and nlat is always 1 offline, then we
@@ -2823,8 +2814,9 @@ contains
                                                           !!          regions referenced by the indexes, not coordinates, when running a sub-region
     metFilefracFsf    => c_switch%metFilefracFsf,       & !< character(350): File name for the diffuse fraction of total shortwave radiation input file 
     metFileSnow       => c_switch%metFileSnow,          & !< character(350): location of the preciptiation that is snow meteorology file
-    readMetStartYear  => c_switch%readMetStartYear,     & !< integer: First year of meteorological forcing to read in from the met file 
-    readMetEndYear    => c_switch%readMetEndYear,       & !< integer: Last year of meteorological forcing to read in from the met file
+    actualMetStartYear=> c_switch%actualMetStartYear,   & !< integer: First year of meteorological forcing to read in from the met file 
+    actualMetEndYear  => c_switch%actualMetEndYear,     & !< integer: Last year of meteorological forcing to read in from the met file
+    metOrder          => c_switch%metOrder,             & !< character: determines if the met file years are run through in sequential or random order
     IPCP              => c_switch%IPCP                  & !< integer: if ipcp=1, the rainfall-snowfall cutoff is taken to lie at 0 C.
                                                           !!          if ipcp=2, a linear partitioning of precipitation betweeen
                                                           !!          rainfall and snowfall is done between 0 C and 2 C.
@@ -2850,14 +2842,17 @@ contains
     moStart = 1.
     domStart = 1.
     ! The first time is considered to be the first physics timestep so given a fractional day of 0.
-    timeStart = real(readMetStartYear,kind=r8) * 10000. + moStart * 100. + domStart
+    timeStart = real(actualMetStartYear,kind=r8) * 10000. + moStart * 100. + domStart
     moEnd = 12.
     domEnd = 31.
     ! The last time is considered to be the last physics timestep of the day
-    timeEnd =  real(readMetEndYear,kind=r8) * 10000. + moEnd * 100. + domEnd + (real(nday - 1) * delt / 86400.)
+    timeEnd =  real(actualMetEndYear,kind=r8) * 10000. + moEnd * 100. + domEnd + (real(nday - 1) * delt / 86400.)
+
+      ! FLAG: here you will want to adjust for the different time of spinup vs.
+      ! the input file.
 
     if (timeStart < fileTime(1) .or. timeStart > fileTime(lengthOfFile)) then
-      print * ,' *** Check readMetStartYear in your joboptions file '
+      print * ,' *** Check actualMetStartYear in your joboptions file '
       print * ,'as it appears to be in conflict with your met file'
       call errorHandler('modelStateDrivers:getMet', - 1)
     endif
@@ -2916,7 +2911,7 @@ contains
       if ( metlon < totlon ) lonloc = lonloc - myDomain%srtx + 1
       if ( metlat < totlat ) latloc = latloc - myDomain%srty + 1
     end if
-
+    
     ! Now read in the whole MET times series and store it for each variable
     allocate(metFss(validTimestep),metFdl(validTimestep),metPre(validTimestep), &
              metTa(validTimestep),metQa(validTimestep),metUv(validTimestep),metPres(validTimestep))
@@ -2934,7 +2929,7 @@ contains
     ! WARNING. If you use ncdump on a file it will show the opposite order for the
     ! dimensions of a variable than how fortran reads them in. So var(lat,lon,time) is actually
     ! var(time,lon,lat) from the perspective of fortran. Pay careful attention!
-
+    
     metFss = ncGet1DVar(metFssId,trim(metFssVarName),start = [lonloc,latloc,firstIndex], count = [1,1,validTimestep])
     if (allocated(metfracFsf)) then
       metfracFsf = ncGet1DVar(metfracFsfId,trim(metfracFsfVarName),start = [lonloc,latloc,firstIndex], count = [1,1,validTimestep])
@@ -2950,6 +2945,10 @@ contains
     metUv = ncGet1DVar(metUvId,trim(metUvVarName),start = [lonloc,latloc,firstIndex], count = [1,1,validTimestep])
     metPres = ncGet1DVar(metPresId,trim(metPresVarName),start = [lonloc,latloc,firstIndex], count = [1,1,validTimestep])
 
+    ! If the met is intended to be shuffled then we need to allocate the array that holds the year order
+    ! for the met years within a metLoop. If the metOrder is 'sequential', this isn't needed.
+    if (metOrder == 'random') allocate(metYearOrder(actualMetEndYear - actualMetStartYear + 1))
+
     end associate
   end subroutine getMet
 
@@ -2962,7 +2961,7 @@ contains
   !! instantaneous variables. This also sets iyear to the present year of MET being read in.
   !> @author Joe Melton
 
-  subroutine updateMet (metTimeIndex, lastDOY, iyear, iday, ihour, imin, metDone, class_rot)
+  subroutine updateMet (metTimeIndex, lastDOY, iyear, iday, ihour, imin, class_rot)
 
     use classicParams,  only : nlat, nmos, ignd, nbs, delt, tfrez
     use classStateVars, only : class_rowtile
@@ -2977,7 +2976,7 @@ contains
     integer, intent(out) :: iday                !< Present day of simulation
     integer, intent(out) :: ihour               !< Present hour of simulation
     integer, intent(out) :: imin                !< Present minute of simulation
-    logical, intent(out) :: metDone             !< Switch signalling end of met data
+
     type(class_rowtile(nlat, nmos, ignd, nbs)), intent(inout) :: class_rot
     
     integer :: i, numsteps, stepPerHour
@@ -3008,14 +3007,13 @@ contains
     FSFBROL => class_rot%FSFBROL     & !< real, dimension(:,:,:) : Diffuse solar radiation in each modelled wavelength band  [W m-2]
     )
 
-    metDone = .false.
     laststepyr = iyear
     
     ! Find the timestep info from the array already read in.
     theTime =  parseTimeStamp(metTime(metTimeIndex))
 
     iyear = int(theTime(1))
-
+    
     ! Check if we have begun a new year and if the year that just finished had the right amount of timesteps.
     if (iyear /= laststepyr) then
       if (laststepyr == 0) then 
@@ -3042,56 +3040,32 @@ contains
 
     !> The meteorological data is then passed to the instantaneous variables
     !! from the larger variables that store the run's met data read in earlier.
+
+    !> ** Check your meteorological forcing file for unreasonable values prior to 
+    !! a CLASSIC run using /tools/classicInputsQC/met/checkMetQC.py **
+    !! To avoid slowing down model simulations, we don't perform checks within the code.
+
     i = 1 ! always 1 offline
+
     FSSROW(I)   = metFss(metTimeIndex)
     if (allocated(metfracFsf)) then 
-      fracFSFROW(I)  = max(0., metfracFsf(metTimeIndex))  ! FLAG lbw - what about we check for neg and then kill run if so?
-      if (fracFSFROW(I) > 1.) then
-        ! Note that missing values are typically set to 1E20.
-        print *, 'fracFSFROW is: ',fracFSFROW(I)
-        call abandonCell(class_rot, 'updateMet says: Check your met file')
-      end if
+      fracFSFROW(I)  = metfracFsf(metTimeIndex)
     else
       fracFSFROW(I) = -9999. ! Flag used to denote no real value. 
     end if 
     FDLROW(i)   = metFdl(metTimeIndex)
-
      if (.not. allocated(metSnow)) then ! No snow given so just operate on the total P.
-      PREROW(i)   = max(0., metPre(metTimeIndex))  ! FLAG lbw - what about we check for neg and then kill run if so?
+      PREROW(i)   = metPre(metTimeIndex)
     else ! We have the snow so find the rain from the total.
-      PREROW(i)   = max(0., metPre(metTimeIndex))  ! FLAG lbw - what about we check for neg and then kill run if so?
-      SPREROW(i) = max(0., metSnow(metTimeIndex))  ! FLAG lbw - what about we check for neg and then kill run if so?
+      PREROW(i)   = metPre(metTimeIndex)
+      SPREROW(i) = metSnow(metTimeIndex) 
       RPREROW(i) = max(0., min(metPre(metTimeIndex), metPre(metTimeIndex) - SPREROW(i)))
     end if 
-
     TAROW(i)    = metTa(metTimeIndex) ! This is converted from the read-in degree C to K in main_driver !
     QAROW(i)    = metQa(metTimeIndex)
-    
-    ! To prevent a divide by zero in atmosphericVarsCalc, we set this lower limit on the specific humidity.
-    if (QAROW(i) == 0.) then
-      QAROW(i) = 1.E-6
-      ! print * ,'Warning, specific humidity of 0 in your input file. metTimeindex = ',metTimeIndex
-      ! print * ,'setting to 1.E-6 g/kg and moving on (updateMet)'
-    end if
-
     UVROW(i)    = metUv(metTimeIndex)
     PRESROW(i)  = metPres(metTimeIndex)
 
-    ! Sanity check the values read in. This is in C so > 100 or < -100 is unreasonable.
-    if (TAROW(i) > 100. .or. TAROW(i) < -100.) then
-      print*,'TAROW as read in by updateMet is unreasonable: ',TAROW(i)
-      call abandonCell(class_rot, 'updateMet says: Check your met file')
-    end if 
-
-    ! Sanity check the values read in. This is mm/s so > 100 mm/s or a negative value is unreasonable.
-    ! World record is apparently 38mm in 1 min.
-    if (PREROW(i) > 100. .or. PREROW(i) < 0.) then
-      print*,'PREROW as read in by updateMet is unreasonable: ',PREROW(i)
-      call abandonCell(class_rot, 'updateMet says: Check your met file')
-    end if 
-
-    !> If the end of the timeseries is reached, change the metDone switch to true.
-    if (metTimeIndex ==  size(metTime)) metDone = .true.
 
     !> Generally only the total incoming shortwave radiation FSDOWN
     !! is available; so it is partitioned 50:50 between the incoming visible (FSVHROW)
@@ -3241,6 +3215,8 @@ contains
     if (allocated(FireTime)) deallocate(FireTime)
 
     deallocate(metTime,metFss,metFdl,metPre,metPres,metQa,metTa,metUv)
+
+    if (allocated(metYearOrder)) deallocate(metYearOrder)
 
   end subroutine deallocInput
 
