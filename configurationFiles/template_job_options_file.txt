@@ -243,7 +243,7 @@
             fixedYearBCDep = 1850 ,  ! Set the year to use for black carbon deposition flux if blackCtransientDep is false.
 
     ! Saturated soil hydraulic conductivity (Ksat) scalar for reduction with depth
-        KsatScalaron = .true. ,  ! If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT) in soilProperties.f90. NOTE this parameterization           
+        KsatScalaron = .false. ,  ! If true, include exponential distribution scalar for saturated hydraulic conductivity (GRKSAT) in soilProperties.f90. NOTE this parameterization           
                                  ! requires drainage index (DRN), a variable in the initial conditions file, to be set to 1.0. 
 
     ! Specify a uniform maximum soil permeable depth

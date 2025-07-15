@@ -52,7 +52,7 @@ variables:
 		FCAN:units = "-" ;
 		FCAN:long_name = "Annual maximum fractional coverage of modelled area (read in for CLASS only runs)" ;
 	double FLND(lat, lon) ;
-		FLND:_FillValue = -999.f ;
+		FLND:_FillValue = -999. ;
 		FLND:long_name = "Fractional land cover. Excludes lakes, glaciers, and icesheets" ;
 		FLND:units = "-" ;
 	double GRO(tile, lat, lon) ;
@@ -136,19 +136,19 @@ variables:
 		ZPND:units = "m" ;
 		ZPND:long_name = "Depth of ponded water on surface" ;
 	double anndefct(lat, lon) ;
-		anndefct:_FillValue = -999.f ;
+		anndefct:_FillValue = -999. ;
 		anndefct:units = "mm" ;
 		anndefct:long_name = "Annual water deficit (PFTCompetition variable)" ;
 	double annpcp(lat, lon) ;
-		annpcp:_FillValue = -999.f ;
+		annpcp:_FillValue = -999. ;
 		annpcp:units = "mm" ;
 		annpcp:long_name = "Annual precipitation (PFTCompetition variable)" ;
 	double annsrpls(lat, lon) ;
-		annsrpls:_FillValue = -999.f ;
+		annsrpls:_FillValue = -999. ;
 		annsrpls:units = "mm" ;
 		annsrpls:long_name = "Annual water surplus (PFTCompetition variable)" ;
 	double aridity(lat, lon) ;
-		aridity:_FillValue = -999.f ;
+		aridity:_FillValue = -999. ;
 		aridity:units = "-" ;
 		aridity:long_name = "Aridity index, ratio of potential evaporation to precipitation (PFTCompetition variable)" ;
 	double bleafmas(tile, icc, lat, lon) ;
@@ -196,7 +196,7 @@ variables:
 		colddays_leaffall:long_name = "Cold days counters for NDL DCD TREES (days below temperature threshold for leaf fall)" ;
 		colddays_leaffall:units = "-" ;
 	double defctmon(lat, lon) ;
-		defctmon:_FillValue = -999.f ;
+		defctmon:_FillValue = -999. ;
 		defctmon:units = "months" ;
 		defctmon:long_name = "Number of months in a year with water deficit i.e. precipitation less than potential evaporation (PFTCompetition variable)" ;
 	double dmoss(tile, lat, lon) ;
@@ -204,7 +204,7 @@ variables:
 		dmoss:units = "m" ;
 		dmoss:long_name = "Depth of living moss" ;
 	double dry_season_length(lat, lon) ;
-		dry_season_length:_FillValue = -999.f ;
+		dry_season_length:_FillValue = -999. ;
 		dry_season_length:units = "months" ;
 		dry_season_length:long_name = "Length of dry season (PFTCompetition variable)" ;
 	double fcancmx(tile, icc, lat, lon) ;
@@ -224,7 +224,7 @@ variables:
 		flhrloss_s:long_name = "Fall and harvest loss rate for dcd trees and crops (structural)" ;
 		flhrloss_s:units = "1/day" ;
 	double gdd5(lat, lon) ;
-		gdd5:_FillValue = -999.f ;
+		gdd5:_FillValue = -999. ;
 		gdd5:long_name = "Growing degree days above 5 C (PFTCompetition variable)" ;
 		gdd5:units = "days" ;
 	double gleafmas_ns(tile, icc, lat, lon) ;
@@ -254,7 +254,7 @@ variables:
 	int icp1(icp1) ;
 		icp1:standard_name = "physics (CLASS) PFTs plus bareground" ;
 	int ipeatland(tile, lat, lon) ;
-		ipeatland:_FillValue = -999. ;
+		ipeatland:_FillValue = -999 ;
 		ipeatland:units = "-" ;
 		ipeatland:long_name = "Peatland flag: 0 = not a peatland, 1= bog, 2 = fen" ;
 	double lat(lat) ;
@@ -282,11 +282,11 @@ variables:
 		lon:units = "degrees_east" ;
 		lon:axis = "X" ;
 	double lygleafmasmax(tile, icc, lat, lon) ;
-		lygleafmasmax:_FillValue = -999.f ;
+		lygleafmasmax:_FillValue = -999. ;
 		lygleafmasmax:units = "kg C/m^2" ;
 		lygleafmasmax:long_name = "last year maximum of the green leaf mass for each PFT" ;
 	double lyrootmassmax(tile, icc, lat, lon) ;
-		lyrootmassmax:_FillValue = -999.f ;
+		lyrootmassmax:_FillValue = -999. ;
 		lyrootmassmax:units = "kg C/m^2" ;
 		lyrootmassmax:long_name = "last year maximum of the root mass for each PFT" ;
 	double lyrotmas(tile, icc, lat, lon) ;
@@ -294,7 +294,7 @@ variables:
 		lyrotmas:long_name = "Root mass at the end of last year" ;
 		lyrotmas:units = "Kg C/m2" ;
 	double lystemmassmax(tile, icc, lat, lon) ;
-		lystemmassmax:_FillValue = -999.f ;
+		lystemmassmax:_FillValue = -999. ;
 		lystemmassmax:units = "kg C/m^2" ;
 		lystemmassmax:long_name = "last year maximum of the stem mass for each PFT" ;
 	double lystmmas(tile, icc, lat, lon) ;
@@ -327,7 +327,7 @@ variables:
 		nmtest:units = "-" ;
 		nmtest:long_name = "Number of tiles in each grid cell" ;
 	double no3_mass(tile, iccp1, lat, lon) ;
-		no3_mass:_FillValue = -999.f ;
+		no3_mass:_FillValue = -999. ;
 		no3_mass:units = "g N/m2" ;
 		no3_mass:long_name = "Nitrogen Mass in Model Nitrate Pool" ;
 	double nrootmass_ns(tile, icc, lat, lon) ;
@@ -382,11 +382,11 @@ variables:
 		soilnmas:long_name = "Soil nitrogen mass" ;
 		soilnmas:cell_methods = "layer: mean" ;
 	double soilpH(tile, lat, lon) ;
-		soilpH:_FillValue = -999.f ;
+		soilpH:_FillValue = -999. ;
 		soilpH:units = "pH units" ;
 		soilpH:long_name = "soil pH" ;
 	double srplsmon(lat, lon) ;
-		srplsmon:_FillValue = -999.f ;
+		srplsmon:_FillValue = -999. ;
 		srplsmon:units = "months" ;
 		srplsmon:long_name = "Number of months in a year with surplus water i.e. precipitation more than potential evaporation (PFTCompetition variable)" ;
 	double stemmass_ns(tile, icc, lat, lon) ;
@@ -402,13 +402,13 @@ variables:
 		stmhrlos:long_name = "Stem harvest loss rate for crops" ;
 		stmhrlos:units = "1/day" ;
 	double tcoldm(lat, lon) ;
-		tcoldm:_FillValue = -999.f ;
+		tcoldm:_FillValue = -999. ;
 		tcoldm:units = "C" ;
 		tcoldm:long_name = "Temperature of the coldest month (PFTCompetition variable)" ;
 	int tile(tile) ;
 		tile:standard_name = "land surface tile" ;
 	double twarmm(lat, lon) ;
-		twarmm:_FillValue = -999.f ;
+		twarmm:_FillValue = -999. ;
 		twarmm:units = "C" ;
 		twarmm:long_name = "Temperature of the warmest month (PFTCompetition variable)" ;
 	double tymaxlai(tile, icc, lat, lon) ;
@@ -416,7 +416,7 @@ variables:
 		tymaxlai:long_name = "This year\'s maximum LAI" ;
 		tymaxlai:units = "m2/m2" ;
 	double nh4_mass(tile, iccp1, lat, lon) ;
-		nh4_mass:_FillValue = -999.f ;
+		nh4_mass:_FillValue = -999. ;
 		nh4_mass:units = "g N/m2" ;
 		nh4_mass:long_name = "Nitrogen Mass in Model Ammonium Pool" ;
 	double FSNO(tile, lat, lon) ;
@@ -464,7 +464,7 @@ variables:
 		:row_bounds = "1 1" ;
 data:
 // Snow albedo
-ALBS = 0.0 ;
+ALBS = 0.84 ;
 
 // Average near-IR albedo of vegetation category when fully-leafed (icp1)
 ALIC = 
@@ -525,7 +525,7 @@ PAMX =
 RCAN = 0.0 ;
 
 // Density of snow
-RHOS = 0.0 ;
+RHOS = 180.58312436091967 ;
 
 // Annual maximum rooting depth of vegetation category (ic)
 ROOT = 
@@ -536,37 +536,37 @@ SAND =
 -2.0, 38.2, 40.18, 42.97, 42.97, 42.97, 43.91, 43.91, 43.91, 43.91, 43.25, 43.25, 43.25, 43.25, 43.25, 43.25, 43.25, 43.25, 43.25, 43.25 ;
 
 // Intercepted frozen water stored on canopy
-SCAN = 0.0 ;
+SCAN = 0.0012700279603441035 ;
 
 // Soil permeable depth
 SDEP = 65.0 ;
 
 // Mass of snow pack
-SNO = 0.0 ;
+SNO = 46.79574837994921 ;
 
 // Soil colour index
 SOCI = 18.0 ;
 
 // Temperature of soil layers (layer)
 TBAR = 
--12.175242799154148, -9.454445615311727, -8.710848866955416, -7.818153626207788, -6.943568957489617, -6.078780107938655, -5.200543244819926, -4.345861773325964, -3.524415748507977, -2.7480586442892445, -1.6257212222061526, 0.0, 1.1076406244806094, 2.163371135280215, 3.4028719971453256, 4.924247239538374, 3.9040369180268044, 3.836186182044969, 3.8453040889053227, 3.844662506208863 ;
+-9.439899834303958, -8.213536842817803, -7.962975406791429, -7.67326192355722, -7.3879846435812055, -7.099495877484742, -6.809118424638314, -6.518259445439526, -6.228127152913203, -5.941538737734049, -5.521313290757405, -4.871119217402963, -4.11160975475002, -3.4362072713079215, -2.8974471640801767, -3.608188483933077, -5.360159645434351, -5.919544271585778, -5.912605919024884, -5.913439821970371 ;
 
 // Vegetation canopy temperature
-TCAN = -27.845330987980645 ;
+TCAN = -24.548000000000002 ;
 
 // Volumetric frozen water content of soil layers (layer)
 THIC = 
-0.11994918799793144, 0.07990321566973742, 0.09600423282061597, 0.10616829722857415, 0.13447358137528267, 0.13085138054807408, 0.13417190956115205, 0.14392105375639233, 0.14637246448796712, 0.16049883319918407, 0.15003268592807603, 0.0031136650979650504, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.9100058337243869, 0.4319924095910782, 0.4289690218354038, 0.42667187072656093, 0.42634258196069974, 0.42686046579121245, 0.4284275984159116, 0.40884253025997586, 0.3984263089784505, 0.3981507271383615, 0.3954452810728596, 0.3945050007957492, 0.4008610627379988, 0.39547572995814356, 0.39450500005728606, 0.393733879046181, 0.3924301907528355, 0.3924301987504887, 0.39243016275934783, 0.39243022989839954 ;
 
 // Volumetric liquid water content of soil layers (layer)
 THLQ = 
-0.039999999999999994, 0.039999999999999994, 0.039999999999999994, 0.039999999999999994, 0.039999999999999994, 0.039999999999999994, 0.039999999999999994, 0.039999999999999994, 0.039999999999999994, 0.039999999999999994, 0.039999999999999994, 0.1656897467925309, 0.18535210658246085, 0.18970317901809464, 0.19324666734494642, 0.19094809031948878, 0.20748586158118218, 0.0, 0.0, 0.0 ;
+0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04 ;
 
 // Temperature of ponded water
 TPND = 0.0 ;
 
 // Snowpack temperature
-TSNO = 0.0 ;
+TSNO = -12.225276854095682 ;
 
 // Depth of ponded water on surface
 ZPND = 0.0 ;
@@ -585,7 +585,7 @@ aridity = 99.0 ;
 
 // Brown leaf mass (icc)
 bleafmas = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0014998529192919677, 0.0, 0.0 ;
 
 // Anthropogenic BNF (icc)
 bnf_ant = 
@@ -596,18 +596,18 @@ bnf_nat =
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Aerodynamic conductance, canopy over ground
-cfluxcg = 0.0 ;
+cfluxcg = 0.021868591039336298 ;
 
 // Aerodynamic conductance, canopy over snow
-cfluxcs = 0.0 ;
+cfluxcs = 0.0031730227547855224 ;
 
 // Intercellular CO2, single/sunlit leaf, canopy over ground (icc)
 co2i1cg = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 37.49141344468435, 37.42062343987239, 37.30187773333039 ;
 
 // Intercellular CO2, single/sunlit leaf, canopy over snow (icc)
 co2i1cs = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 37.79792201191446, 37.731672114193145, 37.731672114193145 ;
 
 // Intercellular CO2, shaded leaf, canopy over ground (icc)
 co2i2cg = 
@@ -618,10 +618,10 @@ co2i2cs =
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Cold days counters for CROPS (days below temperature threshold for harvest)
-colddays_harvest = 0.0 ;
+colddays_harvest = 5.0 ;
 
 // Cold days counters for NDL DCD TREES (days below temperature threshold for leaf fall)
-colddays_leaffall = 0.0 ;
+colddays_leaffall = 7.0 ;
 
 // Number of months in a year with water deficit i.e. precipitation less than potential evaporation (PFTCompetition variable)
 defctmon = -99.0 ;
@@ -652,18 +652,18 @@ gdd5 = 0 ;
 
 // Non-structural green leaf mass (icc)
 gleafmas_ns = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.8357080631486679e-09, 0.005642982806041448, 1.9695376960457866e-11 ;
 
 // Structural green leaf mass (icc)
 gleafmas_s = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.4891697484626517e-08, 0.09001644129019519, 2.5054905960037765e-10 ;
 
 // Area of grid cell
 grclarea = 100.0 ;
 
 // Growth efficiency. Change in biomass per year per unit max. LAI,for use in mortality subroutine (icc)
 grwtheff = 
-100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0 ;
+100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 0.0, 4.787565608726908, 5.012191006536774 ;
 
 // physics (CLASS) PFTs (ic)
 ic = 
@@ -697,25 +697,25 @@ layer =
 
 // Leaf status, see Phenology (icc)
 lfstatus = 
-1.0, 4.0, 1.0, 4.0, 4.0, 4.0, 4.0, 1.0, 1.0, 4.0, 1.0, 4.0 ;
+1.0, 4.0, 1.0, 4.0, 4.0, 4.0, 4.0, 1.0, 1.0, 1.0, 1.0, 4.0 ;
 
 // Litter mass per soil layer (layer, iccp2)
 litrmass = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3749542045101865, 1.1646887113053512, 0.4894370567862347, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.25344206840843797, 0.7342531890494647, 0.26095757066447856, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.14644903363421272, 0.4441802993689488, 0.13391892916652834, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.08652458416545418, 0.2882146225152715, 0.07979628510650372, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0596601625105355, 0.21318498362361696, 0.05949215856807063, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.050175967747655224, 0.18597734135091845, 0.05350654858339176, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.04774754917972461, 0.18008995030503494, 0.0530809298536381, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.04984131516624693, 0.18931000489144506, 0.05660629847780198, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.05452177861719122, 0.2083146693794004, 0.062364243923802395, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.06269661295675955, 0.2408916047224537, 0.07175126782540377, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.07693930032228492, 0.296410450666569, 0.08804028781197112, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.12816655956632753, 0.49087549869851604, 0.14725121723469395, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3319472572217475, 1.2400010911935977, 0.3883242125177836, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.10504039580196625, 0.3867347994873935, 0.12240296093298182, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4.0375731508082765e-18, 3.140429378287457e-15, 3.845118493006062e-20, 0.0, 0.0, 
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
@@ -731,26 +731,26 @@ lon = 126.4958 ;
 
 // last year maximum of the green leaf mass for each PFT (icc)
 lygleafmasmax = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.014671816218192912, 0.1151660636770972, 0.01937205115817801 ;
 
 // last year maximum of the root mass for each PFT (icc)
 lyrootmassmax = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.14763383303777788, 0.515428687010324, 0.31702208540049687 ;
 
 // Root mass at the end of last year (icc)
 lyrotmas = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.13484484794517382, 0.48320262252845764, 0.30113564160010065 ;
 
 // last year maximum of the stem mass for each PFT (icc)
 lystemmassmax = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.7839061021745937, 0.22432967816428026 ;
 
 // Stem mass at the end of last year (icc)
 lystmmas = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.7693490253610953, 0.2205456553783679 ;
 
 // Active layer thickness maximum over the e-folding period specified by parameter eftime
-maxAnnualActLyr = 61.399999999999935 ;
+maxAnnualActLyr = 0.6389486662108973 ;
 
 // Brown leaf nitrogen mass (icc)
 nbleafmas = 
@@ -800,11 +800,11 @@ peatSoilC = 0.0 ;
 
 // Non-structural root mass (icc)
 rootmass_ns = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0080859306972369, 0.019418402224572185, 0.015210976346973227 ;
 
 // Structural root mass (icc)
 rootmass_s = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.12675891724793692, 0.4637219267838529, 0.2858858890141184 ;
 
 // Root harvest loss rate for crops (icc)
 rothrlos = 
@@ -820,21 +820,21 @@ slopefrac =
 
 // Soil C mass per soil layer (layer, iccp2)
 soilcmas = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.7557299338819254, 2.070161689259243, 1.033879026687922, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.2990125201371698, 3.564354616097644, 1.7457009205413658, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.7940011081303748, 4.9454757556409925, 2.4029212772187836, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.272166853233885, 6.289204049744507, 3.0475500438964356, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.753541630151078, 7.643501148116698, 3.701772877543767, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 3.249397379941331, 9.037794475689479, 4.3778671498146275, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 3.7654986320637125, 10.487944921264974, 5.082286005521046, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4.308563074745755, 12.012563910304376, 5.823631310766595, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4.883210638999992, 13.624620059423707, 6.607952993472102, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.495612236692564, 15.341039233103228, 7.443616259315121, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 6.151569352890988, 17.17743188973559, 8.33860452053257, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 7.011780247887295, 19.57437869236274, 9.512386736952273, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 8.314240971087466, 23.169903069080238, 11.293097737938862, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.6888845302497577, 7.439867182734352, 3.651816680132895, 0.0, 0.0, 
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.012576007416649165, 0.0312622444775127, 0.017649969952254225, 0.0, 0.0, 
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
@@ -853,11 +853,11 @@ srplsmon = -99.0 ;
 
 // Non-structural stem mass (icc)
 stemmass_ns = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.04813418930624356, 0.014000077689587033 ;
 
 // Structural stem mass (icc)
 stemmass_s = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.7211156531102878, 0.2065171787553304 ;
 
 // Stem harvest loss rate for crops (icc)
 stmhrlos = 
@@ -874,14 +874,14 @@ twarmm = -99.0 ;
 
 // This year's maximum LAI (icc)
 tymaxlai = 
-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.14671816218192912, 0.9213285094167776, 0.29058076737267013 ;
 
 // Nitrogen Mass in Model Ammonium Pool (iccp1)
 nh4_mass = 
 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ;
 
 // Fractional snow cover
-FSNO = 0.0 ;
+FSNO = 1.0 ;
 
 // Standard deviation of elevation
 stddevTopography = 0.0 ;

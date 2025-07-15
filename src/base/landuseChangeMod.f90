@@ -540,6 +540,8 @@ contains
     lucltrinn = 0.0
     lucsocin  = 0.0
     lucsocinn = 0.0
+    lucemcom  = 0.0
+    lucemcomn = 0.0
     do i = il1,il2
       if (luctkplc(i)) then
 
@@ -662,9 +664,6 @@ contains
         ntotdno3ms(i) = 0.0
         ntotdnh4ms(i) = 0.0
         ntotdno3ms(i) = 0.0
-
-        lucemcom(i) = 0.0
-        lucemcomn(i) = 0.0
 
         bareiord(i) = 0
         chopedbm(i) = 0.0

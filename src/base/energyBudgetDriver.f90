@@ -474,10 +474,10 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
   real, intent(in) :: SLAI(ILG,ICTEM)    !< STORAGE LAI. SEE PHTSYN SUBROUTINE FOR MORE DETAILS.
   real, intent(in) :: RMATCTEM(ILG,ICTEM,IG) !< FRACTION OF ROOTS IN EACH SOIL LAYER FOR EACH OF CTEM's 8 PFTs
   real, intent(in) :: FCANCMX(ILG,ICTEM) !< MAX. FRACTIONAL COVERAGE OF CTEM PFTs
-  real, intent(inout) :: ANCSVEG(ILG,ICTEM) !< NET PHOTOSYNTHETIC RATE FOR CTEM's 8 PFTs FOR CANOPY OVER SNOW SUBAREA
-  real, intent(inout) :: ANCGVEG(ILG,ICTEM) !< NET PHOTOSYNTHETIC RATE FOR CTEM's 8 PFTs FOR CANOPY OVER GROUND SUBAREA
-  real, intent(inout) :: RMLCSVEG(ILG,ICTEM)!< LEAF RESPIRATION RATE FOR CTEM's 8 PFTs FOR CANOPY OVER SNOW SUBAREA
-  real, intent(inout) :: RMLCGVEG(ILG,ICTEM)!< LEAF RESPIRATION RATE FOR CTEM's 8 PFTs FOR CANOPY OVER GROUND SUBAREA
+  real, intent(out) :: ANCSVEG(ILG,ICTEM) !< NET PHOTOSYNTHETIC RATE FOR CTEM's 8 PFTs FOR CANOPY OVER SNOW SUBAREA
+  real, intent(out) :: ANCGVEG(ILG,ICTEM) !< NET PHOTOSYNTHETIC RATE FOR CTEM's 8 PFTs FOR CANOPY OVER GROUND SUBAREA
+  real, intent(out) :: RMLCSVEG(ILG,ICTEM)!< LEAF RESPIRATION RATE FOR CTEM's 8 PFTs FOR CANOPY OVER SNOW SUBAREA
+  real, intent(out) :: RMLCGVEG(ILG,ICTEM)!< LEAF RESPIRATION RATE FOR CTEM's 8 PFTs FOR CANOPY OVER GROUND SUBAREA
 
   real, intent(inout) :: CFLUXCG(ILG)
   real, intent(inout) :: CFLUXCS(ILG)
@@ -547,10 +547,10 @@ subroutine energyBudgetDriver (TBARC, TBARG, TBARCS, TBARGS, THLIQC, THLIQG, & !
   character(8), intent(in) :: mossPresent(ilg)   !< Type of moss present (else 'None')
   integer, intent(in) :: iday
   real, intent(in) :: Cmossmas(ilg), dmoss(ilg), pdd(ilg)
-  real, intent(inout) :: ancsmoss(ilg), angsmoss(ilg), &
-                         ancmoss(ilg), angmoss(ilg), &
-                         rmlcsmoss(ilg), rmlgsmoss(ilg), &
-                         rmlcmoss(ilg), rmlgmoss(ilg)
+  real, intent(out) :: ancsmoss(ilg), angsmoss(ilg), &
+                       ancmoss(ilg), angmoss(ilg), &
+                       rmlcsmoss(ilg), rmlgsmoss(ilg), &
+                       rmlcmoss(ilg), rmlgmoss(ilg)
   !
   !    Nitrogen cycle related variables
   real, intent(in) :: NGLEAFMAS(ILG,ICTEM)      !< Green leaf nitrogen mass for individual PFTS (\f$g N/m^2\f$)

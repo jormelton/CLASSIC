@@ -152,8 +152,8 @@ subroutine energBalNoVegSolve (ISNOW, FI, & ! Formerly TSOLVE
   real, intent(inout) :: UE    (ILG)  !< Friction velocity of air \f$[m s^{-1}]\f$
   real, intent(inout) :: H     (ILG)  !< Height of the atmospheric boundary layer [m]
   real, intent(in) :: ZPOND (ILG)  !< Depth of ponded water on surface [m]
-  real, intent(inout) :: anmoss(ilg)  !<
-  real, intent(inout) :: rmlmoss(ilg) !<
+  real, intent(out) :: anmoss(ilg)  !<
+  real, intent(out) :: rmlmoss(ilg) !<
   real :: cevapmoss(ilg) !< evaporation coefficent for moss surface
   !
   !     * INPUT ARRAYS.

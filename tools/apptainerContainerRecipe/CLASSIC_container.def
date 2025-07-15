@@ -1,0 +1,164 @@
+Bootstrap:docker
+From:ubuntu:24.04 #noble or 24.04 gives 24.04 lts, which is 24.04.1
+
+%labels
+  CREATOR Matthew Fortier
+  UPDATED by Jade Skye
+  PURPOSE To provide containerization of CLASSIC functionality
+  VERSION 3.0
+
+%setup
+
+%post
+  # Initial setup
+  # Start with general update
+  apt update
+
+  # Install dependencies of gfortran 13.2.0 and then that gfortran itself with its dependency versions specified
+  # You could do one liners for these, but kept separate for debugging purposes.
+  # Note that when installing with separate commands the ORDER OF INSTALLATION MATTERS.
+  apt install -y gcc-13-base=13.2.0-23ubuntu4
+  apt install -y libgcc-13-dev=13.2.0-23ubuntu4
+  apt install -y cpp-13-x86-64-linux-gnu=13.2.0-23ubuntu4
+  apt install -y gcc-13-x86-64-linux-gnu=13.2.0-23ubuntu4
+  apt install -y gcc-13=13.2.0-23ubuntu4
+  apt install -y cpp-13=13.2.0-23ubuntu4
+  apt install -y gcc # install to create sym links from gcc-13 to gcc
+
+  apt install -y libgfortran-13-dev=13.2.0-23ubuntu4
+  apt install -y gfortran-13-x86-64-linux-gnu=13.2.0-23ubuntu4
+  apt install -y gfortran-13=13.2.0-23ubuntu4
+  apt install -y gfortran # install for sym link creation again
+
+  # apt install of build-essential package defaults to dependencies with newer versions of some of the gfortran dependencies, so specify compatible verions
+  apt install -y libstdc++-13-dev=13.2.0-23ubuntu4
+  apt install -y g++-13-x86-64-linux-gnu=13.2.0-23ubuntu4
+  apt install -y g++-13=13.2.0-23ubuntu4
+  apt install -y build-essential
+
+  apt install -y gdb=15.0.50.20240403-0ubuntu1
+
+  # check all the versions turned out the way we want
+  echo
+  echo "TESTING TIME..."
+  gfortran --version
+
+  echo
+  echo "MY 13.2 PACKAGES..."
+  dpkg -l | grep 13.2
+
+  # Install netcdf-fortran packages (currently gives version 4.6.0+really4.5.4+ds-3build2 by default)
+  apt install -y libnetcdff7=4.6.0+really4.5.4+ds-3build2 libnetcdff-dev=4.6.0+really4.5.4+ds-3build2
+
+  # Install other tools required by the CLASSIC ecosystem
+  apt install -y vim=2:9.1.0016-1ubuntu7.8
+  apt install -y make=4.3-4.1build2 
+  apt install -y curl=8.5.0-2ubuntu10.6 
+  apt install -y git=1:2.43.0-1ubuntu7.2 
+  apt install -y zip=3.0-13ubuntu0.2 
+  apt install -y unzip=6.0-28ubuntu4.1 
+  apt install -y python3=3.12.3-0ubuntu2 
+  apt install -y m4=1.4.19-4build1 
+  apt install -y netcdf-bin=1:4.9.2-5ubuntu4 
+  apt install -y nano=7.2-2ubuntu0.1 
+  apt install -y zlib1g=1:1.3.dfsg-3.1ubuntu2.1 
+  apt install -y mpich=4.2.0-5build3 
+  apt install -y doxygen=1.9.8+ds-2build5 
+  apt install -y python3-pip=24.0+dfsg-1ubuntu1.1 
+  apt install -y nco=5.2.1-1build2 
+  apt install -y libopenmpi-dev=4.1.6-7ubuntu2 
+  apt install -y libgeos-dev=3.12.1-3build1 
+  apt install -y libgdal-dev=3.8.4+dfsg-3ubuntu3
+  apt install -y pandoc=3.1.3+ds-2 
+  apt install -y poppler-utils=24.02.0-1ubuntu9.4
+  apt install -y texlive-latex-base=2023.20240207-1 
+  apt install -y tree=2.1.1-2ubuntu3
+
+
+  # Installation of jupyter-nbconvert (requires specific input for tzdata)
+  echo tzdata tzdata/Areas string America |debconf-set-selections
+  echo tzdata tzdata/Zones/America string Los_Angeles |debconf-set-selections
+  DEBIAN_FRONTEND=noninteractive apt install tzdata -y
+
+  # Necessary python tools for the CLASSIC ecosystem - order is important as cython depends on numpy 
+  #  and jupyter-nbconvert requires a traitlets version that is different from what is installed by default earlier
+
+  pip3 install --break-system-packages numexpr==2.10.2 # pandas is not compatible with most recent version of numpy (2.2.2 at this time) and its default dependencies
+  pip3 install --break-system-packages bottleneck==1.4.2 # so get the versions of numpy dependencies that pandas will work with
+  pip3 install --break-system-packages numpy==2.2.2 # now install numpy 2.2.2
+
+  pip3 install --break-system-packages cython==3.0.12
+  pip3 install --break-system-packages cartopy==0.24.1 
+
+  pip3 install --break-system-packages ipykernel==6.29.5
+  pip3 install --break-system-packages pyyaml==6.0.2 
+  pip3 install --break-system-packages xarray==2025.1.2 
+  pip3 install --break-system-packages pandas==2.2.3 
+  pip3 install --break-system-packages seaborn==0.13.2 
+  pip3 install --break-system-packages statistics==1.0.3.5 
+  pip3 install --break-system-packages scikit-learn==1.6.1 # the name sklearn was depricated
+  pip3 install --break-system-packages netcdf4==1.7.2
+  pip3 install --break-system-packages holoviews==1.20.1
+  pip3 install --break-system-packages f90nml==1.4.4
+  pip3 install --break-system-packages nbconvert==7.16.6
+
+  # Install CDO
+  apt -y install cdo=2.4.0-1build3 libcdi-dev=2.4.0-1build3 libcdi0=2.4.0-1build3
+
+  # The last of the installs that replace the old manual installations from tarballs
+  apt -y install hdf5-tools=1.10.10+repack-3.1ubuntu4
+
+  # Remove apt install of matplotlib so we don't have multiple versions of it within the container
+  apt remove -y python3-matplotlib
+
+  # Install wget for acquiring Quarto
+  apt -y install wget=1.21.4-1ubuntu4.1
+
+  # Install Quarto (comment this out for a version of the container that does not include it)
+  echo "INSTALL QUARATO..."
+  QUARTO_VERSION="1.7.31"
+  QUARTO_DEB_URL="https://github.com/quarto-dev/quarto-cli/releases/download/v${QUARTO_VERSION}/quarto-${QUARTO_VERSION}-linux-amd64.deb"
+  QUARTO_CHECKSUMS_URL="https://github.com/quarto-dev/quarto-cli/releases/download/v${QUARTO_VERSION}/quarto-${QUARTO_VERSION}-checksums.txt"
+
+  # Download the Quarto .deb file
+  wget ${QUARTO_DEB_URL} -O quarto-${QUARTO_VERSION}-linux-amd64.deb
+  
+  # Download the checksums file
+  wget ${QUARTO_CHECKSUMS_URL} -O quarto-${QUARTO_VERSION}-checksums.txt
+
+  # Extract the SHA256 checksum for the .deb file
+  SHA256_CHECKSUM=$(grep "quarto-${QUARTO_VERSION}-linux-amd64.deb" quarto-${QUARTO_VERSION}-checksums.txt | awk '{print $1}')
+
+  # Create a checksum file for the .deb file
+  echo "${SHA256_CHECKSUM} quarto-${QUARTO_VERSION}-linux-amd64.deb" > quarto-${QUARTO_VERSION}-linux-amd64.deb.sha256
+
+  # Verify the checksum
+  echo "Verifying checksum..."
+  if sha256sum -c quarto-${QUARTO_VERSION}-linux-amd64.deb.sha256; then
+    echo "Checksum verification successful."
+    
+    # Install the .deb package with sudo
+    echo "Installing Quarto..."
+    dpkg -i quarto-${QUARTO_VERSION}-linux-amd64.deb
+
+    # Fix any broken dependencies
+    echo "Fixing any broken dependencies..."
+    apt --fix-broken install -y
+    apt autoremove -y
+
+    # Verify the installation
+    echo "Verifying Quarto installation..."
+    if quarto --version; then
+        echo "Quarto installed successfully."
+    else
+        echo "Quarto installation failed."
+    fi
+
+  else
+      echo "Checksum verification failed. Do not install Quarto."
+  fi
+
+  # Clean up downloaded files
+  rm quarto-${QUARTO_VERSION}-linux-amd64.deb
+  rm quarto-${QUARTO_VERSION}-checksums.txt
+  rm quarto-${QUARTO_VERSION}-linux-amd64.deb.sha256
