@@ -5,14 +5,14 @@
 !!
 !! @author Cynthia Whaley
 !
-! This subroutine is called by disturburbance.F90 when cffeps_plume=.true.
+! This subroutine is called by disturbance.f90 when cffeps_plume=.true.
 
 subroutine fireenergycl (tot_emit_dom,burnarea,fiengat,icc,num_fires)  ! ,burnveg
   
   implicit none
 
   integer, intent(in) :: icc   !< Index of 9 plant functional types (1-9) \f$[unitless]\f$
-  real, intent(in)    :: burnarea	!< area burned per PFT, km^2 \f$[km^2]\f$
+  real, intent(in)    :: burnarea	!< area burned per PFT \f$[km^2]\f$
   real, intent(in)    :: tot_emit_dom	!< fuel (dry organic matter, dom) consumed per area per PFT \f$[kg/m^2]\f$
   real, intent(in)    :: num_fires      !< number of fires per PFT
   real, intent(out)   :: fiengat	!< fire energy that goes into the plume per PFT \f$[J]\f$
@@ -68,7 +68,7 @@ subroutine fireenergycl (tot_emit_dom,burnarea,fiengat,icc,num_fires)  ! ,burnve
   
   ! Note: not all fire energy goes into the plume. There are 5 other 'compartments' for the fire energy. See
   ! mach_cffeps_energy.F90 on how to calculate the plume energy specifically. For now, just to get the 'plumbing'
-  ! working, a simplification of 0.2*toten is used, as its dry fuel consumed, but energy calculation expects wet. 
+  ! working, a simplification of 0.2*toten is used, as it's dry fuel consumed, but energy calculation expects wet. 
   ! This is noted in the CFFEPS report to be a reasonable value (they say 10-20%). 
   ! A scale factor based on PFT and the PFT area burned is also included, since dry wood "H" is used for all. But this
   ! is commented out for now.  
