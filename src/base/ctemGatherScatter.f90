@@ -414,6 +414,7 @@ contains
                      nimmobilveg_no3row, &
                      tileAgerow, timharvarearow, &
                      fNnetlandvegrow, redcoeff_vcmaxrow, drgtstrsrow, betadrgrow, &
+                     fFireCvegrow, fFireLitterrow, fFireCsoilrow, &
                      ilmos, jlmos, &
                      nml, fcancmxgat, rmatcgat, zolncgat, paicgat, &
                      ailcgat, ailcggat, cmasvegcgat, slaicgat, &
@@ -513,6 +514,7 @@ contains
                      nimmobilveg_no3gat, &
                      tileAgegat, timharvareagat, &
                      fNnetlandveggat, redcoeff_vcmaxgat, drgtstrsgat, betadrggat, &
+                     fFireCveg, fFireLitter, fFireCsoil, &
                      SRH, isi, bui, fwi, ffmc, dmc, dc, SRHrow, isirow, & 
                      buirow, fwirow, ffmcrow, dmcrow, dcrow)
 
@@ -609,7 +611,9 @@ contains
                          emit_bcrow(nlat,nmos,icc), emit_ocrow(nlat,nmos,icc), &
                          emit_so2row(nlat,nmos,icc), &
                          burnvegfrow(nlat,nmos,icc), btermrow(nlat,nmos,icc), &
-                         ltermrow(nlat,nmos), mtermrow(nlat,nmos,icc)
+                         ltermrow(nlat,nmos), mtermrow(nlat,nmos,icc), &
+                         fFireCvegrow(nlat,nmos,icc), fFireLitterrow(nlat,nmos,icc),&
+                         fFireCsoilrow(nlat,nmos,icc)
 
     real, intent(out) :: gavgscmsrow(nlat,nmos)
     !
@@ -714,7 +718,9 @@ contains
                         emit_tpmgat(ilg,icc), emit_tcgat(ilg,icc), &
                         emit_bcgat(ilg,icc), emit_ocgat(ilg,icc), emit_so2gat(ilg,icc), &
                         burnvegfgat(ilg,icc), btermgat(ilg,icc), &
-                        ltermgat(ilg), mtermgat(ilg,icc)
+                        ltermgat(ilg), mtermgat(ilg,icc), &
+                        fFireCveg(ilg,icc), fFireLitter(ilg,icc),&
+                        fFireCsoil(ilg,icc)
     !
     real, intent(in) :: gavgscmsgat(ilg)
     !
@@ -1171,6 +1177,9 @@ contains
         emit_ocrow(ilmos(k),jlmos(k),l)     = emit_ocgat(k,l)
         emit_so2row(ilmos(k),jlmos(k),l)    = emit_so2gat(k,l)
         burnvegfrow(ilmos(k),jlmos(k),l)    = burnvegfgat(k,l)
+        fFireCvegrow(ilmos(k),jlmos(k),l)   = fFireCveg(k,l)
+        fFireLitterrow(ilmos(k),jlmos(k),l) = fFireLitter(k,l)
+        fFireCsoilrow(ilmos(k),jlmos(k),l)  = fFireCsoil(k,l)
 
         tracergLeafMassrot(ilmos(k),jlmos(k),l) = tracergLeafMassgat(k,l)
         tracerbLeafMassrot(ilmos(k),jlmos(k),l) = tracerbLeafMassgat(k,l)

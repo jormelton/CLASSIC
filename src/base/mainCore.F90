@@ -1484,6 +1484,9 @@ contains
       litresrow         => vrot%litres,                   & !< real, dimension(:,:) : 
       socresrow         => vrot%socres,                   & !< real, dimension(:,:) : 
       dstcemlsrow       => vrot%dstcemls,                 & !< real, dimension(:,:) : 
+      fFireCVegrow      => vrot%fFireCVeg,                & !< real, dimension(:,:,:) : Live biomass combusted by fire, \f$kg c/m^2\f$
+      fFireLitterrow    => vrot%fFireLitter,              & !< real, dimension(:,:,:) : above ground necromass combusted by fire (considers layer 1 litter as surface), \f$kg c/m^2\f$
+      fFireCSoilrow     => vrot%fFireCSoil,               & !< real, dimension(:,:,:) : soil carbon combusted by fire (considers soil c + litter(2:ignd)), \f$kg c/m^2\f$
       litrfallrow       => vrot%litrfall,                 & !< real, dimension(:,:) : 
       humiftrsrow       => vrot%humiftrs,                 & !< real, dimension(:,:) : 
       gppvegrow         => vrot%gppveg,                   & !< real, dimension(:,:,:) : 
@@ -1762,6 +1765,9 @@ contains
       litresgat         => vgat%litres,                   & !< real, dimension(:) : 
       socresgat         => vgat%socres,                   & !< real, dimension(:) : 
       dstcemlsgat       => vgat%dstcemls,                 & !< real, dimension(:) : 
+      fFireCVeg         => vrot%fFireCVeg,                & !< real, dimension(:,:) : Live biomass combusted by fire, \f$kg c/m^2\f$
+      fFireLitter       => vrot%fFireLitter,              & !< real, dimension(:,:) : above ground necromass combusted by fire (considers layer 1 litter as surface), \f$kg c/m^2\f$
+      fFireCSoil        => vrot%fFireCSoil,               & !< real, dimension(:,:) : soil carbon combusted by fire (considers soil c + litter(2:ignd)), \f$kg c/m^2\f$
       litrfallgat       => vgat%litrfall,                 & !< real, dimension(:) : 
       humiftrsgat       => vgat%humiftrs,                 & !< real, dimension(:) : 
       gppveggat         => vgat%gppveg,                   & !< real, dimension(:,:) : 
@@ -2188,6 +2194,7 @@ contains
                   paicgat, slaicgat, &! Out (Primary)
                   emit_co2gat, emit_ch4gat, reprocost, blfltrdt, glfltrdt, &! Out (Primary)
                   glcaemls, blcaemls, rtcaemls, stcaemls, ltrcemls, &  ! Out (Primary)
+                  fFireCveg, fFireLitter, fFireCsoil, & ! Out (Primary)
                   ntchlveg, ntchsveg, ntchrveg, &  ! Out (Primary)
                   emit_cogat, emit_nmhcgat, smfuncveggat, &! Out (Secondary)
                   emit_h2gat, emit_noxgat, emit_n2ogat, emit_nh3gat, emit_pm25gat, &! Out (Secondary)
@@ -2354,6 +2361,7 @@ contains
                 nimmobilveg_no3row, &
                 tileAgerow, timharvarearow, & 
                 fNnetlandvegrow, redcoeff_vcmaxrow, drgtstrsrow, betadrgtrow, &
+                fFireCVegrow, fFireLitterrow, fFireCSoilrow, &
                 ilmos, jlmos, &
                 nml, fcancmxgat, rmatcgat, zolncgat, paicgat, &
                 ailcgat, ailcggat, cmasvegcgat, slaicgat, &
@@ -2453,6 +2461,7 @@ contains
                 nimmobilveg_no3gat, &
                 tileAgegat, timharvareagat, &
                 fNnetlandveggat, redcoeff_vcmaxgat, drgtstrsgat, betadrgtgat, &
+                fFireCVeg, fFireLitter, fFireCSoil, &
                 SRH, isi, bui, fwi, ffmc, dmc, dc, SRHrow, isirow, &
                 buirow, fwirow, ffmcrow, dmcrow, dcrow)
 

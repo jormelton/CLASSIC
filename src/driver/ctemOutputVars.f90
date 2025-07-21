@@ -34,6 +34,7 @@ module ctemOutputVars
 
     real, dimension(nlat,nmos,icc) :: laimaxg_mo    !<
     real, dimension(nlat,nmos,icc) :: gleafmas_mo   !<
+    real, dimension(nlat,nmos,icc) :: bleafmas_mo   !<
     real, dimension(nlat,nmos,icc) :: gleafmas_NS_mo !<
     real, dimension(nlat,nmos,icc) :: gleafmass_mo  !<
     real, dimension(nlat,nmos,icc) :: stemmass_mo   !<
@@ -61,6 +62,9 @@ module ctemOutputVars
     real, dimension(nlat,nmos,iccp1) :: nepCMIP_mo        !<
     real, dimension(nlat,nmos,iccp1) :: hetrores_mo   !<
     real, dimension(nlat,nmos,iccp1) :: nbp_mo        !<
+    real, dimension(nlat,nmos,icc) :: fFireCVeg_mo  !<
+    real, dimension(nlat,nmos,icc) :: fFireLitter_mo  !<
+    real, dimension(nlat,nmos,icc) :: fFireCSoil_mo  !<
     real, dimension(nlat,nmos,icc) :: emit_co2_mo  !<
     real, dimension(nlat,nmos,icc) :: emit_co_mo   !<
     real, dimension(nlat,nmos,icc) :: emit_ch4_mo  !<
@@ -190,6 +194,7 @@ module ctemOutputVars
     ! allocated with nlat:
     real, dimension(nlat) :: laimaxg_mo_g  !<
     real, dimension(nlat) :: gleafmas_mo_g !<
+    real, dimension(nlat) :: bleafmas_mo_g !<
     real, dimension(nlat) :: gleafmas_NS_mo_g !<
     real, dimension(nlat) :: gleafmass_mo_g !<
     real, dimension(nlat) :: stemmass_mo_g !<
@@ -230,6 +235,9 @@ module ctemOutputVars
     real, dimension(nlat) :: soilres_mo_g  !<
     real, dimension(nlat) :: vgbiomas_mo_g !<
     real, dimension(nlat) :: totcmass_mo_g !<
+    real, dimension(nlat) :: fFireCVeg_mo_g  !<
+    real, dimension(nlat) :: fFireLitter_mo_g  !<
+    real, dimension(nlat) :: fFireCSoil_mo_g  !<
     real, dimension(nlat) :: emit_co2_mo_g !<
     real, dimension(nlat) :: emit_co_mo_g  !<
     real, dimension(nlat) :: emit_ch4_mo_g !<
@@ -360,6 +368,7 @@ module ctemOutputVars
 
     real, dimension(nlat,nmos) :: laimaxg_mo_t  !<
     real, dimension(nlat,nmos) :: gleafmas_mo_t    !<
+    real, dimension(nlat,nmos) :: bleafmas_mo_t    !<
     real, dimension(nlat,nmos) :: gleafmas_NS_mo_t  !<
     real, dimension(nlat,nmos) :: gleafmass_mo_t   !<
     real, dimension(nlat,nmos) :: stemmass_mo_t !<
@@ -400,6 +409,9 @@ module ctemOutputVars
     real, dimension(nlat,nmos) :: nepCMIP_mo_t      !<
     real, dimension(nlat,nmos) :: hetrores_mo_t !<
     real, dimension(nlat,nmos) :: nbp_mo_t      !<
+    real, dimension(nlat,nmos) :: fFireCVeg_mo_t  !<
+    real, dimension(nlat,nmos) :: fFireLitter_mo_t  !<
+    real, dimension(nlat,nmos) :: fFireCSoil_mo_t  !<
     real, dimension(nlat,nmos) :: emit_co2_mo_t !<
     real, dimension(nlat,nmos) :: emit_co_mo_t  !<
     real, dimension(nlat,nmos) :: emit_ch4_mo_t !<
@@ -1032,6 +1044,7 @@ contains
       ctem_mo%dcrow_mo(i,:) = 0.0 
 
       ctem_grd_mo%gleafmas_mo_g(i)  = 0.0
+      ctem_grd_mo%bleafmas_mo_g(i)  = 0.0
       ctem_grd_mo%gleafmas_NS_mo_g(i) = 0.0
       ctem_grd_mo%gleafmass_mo_g(i) = 0.0
       ctem_grd_mo%stemmass_mo_g(i) = 0.0
@@ -1075,6 +1088,7 @@ contains
       ctem_grd_mo%soilnmas_mo_g(i) = 0.0
       do m = 1,nmtest
         ctem_tile_mo%gleafmas_mo_t(i,m)  = 0.0
+        ctem_tile_mo%bleafmas_mo_t(i,m)  = 0.0
         ctem_tile_mo%gleafmas_NS_mo_t(i,m)= 0.0
         ctem_tile_mo%gleafmass_mo_t(i,m) = 0.0
         ctem_tile_mo%stemmass_mo_t(i,m) = 0.0
@@ -1118,6 +1132,7 @@ contains
         ctem_tile_mo%nvgbiomas_mo_t(i,m) = 0.0
         do j = 1,icc
           ctem_mo%gleafmas_mo(i,m,j) = 0.0
+          ctem_mo%bleafmas_mo(i,m,j) = 0.0
           ctem_mo%gleafmas_NS_mo(i,m,j) = 0.0
           ctem_mo%gleafmass_mo(i,m,j) = 0.0
           ctem_mo%stemmass_mo(i,m,j) = 0.0
@@ -1207,6 +1222,9 @@ contains
       ctem_grd_mo%tltrleaf_mo_g(i) = 0.0
       ctem_grd_mo%tltrstem_mo_g(i) = 0.0
       ctem_grd_mo%tltrroot_mo_g(i) = 0.0
+      ctem_grd_mo%fFireCVeg_mo_g(i) = 0.0
+      ctem_grd_mo%fFireLitter_mo_g(i) = 0.0
+      ctem_grd_mo%fFireCSoil_mo_g(i) = 0.0
       ctem_grd_mo%emit_co2_mo_g(i) = 0.0
       ctem_grd_mo%emit_co_mo_g(i) = 0.0
       ctem_grd_mo%emit_ch4_mo_g(i) = 0.0
@@ -1320,6 +1338,9 @@ contains
         ctem_tile_mo%tltrleaf_mo_t(i,m) = 0.0
         ctem_tile_mo%tltrstem_mo_t(i,m) = 0.0
         ctem_tile_mo%tltrroot_mo_t(i,m) = 0.0
+        ctem_tile_mo%fFireCVeg_mo_t(i,m) = 0.0
+        ctem_tile_mo%fFireLitter_mo_t(i,m) = 0.0
+        ctem_tile_mo%fFireCSoil_mo_t(i,m) = 0.0
         ctem_tile_mo%emit_co2_mo_t(i,m) = 0.0
         ctem_tile_mo%emit_co_mo_t(i,m) = 0.0
         ctem_tile_mo%emit_ch4_mo_t(i,m) = 0.0
@@ -1436,6 +1457,9 @@ contains
           ctem_mo%tltrleaf_mo(i,m,j) = 0.0
           ctem_mo%tltrstem_mo(i,m,j) = 0.0
           ctem_mo%tltrroot_mo(i,m,j) = 0.0
+          ctem_mo%fFireCVeg_mo(i,m,j) = 0.0
+          ctem_mo%fFireLitter_mo(i,m,j) = 0.0
+          ctem_mo%fFireCSoil_mo(i,m,j) = 0.0
           ctem_mo%emit_co2_mo(i,m,j) = 0.0
           ctem_mo%emit_co_mo(i,m,j) = 0.0
           ctem_mo%emit_ch4_mo(i,m,j) = 0.0
@@ -2076,6 +2100,7 @@ contains
     print *, 'begin ctem outputs dump'
     print *, 'laimaxg_mo ', ctem_mo%laimaxg_mo
     print *, 'gleafmas_mo ', ctem_mo%gleafmas_mo
+    print *, 'bleafmas_mo ', ctem_mo%bleafmas_mo
     print *, 'gleafmas_NS_mo ', ctem_mo%gleafmas_NS_mo
     print *, 'gleafmass_mo ', ctem_mo%gleafmass_mo
     print *, 'stemmass_mo ', ctem_mo%stemmass_mo
@@ -2197,6 +2222,7 @@ contains
 
     print *, 'laimaxg_mo_g ', ctem_grd_mo%laimaxg_mo_g
     print *, 'gleafmas_mo_g ', ctem_grd_mo%gleafmas_mo_g
+    print *, 'bleafmas_mo_g ', ctem_grd_mo%bleafmas_mo_g
     print *, 'gleafmas_NS_mo_g ', ctem_grd_mo%gleafmas_NS_mo_g
     print *, 'gleafmass_mo_g ', ctem_grd_mo%gleafmass_mo_g
     print *, 'stemmass_mo_g ', ctem_grd_mo%stemmass_mo_g
@@ -2329,6 +2355,7 @@ contains
 
     print *, 'laimaxg_mo_t ', ctem_tile_mo%laimaxg_mo_t
     print *, 'gleafmas_mo_t ', ctem_tile_mo%gleafmas_mo_t
+    print *, 'bleafmas_mo_t ', ctem_tile_mo%bleafmas_mo_t
     print *, 'gleafmas_NS_mo_t ', ctem_tile_mo%gleafmas_NS_mo_t
     print *, 'gleafmass_mo_t ', ctem_tile_mo%gleafmass_mo_t
     print *, 'stemmass_mo_t ', ctem_tile_mo%stemmass_mo_t

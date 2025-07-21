@@ -108,8 +108,11 @@ module ctemStateVars
     real, dimension(nlat,nmos,icc) :: burnvegf     !< per PFT fraction burned of that PFT's area
     real, dimension(nlat,nmos,icc) :: smfuncveg    !<
     real, dimension(nlat,nmos,icc) :: bterm        !< biomass term for fire probabilty calc
-    real, dimension(nlat,nmos,icc) :: drgtstrs        !< biomass term for fire probabilty calc
-    real, dimension(nlat,nmos,ignd) :: betadrgt        !< biomass term for fire probabilty calc
+    real, dimension(nlat,nmos,icc) :: drgtstrs     !< biomass term for fire probabilty calc
+    real, dimension(nlat,nmos,ignd) :: betadrgt    !< biomass term for fire probabilty calc
+    real, dimension(nlat,nmos,icc) :: fFireCVeg    !< Live biomass combusted by fire, \f$kg c/m^2\f$
+    real, dimension(nlat,nmos,icc) :: fFireLitter  !< above ground necromass combusted by fire (considers layer 1 litter as surface), \f$kg c/m^2\f$
+    real, dimension(nlat,nmos,icc) :: fFireCSoil   !< soil carbon combusted by fire (considers soil c + litter(2:ignd)), \f$kg c/m^2\f$
 
     real :: SRHrow(nlat,nmos)
     real :: isirow(nlat,nmos)        !< The initial spead index (ISI) used by FWI fire, unitless
@@ -1072,6 +1075,9 @@ contains
     vrot%emit_oc = 0.0
     vrot%emit_so2 = 0.0
     vrot%burnvegf = 0.0
+    vrot%fFireCVeg   = 0.0
+    vrot%fFireLitter = 0.0
+    vrot%fFireCSoil  = 0.0
     vrot%leafns2s = 0.0
     vrot%stemns2s = 0.0
     vrot%rootns2s = 0.0
@@ -1403,6 +1409,9 @@ contains
     print *, 'smfuncveg ', vrot%smfuncveg
     print *, 'bterm ', vrot%bterm
     print *, 'mterm ', vrot%mterm
+    print *, 'fFireCveg', vrot%fFireCveg
+    print *, 'fFireLitter', vrot%fFireLitter
+    print *, 'fFireCsoil', vrot%fFireCsoil  
     print *, 'bmasveg ', vrot%bmasveg
     print *, 'veghght ', vrot%veghght
     print *, 'rootdpth ', vrot%rootdpth
