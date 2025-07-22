@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<variableSet type="CLASS" version="1.2" created="2024/8/2">
+<variableSet type="CLASS" version="1.2" created="2025/7/22">
     <group type="class">
         <variable id="0" includeBareGround="false" dormant="false">
             <standardName>Net Shortwave Surface Radiation</standardName>
@@ -3145,6 +3145,102 @@
                 <outputForm>grid</outputForm>
                 <nameInCode>nepCMIP_d_g</nameInCode>
                 <units>kg m$^{-2}$ s$^{-1}</units>
+            </variant>
+        </variable>
+        <variable id="221" includeBareGround="false" dormant="false">
+            <standardName>Carbon mass in brown leaves</standardName>
+            <longName>Carbon mass per unit area in brown leaves</longName>
+            <shortName>cbLeaf</shortName>
+            <defaultUnits>kg/m$^2$</defaultUnits>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>bleafmas_mo_g</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>bleafmas_mo</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>bleafmas_mo_t</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
+        </variable>
+        <variable id="223" includeBareGround="false" dormant="false">
+            <standardName>CO2 C veg fire emissions</standardName>
+            <longName>Contribution of combustion of live biomass to carbon emissions from fire (via CO2)</longName>
+            <shortName>fFireCVeg</shortName>
+            <defaultUnits>kg/m$^2$/s$^1$</defaultUnits>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>fFireCVeg_mo_g</nameInCode>
+                <units>kg/m$^2$/s$^1$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>fFireCVeg_mo</nameInCode>
+                <units>kg/m$^2$/s$^1$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>fFireCVeg_mo_t</nameInCode>
+                <units>kg/m$^2$/s$^1$</units>
+            </variant>
+        </variable>
+        <variable id="224" includeBareGround="false" dormant="false">
+            <standardName>CO2 aboveground litter fire emissions</standardName>
+            <longName>Contribution of combustion of aboveground necromass (brown leaves and top litter layer) to carbon emissions from fire (via CO2)</longName>
+            <shortName>fFireCVeg</shortName>
+            <defaultUnits>kg/m$^2$/s$^1$</defaultUnits>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>fFireLitter_mo_g</nameInCode>
+                <units>kg/m$^2$/s$^1$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>fFireLitter_mo</nameInCode>
+                <units>kg/m$^2$/s$^1$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>fFireLitter_mo_t</nameInCode>
+                <units>kg/m$^2$/s$^1$</units>
+            </variant>
+        </variable>
+        <variable id="225" includeBareGround="false" dormant="false">
+            <standardName>CO2 soil C fire emissions</standardName>
+            <longName>Contribution of combustion of soil carbon (soil C + litter (layers &gt;1)) to carbon emissions from fire (via CO2)</longName>
+            <shortName>fFireCSoil</shortName>
+            <defaultUnits>kg/m$^2$/s$^1$</defaultUnits>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>fFireCSoil_mo_g</nameInCode>
+                <units>kg/m$^2$/s$^1$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>fFireCSoil_mo</nameInCode>
+                <units>kg/m$^2$/s$^1$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>fFireCSoil_mo_t</nameInCode>
+                <units>kg/m$^2$/s$^1$</units>
             </variant>
         </variable>
     </group>
