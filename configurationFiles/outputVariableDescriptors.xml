@@ -3003,18 +3003,6 @@
                 <units>m</units>
             </variant>
         </variable>
-        <variable id="99" includeBareGround="false" dormant="false">
-            <standardName>Carbon mass in brown leaves</standardName>
-            <longName>Carbon mass in brown leaves</longName>
-            <shortName>bleafmas</shortName>
-            <defaultUnits>kg m${-2}$</defaultUnits>
-            <variant>
-                <timeFrequency>daily</timeFrequency>
-                <outputForm>grid</outputForm>
-                <nameInCode>bleafmas_d_g</nameInCode>
-                <units>kg m${-2}$</units>
-            </variant>
-        </variable>
         <variable id="100" includeBareGround="false" dormant="false">
             <standardName>Total Carbon Mass Flux from Leaf to Litter</standardName>
             <longName>Total Carbon Mass Flux from Leaf to Litter</longName>
@@ -3152,6 +3140,24 @@
             <longName>Carbon mass per unit area in brown leaves</longName>
             <shortName>cbLeaf</shortName>
             <defaultUnits>kg/m$^2$</defaultUnits>
+                        <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>bleafmas_yr_g</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>bleafmas_yr</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>bleafmas_yr_t</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
                 <outputForm>grid</outputForm>
@@ -3170,7 +3176,63 @@
                 <nameInCode>bleafmas_mo_t</nameInCode>
                 <units>kg/m$^2$</units>
             </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>bleafmas_d_g</nameInCode>
+                <units>kg m${-2}$</units>
+            </variant>
         </variable>
+        <variable id="226" includeBareGround="true" dormant="false">
+            <standardName>Carbon Mass in Model Litter Pool</standardName>
+            <longName>Carbon mass for the 'litter' pool in the full depth of the soil.</longName>
+            <shortName>cLitter</shortName>
+            <defaultUnits>kg/m$^2$</defaultUnits>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>litrmass_yr_g</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>litrmass_yr</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
+            <variant>
+                <timeFrequency>annually</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>litrmass_yr_t</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>litrmass_mo_g</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>pft</outputForm>
+                <nameInCode>litrmass_mo</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
+            <variant>
+                <timeFrequency>monthly</timeFrequency>
+                <outputForm>tile</outputForm>
+                <nameInCode>litrmass_mo_t</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
+            <variant>
+                <timeFrequency>daily</timeFrequency>
+                <outputForm>grid</outputForm>
+                <nameInCode>litrmass_g</nameInCode>
+                <units>kg/m$^2$</units>
+            </variant>
+        </variable>
+    </group>
+    <group type="land_fire">
         <variable id="223" includeBareGround="false" dormant="false">
             <standardName>CO2 C veg fire emissions</standardName>
             <longName>Contribution of combustion of live biomass to carbon emissions from fire (via CO2)</longName>
@@ -3198,7 +3260,7 @@
         <variable id="224" includeBareGround="false" dormant="false">
             <standardName>CO2 aboveground litter fire emissions</standardName>
             <longName>Contribution of combustion of aboveground necromass (brown leaves and top litter layer) to carbon emissions from fire (via CO2)</longName>
-            <shortName>fFireCVeg</shortName>
+            <shortName>fFireLitter</shortName>
             <defaultUnits>kg/m$^2$/s$^1$</defaultUnits>
             <variant>
                 <timeFrequency>monthly</timeFrequency>
@@ -3243,8 +3305,6 @@
                 <units>kg/m$^2$/s$^1$</units>
             </variant>
         </variable>
-    </group>
-    <group type="land_fire">
         <variable id="94" includeBareGround="false" dormant="false">
             <standardName>Carbon Mass Flux into Atmosphere due to CO2 Emission from Fire</standardName>
             <longName>CO2 emissions (expressed as a C mass flux per unit area) from natural fires and human ignition fires as calculated by the fire module of the dynamic vegetation model (includes LUC fires)</longName>
