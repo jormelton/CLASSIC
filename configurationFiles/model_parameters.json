@@ -4633,22 +4633,26 @@ the value will not be included for all models unless a value is defined for each
 
         "_": "extnmois_veg: extinction moisture content for estimating vegetation fire likeliness due to soil moisture",
             "extnmois_veg" : {
-                "Default" : 0.3
+                "Default" : 0.7,
+                "CanESM_9PFT": 0.3
             },
 
         "_": "extnmois_duff: extinction moisture content for estimating duff layer fire likeliness due to soil moisture",
             "extnmois_duff" : {
-                "Default" : 0.5
+                "Default" : 0.8,
+                "CanESM_9PFT": 0.5
             },
 
         "_": "lwrlthrs: lower cloud-to-ground lightning threshold for fire likelihood flashes/km^2.year, FireMIP value: 0.025",
             "lwrlthrs" : {
-                "Default" : 0.25
+                "Default" : 0.025,
+                "CanESM_9PFT": 0.25
             },
 
         "_": "hgrlthrs: higher cloud-to-ground lightning threshold for fire likelihood flashes/km^2.year, FireMIP value: 1.0",
             "hgrlthrs" : {
-                "Default" : 12.0
+                "Default" : 10.0,
+                "CanESM_9PFT": 12.0
             },
 
         "_": "parmlght and parblght: parameter m (mean) and b of logistic distribution used for \n",
@@ -4667,7 +4671,7 @@ the value will not be included for all models unless a value is defined for each
         "_": "reparea: typical area representing ctem's fire parameterization (km2), FireMIP value: 300.0",
             "reparea" : {
                 "CanESM_9PFT" : 1600.0,
-                "Default" : 800.0
+                "Default" : 600.0
             },
 
         "_": "popdthrshld: threshold of population density (people/km2) (Kloster et al., biogeosci. 2010)",

@@ -77,7 +77,7 @@
 
     !CO2 switches:
         transientCO2 = .false. , ! Read in time varying CO2 concentration from CO2File or if set to false then use only the year of fixedYearCO2 value
-        CO2File = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/CO2/TRENDY_v13_CO2_1700-2023_GCP2024.nc' ,
+        CO2File = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/CO2/TRENDY_v14_CO2_1700-2024_GCP2025.nc' ,
         fixedYearCO2 = 1700 ,   ! If transientCO2 -> .true., this is ignored.
         co2timeAdjust = 0 ,     ! This adjusts the read in year for the CO2. It only works if transientCO2 is true. Default is 0.
                                 ! E.g. if you start your run in year 1900 for readMetStartYear
@@ -119,11 +119,13 @@
                                          ! the FWI values from the init (.false. resets them to the default values)
 
             transientPOPD = .false. ,    ! Read in time varying population density from POPDFile or if set to false then use only the year of fixedYearPOPD.
-            POPDFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/population/global/T63/popd_trendy_v13_1700_2024_t63.nc' ,
-            fixedYearPOPD = 1700 ,       ! If transientPOPD -> .true., this is ignored.
+            POPDFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/population/global/T63/popd_trendy_v14_1700_2025_t63.nc' ,
+            fixedYearPOPD = 1700 ,      ! If transientPOPD -> .true., this is ignored.
 
+            ! Set lightning behaviour. Note that lightning is daily. If you are using met with leap days the lightning file needs to have leap days in it.
+            ! If you are cycling the met, you will need to set transientLGHT to false AND give the fixedYearLGHT a year with leap days in it.
             transientLGHT = .false.      ! Use lightning strike time series, otherwise use fixedYearLGHT
-            LGHTFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/lightning/global/T63/lightning_noLeapDays_16010101-21001231.nc' , ! Location of the netcdf file containing lightning strike values
+            LGHTFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/lightning/global/T63/lightning_WGLC_timeseries_1700_2024_random_T63_scaled_chunked.nc' , ! Location of the netcdf file containing lightning strike values
             fixedYearLGHT = 2010 ,       ! Set the year to use for lightning strikes if transientLGHT is false.
 
     ! Turbation and per-layer litter fire-related switches:
@@ -145,7 +147,7 @@
         ! not updated beyond the initial read in of landcover for fixedYearLUC, or if -9999 then the LUCFile is
         ! not used at all.
         lnduseon = .false. ,
-        LUCFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/landcover/global/T63/ESA_CCI_land_cover_with_LUH_TRENDY_v13_crops_9_PFTs_T63_1700_2023.nc'
+        LUCFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/landcover/global/T63/ulg_trendy2025_luh-gcb2025_landcover_t63_1700_2024_9pft_june_2025_rescaled.nc' 
         fixedYearLUC = 1700 ,
 
     ! Nitrogen cycle switches:
@@ -160,13 +162,13 @@
        ! Fertilizer:
           fertilizeron = .false. ,
           transientFER = .false. ,  ! Read in time varying N fertilizer from FERFile or if set to false then use only the year of fixedYearFER.
-          FERFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/nitrogen/global/T63/nfer_TRENDYv13_t63.nc',
+          FERFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/nitrogen/global/T63/nfer_TRENDYv14_t63.nc',
           fixedYearFER = 1700 ,
        
        ! Deposition:
           depositionon = .false. ,
           transientDEP = .false. ,  ! Read in time varying N deposition from DEPFile or if set to false then use only the year of fixedYearDEP.
-          DEPFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/nitrogen/global/T63/ndep_TRENDYv13_t63.nc',
+          DEPFile = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/nitrogen/global/T63/ndep_TRENDY_v14_t63_1700_2024.nc',
           fixedYearDEP = 1700 ,
     
     !Dynamic tiling switches:
@@ -247,7 +249,7 @@
                                  ! requires drainage index (DRN), a variable in the initial conditions file, to be set to 1.0. 
 
     ! Specify a uniform maximum soil permeable depth
-        specifiedSoilPermDepth = -9999. ! If this is set to a positive real number, the code will OVERWRITE the SDEP (soil permeable depth)
+        specifiedSoilPermDepth = 4.0 ! If this is set to a positive real number, the code will OVERWRITE the SDEP (soil permeable depth)
                                         ! read in from the initial conditions file. The SDEP will then be the minimum of the value read in and 
                                         ! the specifiedSoilPermDepth value (so specifiedSoilPermDepth becomes the maximum possible). Do not 
                                         ! confuse this with the maximum ground depth (both permeable soil and bedrock) - that is determined by
