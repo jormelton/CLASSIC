@@ -32,6 +32,7 @@ contains
                  stemltdt, rootltdt, glfltrdt, blfltrdt, & ! Out (Primary)
                  glcaemls, rtcaemls, stcaemls, & ! Out (Primary)
                  blcaemls, ltrcemls, burnfrac, & ! Out (Primary)
+                 fFireCveg, fFireLitter, fFireCsoil, & ! Out (Primary)
                  nstemltdt, nrootltdt, nglfltrdt, nblfltrdt, & ! Out (Primary)
                  glniemls, rtniemls, stniemls, & ! Out (Primary)
                  blniemls, ltrnemls, & ! Out (Primary)
@@ -199,6 +200,9 @@ contains
     real, intent(out) :: blcaemls(ilg,icc) !< brown leaf carbon emission losses, \f$kg c/m^2\f$
     real, intent(out) :: blniemls(ilg,icc) !< brown leaf nitrogen emission losses, \f$g N/m^2\f$
     real, intent(out) :: burnfrac(ilg)     !< total areal :: fraction burned, (%)
+    real, intent(out) :: fFireCVeg(ilg,icc)    !< Live biomass combusted by fire, \f$kg c/m^2\f$
+    real, intent(out) :: fFireLitter(ilg,icc)  !< above ground necromass combusted by fire (considers layer 1 litter as surface), \f$kg c/m^2\f$
+    real, intent(out) :: fFireCSoil(ilg,icc)   !< soil carbon combusted by fire (considers soil c + litter(2:ignd)), \f$kg c/m^2\f$
 
     !     emitted compounds from biomass burning (kg {species} / m2 / s)
     real, intent(out) :: emit_co2(ilg,icc) !< carbon dioxide
@@ -383,6 +387,9 @@ contains
         rtniemls_s(i,j)  = 0.0
         ltrcemls(i,j) = 0.0
         ltrnemls(i,j) = 0.0
+        fFireCveg(i,j) = 0.0
+        fFireLitter(i,j) = 0.0
+        fFireCsoil(i,j) = 0.0
         tracer_glfltrdt(i,j) = 0.0
         tracer_blfltrdt(i,j) = 0.0
         tracer_stemltdt(i,j) = 0.0
@@ -941,6 +948,19 @@ contains
                                             sum(tracerLitrMass(i,j,:)) * fractionPFTburned
           end if
           ! end FLAG 
+
+          ! Calculate the fFireCveg, fFireLitter and fFireCsoil
+
+          ! fFireCveg is only from live pools:
+          fFireCveg(i,j) = glcaemls(i,j) + stcaemls(i,j) + rtcaemls(i,j) 
+
+          ! fFireLitter considers the aboveground necromass burne, so brown leaves and 
+          ! layer 1 of the litter pool:
+          fFireLitter(i,j) = blcaemls(i,j) + frltrbrn(n) * litrmass(i,j,1) * fractionPFTburned
+
+          ! fFireCsoil is the soil C consumed, we then include the litter pool from layers 2 to ignd,
+          ! once the soil C pool can burn, that can be added to this:
+          fFireCsoil(i,j) = frltrbrn(n) * sum(litrmass(i,j,2:ignd)) * fractionPFTburned
           
             if (Ncycle_on) then
                 nglfltrdt(i,j)   = frltrglf(n) * ngleafmas(i,j)   * fractionPFTburned

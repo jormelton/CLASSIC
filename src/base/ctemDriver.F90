@@ -81,6 +81,7 @@ contains
                    paicgat, slaicgat, & ! Out (Primary)
                    emit_co2, emit_ch4, reprocost, blfltrdt, glfltrdt, &  ! Out (Primary)
                    glcaemls, blcaemls, rtcaemls, stcaemls, ltrcemls, &  ! Out (Primary)
+                   fFireCveg, fFireLitter, fFireCsoil, & ! Out (Primary)
                    ntchlveg, ntchsveg, ntchrveg, &  ! Out (Primary)
                    emit_co, emit_nmhc, smfunc_veg, & ! Out (Secondary)
                    emit_h2, emit_nox, emit_n2o, emit_nh3, emit_pm25, & ! Out (Secondary)
@@ -482,6 +483,9 @@ contains
     real, intent(out) :: rtcaemls(ilg,icc)  !< root carbon emission disturbance losses, \f$kg c/m^2\f$
     real, intent(out) :: stcaemls(ilg,icc)  !< stem carbon emission disturbance losses, \f$kg c/m^2\f$
     real, intent(out) :: ltrcemls(ilg,icc)  !< litter carbon emission disturbance losses, \f$kg c/m^2\f$
+    real, intent(out) :: fFireCVeg(ilg,icc)    !< Live biomass combusted by fire, \f$kg c/m^2\f$
+    real, intent(out) :: fFireLitter(ilg,icc)  !< above ground necromass combusted by fire (considers layer 1 litter as surface), \f$kg c/m^2\f$
+    real, intent(out) :: fFireCSoil(ilg,icc)   !< soil carbon combusted by fire (considers soil c + litter(2:ignd)), \f$kg c/m^2\f$
     real, intent(out) :: ntchlveg(ilg,icc)  !< fluxes for each pft: Net change in leaf biomass, u-mol CO2/m2.sec
     real, intent(out) :: ntchsveg(ilg,icc)  !< fluxes for each pft: Net change in stem biomass, u-mol CO2/m2.sec
     real, intent(out) :: ntchrveg(ilg,icc)  !< fluxes for each pft: Net change in root biomass,
@@ -1207,6 +1211,7 @@ contains
                       stemltdt, rootltdt, glfltrdt, blfltrdt, & ! Out (Primary)
                       glcaemls, rtcaemls, stcaemls, & ! Out (Primary)
                       blcaemls, ltrcemls, burnfrac, & ! Out (Primary)
+                      fFireCveg, fFireLitter, fFireCsoil, & ! Out (Primary)
                       nstemltdt, nrootltdt, nglfltrdt, nblfltrdt, & ! Out (Primary)
                       glniemls, rtniemls, stniemls, & ! Out (Primary)
                       blniemls, ltrnemls, & ! Out (Primary)

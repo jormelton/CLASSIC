@@ -2978,7 +2978,7 @@ contains
     call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmas_d_g',timeStamp,'cLeaf',[gleafmas_g(i)])
     call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmas_NS_d_g',timeStamp,'cLeaf_ns',[gleafmas_ns_g(i)])
     call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmass_d_g',timeStamp,'cLeaf_s',[gleafmas_s_g(i)])
-    call writeOutput1D(lonLocalIndex,latLocalIndex,'bleafmas_d_g' ,timeStamp,'bleafmas', [bleafmas_g(i)])
+    call writeOutput1D(lonLocalIndex,latLocalIndex,'bleafmas_d_g' ,timeStamp,'cbLeaf', [bleafmas_g(i)])
     call writeOutput1D(lonLocalIndex,latLocalIndex,'stemmass_d_g',timeStamp,'cStem',[stemmass_g(i)])
     call writeOutput1D(lonLocalIndex,latLocalIndex,'stemmass_NS_d_g',timeStamp,'cStem_ns',[stemmass_ns_g(i)])
     call writeOutput1D(lonLocalIndex,latLocalIndex,'stemmasss_d_g',timeStamp,'cStem_s',[stemmass_s_g(i)])
@@ -3324,6 +3324,7 @@ contains
     stemmass_NS_mo        =>ctem_mo%stemmass_NS_mo,                & !< real, dimension(:,:,:) :
     stemmasss_mo          =>ctem_mo%stemmasss_mo,                  & !< real, dimension(:,:,:) :
     gleafmas_mo           =>ctem_mo%gleafmas_mo,                   & !< real, dimension(:,:,:) :
+    bleafmas_mo           =>ctem_mo%bleafmas_mo,                   & !< real, dimension(:,:,:) :
     gleafmas_NS_mo        =>ctem_mo%gleafmas_NS_mo,                & !< real, dimension(:,:,:) :
     gleafmass_mo          =>ctem_mo%gleafmass_mo,                  & !< real, dimension(:,:,:) :
     rootmass_mo           =>ctem_mo%rootmass_mo,                   & !< real, dimension(:,:,:) :
@@ -3382,6 +3383,9 @@ contains
     soilcres_mo           =>ctem_mo%soilcres_mo,                   & !< real, dimension(:,:,:,:) :
     hetrores_mo           =>ctem_mo%hetrores_mo,                   & !< real, dimension(:,:,:) :
     nbp_mo                =>ctem_mo%nbp_mo,                        & !< real, dimension(:,:,:) :
+    fFireCVeg_mo          =>ctem_mo%fFireCVeg_mo,                  & !< real, dimension(:,:,:) :
+    fFireLitter_mo        =>ctem_mo%fFireLitter_mo,                & !< real, dimension(:,:,:) :
+    fFireCSoil_mo         =>ctem_mo%fFireCSoil_mo,                 & !< real, dimension(:,:,:) :
     emit_co2_mo           =>ctem_mo%emit_co2_mo,                   & !< real, dimension(:,:,:) :
     emit_co_mo            =>ctem_mo%emit_co_mo,                    & !< real, dimension(:,:,:) :
     emit_ch4_mo           =>ctem_mo%emit_ch4_mo,                   & !< real, dimension(:,:,:) :
@@ -3464,6 +3468,7 @@ contains
     stemmass_NS_mo_t      =>ctem_tile_mo%stemmass_NS_mo_t,         & !< real, dimension(:,:) :
     stemmasss_mo_t        =>ctem_tile_mo%stemmasss_mo_t,           & !< real, dimension(:,:) :
     gleafmas_mo_t         =>ctem_tile_mo%gleafmas_mo_t,            & !< real, dimension(:,:) :
+    bleafmas_mo_t         =>ctem_tile_mo%bleafmas_mo_t,            & !< real, dimension(:,:) :
     gleafmas_NS_mo_t      =>ctem_tile_mo%gleafmas_NS_mo_t,         & !< real, dimension(:,:) :
     gleafmass_mo_t        =>ctem_tile_mo%gleafmass_mo_t,           & !< real, dimension(:,:) :
     rootmass_mo_t         =>ctem_tile_mo%rootmass_mo_t,            & !< real, dimension(:,:) :
@@ -3520,6 +3525,9 @@ contains
     soilcres_mo_t         =>ctem_tile_mo%soilcres_mo_t,            & !< real, dimension(:,:,:) :
     hetrores_mo_t         =>ctem_tile_mo%hetrores_mo_t,            & !< real, dimension(:,:) :
     nbp_mo_t              =>ctem_tile_mo%nbp_mo_t,                 & !< real, dimension(:,:) :
+    fFireCVeg_mo_t        =>ctem_tile_mo%fFireCVeg_mo_t,           & !< real, dimension(:,:) :
+    fFireLitter_mo_t      =>ctem_tile_mo%fFireLitter_mo_t,         & !< real, dimension(:,:) :
+    fFireCSoil_mo_t       =>ctem_tile_mo%fFireCSoil_mo_t,          & !< real, dimension(:,:) :
     emit_co2_mo_t         =>ctem_tile_mo%emit_co2_mo_t,            & !< real, dimension(:,:) :
     emit_co_mo_t          =>ctem_tile_mo%emit_co_mo_t,             & !< real, dimension(:,:) :
     emit_ch4_mo_t         =>ctem_tile_mo%emit_ch4_mo_t,            & !< real, dimension(:,:) :
@@ -3645,6 +3653,9 @@ contains
     smfuncvegrow      => vrot%smfuncveg,                           & !< real, dimension(:,:,:) :
     drgtstrsrow       => vrot%drgtstrs,                            & !< real, dimension(:,:,:) :
     betadrgtrow       => vrot%betadrgt,                            & !< real, dimension(:,:,:) :
+    fFireCVegrow      => vrot%fFireCVeg,                           & !< real, dimension(:,:,:) : Live biomass combusted by fire, \f$kg c/m^2\f$
+    fFireLitterrow    => vrot%fFireLitter,                         & !< real, dimension(:,:,:) : above ground necromass combusted by fire (considers layer 1 litter as surface), \f$kg c/m^2\f$
+    fFireCSoilrow     => vrot%fFireCSoil,                          & !< real, dimension(:,:,:) : soil carbon combusted by fire (considers soil c + litter(2:ignd)), \f$kg c/m^2\f$
     SRHrow            => vrot%SRHrow,                              &
     isirow            => vrot%isirow,                              &
     buirow            => vrot%buirow,                              &
@@ -3691,6 +3702,7 @@ contains
     c2nveg_humusrow   => vrot%c2nveg_humus,                        & !< real, dimension(:,:,:) :
     vgbiomas_vegrow   => vrot%vgbiomas_veg,                        & !< real, dimension(:,:,:) :
     gleafmasrow       => vrot%gleafmas,                            & !< real, dimension(:,:,:) :
+    bleafmasrow       => vrot%bleafmas,                            & !< real, dimension(:,:,:) :
     gleafmas_NSrow    => vrot%gleafmas_ns,                         & !< real, dimension(:,:,:) :
     gleafmassrow      => vrot%gleafmas_s,                          & !< real, dimension(:,:,:) :
     bleafmassrow      => vrot%bleafmas,                            & !< real, dimension(:,:,:) :
@@ -3772,6 +3784,7 @@ contains
     stemmass_NS_mo_g    =>ctem_grd_mo%stemmass_NS_mo_g,            & !< real, dimension(:) :
     stemmasss_mo_g      =>ctem_grd_mo%stemmasss_mo_g,              & !< real, dimension(:) :
     gleafmas_mo_g       =>ctem_grd_mo%gleafmas_mo_g,               & !< real, dimension(:) :
+    bleafmas_mo_g       =>ctem_grd_mo%bleafmas_mo_g,               & !< real, dimension(:) :
     gleafmas_NS_mo_g    =>ctem_grd_mo%gleafmas_NS_mo_g,            & !< real, dimension(:) :
     gleafmass_mo_g      =>ctem_grd_mo%gleafmass_mo_g,              & !< real, dimension(:) :
     rootmass_mo_g       =>ctem_grd_mo%rootmass_mo_g,               & !< real, dimension(:) :
@@ -3829,6 +3842,9 @@ contains
     soilcres_mo_g       =>ctem_grd_mo%soilcres_mo_g,               & !< real, dimension(:,:) :
     vgbiomas_mo_g       =>ctem_grd_mo%vgbiomas_mo_g,               & !< real, dimension(:) :
     totcmass_mo_g       =>ctem_grd_mo%totcmass_mo_g,               & !< real, dimension(:) :
+    fFireCVeg_mo_g      =>ctem_grd_mo%fFireCVeg_mo_g,              & !< real, dimension(:) :
+    fFireLitter_mo_g    =>ctem_grd_mo%fFireLitter_mo_g,            & !< real, dimension(:) :
+    fFireCSoil_mo_g     =>ctem_grd_mo%fFireCSoil_mo_g,             & !< real, dimension(:) :
     emit_co2_mo_g       =>ctem_grd_mo%emit_co2_mo_g,               & !< real, dimension(:) :
     emit_co_mo_g        =>ctem_grd_mo%emit_co_mo_g,                & !< real, dimension(:) :
     emit_ch4_mo_g       =>ctem_grd_mo%emit_ch4_mo_g,               & !< real, dimension(:) :
@@ -3993,6 +4009,9 @@ contains
         emit_so2_mo(i,m,j) = emit_so2_mo(i,m,j) + emit_so2row(i,m,j) * oneOverDPM
         bterm_mo(i,m,j) = bterm_mo(i,m,j) + btermrow(i,m,j) * oneOverDPM
         mterm_mo(i,m,j) = mterm_mo(i,m,j) + mtermrow(i,m,j) * oneOverDPM
+        fFireCveg_mo(i,m,j) = fFireCveg_mo(i,m,j) + fFireCVegrow(i,m,j) * oneOverDPM
+        fFireLitter_mo(i,m,j) = fFireLitter_mo(i,m,j) + fFireLitterrow(i,m,j) * oneOverDPM
+        fFireCSoil_mo(i,m,j) = fFireCSoil_mo(i,m,j) + fFireCSoilrow(i,m,j) * oneOverDPM
         smfuncveg_mo(i,m,j) = smfuncveg_mo(i,m,j) + smfuncvegrow(i,m,j) * oneOverDPM
         drgtstrs_mo(i,m,j) = drgtstrs_mo(i,m,j) + drgtstrsrow(i,m,j) * oneOverDPM
 
@@ -4140,6 +4159,7 @@ contains
             stemmass_NS_mo(i,m,j) = stemmass_NSrow(i,m,j)
             stemmasss_mo(i,m,j) = stemmasssrow(i,m,j)
             gleafmas_mo(i,m,j) = gleafmasrow(i,m,j)
+            bleafmas_mo(i,m,j) = bleafmasrow(i,m,j)
             gleafmas_NS_mo(i,m,j) = gleafmas_NSrow(i,m,j)
             gleafmass_mo(i,m,j) = gleafmassrow(i,m,j)
             rootmass_mo(i,m,j) = rootmassrow(i,m,j)
@@ -4211,6 +4231,7 @@ contains
           do j = 1,icc
             vgbiomas_mo_t(i,m) = vgbiomas_mo_t(i,m) + vgbiomas_mo(i,m,j) * fcancmxrow(i,m,j)
             gleafmas_mo_t(i,m) = gleafmas_mo_t(i,m) + gleafmas_mo(i,m,j) * fcancmxrow(i,m,j)
+            bleafmas_mo_t(i,m) = bleafmas_mo_t(i,m) + bleafmas_mo(i,m,j) * fcancmxrow(i,m,j)
             gleafmas_NS_mo_t(i,m) = gleafmas_NS_mo_t(i,m) + gleafmas_NS_mo(i,m,j) * fcancmxrow(i,m,j)
             gleafmass_mo_t(i,m) = gleafmass_mo_t(i,m) + gleafmass_mo(i,m,j) * fcancmxrow(i,m,j)
             stemmass_mo_t(i,m) = stemmass_mo_t(i,m) + stemmass_mo(i,m,j) * fcancmxrow(i,m,j)
@@ -4280,6 +4301,7 @@ contains
           !> Now find the gridcell level values:
           vgbiomas_mo_g(i) = vgbiomas_mo_g(i) + vgbiomas_mo_t(i,m) * FAREROT(i,m)
           gleafmas_mo_g(i) = gleafmas_mo_g(i) + gleafmas_mo_t(i,m) * FAREROT(i,m)
+          bleafmas_mo_g(i) = bleafmas_mo_g(i) + bleafmas_mo_t(i,m) * FAREROT(i,m)
           gleafmas_NS_mo_g(i) = gleafmas_NS_mo_g(i) + gleafmas_NS_mo_t(i,m) * FAREROT(i,m)
           gleafmass_mo_g(i) = gleafmass_mo_g(i) + gleafmass_mo_t(i,m) * FAREROT(i,m)
           stemmass_mo_g(i) = stemmass_mo_g(i) + stemmass_mo_t(i,m) * FAREROT(i,m)
@@ -4380,6 +4402,9 @@ contains
               litres_mo_t(i,m,k) = litres_mo_t(i,m,k) + litres_mo(i,m,j,k) * fcancmxrow(i,m,j)
               soilcres_mo_t(i,m,k) = soilcres_mo_t(i,m,k) + soilcres_mo(i,m,j,k) * fcancmxrow(i,m,j)
             end do
+            fFireCVeg_mo_t(i,m) = fFireCVeg_mo_t(i,m) + fFireCVeg_mo(i,m,j) * fcancmxrow(i,m,j)
+            fFireLitter_mo_t(i,m) = fFireLitter_mo_t(i,m) + fFireLitter_mo(i,m,j) * fcancmxrow(i,m,j)
+            fFireCSoil_mo_t(i,m) = fFireCSoil_mo_t(i,m) + fFireCSoil_mo(i,m,j) * fcancmxrow(i,m,j)
             emit_co2_mo_t(i,m) = emit_co2_mo_t(i,m) + emit_co2_mo(i,m,j) * fcancmxrow(i,m,j)
             emit_co_mo_t(i,m) = emit_co_mo_t(i,m) + emit_co_mo(i,m,j) * fcancmxrow(i,m,j)
             emit_ch4_mo_t(i,m) = emit_ch4_mo_t(i,m) + emit_ch4_mo(i,m,j) * fcancmxrow(i,m,j)
@@ -4551,6 +4576,9 @@ contains
             soilcres_mo_g(i,k) = soilcres_mo_g(i,k) + soilcres_mo_t(i,m,k) * FAREROT(i,m)
           end do
           laimaxg_mo_g(i) = laimaxg_mo_g(i) + laimaxg_mo_t(i,m) * FAREROT(i,m)
+          fFireCVeg_mo_g(i) = fFireCVeg_mo_g(i) + fFireCVeg_mo_t(i,m) * FAREROT(i,m)
+          fFireLitter_mo_g(i) = fFireLitter_mo_g(i) + fFireLitter_mo_t(i,m) * FAREROT(i,m)
+          fFireCSoil_mo_g(i) = fFireCSoil_mo_g(i) + fFireCSoil_mo_t(i,m) * FAREROT(i,m)
           emit_co2_mo_g(i) = emit_co2_mo_g(i) + emit_co2_mo_t(i,m) * FAREROT(i,m)
           emit_co_mo_g(i) = emit_co_mo_g(i) + emit_co_mo_t(i,m) * FAREROT(i,m)
           emit_ch4_mo_g(i) = emit_ch4_mo_g(i) + emit_ch4_mo_t(i,m) * FAREROT(i,m)
@@ -4674,6 +4702,7 @@ contains
         call writeOutput1D(lonLocalIndex,latLocalIndex,'wetfdyn_mo_g' ,timeStamp,'wetlandFrac',[wetfdyn_mo_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'ch4soills_mo_g' ,timeStamp,'soilCH4cons',[ch4soills_mo_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmas_mo_g',timeStamp,'cLeaf',[gleafmas_mo_g(i)])
+        call writeOutput1D(lonLocalIndex,latLocalIndex,'bleafmas_mo_g',timeStamp,'cbLeaf',[bleafmas_mo_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmas_NS_mo_g',timeStamp,'cLeaf_ns',[gleafmas_NS_mo_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmass_mo_g',timeStamp,'cLeaf_s',[gleafmass_mo_g(i)])
         call writeOutput1D(lonLocalIndex,latLocalIndex,'stemmass_mo_g',timeStamp,'cStem',[stemmass_mo_g(i)])
@@ -4793,6 +4822,9 @@ contains
         end do ! m
 
         if (dofire .or. prescribedFire .or. lnduseon) then
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'fFireCVeg_mo_g' ,timeStamp,'fFireCVeg',[fFireCVeg_mo_g(i)])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'fFireLitter_mo_g' ,timeStamp,'fFireLitter',[fFireLitter_mo_g(i)])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'fFireCSoil_mo_g' ,timeStamp,'fFireCSoil',[fFireCSoil_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_ch4_mo_g' ,timeStamp,'fFireCH4',[emit_ch4_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_co_mo_g' ,timeStamp,'fFireCO',[emit_co_mo_g(i)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_co2_mo_g' ,timeStamp,'fFire',[emit_co2_mo_g(i)])
@@ -4860,6 +4892,7 @@ contains
             m = 1
             call writeOutput1D(lonLocalIndex,latLocalIndex,'laimaxg_mo' ,timeStamp,'lai', [laimaxg_mo(i,m,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmas_mo',timeStamp,'cLeaf',[gleafmas_mo(i,m,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'bleafmas_mo',timeStamp,'cbLeaf',[bleafmas_mo(i,m,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'stemmass_mo',timeStamp,'cStem',[stemmass_mo(i,m,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'rootmass_mo',timeStamp,'cRoot',[rootmass_mo(i,m,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'rootdpth_mo',timeStamp,'rootdpth',[rootdpth_mo(i,m,:)])
@@ -4928,6 +4961,9 @@ contains
             if (dofire .or. lnduseon .or. timberHarvest .or. prescribedFire) then
               call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_ch4_mo' ,timeStamp,'fFireCH4',[emit_ch4_mo(i,m,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_co2_mo' ,timeStamp,'fFire',[emit_co2_mo(i,m,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'fFireCVeg_mo' ,timeStamp,'fFireCVeg',[fFireCVeg_mo(i,m,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'fFireLitter_mo' ,timeStamp,'fFireLitter',[fFireLitter_mo(i,m,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'fFireCSoil_mo' ,timeStamp,'fFireCSoil',[fFireCSoil_mo(i,m,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'burnfrac_mo' ,timeStamp,'burntFractionAll',[burnfrac_mo(i,m,:)])
             end if
 
@@ -4946,6 +4982,7 @@ contains
             call writeOutput1D(lonLocalIndex,latLocalIndex,'laimaxg_mo_t' ,timeStamp,'lai', [laimaxg_mo_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'vgbiomas_mo_t',timeStamp,'cVeg',[vgbiomas_mo_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmas_mo_t',timeStamp,'cLeaf',[gleafmas_mo_t(i,:)])
+            call writeOutput1D(lonLocalIndex,latLocalIndex,'bleafmas_mo_t',timeStamp,'cbLeaf',[bleafmas_mo_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmas_NS_mo_t',timeStamp,'cLeaf_ns',[gleafmas_NS_mo_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmass_mo_t',timeStamp,'cLeaf_s',[gleafmass_mo_t(i,:)])
             call writeOutput1D(lonLocalIndex,latLocalIndex,'stemmass_mo_t',timeStamp,'cStem',[stemmass_mo_t(i,:)])
@@ -5072,6 +5109,9 @@ contains
               call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_ch4_mo_t' ,timeStamp,'fFireCH4',[emit_ch4_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'emit_co2_mo_t' ,timeStamp,'fFire',[emit_co2_mo_t(i,:)])
               call writeOutput1D(lonLocalIndex,latLocalIndex,'burnfrac_mo_t' ,timeStamp,'burntFractionAll',[burnfrac_mo_t(i,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'fFireCVeg_mo_t' ,timeStamp,'fFireCVeg',[fFireCVeg_mo_t(i,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'fFireLitter_mo_t' ,timeStamp,'fFireLitter',[fFireLitter_mo_t(i,:)])
+              call writeOutput1D(lonLocalIndex,latLocalIndex,'fFireCSoil_mo_t' ,timeStamp,'fFireCSoil',[fFireCSoil_mo_t(i,:)])
             end if
 
             if(dynamicTilingOn) call writeOutput1D(lonLocalIndex,latLocalIndex,'FAREROT_mo_t' ,timeStamp,'FARE',[FAREROT(i,:)]) !the final value of FARE for each month can be written directly (FARE shouldnt change within months and agreegating it across tiles isn't informative)
@@ -6418,6 +6458,7 @@ contains
       call writeOutput1D(lonLocalIndex,latLocalIndex,'laimaxg_yr_g' ,timeStamp,'lai', [laimaxg_yr_g(i)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'vgbiomas_yr_g',timeStamp,'cVeg',[vgbiomas_yr_g(i)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmas_yr_g',timeStamp,'cLeaf',[gleafmas_yr_g(i)])
+      call writeOutput1D(lonLocalIndex,latLocalIndex,'bleafmas_yr_g',timeStamp,'cbLeaf',[bleafmas_yr_g(i)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmas_NS_yr_g',timeStamp,'cLeaf_ns',[gleafmas_NS_yr_g(i)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmass_yr_g',timeStamp,'cLeaf_s',[gleafmass_yr_g(i)])
       call writeOutput1D(lonLocalIndex,latLocalIndex,'stemmass_yr_g',timeStamp,'cStem',[stemmass_yr_g(i)])
@@ -6635,6 +6676,7 @@ contains
           call writeOutput1D(lonLocalIndex,latLocalIndex,'laimaxg_yr' ,timeStamp,'lai', [laimaxg_yr(i,m,:)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'vgbiomas_yr',timeStamp,'cVeg',[vgbiomas_yr(i,m,:)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmas_yr',timeStamp,'cLeaf',[gleafmas_yr(i,m,:)])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'bleafmas_yr',timeStamp,'cbLeaf',[bleafmas_yr(i,m,:)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmas_NS_yr',timeStamp,'cLeaf_ns',[gleafmas_NS_yr(i,m,:)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmass_yr',timeStamp,'cLeaf_s',[gleafmass_yr(i,m,:)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'stemmass_yr',timeStamp,'cStem',[stemmass_yr(i,m,:)])
@@ -6756,6 +6798,7 @@ contains
           call writeOutput1D(lonLocalIndex,latLocalIndex,'laimaxg_yr_t' ,timeStamp,'lai', [laimaxg_yr_t(i,:)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'vgbiomas_yr_t',timeStamp,'cVeg',[vgbiomas_yr_t(i,:)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmas_yr_t',timeStamp,'cLeaf',[gleafmas_yr_t(i,:)])
+          call writeOutput1D(lonLocalIndex,latLocalIndex,'bleafmas_yr_t',timeStamp,'cbLeaf',[bleafmas_yr_t(i,:)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmas_NS_yr_t',timeStamp,'cLeaf_ns',[gleafmas_NS_yr_t(i,:)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'gleafmass_yr_t',timeStamp,'cLeaf_s',[gleafmass_yr_t(i,:)])
           call writeOutput1D(lonLocalIndex,latLocalIndex,'stemmass_yr_t',timeStamp,'cStem',[stemmass_yr_t(i,:)])
