@@ -669,34 +669,6 @@ contains
         prbfrhuc(i) = min(1.0,(popdin(i)/popdthrshld) ** 0.43) ! From Kloster et al. (2010)
 
         lterm(i) = max(0.0,min(1.0,temp(i) + (1.0 - temp(i)) * prbfrhuc(i) ))
-
-        !> ----------------------- Number of fire calculations ----------------------\\
-        !>
-        !> This is not used in CTEM in general but we keep the code here for testing purposes
-        !!
-        !! calculate natural and anthropogenic ignitions/km2.day
-        !! the constant 0.25 assumes not all c2g lightning hits causes ignitions, only 0.25 of them do
-        !! the constant (1/30.4) converts c2g lightning from flashes/km2.month to flashes/km2.day
-        !! MAKE SURE LIGHTNING IS IN UNITS OF FLASHES/KM2.MONTH
-        !!
-        !! Eqs. (4) and (5) of Li et al. 2012 doi:10.5194/bg-9-2761-2012 + also see corrigendum
-
-        natural_ignitions(i)=c2glgtng(i) * 0.25 * (1.0/30.4)
-        if (popdin(i) > 0.0) then
-           anthro_ignitions(i) = 9.72E-4 * (1.0/30.4) * popdin(i) * (6.8 * (popdin(i)**(-0.6)))
-        else
-           anthro_ignitions(i)= 0.0
-        end if
-
-        !> calculate fire suppression also as a function of population density.
-        !! Li et al. (2012) formulation is quite similar to what we already use based
-        !! on Kloster et al. (2010, I think) but we use Kloster's formulation together
-        !! with our fire extingishing probability. Here, the fire suppression formulation
-        !! is just by itself
-
-        !! fire_supp(i)=0.99 - ( 0.98*exp(-0.025*popdin(i)*(i)) )
-
-        !> ----------------------- Number of fire calculations ----------------------//
       end do ! loop 400
 
       !> calculate fire probability for each PFT. Recall that lightning term is still grid averaged
@@ -705,29 +677,6 @@ contains
         do i = il1,il2
           probfire_veg(i,j) = bterm_veg(i,j) * mterm_veg(i,j) * lterm(i)
           if (probfire_veg(i,j) > zero) fire_veg(i,j) = .true.
-
-          !> ----------------------- Number of fire calculations ----------------------\\
-          !!
-          !! This is not used in CTEM in general but we keep the code here for testing purposes
-          !! [CW] Note: uncommenting this and using it for fire energy/plume height calculations is desired.
-          !!
-          !! calculate total number of ignitions based natural and anthropogenic ignitions
-          !! for the whole grid cell
-
-           num_ignitions(i,j) = ( natural_ignitions(i) + anthro_ignitions(i) ) * fcancmx(i,j)*grclarea(i)
-
-          !> finally calculate number of fires, noting that not all ignitions turn into fire
-          !! because moisture and biomass may now allow that to happen,and some of those
-          !! will be suppressed due to fire fighting efforts
-
-          ! default:
-          ! num_fires(i,j) = num_ignitions(i,j)*(1-fire_supp(i))*bterm_veg(i,j)*mterm_veg(i,j)
-          ! suggested to try by Gesa (extnprob instead of fire_supp):
-          ! num_fires(i,j) = num_ignitions(i,j)*(1-extnprob(i))*bterm_veg(i,j)*mterm_veg(i,j)
-
-          !>
-          !> ----------------------- Number of fire calculations ----------------------//
-
         end do ! loop 422
       end do ! loop 421
 
@@ -830,22 +779,62 @@ contains
             !> per PFT area burned, \f$km^2\f$
             burnarea_veg(i,j) = arbn1day_veg(i,j) * areamult(i) * (grclarea(i) * fcancmx(i,j) * probfire_veg(i,j))/reparea
 
+            !> ----------------------- Number of fire calculations ----------------------\\
+            !>
+            !! NOTE: This is not used in CLASSIC in general and only kept for testing purposes. 
+            !! It is to be used at your own risk and needs to be carefully evaluated, if used.
+            !! [CW] Note: uncommenting this and using it for fire energy/plume height calculations is desired.
+            !!
+            !! Calculate natural and anthropogenic ignitions/km2/day.
+            !! The constant 0.25 assumes that not all c2g lightning hits causes ignitions, only 0.25 of them do.
+            !! The constant (1/365) converts c2g lightning from flashes/km2/year to flashes/km2/day.
+            !! MAKE SURE LIGHTNING IS IN UNITS OF FLASHES/KM2/YEAR
+            !!
+            !! Eqs. (4) and (5) of Li et al. 2012 doi:10.5194/bg-9-2761-2012 + also see corrigendum
 
-            !          ------- Area burned based on number of fire calculations ----------------------\\
+            natural_ignitions(i) = c2glgtng(i) * 0.25 * (1.0/365.)
+            if (popdin(i) > 0.0) then
+              anthro_ignitions(i) = 9.72E-4 * (1.0/30.4) * popdin(i) * (6.8 * (popdin(i)**(-0.6)))
+            else
+              anthro_ignitions(i) = 0.0
+            end if
 
-            !       This is not used in CTEM in general but we keep the code here for testing purposes
+            !> Calculate fire suppression also as a function of population density.
+            !! Li et al. (2012)'s formulation is quite similar to what we already use based
+            !! on Kloster et al. (2010, I think) but we use Kloster's formulation together
+            !! with our fire extingishing probability. Here, the fire suppression formulation
+            !! is just by itself
 
-            !         the constant 4 is suppose to address the fact that Li et al. (2012) suggested to
-            !         double the fire spread rates. However, if we do that than our usual calculations
-            !         based on CTEM's original parameterization will be affected. Rather than do that
-            !         we just use a multiplier of 4, since doubling fire spread rates means 4 times the
-            !         area burned
+            !! fire_supp(i)=0.99 - ( 0.98*exp(-0.025*popdin(i)*(i)) )
+
+            !> Calculate total number of ignitions based on natural and anthropogenic ignitions
+            !! for the whole grid cell.
+
+            num_ignitions(i,j) = ( natural_ignitions(i) + anthro_ignitions(i) ) * fcancmx(i,j) * grclarea(i)
+
+            !> Finally, calculate the number of fires, noting that not all ignitions turn into fire
+            !! because moisture and biomass may not allow that to happen, and some of those
+            !! will be suppressed due to fire fighting efforts.
+
+            ! default:
+            ! num_fires(i,j) = num_ignitions(i,j)*(1-fire_supp(i))*bterm_veg(i,j)*mterm_veg(i,j)
+            ! suggested to try by Gesa (extnprob instead of fire_supp):
+            num_fires(i,j) = num_ignitions(i,j)*(1-extnprob(i))*bterm_veg(i,j)*mterm_veg(i,j)
+
+            !> ----------------------- Number of fire calculations ----------------------//
+            !!          ------- Area burned based on number of fire calculations ----------------------\\
+
+            !!         The constant 4 is supposed to address the fact that Li et al. (2012) suggested to
+            !!         double the fire spread rates. However, if we do that, then our usual calculations
+            !!         based on CTEM's original parameterization will be affected. Rather than doing that,
+            !!         we just use a multiplier of 4, since doubling fire spread rates means 4 times the
+            !!         area burned.
             !
             !          burnarea_veg(i,j)=arbn1day_veg(i,j)*num_fires(i,j)*2.0  ! flag test was 4 !
             !
-            !          ------- Area burned based on number of fire calculations ----------------------//
+            !!          ------- Area burned based on number of fire calculations ----------------------//
 
-            !         if area burned greater than area of PFT, set it to area of PFT
+            !! If area burned is greater than the area of the PFT, set it to the area of the PFT.
 
             if (burnarea_veg(i,j) > grclarea(i) * fcancmx(i,j) ) then
               burnarea_veg(i,j) = grclarea(i) * fcancmx(i,j)

@@ -258,6 +258,8 @@ module classicParams
   real :: ALVSO  !< Visible albedo of organic matter (-)
   real :: ALIRO  !< Near-infrared albedo of organic matter (-)
   real :: ALBRCK !< Albedo of rock (-)
+  real :: SNOWCAP_ICE  !< Maximum snow thickness over ice sheets  (m)
+  real :: SNOWCAP_LAND !< Maximum snow thickness over land (incl. ice sheets) (m)
 
   real, dimension(18,4,2)  :: GROWYR !< The crop growth descriptor array (see calcLandSurfParams.f90 for description)
   real, dimension(ican)  :: ZORAT   !< the ratio of the roughness length for momentum to the roughness length for heat
@@ -1106,6 +1108,8 @@ contains
         ALVSO  , &
         ALIRO  , &
         ALBRCK , &
+        SNOWCAP_ICE, &
+        SNOWCAP_LAND, &
         GROWYR , &
         ZORAT  , &
         CANEXT , &
