@@ -449,7 +449,16 @@ the value will not be included for all models unless a value is defined for each
             "ALBRCK" : {
                 "Default" : 0.16
             },
-            
+        
+        "_": "SNOWCAP_ICE: Maximum snow thickness over ice sheets (m)",
+            "SNOWCAP_ICE": {
+                "Default": 10.0
+            },    
+
+        "_": "SNOWCAP_LAND: Maximum snow thickness over land (incl. ice sheets) (m)",
+            "SNOWCAP_LAND": {
+                "Default": 10.0
+            },
 
         "_": "NOTE: This is supposed to be a usable matrix but it'll be worked on later",
         "_": "GROWYR: The crop growth descriptor array (see APREP.f for description)",
