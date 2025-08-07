@@ -954,7 +954,7 @@ contains
           ! fFireCveg is only from live pools:
           fFireCveg(i,j) = glcaemls(i,j) + stcaemls(i,j) + rtcaemls(i,j) 
 
-          ! fFireLitter considers the aboveground necromass burne, so brown leaves and 
+          ! fFireLitter considers the aboveground necromass burned, so brown leaves and 
           ! layer 1 of the litter pool:
           fFireLitter(i,j) = blcaemls(i,j) + frltrbrn(n) * litrmass(i,j,1) * fractionPFTburned
 

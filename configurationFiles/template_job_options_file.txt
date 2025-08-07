@@ -38,16 +38,15 @@
     ! Meteorological forcing files. 
     ! For site-level simulations as long as you provide meteorology on the same timestep as the model physics (typically 
     ! 30 minutes) your meteorology will be used as is. 
-      metFileFss = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.5.5d/tswrf_crujra_v2.5.5d_t63_1700_2023.nc',     !< location of the incoming total shortwave radiation meteorology file
+      metFileFss = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv3.5d/tswrf_crujra_v3.5d_T63_1901_2024.nc',       !< location of the incoming total shortwave radiation meteorology file
       metFilefracFsf = '',        !< location of the incoming diffuse fraction of total shortwave radiation meteorology file (if none set empty like '')
-      metFileFdl = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.5.5d/dlwrf_crujra_v2.5.5d_t63_1700_2023.nc',     !< location of the incoming longwave radiation meteorology file
-      metFilePre = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.5.5d/pre_crujra_v2.5.5d_t63_1700_2023.nc',       !< location of the precipitation meteorology file
+      metFileFdl = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv3.5d/dlwrf_crujra_v3.5d_T63_1901_2024.nc',       !< location of the incoming longwave radiation meteorology file
+      metFilePre = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv3.5d/pre_crujra_v3.5d_T63_1901_2024.nc',         !< location of the precipitation meteorology file
       metFileSnow = '',        !< location of the snow meteorology file (if none set empty like '')
-      metFileTa = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.5.5d/tmp_crujra_v2.5.5d_t63_1700_2023.nc'         !< location of the air temperature meteorology file
-      metFileQa = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.5.5d/spfh_crujra_v2.5.5d_t63_1700_2023.nc',       !< location of the specific humidity meteorology file
-      metFileUv = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.5.5d/wind_crujra_v2.5.5d_t63_1700_2023.nc',       !< location of the wind speed meteorology file
-      metFilePres = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv2.5.5d/pres_crujra_v2.5.5d_t63_1700_2023.nc',     !< location of the atmospheric pressure meteorology file
-
+      metFileTa = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv3.5d/tmp_crujra_v3.5d_T63_1901_2024.nc',          !< location of the air temperature meteorology file
+      metFileQa = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv3.5d/spfh_crujra_v3.5d_T63_1901_2024.nc',         !< location of the specific humidity meteorology file
+      metFileUv = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv3.5d/wind_crujra_v3.5d_T63_1901_2024.nc',         !< location of the wind speed meteorology file
+      metFilePres = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/meteorology/global/T63/CRUJRAv3.5d/pres_crujra_v3.5d_T63_1901_2024.nc',       !< location of the atmospheric pressure meteorology file
 
 ! Initialization and restart files
     init_file = '/space/hall5/sitestore/eccc/crd/ccrp/users/scrd530/classic_inputs/initfiles/global/T63/initFile_T63_9PFTs_e3091d0ed735fa1b7e10.nc' ,     !< location of the model initialization file
