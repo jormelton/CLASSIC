@@ -5,12 +5,15 @@ CLASSIC main page {#mainpage}
 
 The Canadian Land Surface Scheme Including biogeochemical Cycles (CLASSIC) simulates the exchanges of energy, water, carbon, nitrogen, and momentum at the earth's surface. CLASSIC is formed by the coupling of the Canadian Land Surface Scheme (CLASS) and the Canadian Terrestrial Ecosystem Model (CTEM). CLASS handles the model physics including fluxes of energy, water and momentum. CTEM simulates biogeochemical cycles including fluxes of carbon and nitrogen.
 
+
+
 # [Link to the CLASSIC webpage](https://cccma.gitlab.io/classic_pages)
 
 \image html CLASSIC_run_schematic.png "CLASSIC code structure" width=850px
 
 1. @subpage overviewCLASSIC
    - @subpage modelVers
+   - @subpage modelstruct
    - @subpage PFTsCLASSIC
    - @subpage overviewCLASS "Historical overview of the Canadian Land Surface Scheme (CLASS)"
      - @subpage devHistory
@@ -20,9 +23,9 @@ The Canadian Land Surface Scheme Including biogeochemical Cycles (CLASSIC) simul
   - @subpage compvsmosaic
   - @subpage dyntiling
     - @subpage dyntilingoverview
-    - @subpage dyntilingoverview
     - @subpage scriptstohelp
-4. @subpage basicInputs "The five basic types of data that are required to run CLASSIC"
+4. @subpage peatlands
+5. @subpage basicInputs "The five basic types of data that are required to run CLASSIC"
   - @subpage modelParams
   - @subpage forcingData
   - @subpage vegetationData
@@ -32,7 +35,7 @@ The Canadian Land Surface Scheme Including biogeochemical Cycles (CLASSIC) simul
   - @subpage initProgVar
     - @subpage initPhysProgVar
     - @subpage initCTEMProgVar
-5. @subpage CTEMaddInputs
+6. @subpage CTEMaddInputs
   - Greenhouse gases
     - @subpage initCO2
     - @subpage initCH4
@@ -47,22 +50,23 @@ The Canadian Land Surface Scheme Including biogeochemical Cycles (CLASSIC) simul
   - @subpage inputLUC
   - @subpage tracers "Carbon tracers"
   - @subpage nitroData "Nitrogen cycle"
-6. @subpage makeInputFiles
+7. @subpage makeInputFiles
   - @subpage makeMet "Meteorological inputs"
   - @subpage makeInit "The model initialization and restart files"
   - @subpage ghgfiles "Greenhouse gas inputs"
   - @subpage makeOther "Other inputs"
-7. @subpage runPrep "Preparing a CLASSIC run"
+8. @subpage runPrep "Preparing a CLASSIC run"
   - @subpage Environ
       - @subpage Containers
   - @subpage compilingMod
   - @subpage setupJobOpts
   - @subpage xmlSystem "Configuring the model outputs"
-8. @subpage runCLASSIC "Running CLASSIC"
+9. @subpage runCLASSIC "Running CLASSIC"
   - @subpage runStandAloneMode "Running CLASSIC for a point location"
   - @subpage runGrid "Running CLASSIC over a grid (regional,global)"
-9. @subpage benchAmber
-10. Tools available   
+10. @subpage cbc
+11. @subpage benchAmber
+12. Tools available   
   - @subpage makeGHGfiles
   - @subpage xmlSystem
   - @subpage asciiMet
@@ -70,5 +74,5 @@ The Canadian Land Surface Scheme Including biogeochemical Cycles (CLASSIC) simul
   - @subpage modifyRS
   - @subpage convertToCSV
   - @subpage regTest
-11. @subpage howDoI
-12. @subpage legacyFileNames
+13. @subpage howDoI
+14. @subpage legacyFileNames

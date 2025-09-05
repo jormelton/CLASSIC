@@ -9,30 +9,31 @@
 
 # Model versions {#modelVers}
 
-CLASSIC **version 1.0** was released on October 31st, 2019 ([Zenodo repository](https://zenodo.org/record/3522407#.YrZOB3ZKiUk)) and described in two papers: Melton et al. 2020 \cite Melton2020-ss and Seiler et al. 2021 \cite Seiler2021-wq. From Melton et al.: 
-
-> We have transitioned CLASS-CTEM from an internally developed model to an open-source community model, which we call the Canadian Land Surface Scheme including Biogeochemical Cycles (CLASSIC) v.1.0.  CLASSIC contains many technical features specifically designed to encourage community use including software containerization for serial and parallel simulations, extensive benchmarking software and data (Automated Model Benchmarking; AMBER), self-documenting code, community standard formats for model inputs and outputs, amongst others. Here, we evaluate and benchmark CLASSIC against 31 FLUXNET sites where the model has been tailored to the site-level condi- tions and driven with observed meteorology. Future versions of CLASSIC will be developed using AMBER and these initial benchmark results to evaluate model performance over time. CLASSIC remains under active development and the code, site-level benchmarking data, software container, and AMBER are freely available for community use.
-
-\todo {Add in final date of release + Gauthier final paper citation}
-
-CLASSIC **version 2.0** (released ) introduced:
+CLASSIC **version 2.0** introduced:
  * Non-structural carbohydrates (Asaadi et al., 2018 \cite Asaadi2018-xj)
  * An interactive nitrogen cycle (Asaadi and Arora, 2021 \cite Asaadi2021-yn)
  * An improved representation of biological nitrogen fixation (Kou-Giesbrecht and Arora, 2022 \cite Kou-Giesbrecht2022-wm)
  * Shrubs as a plant functional type (Meyer et al., 2021 \cite Meyer2021-xi)
  * Changed soil moisture interpolation scheme to Lagrange 1st order interpolation (Mackay et al. 2022 \cite MacKay2022-do)
  * Boreal peatland module fully integrated and operational (Wu et al. 2016 \cite Wu2016-zt)
- * Multilayer soil carbon scheme including turbation (Gauthier et al. 2025 \cite Gauthier2024-nx). 
+ * Multilayer soil carbon scheme including turbation (Gauthier et al. 2025 \cite Gauthier2025-vw). 
  * Canada-specific plant functional types (Curasi et al. 2023 \cite Curasi2023-nu)
  * Dynamic tiling capabilities with present use for prescribed disturbance and wood harvest (Curasi et al. 2024 \cite Curasi2024-ws) 
  * Boreal fire representation using fire weather index (Curasi et al. 2024 \cite Curasi2024-ls)
- * New fractional snow cover parameterization based upon Swenson and Lawrence (2012 \cite Swenson2012-pd)
+ * New fractional snow cover parameterization based upon Swenson and Lawrence (2012 \cite Swenson2012-pd)(Wang et al. 2025 \cite Wang2025-gx)
  * Diffuse shortwave radiation and snow as additional, optional model meteorological forcings
  * Benchmarking suite structure changed. Number of sites greatly expanded along with new peatland sites. New Canadian sites using Canada-specific PFTs.
 
 Other code changes are listed in the [release notes](https://gitlab.com/cccma/classic/-/releases).
 
+CLASSIC **version 1.0** was released on October 31st, 2019 ([Zenodo repository](https://zenodo.org/record/3522407#.YrZOB3ZKiUk)) and described in two papers: Melton et al. 2020 \cite Melton2020-ss and Seiler et al. 2021 \cite Seiler2021-wq. From Melton et al.: 
+
+> We have transitioned CLASS-CTEM from an internally developed model to an open-source community model, which we call the Canadian Land Surface Scheme including Biogeochemical Cycles (CLASSIC) v.1.0.  CLASSIC contains many technical features specifically designed to encourage community use including software containerization for serial and parallel simulations, extensive benchmarking software and data (Automated Model Benchmarking; AMBER), self-documenting code, community standard formats for model inputs and outputs, amongst others. Here, we evaluate and benchmark CLASSIC against 31 FLUXNET sites where the model has been tailored to the site-level condi- tions and driven with observed meteorology. Future versions of CLASSIC will be developed using AMBER and these initial benchmark results to evaluate model performance over time. CLASSIC remains under active development and the code, site-level benchmarking data, software container, and AMBER are freely available for community use.
+
+
 # Model structure {#modelstruct}
+
+A schematic of the model structure is on the @ref mainpage. The various components are discussed later in the documentation.
 
 ## Source code folders: base and driver
 
@@ -44,11 +45,11 @@ Gather/scatter is an unfortunate hold-over from earlier supercomputers and CLASS
 
 # Vegetation in CLASSIC {#PFTsCLASSIC}
 
-
+CLASSIC has several PFT configurations depending on the model application. For each PFT configuration, the model requires the PFT specific parameters be appropriately defined (see @ref modelParams) and the model initialization file of state variables be set up appropriately (see @ref vegetationData). 
 
 The original PFT scheme of CLASSIC is as follows:
 
-| CLASS PFTs | CTEM PFTs --- | ---| ---|
+| physics PFTs | biogeochem PFTs | ---| ---|
 |:---------------:|:---------:|----------------|------------|
 | Needleleaf tree (NdlTr) | Evergreen ('NdlEvgTr') | Deciduous ('NdlDcdTr') |  |
 | Broadleaf tree (BdlTr) | Evergreen ('BdlEvgTr') | Cold Deciduous ('BdlDCoTr') | Drought/Dry Decidous ('BdlDDrTr') |
@@ -57,9 +58,9 @@ The original PFT scheme of CLASSIC is as follows:
 
 That 9 PFT representation is also the default in CanESM. 
 
-Shrubs have been implemented as a fifth PFT. Parameters for this configuration are found in the configurationFiles/template_run_parameters_shrubs.txt file):
+Shrubs have been implemented as a fifth PFT (Meyer et al., 2021 \cite Meyer2021-xi), which is the default PFT scheme used in the CBC (see @ref cbc).
 
-| CLASS PFTs | CTEM PFTs --- | ---| ---|
+| physics PFTs | biogeochem PFTs | ---| ---|
 |:---------------:|:---------:|----------------|------------|
 | Needleleaf tree (NdlTr) | Evergreen ('NdlEvgTr') | Deciduous ('NdlDcdTr') |  |
 | Broadleaf tree (BdlTr) | Evergreen ('BdlEvgTr') | Cold Deciduous ('BdlDCoTr') | Drought/Dry Decidous ('BdlDDrTr') |
@@ -67,22 +68,25 @@ Shrubs have been implemented as a fifth PFT. Parameters for this configuration a
 | Grass (Grass) | \f$C_3\f$ ('GrassC3 ') | \f$C_4\f$ ('GrassC4 ')| Sedges ('Sedge   ')  |
 | Broadleaf shrub (BdlSh) | Evergreen Shrubs ('BdlEvgSh') | Deciduous Shrubs ('BdlDCoSh')|  |
 
-Canada specific PFTs have been implemented in CLASSIC to allow for a better representation of the carbon cycle within the canada domain (Curasi et al., 2022) \cite Curasi2022-ss. Parameters for this configuration are found in the configurationFiles/template_run_parameters_canada.txt file):
+Canada specific PFTs have been implemented in CLASSIC to allow for a better representation of the carbon cycle within the Canadian domain (Curasi et al., 2022 \cite Curasi2023-nu).
 
-| CLASS PFTs | CTEM PFTs --- | ---| ---|
-|:---------------:|:---------:|----------------|------------|
+| physics PFTs | biogeochem PFTs | --- | ---| ---|
+|:---------------:|:---------:|----------------|------------|------------|
 | Needleleaf tree (NdlTr) | Evergreen ('NdlEvgTr') | Deciduous ('NdlDcdTr') | Continental Evergreen ('NdlEvgCtTr') | Interior Evergreen ('NdlEvgItTr') |
-| Broadleaf tree (BdlTr) | Evergreen ('BdlEvgTr') | Cold Deciduous ('BdlDCoTr') | Drought/Dry Decidous ('BdlDDrTr') |
-| Crop (Crops) | \f$C_3\f$ ('CropC3  ') | \f$C_4\f$ ('CropC4  ')|  |
-| Grass (Grass) | \f$C_3\f$ ('GrassC3 ') | \f$C_4\f$ ('GrassC4 ')| Sedges ('Sedge   ')  |
-| Broadleaf shrub (BdlSh) | Evergreen Shrubs ('BdlEvgSh') | Deciduous Shrubs ('BdlDCoSh')|  |
+| Broadleaf tree (BdlTr) | Evergreen ('BdlEvgTr') | Cold Deciduous ('BdlDCoTr') | Drought/Dry Decidous ('BdlDDrTr') | |
+| Crop (Crops) | \f$C_3\f$ ('CropC3  ') | \f$C_4\f$ ('CropC4  ')|  | |
+| Grass (Grass) | \f$C_3\f$ ('GrassC3 ') | \f$C_4\f$ ('GrassC4 ')| Sedges ('Sedge   ')  | |
+| Broadleaf shrub (BdlSh) | Evergreen Shrubs ('BdlEvgSh') | Deciduous Shrubs ('BdlDCoSh')|  | |
 
-The model is not limited to these PFTs provided PFT-specific parameters can be determined. As well it is important to thoughtfully integrate new PFTs. Within the model code there are checks for unknown PFTs based upon the short names of the known PFTs in the tables above.
+The model is not limited to these PFTs, provided PFT-specific parameters can be determined. As well, it is important to thoughtfully integrate new PFTs. Within the model code there are checks for unknown PFTs based upon the short names of the known PFTs in the tables above.
 
 ## Crops {#crops}
 
+CLASSIC has two crop PFTs: CropC3 and CropC4. These do not represent any particular crop species (e.g. wheat, maize, rice, etc.) but rather represent generic 'crops'. The two crop PFTs differ in their photosynthetic pathway but are otherwise treated identically. Crops experience lower moisture stress (see @ref src/base/photosynCanopyConduct.f90), have higher turnover rates of soil organic carbon (see @ref src/base/heterotrophicRespirationMod.f90), are excluded from plant competition (see @ref src/base/competitionMod.f90), experience nitrogen fertilization (see @ref src/base/n_processes.f90), and experience 'harvest' when they reach a certain plant area index (see @ref )src/base/phenology.f90).
 
 ## Peatlands {#peatlandC}
+
+CLASSIC's representation of boreal peatlands was introduced in Wu et al. 2016 \cite Wu2016-zt. Since then the peatland representation has been further refined. See @ref peatlands.
 
 # Rate change equations for carbon pools {#CTEMRateChgEqns}
 

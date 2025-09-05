@@ -759,7 +759,7 @@ WARN_LOGFILE           =
 # Note: If this tag is empty the current directory is searched.
 # IT SEEMS THAT .F90 files are not found and it is easier to specify here!
 
-INPUT                  = src/driver src/base documentation src/base/canopyWaterUpdate.F90  src/base/classicParams.F90  src/base/ctemDriver.F90  src/base/energBalNoVegSolve.F90  src/base/energBalVegSolve.F90  src/base/errorHandler.F90  src/base/mainCore.F90 src/driver/CLASSIC.F90 src/driver/fileIOModule.F90 tools/outputVariableEditor tools/metASCIILoader tools/initFileConverter tools/modifyRestartFile tools/convertOutputToCSV tools/ghgASCIILoader tools/regression_testing
+INPUT                  = src/driver src/base documentation src/base/canopyWaterUpdate.F90  src/base/classicParams.F90  src/base/ctemDriver.F90  src/base/energBalNoVegSolve.F90  src/base/energBalVegSolve.F90  src/base/errorHandler.F90  src/base/mainCore.F90 src/driver/CLASSIC.F90 src/driver/fileIOModule.F90 tools/outputVariableEditor tools/metASCIILoader tools/modifyRestartFile tools/convertOutputToCSV tools/ghgASCIILoader tools/regression_testing
 
 # This tag can be used to specify the character encoding of the source files
 # that doxygen parses. Internally doxygen uses the UTF-8 encoding. Doxygen uses

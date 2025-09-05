@@ -2,14 +2,15 @@
 
 1. @subpage modelParams
 2. @subpage forcingData
-3. @subpage vegetationData
-  - @subpage vegCLASSonly
-  - @subpage vegCTEMtoo
-4. @subpage soilData
-5. @subpage initProgVar
+3. @subpage geophysData
+ - @subpage vegetationData
+    - @subpage vegCLASSonly
+    - @subpage vegCTEMtoo
+ - @subpage soilData
+4. @subpage initProgVar
   - @subpage initPhysProgVar
   - @subpage initCTEMProgVar
-6. @subpage exModSets 
+3. @subpage exModSets 
 
 ----
 
@@ -110,12 +111,15 @@ The length of the time step should be carefully considered in assembling the for
 
 **Note** The meteorological forcing data can be either given to the model at the physics timestep (e.g. site-level forcing at 30 mins for a physics timestep of 30 mins), or at a coarser temporal resolution (e.g. 6 hourly for a physics timestep of 30 minutes). If the forcing is the same temporal resolution as the physics, then it is used as read-in. If it is coarser, CLASSIC will do disaggregation following the logic in @ref metModule.f90.
 
+# Geophysical model input fields {#geophysData}
 
-# Input Vegetation Data {#vegetationData}
+CLASSIC has several mandatory input fields
+
+## Input Vegetation Data {#vegetationData}
 
 CLASSIC can be run with either dynamic vegetation (CTEM+CLASS) or a physics only simulation (CLASS). The model inputs differ between the two configurations with some input vegetation data for a CLASS-only run ignored when CTEM is turned on. As well CTEM requires some additional inputs not needed for CLASS-only runs as described below.
 
-## Required vegetation data {#vegCLASSonly}
+### Required vegetation data {#vegCLASSonly}
 
 The typical main vegetation categories for the model physics (CLASS) are needleleaf trees, broadleaf trees, broadleaf shrubs, crops and grass (e.g. ican = 5). However this is adaptable and can include further PFTs depending on model configuration. There are checks in the model code that look for known PFTs (e.g. 'NdlTr', 'BdlTr', 'BdlSh', 'Crops', 'Grass'). If a PFT is introduced that is not known, the model will bail and let the user know where the PFT check failed. This is designed to prevent poorly considered additions and ensure developers are aware of where the different PFTs branch in the code. Urban areas are also treated as “vegetation” in the CLASS code, and have associated values for *FCAN*, *ALVC*, *ALIC* and *LNZ0* (see below). Thus these arrays have a larger dimension of `ican + 1` rather than `ican`.  
 
@@ -132,7 +136,7 @@ For each of the CLASS PFTs the following data are required for each mosaic tile 
  8. **ROOT** Annual maximum rooting depth of vegetation category [m]
 
 
-### Variables not presently read in
+#### Variables not presently read in
 
 These variables are not presently read-in by CLASSIC but could be if desired. Model code changes would be required.
 
@@ -167,7 +171,7 @@ For the non-required stomatal resistance parameters, typical values for the four
 \end{array}
 \f]
 
-## Required vegetation data for a biogeochemical simulation (CLASS+CTEM) {#vegCTEMtoo}
+### Required vegetation data for a biogeochemical simulation (CLASS+CTEM) {#vegCTEMtoo}
 
 In addition to the CLASS variables described above, CTEM requires the following further information about the vegetation:
 
@@ -175,7 +179,7 @@ In addition to the CLASS variables described above, CTEM requires the following 
 
 If land use is being simulated this value will come from a land use change file (see @ref inputLUC) otherwise (if in the job options file: lnduseon = .false. and fixedYearLUC = -9999) it is taken from the model initialization file and kept constant thoughout a run (provided competition between PFTs is not turned on). 
 
-# Input Soil Data {#soilData}
+## Input Soil Data {#soilData}
 
 All simulations require:
 
