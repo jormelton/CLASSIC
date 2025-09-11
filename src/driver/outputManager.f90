@@ -700,6 +700,7 @@ contains
           n = n + 1
         end if         
       end do
+      
     case ("daily")
       ! Daily may start writing later (after jdsty) and end earlier (jdendy) so make sure to account for that.
       ! Also likely doesn't do all days of the year. Lastly if leap years are on, it changes the timestamps

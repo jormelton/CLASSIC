@@ -82,7 +82,7 @@ The model is not limited to these PFTs, provided PFT-specific parameters can be 
 
 ## Crops {#crops}
 
-CLASSIC has two crop PFTs: CropC3 and CropC4. These do not represent any particular crop species (e.g. wheat, maize, rice, etc.) but rather represent generic 'crops'. The two crop PFTs differ in their photosynthetic pathway but are otherwise treated identically. Crops experience lower moisture stress (see @ref src/base/photosynCanopyConduct.f90), have higher turnover rates of soil organic carbon (see @ref src/base/heterotrophicRespirationMod.f90), are excluded from plant competition (see @ref src/base/competitionMod.f90), experience nitrogen fertilization (see @ref src/base/n_processes.f90), and experience 'harvest' when they reach a certain plant area index (see @ref )src/base/phenology.f90).
+CLASSIC has two crop PFTs: CropC3 and CropC4. These do not represent any particular crop species (e.g. wheat, maize, rice, etc.) but rather represent generic 'crops'. The two crop PFTs differ in their photosynthetic pathway but are otherwise treated identically. Crops experience lower moisture stress (see @ref src/base/photosynCanopyConduct.f90), have higher turnover rates of soil organic carbon (see @ref src/base/heterotrophicRespirationMod.f90), are excluded from plant competition (see @ref src/base/competitionMod.f90), experience nitrogen fertilization (see @ref src/base/n_processes.f90), and experience 'harvest' when they reach a certain plant area index (see @ref src/base/phenology.f90).
 
 ## Peatlands {#peatlandC}
 

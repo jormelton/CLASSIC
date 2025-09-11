@@ -37,7 +37,7 @@ VARIABLE_LIMITS = {
     'tmp': (-80, 80),           # Temperature in Celsius
     'pre': (0, 100),           # Precipitation in mm/s
     'pres': (8.3E4, 1.14E5),   # Pressure in Pa
-    'spfh': (0, 0.2),          # Specific humidity in kg/kg
+    'spfh': (1E-6, 0.2),          # Specific humidity in kg/kg
     'tswrf': (0, 1361.),       # Shortwave radiation in W/m2
     'wind': (0, 100),          # Wind speed in m/s
     'fd': (0, 1),              # Fraction diffuse radiation
@@ -384,7 +384,7 @@ def main():
     parser.add_argument('--size-threshold', type=float, default=100,
                        help='Only copy files larger than this many MB (default: 100)')
     parser.add_argument('--large-chunks', action='store_true',
-                       help='Use very large chunks (25000) for maximum speed')
+                       help='Use very large chunks (30000) for maximum speed')
     parser.add_argument('--use-dask', action='store_true',
                        help='Use Dask arrays with threads scheduler')
     
@@ -392,7 +392,7 @@ def main():
     
     # Adjust chunk size
     if args.large_chunks:
-        args.chunk_size = 25000
+        args.chunk_size = 30000
         print(f"Using large chunks: {args.chunk_size} time steps per chunk")
     
     # Check Dask availability
