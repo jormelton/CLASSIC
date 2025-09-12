@@ -1232,6 +1232,7 @@ contains
     class_rot%SNOROW = 0.
     class_rot%FSNOROW = 0.
     class_rot%FSGVROW = 0.
+    class_rot%REFROW = 0.
     class_rot%FSGSROW = 0.
     class_rot%FSGGROW = 0.
     class_rot%FLGVROW = 0.

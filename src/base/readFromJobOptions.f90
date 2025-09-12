@@ -530,24 +530,8 @@ contains
       print*,'Note: KsatScalaron is true so the code will OVERWRITE the DRN value in'
       print*,'your initial conditions file to be DRN = 1.0!'
     end if     
-    
-    ! Metloop is determined by comparing the total run years versus the number of years of met to use.
-    ! the constraint is that this must be an integer
-    metyrs = actualMetEndYear - actualMetStartYear + 1
-    runyrs = runEndYear - runStartYear + 1
-    if (metyrs /= 0) then
-      ! Find metLoop. Round up in case the runyrs is not an integer multiple of metyrs
-      metLoop = ceiling(real(runyrs)/real(metyrs))
-    else
-      stop ('ERROR: Check your actualMetStartYear and actualMetEndYear!')
-    end if 
 
-    ! metOrder must be sequential with leap years. This is due to the output files as they 
-    ! are created at run start and thereby won't (at least as coded now) know the placement of 
-    ! the leap days. Also random leap days is likely to cause other plotting problems later. 
-    if (metOrder /= 'sequential' .and. leap) then
-      stop ('ERROR: Leap is true but metOrder is not sequential!')
-    else if (metOrder /= 'sequential' .and. metOrder /= 'random') then
+    if (metOrder /= 'sequential' .and. metOrder /= 'random') then
       stop ('ERROR: metOrder is not sequential or random!')
     end if 
 

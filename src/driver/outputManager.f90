@@ -68,8 +68,7 @@ module outputManager
   real, dimension(:), allocatable :: timeVect                  !< Array of the timesteps in days since refyr for this model run and output file
 
   real :: consecDays                                        !< Consecutive days since refyr in run. Set by setConsecDays
-  integer :: stepct                                         !< Met file timesteps in one year counter 
-  
+    
 contains
 
   !---------------------------------------------------------------------------------------
@@ -591,263 +590,183 @@ contains
     use fileIOModule
     use generalUtils,  only : findLeapYears
     use classicParams, only : monthend, DELT, c_switch
+    use modelStateDrivers, only : metYearOrder, runyrs
 
     implicit none
 
-    character( * ), intent(in)              :: timeFreq
-    real, allocatable, dimension(:) :: temptime
-    integer :: totsteps, totyrs, i, st, en, j, m, cnt, totyrs2, n
-    integer :: lastDOY, length, styr, endyr,numsteps
+    character( * ), intent(in)  :: timeFreq
+    integer :: totsteps, totyrs, i, j, m, n
+    integer :: lastDOY, numsteps, totdays, dct, lastday, k
     real :: runningDays
     logical :: leapnow
 
-    associate( &
-    leap            => c_switch%leap,                   & !< logical: set to true if all/some leap years in the .MET file have data for 366 days
-                                                          !!          also accounts for leap years in .MET when cycling over meteorology (metLoop > 1) 
-    metLoop         => c_switch%metLoop,                & !< integer: no. of times the meteorological data is to be looped over. this
-                                                          !!          option is useful to equilibrate CTEM's C pools 
-    runStartYear    => c_switch%runStartYear,           & !< integer: First year of the run 
-    runEndYear      => c_switch%runEndYear,             & !< integer: Last year of the run 
-    actualMetStartYear => c_switch%actualMetStartYear,  & !<
-    actualMetEndYear => c_switch%actualMetEndYear,      & !<
-    jhhstd          => c_switch%jhhstd,                 & !< integer: day of the year to start writing the half-hourly output 
-    jhhendd         => c_switch%jhhendd,                & !< integer: day of the year to stop writing the half-hourly output 
-    jdstd           => c_switch%jdstd,                  & !< integer: day of the year to start writing the daily output 
-    jdendd          => c_switch%jdendd,                 & !< integer: day of the year to stop writing the daily output 
-    jhhsty          => c_switch%jhhsty,                 & !< integer: simulation year (iyear) to start writing the half-hourly output 
-    jhhendy         => c_switch%jhhendy,                & !< integer: simulation year (iyear) to stop writing the half-hourly output 
-    jdsty           => c_switch%jdsty,                  & !< integer: simulation year (iyear) to start writing the daily output 
-    jdendy          => c_switch%jdendy,                 & !< integer: simulation year (iyear) to stop writing the daily output 
-    jmosty          => c_switch%jmosty                  & !< integer: Year to start writing out the monthly output files. If you want to write monthly outputs right 
-    )
 
+    ! Set default
     lastDOY = 365
 
     !  refyr is set to be the start year of the run.
-    refyr = runStartYear
+    refyr = c_switch%runStartYear
     
     ! Consecutive days counter is initialized at 1.
     consecDays = 1.
-
-    if (leap) call findLeapYears(actualMetStartYear,leapnow,lastDOY)
+    runningDays = 0.
     
-    totyrs = runEndYear - runStartYear + 1
-
     select case (trim(timeFreq))
       
     case ("annually")
       
-      totsteps = totyrs
-      allocate(timeVect(totsteps))
-      runningDays = 0.
-      n = 1
-      do i = 1, totsteps
-        if (leap) call findLeapYears(actualMetStartYear + n - 1,leapnow,lastDOY)
+      allocate(timeVect(runyrs))
+      
+      do i = 1, runyrs
+        if (c_switch%leap) call findLeapYears(metYearOrder(i),leapnow,lastDOY)
         timeVect(i) = runningDays + real(lastDOY)
-        runningDays = runningDays + real(lastDOY)
-        ! if we are looping the met, then make this only over the years you have.
-        if (metLoop > 1 .and. n == (actualMetEndYear - actualMetStartYear + 1 )) then 
-          n = 1
-        else
-          n = n + 1
-        end if         
+        runningDays = runningDays + real(lastDOY)    
       end do
       
     case ("monthly")
+
       ! Monthly may start writing later (after jmosty) so make sure to account for that.
-      ! Also if leap years are on, it changes the timestamps. Note you can only use jmosty 
-      ! if metLoop is 1!
-      styr = runStartYear
-      runningDays = 0.
-      
-      if (runStartYear < jmosty .and. jmosty <= runStartYear + totyrs - 1 .and. metLoop == 1) then
-        totyrs = runStartYear + totyrs - jmosty
-        styr = jmosty
+      ! Adjust if the runyrs are longer than what the user wants output.
+      if (c_switch%runStartYear >= c_switch%jmosty ) then
+        totyrs = runyrs 
+      else 
+        totyrs = c_switch%runEndYear - c_switch%jmosty + 1
+      end if 
 
-        ! Find the number of running days since the run start but prior to outputting 
-        ! the model results.
-        do i = runStartYear, jmosty - 1
-          if (leap) call findLeapYears(i,leapnow,lastDOY)
-            runningDays = runningDays + lastDOY
-        end do     
-       
-      else if (jmosty > runStartYear + totyrs - 1) then
-        print*,'determineTime says: Warning - jmosty is set to a year beyond the end of the run'
-        print*,'monthly files will still be made but will include all years'        
-      else if (jmosty /= runStartYear .and. metLoop /= 1) then 
-        print*,'determineTime says: Warning - when metLoop > 1, then jmosty must be the same as'
-        print*,'runStartYear, i.e. you must write out all months in the run. Run continuing'
-        print*,'with all months being written out.'
-      end if
-      
-      totsteps = totyrs * 12
-      allocate(timeVect(totsteps))
-            
-      n = 1
-      do i = 1, totyrs
-        ! Find out if this year is a leap year. It adjusts the monthend array.
-        if (leap) call findLeapYears(styr + n - 1,leapnow,lastDOY)        
-        do m = 1, 12
-          j = ((i - 1) * 12) + m
-          timeVect(j) = runningDays + real(monthend(m + 1))
-        end do
-        runningDays = runningDays + real(lastDOY)
+      allocate(timeVect(totyrs * 12))
 
-        ! if we are looping the met, then make this only over the years you have.
-        if (metLoop > 1 .and. n == (runEndYear - runStartYear + 1 )) then  ! FLAG check on this.
-          n = 1
-        else
-          n = n + 1
-        end if         
+      do i = 1, runyrs
+        if (c_switch%runStartYear + i-1 >= c_switch%jmosty) then 
+          if (c_switch%leap) call findLeapYears(metYearOrder(i),leapnow,lastDOY)
+          do m = 1, 12
+            j = ((i - 1) * 12) + m
+            timeVect(j) = runningDays + real(monthend(m + 1))
+          end do
+          runningDays = runningDays + real(lastDOY)    
+        end if 
       end do
       
     case ("daily")
+
       ! Daily may start writing later (after jdsty) and end earlier (jdendy) so make sure to account for that.
       ! Also likely doesn't do all days of the year. Lastly if leap years are on, it changes the timestamps
 
-      ! First guess for total years 
-      totyrs = (runEndYear - runStartYear + 1) * metLoop
-
       ! Sanity check on jdsty and jdendy
-      if ((runStartYear + totyrs - 1) < jdsty .or. runStartYear > jdendy) then
+      if (c_switch%runEndYear < c_switch%jdsty .or. c_switch%runStartYear > c_switch%jdendy) then
         print * ,' ** addTime says: Check your daily output file start and end points, they are outside the range of this run'
         stop
       end if
-
-      if ((leap) .and. metLoop /= 1) then 
-        print*,'** addTime says: You cannot output daily files with metLoop > 1 and leap=true'
-        stop 
-      end if 
       
-      ! Take the possible number of years then trim based on jdsty and jdendy
-      styr = runStartYear
-
-      endyr = runStartYear + totyrs - 1
-
-      if ( jdsty > endyr .or. jdendy > endyr  .or. jdsty < runStartYear .or. jdendy < runStartYear) then
-        write( * , * )'It seems you are requesting daily output outside the simulated years of'
-        write( * , * )styr,' to ',endyr
-        print * ,'Requested was:'
-        print * ,jdsty,' to ',jdendy
-        print*,'proceeding with simulation but verify outputs'
+      ! Figure out how big to make the files:
+      totsteps = 0 
+      do i = 1, runyrs
+        if (c_switch%runStartYear + i-1  >= c_switch%jdsty .and. c_switch%runStartYear + i-1 <= c_switch%jdendy ) then 
+          if (c_switch%jdendd == 366) then ! only need to check leap if outputting all days of the year
+            if (c_switch%leap) then 
+              call findLeapYears(metYearOrder(i),leapnow,totdays)
+            else 
+              totdays = 365
+            end if 
+          else ! only part of the days of the year so will be the same regardless of leap (note this means that during leap 
+               ! years the user will get slightly different days incuded if their selected period includes days after Feb 28)
+            totdays = c_switch%jdendd - c_switch%jdstd + 1
+          end if 
+          totsteps = totsteps + totdays
+        end if 
+      end do
+      
+      if (totsteps == 0) then
+        print*,'No timesteps will be output for daily!'
+        print*,c_switch%runStartYear,c_switch%runStartYear,c_switch%jdsty,c_switch%jdendy
+        stop
       end if
 
-      totyrs2 = jdendy - jdsty + 1
-
-      ! Now determine the total number of timesteps (days) across all years
-      totsteps = 0
-      allocate(timeVect(0))
-      cnt = 0
-      ! Create the time vector to write to the file
-      runningDays = 0
+      allocate(timeVect(totsteps))
       
-      ! Find the number of running days since the run start but prior to outputting 
-      ! the model results.
-      if (jdsty > runStartYear) then 
-        do i = runStartYear, jdsty - 1
-          if (leap) call findLeapYears(i,leapnow,lastDOY)
-            runningDays = runningDays + lastDOY
-        end do   
-      end if 
-      
-      do i = jdsty + 1, totyrs2 + jdsty
-        if (leap) call findLeapYears(i - 1,leapnow,lastDOY)
-        st = max(1, jdstd)
-        en = min(jdendd, lastDOY)
-        totsteps = totsteps + (en - st + 1)
-        allocate(temptime(totsteps))
-        length = size(timeVect)
-        if (i > 1) then
-          temptime(1 : length) = timeVect
+      dct =1
+      do i = 1, runyrs
+        ! Find the totdays in a year
+        if (c_switch%leap) then 
+          call findLeapYears(metYearOrder(i),leapnow,totdays)
+        else 
+          totdays = 365
         end if
-        do j = st,en
-          cnt = cnt + 1
-          temptime(cnt) = runningDays + j  
-        end do
-        runningDays = runningDays + lastDOY
-        call move_alloc(temptime,timeVect)
+        lastday = min(totdays, c_switch%jdendd)
+        ! Now figure out if this year is one we will write out on.
+        if (c_switch%runStartYear + i-1 >= c_switch%jdsty .and. c_switch%runStartYear + i-1 <= c_switch%jdendy ) then 
+          do j = 1, totdays
+            runningDays = runningDays + 1
+            if (j >= c_switch%jdstd .and. j <= lastday) then           
+              timeVect(dct) = runningDays
+              dct = dct + 1
+            end if             
+          end do
+        else ! increment the runningDays even if not outputting.
+          runningDays = runningDays + totdays
+        end if 
       end do
 
     case ("halfhourly")
       ! Similar to daily in that it may start writing later (after jhhsty) and end earlier (jhhendy) so make sure to account for that.
       ! Also likely doesn't do all days of the year. Lastly if leap years are on, it changes the timestamps
-
-      ! First guess for total years
-      totyrs = (runEndYear - runStartYear + 1) * metLoop
-
-      ! Sanity check on jhhsty and jhhendy
-      if ((runStartYear + totyrs - 1) < jhhsty .or. runStartYear > jhhendy) then
-        print * ,' ** addTime says: Check your half - hourly output file start and end points, they are outside the range of this run'
-        stop
-      end if
-
-      if (jhhsty /= runStartYear .and. metLoop /= 1) then 
-        print*,'** addTime says: You cannot output halfhourly files with metLoop > 1 and jhhsty /= runStartYear'
-        stop 
-      end if 
       
-      if (jhhsty /= runStartYear .and. (leap)) then 
-        print*,'** addTime says: You cannot output halfhourly files with leap years and jhhsty /= runStartYear'
-        stop 
-      end if 
-      
-      ! Take the possible number of years then trim based on jdsty and jdendy
-      styr = runStartYear
-
-      endyr = runStartYear + totyrs - 1
-
-      if ( jhhsty > endyr .or. jhhendy > endyr  .or. jhhsty < runStartYear .or. jhhendy < runStartYear) then
-        write( * , * )'It seems you are requesting half - hourly output outside the simulated years of'
-        write( * , * )styr,' to ',endyr
-        print * ,'Requested was:'
-        print * ,jhhsty,' to ',jhhendy
-        stop
-      end if
-
-      totyrs2 = jhhendy - jhhsty + 1
-
-      ! Now determine the total number of timesteps (half-hours) across all years
-      totsteps = 0
-      allocate(timeVect(0))
-      cnt = 0
+      ! Figure out how big to make the files:
       numsteps = int(86400./DELT)
-      runningDays = 0
-      
-      ! Find the number of running days since the run start but prior to outputting 
-      ! the model results.
-      if (jhhsty > runStartYear) then 
-        do i = runStartYear, jhhsty - 1
-          if (leap) call findLeapYears(i,leapnow,lastDOY)
-            runningDays = runningDays + lastDOY
-        end do   
-      end if 
-
-      do i = jhhsty + 1, totyrs2 + jhhsty
-        if (leap) call findLeapYears(i - 1,leapnow,lastDOY)
-        st = max(1, jhhstd) 
-        en = min(jhhendd, lastDOY) 
-        totsteps = totsteps + (en - st + 1) * numsteps
-        allocate(temptime(totsteps))
-        length = size(timeVect)
-        if (i > 1) then
-          temptime(1 : length) = timeVect
-        end if
-        do j = st,en
-          do m = 1,numsteps
-            cnt = cnt + 1
-            temptime(cnt) = runningDays + j + (m - 1) / real(numsteps)
-          end do
-        end do
-        runningDays = runningDays + lastDOY
-        call move_alloc(temptime,timeVect)
+      totsteps = 0 
+      do i = 1, runyrs
+        if (c_switch%runStartYear + i-1 >= c_switch%jhhsty .and. c_switch%runStartYear + i-1 <= c_switch%jhhendy ) then 
+          if (c_switch%jhhendd == 366) then ! only need to check leap if outputting all days of the year
+            if (c_switch%leap) then 
+              call findLeapYears(metYearOrder(i),leapnow,totdays)
+            else 
+              totdays = 365
+            end if 
+          else ! only part of the days of the year so will be the same regardless of leap (note this means that during leap 
+               ! years the user will get slightly different days incuded if their selected period includes days after Feb 28)
+            totdays = c_switch%jhhendd - c_switch%jhhstd + 1
+          end if 
+          totsteps = totsteps + totdays * numsteps
+        end if 
       end do
-      
+
+      if (totsteps == 0) then
+        print*,'No timesteps will be output for halfhourly!'
+        print*,c_switch%runStartYear,c_switch%runStartYear,c_switch%jhhsty,c_switch%jhhendy
+        stop
+      end if
+
+      allocate(timeVect(totsteps))
+
+      dct =1
+      do i = 1, runyrs
+        ! Find the totdays in a year
+        if (c_switch%leap) then 
+          call findLeapYears(metYearOrder(i),leapnow,totdays)
+        else 
+          totdays = 365
+        end if
+        lastday = min(totdays, c_switch%jhhendd)
+        ! Now figure out if this year is one we will write out on.
+        if (c_switch%runStartYear + i-1 >= c_switch%jhhsty .and. c_switch%runStartYear + i-1 <= c_switch%jhhendy ) then 
+          do j = 1, totdays
+            do k = 1, numsteps
+              if (j >= c_switch%jhhstd .and. j <= lastday) then             
+                timeVect(dct) =  runningDays + j + (k - 1) / real(numsteps)
+                dct = dct + 1        
+              end if   
+            end do          
+          end do
+          runningDays = runningDays + totdays
+        else ! increment the runningDays even if not outputting.
+          runningDays = runningDays + totdays
+        end if 
+      end do
+            
     case default
       print * ,'addTime says - Unknown timeFreq: ',timeFreq
       stop
     end select
 
-    end associate
   end subroutine determineTime
 
   !! @}

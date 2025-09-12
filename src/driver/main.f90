@@ -52,6 +52,7 @@ contains
     logical :: metDone             !< Logical switch when the end of the stored meteorological array is reached.
     logical :: leapnow             !< Leap year flag (if the switch 'leap' is true, this will be used, otherwise it remains false)
     integer :: runyr               !< Year of the model run (counts up starting with runStartYear continously, even if metLoop > 1)
+    integer :: yrct                !< Year of the model run counts up continuously from 1
     integer :: fireYr              !< Year to use of the prescribed fire forcing (works with metLoop > 1)
 
     integer :: N       !< Timestep counter
@@ -336,6 +337,7 @@ contains
 
     runyr = runStartYear  ! Initialize the runyr as the first year of the run.
     fireYr = runStartYear ! Initialize the fireYr as the first year of the run.
+    yrct = 1
 
     call setMetIndex(metYear, metTimeIndex)  ! Set the metTimeIndex, which is the index of the metfiles to access
     
@@ -581,16 +583,17 @@ contains
           run_model = .false.
         end if 
 
-        ! Increment the runyr
+        ! Increment the runyr and running year counter
         runyr = runyr + 1
+        yrct = yrct + 1
 
         ! Reset the month
         imonth = 0
 
       end if ! last day of year check
-
-      !> Find the metTimeIndex
-      call updateMetIndex(IDAY, lastDOY, NCOUNT, NDAY, iyear, metTimeIndex)
+      
+      !> Find the metTimeIndex, if the model is going to keep going
+      if (run_model) call updateMetIndex(IDAY, lastDOY, NCOUNT, NDAY, yrct, iyear, metTimeIndex)
 
       ! Increment the counter for timestep of the day, or reset it to 1.
       NCOUNT = NCOUNT + 1
@@ -599,7 +602,7 @@ contains
       end if
 
     end do mainModelLoop ! MAIN MODEL LOOP
-
+    
     ! If we've enabled checksums, now is the time to calculate them.
     if (c_switch%doChecksums) call checksumCalc(vrot, class_rot, lonIndex, latIndex)
 

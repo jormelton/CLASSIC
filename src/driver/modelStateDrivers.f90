@@ -63,6 +63,8 @@ module modelStateDrivers
   real, dimension(:), allocatable :: metUv                !< Wind speed from metFile
   real, dimension(:), allocatable :: metPres              !< Atmospheric pressure from metFile
   integer, dimension(:), allocatable :: metYearOrder      !< Order of the met years in a metLoop when metOrder is set to 'random'
+  integer :: runyrs                                       !< Length of the total simulation in years
+  integer :: stepct                                         !< Met file timesteps in one year counter 
 
   integer :: metFssId                             !> netcdf file id for the incoming total shortwave radiation meteorology file
   character(80) :: metFssVarName                  !> Name of variable in file
@@ -113,6 +115,8 @@ module modelStateDrivers
   real :: metInputTimeStep                        !> The timestep of the read in meteorology (hours)
   integer :: totlon,totlat                        !> Number of lons/lats in the init file.
 
+  real, allocatable, dimension(:,:) :: mask
+
 contains
 
   !---
@@ -129,13 +133,11 @@ contains
 
     use classicParams, only : nmos, testnmos, nlat, ignd, testignd, ilg, zero, ican, c_switch, &
                               test2ican, icc, test2icc  ! These are set in this subroutine !
-    use outputManager, only : writeStaticVars
     use readJobOpts,   only : myDomain
 
     implicit none
 
     ! Local vars
-    real, allocatable, dimension(:,:) :: mask
     integer :: i, j
     integer :: totsize
     integer, dimension(1) :: pos
@@ -614,12 +616,6 @@ contains
     metPresId   = ncOpen(metFilePres,nf90_nowrite)
     call checkTimeUnits(metPresId,metFilePres)  ! Check that the file has the expected time units      
     metPresVarName = ncGetVarName(metPresId)
-
-    ! Lastly, create an output file for the model domain (FLND) so that it is readily
-    ! accessible for plotting/processing model outputs.
-    call writeStaticVars('sftlf', 'Percentage of the grid cell occupied by land (including lakes)', '%', mask * 100.)
-
-    deallocate(mask)
 
     end associate
   end subroutine read_modelsetup
@@ -2945,10 +2941,6 @@ contains
     metUv = ncGet1DVar(metUvId,trim(metUvVarName),start = [lonloc,latloc,firstIndex], count = [1,1,validTimestep])
     metPres = ncGet1DVar(metPresId,trim(metPresVarName),start = [lonloc,latloc,firstIndex], count = [1,1,validTimestep])
 
-    ! If the met is intended to be shuffled then we need to allocate the array that holds the year order
-    ! for the met years within a metLoop. If the metOrder is 'sequential', this isn't needed.
-    if (metOrder == 'random') allocate(metYearOrder(actualMetEndYear - actualMetStartYear + 1))
-
     end associate
   end subroutine getMet
 
@@ -2966,7 +2958,6 @@ contains
     use classicParams,  only : nlat, nmos, ignd, nbs, delt, tfrez
     use classStateVars, only : class_rowtile
     use generalUtils,   only : parseTimeStamp, abandonCell
-    use outputManager,  only : stepct
 
     implicit none
 

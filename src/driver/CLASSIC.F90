@@ -11,12 +11,13 @@ program CLASSIC
     use mpi
 #endif
 
-  use modelStateDrivers,    only : read_modelsetup, rsid
+  use modelStateDrivers,    only : read_modelsetup, rsid, mask
   use xmlManager,           only : loadoutputDescriptor
-  use outputManager,        only : generateOutputFiles, closeNCFiles
+  use outputManager,        only : generateOutputFiles, closeNCFiles, writeStaticVars
   use readJobOpts,          only : readFromJobOptions
   use main,                 only : main_driver
   use classicParams,        only : prepareGlobalParams, rank
+  use metDisaggModule,      only : setMetYearOrder
 
   implicit none
 
@@ -43,6 +44,17 @@ program CLASSIC
   ! It also opens the initial conditions file that is used below in
   ! read_initialstate as well as the restart file that is written to later.
   call read_modelsetup
+
+  ! Create an output file for the model domain (FLND) so that it is readily
+  ! accessible for plotting/processing model outputs. mask is allocated and read in 
+  ! by read_modelsetup. We deallocate mask once done.
+  call writeStaticVars('sftlf', 'Percentage of the grid cell occupied by land (including lakes)', '%', mask * 100.)
+  deallocate(mask)
+
+  ! Find the order of the met years based on the options in the job options file.
+  ! this is needed now so that we can make the outputfiles have the correct years
+  ! for both sequential and random year order when met is run straight through or cycled
+  call setMetYearOrder
   
   ! Prepare all of the global parameters in classicParams
   ! which are read from a namelist file.

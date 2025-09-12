@@ -781,6 +781,87 @@ contains
   end subroutine timeShift
   !! @}
   !-----------------------------------------------------------------------------------------------------------------------------------------------------
+ !> \ingroup metdisaggmodule_setMetYearOrder
+  !! @{
+  !> Sets the setMetYearOrder, which is the order of the met years for the total run.
+  !! This is determined by the c_switch%metOrder being set to random or sequential and 
+  !! whether the run loops the meteorology or not. If metOrder is random, a Fisher-Yates shuffle
+  !! of the met years that are going to be run through is performed.
+  !! @author Joe Melton
+  !!
+  subroutine setMetYearOrder()
+
+    use classicParams,  only : c_switch
+    use modelStateDrivers, only : metYearOrder, runyrs
+
+    implicit none
+
+    integer :: metyrs
+    integer, allocatable :: year_order(:)
+    integer :: i, j, k, tmp
+    real :: r
+
+    ! Figure out how many years to run and whether that means cycling or not.
+
+    ! Metloop is determined by comparing the total run years versus the number of years of met to use.
+    ! the constraint is that this must be an integer
+    metyrs = c_switch%actualMetEndYear - c_switch%actualMetStartYear + 1
+    runyrs = c_switch%runEndYear - c_switch%runStartYear + 1
+    if (metyrs /= 0) then
+      ! Find metLoop. Round up in case the runyrs is not an integer multiple of metyrs
+      c_switch%metLoop = ceiling(real(runyrs)/real(metyrs))
+    else
+      stop ('ERROR: Check your actualMetStartYear and actualMetEndYear!')
+    end if 
+
+    ! Now allocate the array that holds the year order
+    allocate(metYearOrder(runyrs))
+
+    ! Next we need to fill the entire array with met years. If the run
+    ! is sequential, we do this and are done. If random, we do this and use it 
+    ! as the starting point of the shuffle. Note that we don't require the 
+    ! number of multiples (if cycling met) of actual met to be even, e.g. you
+    ! can run 1901 - 1930 using met from 1901- 1920, if that floats your boat.
+    j = 0
+    do k = 1, runyrs ! run across all needed years
+      if ((c_switch%actualMetStartYear + j) <= c_switch%actualMetEndYear) then
+        j = j + 1
+      else 
+        j = 1
+      end if 
+      metYearOrder(k) = c_switch%actualMetStartYear + j -1
+    end do 
+
+    if (c_switch%metOrder == 'random') then
+
+      allocate(year_order(runyrs))
+
+      year_order = metYearOrder
+
+      ! Perform Fisher-Yates shuffle
+      do i = runyrs, 2, -1
+        call random_number(r)       ! r in [0,1]
+        j = int(r * i) + 1          ! j in [1,i]
+        ! Swap year_order(i) and year_order(j)
+        tmp = year_order(i)
+        year_order(i) = year_order(j)
+        year_order(j) = tmp
+      end do
+      
+      ! Now that we have the order of the years for the entire run in random order, save them.
+      metYearOrder = year_order
+     
+      deallocate(year_order)
+
+    end if 
+
+  end subroutine setMetYearOrder
+
+
+  !! @}
+  !-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+
   !> \ingroup metdisaggmodule_setMetIndex
   !! @{
   !> Sets the metIndex, which is the position in the met files that is read in for each timestep.
@@ -790,8 +871,8 @@ contains
   !!
   subroutine setMetIndex(metYear, metTimeIndex)
 
-    use classicParams,  only : c_switch
-    use modelStateDrivers, only : metYearOrder, metFss
+    use classicParams,  only : c_switch, delt
+    use modelStateDrivers, only : metYearOrder, metFss, metInputTimeStep
 
     implicit none
 
@@ -799,10 +880,12 @@ contains
     integer, intent(out) :: metTimeIndex
 
     integer :: nyears
-    integer :: timestepsPerYear
+    integer :: numberTimeStepsinDay
     integer, allocatable :: year_order(:)
     integer :: i, j, tmp, k
     real :: r
+    integer :: lastDOY
+    logical :: leapnow
 
     ! metOrder can only be sequential or random (checked for in readOptions)
 
@@ -814,36 +897,19 @@ contains
       ! Find the number of years
       nyears = size(metYearOrder)
 
-      allocate(year_order(nyears))
-
-      ! Initialize year_orders
-      k = 1
-      do i = c_switch%actualMetStartYear, c_switch%actualMetEndYear
-          year_order(k) = i
-          k = k + 1
-      end do
-
-      ! Perform Fisher-Yates shuffle
-      do i = nyears, 2, -1
-        call random_number(r)       ! r in [0,1]
-        j = int(r * i) + 1          ! j in [1,i]
-        ! Swap year_order(i) and year_order(j)
-        tmp = year_order(i)
-        year_order(i) = year_order(j)
-        year_order(j) = tmp
-      end do
-      
-      ! Now that we have the order of the years for this metloop, we can save the year order so
-      ! this shuffle is only needed once per met loop.
-      metYearOrder = year_order
-
       ! Also setMetIndex, which is determined by the year in the year order.
       ! First figure out how many timesteps are in the metFiles now
-      timestepsPerYear = size(metFss) / nyears
-      metYear = metYearOrder(lbound(metYearOrder,dim=1))
-      metTimeIndex = (metYear - c_switch%actualMetStartYear) * timestepsPerYear + 1
       
-      deallocate(year_order)
+      metYear = metYearOrder(lbound(metYearOrder,dim=1))
+      numberTimeStepsinDay = int(86400./delt)
+      metTimeIndex = 1
+      lastDOY=365
+      if (c_switch%actualMetStartYear /= metYear) then 
+        do i = c_switch%actualMetStartYear, metYear - 1
+          if (c_switch%leap) call findLeapYears(i,leapnow,lastDOY)
+          metTimeIndex = metTimeIndex + lastDOY * numberTimeStepsinDay
+        end do
+      end if 
 
     end if 
 
@@ -857,9 +923,9 @@ contains
   !! of the met years that are going to be run through is performed.
   !! @author Joe Melton
   !!
-  subroutine updateMetIndex(IDAY, lastDOY, NCOUNT, NDAY, iyear, metTimeIndex)
+  subroutine updateMetIndex(IDAY, lastDOY, NCOUNT, NDAY, yrct, iyear, metTimeIndex)
 
-    use classicParams,  only : c_switch
+    use classicParams,  only : c_switch,delt
     use modelStateDrivers, only : metYearOrder, metFss
 
     implicit none
@@ -868,18 +934,23 @@ contains
     integer, intent(in) :: lastDOY
     integer, intent(in) :: NCOUNT
     integer, intent(in) :: NDAY
+    integer, intent(in) :: yrct
     integer, intent(inout) :: iyear
     integer, intent(inout) :: metTimeIndex
 
     integer:: nyears
     integer :: timestepsPerYear
+    integer :: numberTimeStepsinDay
     integer, allocatable :: year_order(:)
     integer :: i, j, tmp, idx
+    integer :: lastDOYtmp
     real :: r
+    logical :: leapnow
 
     ! metOrder can only be sequential or random (checked for in readOptions)
 
     if (c_switch%metOrder == 'sequential') then
+
       ! Check if we need to rewind and go from the first year again:
       if ((IDAY == lastDOY) .and. (NCOUNT == NDAY) .and. (iyear == c_switch%actualMetEndYear)) then
         metTimeIndex = 1
@@ -893,26 +964,17 @@ contains
 
       ! Determine if it should be simply incremented or do we need to switch to a different year
       if ((IDAY == lastDOY) .and. (NCOUNT == NDAY)) then
-        ! Last day and timestep of the year, so figure out which year to move to.
-        ! check which year you are presently at in the metYearOrder array and choose the next one
-        idx = MAXLOC(metYearOrder, MASK=metYearOrder == iyear, dim=1)
 
-        if (any(metYearOrder == iyear)) then
-          ! Found the iyear in the metYearOrder, now need to ensure it isn't the last value:
-          if (idx == ubound(metYearOrder, dim=1)) then 
-            ! It was already at the last year in the metYearOrder so reshuffle.
-            call setMetIndex(iyear, metTimeIndex)  
-            iyear = 0
-
-          else ! not the last year so move on to the next one
-            nyears = size(metYearOrder)
-            timestepsPerYear = size(metFss) / nyears
-            metTimeIndex = (metYearOrder(idx+1) - c_switch%actualMetStartYear) * timestepsPerYear + 1
-          end if 
-        else
-            print *, 'ERROR: iyear is not in metYearOrder!'
-            stop  ! flag -perhaps use another mechanism to fail?
-        end if
+        numberTimeStepsinDay = int(86400./delt)
+        metTimeIndex = 1
+        lastDOYtmp=365
+        if (c_switch%actualMetStartYear /= metYearOrder(yrct)) then
+          do i = c_switch%actualMetStartYear, metYearOrder(yrct) - 1
+            if (c_switch%leap) call findLeapYears(i,leapnow,lastDOYtmp)
+            metTimeIndex = metTimeIndex + lastDOYtmp * numberTimeStepsinDay
+            iyear = 0 ! reset iyear so it can be determined by updateMet.
+          end do
+        end if 
 
       else !! not the last day and timestep of a year so just increment metTimeIndex
            !! iyear is updated in updateMet so don't do that here.

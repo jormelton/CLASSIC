@@ -72,7 +72,7 @@ OBJ = classicParams.o ctemStateVars.o classStateVars.o ctemOutputVars.o generalU
 	soilHeatFluxCleanup.o waterBaseflow.o  balanceCarbon.o autotrophicRespiration.o phenology.o  \
 	turnoverMod.o mortality.o fireenergycl.o disturbance.o competitionMod.o landuseChangeMod.o \
 	allocateCarbon.o heterotrophicRespirationMod.o soilCProcesses.o \
-	tracer.o readFromJobOptions.o outputManager.o modelStateDrivers.o dynamicTiling.o tiledDisturbance.o ctemDriver.o \
+	tracer.o readFromJobOptions.o modelStateDrivers.o outputManager.o dynamicTiling.o tiledDisturbance.o ctemDriver.o \
 	prepareOutputs.o metModule.o mainCore.o main.o xmlParser.o \
 	xmlManager.o n_processes.o bnf.o nvolatil.o nitrification.o denitrification.o nleach.o \
 	nuptake.o nallocate.o nlitter.o nhumific.o nMineralImm.o balnitro.o CLASSIC.o

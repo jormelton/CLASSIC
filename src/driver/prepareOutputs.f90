@@ -3964,8 +3964,10 @@ contains
           laimaxg_mo(i,m,j) = ailcgrow(i,m,j)
         end if
 
-        cc_mo(i,m,j) = cc_mo(i,m,j) + ccrow(i,m,j) * oneOverDPM
-        mm_mo(i,m,j) = mm_mo(i,m,j) + mmrow(i,m,j) * oneOverDPM
+        if (PFTCompetition) then 
+          cc_mo(i,m,j) = cc_mo(i,m,j) + ccrow(i,m,j) * oneOverDPM
+          mm_mo(i,m,j) = mm_mo(i,m,j) + mmrow(i,m,j) * oneOverDPM
+        end if 
         npp_mo(i,m,j) = npp_mo(i,m,j) + nppvegrow(i,m,j) * oneOverDPM
         gpp_mo(i,m,j) = gpp_mo(i,m,j) + gppvegrow(i,m,j) * oneOverDPM
         leafns2s_mo(i,m,j) = leafns2s_mo(i,m,j) + leafns2srow(i,m,j) * oneOverDPM
@@ -5817,8 +5819,10 @@ contains
         if (ailcgrow(i,m,j) > laimaxg_yr(i,m,j)) then
           laimaxg_yr(i,m,j) = ailcgrow(i,m,j)
         end if
-        cc_yr(i,m,j) = cc_yr(i,m,j) + ccrow(i,m,j) * oneOverDPY
-        mm_yr(i,m,j) = mm_yr(i,m,j) + mmrow(i,m,j) * oneOverDPY
+        if (PFTCompetition) then 
+          cc_yr(i,m,j) = cc_yr(i,m,j) + ccrow(i,m,j) * oneOverDPY
+          mm_yr(i,m,j) = mm_yr(i,m,j) + mmrow(i,m,j) * oneOverDPY
+        end if 
         npp_yr(i,m,j) = npp_yr(i,m,j) + nppvegrow(i,m,j) * oneOverDPY
         gpp_yr(i,m,j) = gpp_yr(i,m,j) + gppvegrow(i,m,j) * oneOverDPY
         vcmax0_yr(i,m,j) = vcmax0_yr(i,m,j) + vcmax0row(i,m,j) * oneOverDPY
